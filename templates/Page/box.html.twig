@@ -331,7 +331,7 @@
                     <div class="cookie-card" data-produit-id="{{ produit.id }}">
 
                         <div class="cookie-image">
-                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '200px', {}) }}
+                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '200px', {loading: 'eager'}) }}
                         </div>
 
                         <div class="cookie-info">
