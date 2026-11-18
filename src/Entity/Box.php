@@ -117,9 +117,16 @@ private ?float $prix24 = null;
         return $this->image;
     }
 
-    public function setImage(string $image): static
+    /**
+     * Une valeur vide (formulaire d'administration sans nouveau fichier, fichier d'origine absent de public/ puisque seules les variantes
+     * y sont publiées) conserve l'image actuelle : elle ne l'efface jamais.
+     */
+    public function setImage(?string $image): static
     {
-        $this->image = $image;
+        if ($image !== null && $image !== '') {
+            $this->image = $image;
+        }
+
         return $this;
     }
 
