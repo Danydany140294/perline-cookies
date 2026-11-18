@@ -38,3 +38,7 @@
 /stripe.exe
 ###< dependances et outils locaux ###
 docs/front/captures/
+
+###> images envoyées par les utilisateurs (données personnelles : jamais dans Git) ###
+/public/asset/images/home/avatar_*
+###< images envoyées par les utilisateurs ###

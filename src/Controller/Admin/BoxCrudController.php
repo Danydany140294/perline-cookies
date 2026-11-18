@@ -30,6 +30,11 @@ class BoxCrudController extends AbstractCrudController
         return Box::class;
     }
 
+    public function configureCrud(\EasyCorp\Bundle\EasyAdminBundle\Config\Crud $crud): \EasyCorp\Bundle\EasyAdminBundle\Config\Crud
+    {
+        return $crud->setEntityLabelInSingular('Box')->setEntityLabelInPlural('Boxes');
+    }
+
     public function configureActions(\EasyCorp\Bundle\EasyAdminBundle\Config\Actions $actions): \EasyCorp\Bundle\EasyAdminBundle\Config\Actions
     {
         // Pas de suppression : une box vendue figure dans l'historique des commandes. On la DÉSACTIVE (interrupteur « Active » de la liste

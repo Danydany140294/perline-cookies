@@ -61,34 +61,6 @@ main {
 }
 
 /* ========================================
-   1. BANDEAU PROMO
-======================================== */
-.promo-banner {
-    background-color: #000;
-    color: #ff0000;
-    padding: 15px 0;
-    overflow: hidden;
-    width: 100%;
-}
-
-.promo-banner-content {
-    display: inline-block;
-    white-space: nowrap;
-    animation: scroll-left 20s linear infinite;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-.promo-banner-content span {
-    margin: 0 50px;
-}
-
-@keyframes scroll-left {
-    from { transform: translateX(0); }
-    to { transform: translateX(-90%); }
-}
-
-/* ========================================
    2. LOGO SECTION
 ======================================== */
 .logo-section {
@@ -549,17 +521,6 @@ main {
         right: -10px;
     }
 
-    .promo-banner-content {
-        display: inline-block;
-        white-space: nowrap;
-        animation: scroll-left 20s linear infinite;
-        font-size: 16px;
-        font-weight: bold;
-    }
-
-    .promo-banner-content span {
-        margin: 0 30px;
-    }
 }
 
 /* ========================================
@@ -856,17 +817,6 @@ main {
         font-size: 13px !important;
     }
 
-    .promo-banner {
-        padding: 10px 0;
-    }
-
-    .promo-banner-content {
-        font-size: 11px;
-    }
-
-    .promo-banner-content span {
-        margin: 0 15px;
-    }
 }
 
 /* ========================================

@@ -47,7 +47,7 @@ class CommandeCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud
+        return $crud->setEntityLabelInSingular('Commande')->setEntityLabelInPlural('Commandes')
             ->setDefaultSort(['dateCommande' => 'DESC', 'id' => 'DESC'])
             ->setSearchFields(['numeroCommande', 'user.email', 'user.nom', 'user.prenom']);
     }

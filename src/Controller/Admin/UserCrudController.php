@@ -22,7 +22,7 @@ class UserCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud->setEntityPermission('ROLE_ADMIN')->setSearchFields(['email', 'nom', 'prenom']);
+        return $crud->setEntityLabelInSingular('Utilisateur')->setEntityLabelInPlural('Utilisateurs')->setEntityPermission('ROLE_ADMIN')->setSearchFields(['email', 'nom', 'prenom']);
     }
 
     public function configureActions(Actions $actions): Actions

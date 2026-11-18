@@ -24,7 +24,7 @@ class LigneCommandeCrudController extends AbstractCrudController
 
     public function configureCrud(Crud $crud): Crud
     {
-        return $crud->setDefaultSort(['id' => 'DESC']);
+        return $crud->setEntityLabelInSingular('Ligne de commande')->setEntityLabelInPlural('Lignes de commande')->setDefaultSort(['id' => 'DESC']);
     }
 
     public function configureActions(Actions $actions): Actions
