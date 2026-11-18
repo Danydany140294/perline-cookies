@@ -38,7 +38,7 @@
     <div class="featured-box-inner">
 
         <div class="featured-box-image">
-            {{ image('asset/images/boxs/' ~ box_personnalisable.image, box_personnalisable.nom, '(min-width: 1024px) 560px, 100vw', {}) }}
+            {{ image('asset/images/boxs/' ~ box_personnalisable.image, box_personnalisable.nom, '(min-width: 1024px) 560px, 100vw', {loading: 'eager', fetchpriority: 'high'}) }}
 
             <span class="featured-badge">
                 <i class="fas fa-magic"></i>
