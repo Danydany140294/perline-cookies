@@ -2,6 +2,8 @@
 
 {% block title %}{{ boutique.nom_marque }}{% endblock %}
 
+{% block meta_description %}{{ boutique.description }}{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/home.css') }}">

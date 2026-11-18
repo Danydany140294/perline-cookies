@@ -2,6 +2,8 @@
 
 {% block title %}Nos Cookies - {{ boutique.nom_marque }}{% endblock %}
 
+{% block meta_description %}Boxes de cookies {{ boutique.nom_marque }} : boxes toutes prêtes ou box à composer soi-même (6, 12 ou 24 cookies), avec allergènes et prix.{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/box.css') }}">

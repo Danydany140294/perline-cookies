@@ -3,6 +3,8 @@
 
 {% block title %}Mon Compte - {{ boutique.nom_marque }}{% endblock %}
 
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/perline-dashboard.css') }}">
