@@ -43,10 +43,7 @@
 
         <div class="hero__visual">
             <div class="hero__image-wrap">
-                <img
-                    src="{{ asset('asset/images/Cookiebackhome.png') }}"
-                    alt="Assortiment de cookies artisanaux"
-                >
+                {{ image('asset/images/Cookiebackhome.png', 'Assortiment de cookies artisanaux', '(min-width: 1024px) 50vw, 100vw', {class: 'hero__img', loading: 'eager', fetchpriority: 'high'}) }}
             </div>
         </div>
     </section>
@@ -122,10 +119,7 @@
                         {% endif %}
 
                         <div class="cookie-card__media">
-                            <img
-                                src="{{ asset('asset/images/produits/' ~ produit.image) }}"
-                                alt="{{ produit.name }}"
-                            >
+                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 380px, 100vw', {}) }}
                         </div>
 
                         <div class="cookie-card__body">
@@ -193,10 +187,7 @@
     <section class="story">
 
         <div class="story__media">
-            <img
-                src="{{ asset('asset/images/CuisineHome.png') }}"
-                alt="Assortiment de cookies artisanaux"
-            >
+            {{ image('asset/images/CuisineHome.png', 'Assortiment de cookies artisanaux', '(min-width: 1024px) 560px, 100vw', {}) }}
         </div>
 
         <div class="story__content">

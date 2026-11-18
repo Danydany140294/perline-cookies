@@ -18,6 +18,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 class BoxCrudController extends AbstractCrudController
 {
+    use GenereVariantesImage;
+
+    protected function dossierImages(): string
+    {
+        return 'boxs';
+    }
+
     public static function getEntityFqcn(): string
     {
         return Box::class;

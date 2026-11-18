@@ -18,7 +18,7 @@
 <!-- Logo Desktop -->
 <div class="logo-section logo-desktop">
     <a href="{{ path('app_home') }}">
-        <img src="{{ asset('asset/perline.png') }}" alt="Logo Premium Cookie Shop">
+        {{ image('asset/perline.png', boutique.nom_marque, '(min-width: 1024px) 300px, 120px', {}) }}
     </a>
 </div>
 
@@ -26,7 +26,7 @@
 <nav class="navbar" id="mainNavbar">
     <!-- Logo mobile -->
     <a href="{{ path('app_home') }}" class="navbar-logo-mobile">
-        <img src="{{ asset('asset/perline.png') }}" alt="Logo Premium Cookie Shop">
+        {{ image('asset/perline.png', boutique.nom_marque, '(min-width: 1024px) 300px, 120px', {}) }}
     </a>
 
     <!-- Menu de navigation -->

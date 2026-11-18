@@ -195,6 +195,7 @@ class PanierModal {
         data.items.forEach(item => {
             // Construction du chemin de l'image
             let imageUrl = PLACEHOLDER_IMAGE;
+            let imageOriginale = PLACEHOLDER_IMAGE;
 
 if (item.image) {
     // Déterminer le type de dossier
@@ -203,8 +204,9 @@ if (item.image) {
         folder = 'boxs';
     }
     
-    // Construire l'URL complète
-    imageUrl = `${PANIER_CONFIG.PATHS.uploads}${folder}/${item.image}`;
+    // Variante WebP légère (générée par app:images:optimiser ou à l'envoi) ; repli sur le fichier d'origine puis sur le substitut
+    imageOriginale = `${PANIER_CONFIG.PATHS.uploads}${folder}/${item.image}`;
+    imageUrl = `${PANIER_CONFIG.PATHS.uploads}${folder}/${item.image.replace(/\.[^.]+$/, '')}-320.webp`;
     
     // Debug : afficher l'URL construite
 }
@@ -214,7 +216,8 @@ if (item.image) {
                     <div class="item-visual">
                         <img src="${imageUrl}" 
                              alt="${this.escapeHtml(item.nom)}" 
-                             onerror="this.src='${PLACEHOLDER_IMAGE}'">
+                             width="80" height="80" loading="lazy" decoding="async"
+                             onerror="this.onerror=function(){this.onerror=null;this.src='${PLACEHOLDER_IMAGE}'};this.src='${imageOriginale}'">
                     </div>
                     <div class="item-info">
                         <h3>${this.escapeHtml(item.nom)}</h3>

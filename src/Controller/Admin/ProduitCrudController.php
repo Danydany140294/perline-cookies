@@ -20,6 +20,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 class ProduitCrudController extends AbstractCrudController
 {
+    use GenereVariantesImage;
+
+    protected function dossierImages(): string
+    {
+        return 'produits';
+    }
+
     public static function getEntityFqcn(): string
     {
         return Produit::class;
