@@ -63,7 +63,7 @@ class ZoneLivraisonTest extends TestCase
         foreach (['Belgique', 'Suisse', 'Canada', 'Autre', '', null] as $pays) {
             $this->assertFalse($zone->estDesservie('34000', $pays), (string) $pays);
         }
-        $this->assertStringContainsString('France métropolitaine', $zone->messageNonDesservie('34000', 'Belgique'));
+        $this->assertStringContainsString('France continentale', $zone->messageNonDesservie('34000', 'Belgique'));
     }
 
     public function testLePaysEstInsensibleALaCasseEtAuxEspaces(): void

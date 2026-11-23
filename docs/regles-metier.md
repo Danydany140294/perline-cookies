@@ -136,7 +136,7 @@ paiement et les CGV (variable Twig globale `livraison`) : un montant ne peut plu
 | Frais de livraison | **forfait 4,50 €** par commande (`frais_forfait_centimes: 450`) |
 | Livraison offerte | **dès 50 €** d'articles, seuil inclus (`seuil_gratuite_centimes: 5000`) |
 | Retrait sur place | gratuit |
-| Zone desservie | **France métropolitaine hors Corse** : pays figé sur France, codes postaux 01 à 95 sauf 20 ; DOM-TOM (97, 98) exclus ; pas d'étranger, pas de zone locale |
+| Zone desservie | **France continentale (hors Corse)** : pays figé sur France, codes postaux 01 à 95 sauf 20 ; DOM-TOM (97, 98) exclus ; pas d'étranger, pas de zone locale |
 
 Pour ouvrir la Corse plus tard : retirer `'20'` de `zone.departements_exclus`.
 

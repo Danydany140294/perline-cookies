@@ -104,7 +104,7 @@
                         <span><strong>Livraison à domicile ({{ transporteur }}, avec suivi)</strong>
                             <small>{{ frais_livraison == 0 ? 'Offerte 🎉' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}
                                 · offerte dès {{ (livraison.seuil_gratuite_centimes / 100)|number_format(0, ',', ' ') }} € d'articles
-                                · France métropolitaine (hors Corse pour le moment)</small>
+                                · France continentale (hors Corse)</small>
                             <small class="mode-estimation"><strong>{{ livraison_estimee }}</strong><br>
                                 Expédition le {{ jours_expedition }} (produits frais : le colis ne passe pas le week-end en entrepôt).</small></span>
                     </label>
@@ -163,7 +163,7 @@
                         </div>
                         {% if not livraison_possible %}
                             <div class="paiement-alert" role="alert">
-                                Aucune de vos adresses n'est desservie. Ajoutez une adresse en France métropolitaine (hors Corse pour le moment) ou choisissez le retrait sur place.
+                                Aucune de vos adresses n'est desservie. Ajoutez une adresse en France continentale (hors Corse) ou choisissez le retrait sur place.
                             </div>
                         {% endif %}
                         <a href="{{ path('app_user_dashboard') }}#adresses" class="btn-add-adresse">

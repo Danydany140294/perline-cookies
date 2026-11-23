@@ -26,7 +26,7 @@ test('adresses hors zone (Corse, outre-mer, étranger) : non sélectionnables, r
   await expect(page.locator('.adresse-card.hors-zone')).toHaveCount(3);
   await expect(page.locator('.adresse-hors-zone').nth(0)).toContainText('Cette adresse n\'est pas desservie : nous ne livrons pas encore la Corse');
   await expect(page.locator('.adresse-hors-zone').nth(1)).toContainText('outre-mer');
-  await expect(page.locator('.adresse-hors-zone').nth(2)).toContainText('France métropolitaine');
+  await expect(page.locator('.adresse-hors-zone').nth(2)).toContainText('France continentale');
   await expect(page.getByText('Aucune de vos adresses n\'est desservie')).toBeVisible();
   await expect(page.locator('#checkout-btn')).toBeDisabled();
 
