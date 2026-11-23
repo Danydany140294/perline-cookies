@@ -78,7 +78,7 @@ function initTabSystem() {
      */
     function initTabFromURL() {
     const hash = window.location.hash.substring(1);
-    const validTabs = ['profil', 'commandes', 'informations', 'adresses', 'paiement'];
+    const validTabs = ['profil', 'commandes', 'informations', 'adresses'];
     if (hash && validTabs.includes(hash)) {
         switchTab(hash);
     } else {

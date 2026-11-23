@@ -103,12 +103,12 @@ class DashboardController extends AbstractDashboardController
 
     public function configureDashboard(): Dashboard
     {
-        return Dashboard::new()->setTitle('Dashboard Admin - ' . $this->boutique->get('nom_marque'));
+        return Dashboard::new()->setTitle('Administration · ' . $this->boutique->get('nom_marque'));
     }
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linktoDashboard('Dashboard', 'fa fa-home');
+        yield MenuItem::linktoDashboard('Tableau de bord', 'fa fa-home');
 
         yield MenuItem::section('Gestion Utilisateurs')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class)

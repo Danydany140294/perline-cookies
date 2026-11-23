@@ -930,3 +930,7 @@ body {
     }
 }
 
+
+/* Images responsives : <picture> ne crée pas de boîte (mise en page identique à l'ancien <img>) ; la hauteur suit la largeur (proportions conservées) */
+picture { display: contents; }
+picture > img { height: auto; }

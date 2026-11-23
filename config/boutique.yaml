@@ -30,6 +30,8 @@ parameters:
             points_fidelite: '%env(bool:BOUTIQUE_FONCTION_POINTS_FIDELITE)%'
 
         nom_marque: 'Perline Cookies'
+        # Description courte du site : balise « description » des moteurs de recherche et aperçu au partage (environ 150 caractères)
+        description: 'Cookies artisanaux faits à la main, à l''unité ou en box. Livraison en France métropolitaine ou retrait sur place.'
         raison_sociale: 'Perline Cookies SAS (exemple)'
         forme_juridique: 'SAS'
         capital: '10 000 €'

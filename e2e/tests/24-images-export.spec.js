@@ -1,6 +1,6 @@
 // Chapitre 1.6, bloc 4 : envoi d'images depuis l'administration (types, taille, nom aléatoire) et exports CSV.
 import { test, request } from '@playwright/test';
-import { readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';
@@ -33,9 +33,7 @@ async function envoyer(page, id, fichier) {
 test('image : JPEG/PNG/WebP acceptés avec un nom aléatoire ; GIF, faux PNG et fichier trop lourd refusés', async ({ page }) => {
   await connecter(page);
   const original = valeur(`SELECT image FROM produit WHERE id = ${COOKIE.noisette}`);
-  // L'administration SUPPRIME l'ancien fichier quand on remplace l'image : on le sauvegarde pour le remettre en place après le test
-  const fichierOriginal = path.join(DOSSIER, original);
-  const sauvegarde = readFileSync(fichierOriginal);  const avant = fichiers();
+  const avant = fichiers(); // les originaux sont hors de public/ (sources-images/) : seules des variantes y figurent
   const nouveaux = () => [...fichiers()].filter((f) => !avant.has(f));
 
   try {
@@ -56,11 +54,14 @@ test('image : JPEG/PNG/WebP acceptés avec un nom aléatoire ; GIF, faux PNG et 
     const image = valeur(`SELECT image FROM produit WHERE id = ${COOKIE.noisette}`);
     expect(image).toMatch(/^[a-f0-9]+\.png$/);
     expect(image).not.toContain('evil');
-    expect(nouveaux()).toEqual([image]);
+    const nom = image.replace(/\.png$/, '');
+    expect(nouveaux()).toContain(image);
+    // Variantes AVIF et WebP générées à l'envoi (jamais agrandies : l'image envoyée fait 1 px)
+    expect(nouveaux().filter((f) => f !== image).sort()).toEqual([`${nom}-1.avif`, `${nom}-1.webp`]);
     expect((await page.request.get(`/asset/images/produits/${image}`)).status()).toBe(200);
+    expect((await page.request.get(`/asset/images/produits/${nom}-1.webp`)).status()).toBe(200);
   } finally {
     for (const f of nouveaux()) rmSync(path.join(DOSSIER, f), { force: true }); // nettoyage : on ne laisse rien dans le dépôt
-    writeFileSync(fichierOriginal, sauvegarde); // l'image d'origine (suivie par git) est remise en place
     executerSql(`UPDATE produit SET image = '${original}' WHERE id = ${COOKIE.noisette}`);
   }
 });

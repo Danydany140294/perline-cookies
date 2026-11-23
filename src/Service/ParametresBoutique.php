@@ -36,6 +36,7 @@ class ParametresBoutique implements ResetInterface
     public const CHAMPS = [
         // Identité légale
         'boutique.nom_marque' => ['groupe' => 'Identité légale', 'label' => 'Nom de la marque', 'type' => self::TYPE_TEXTE, 'requis' => true, 'aide' => 'Affiché partout : site, e-mails, factures, administration.'],
+        'boutique.description' => ['groupe' => 'Identité légale', 'label' => 'Description courte du site', 'type' => self::TYPE_LONG, 'requis' => true, 'aide' => 'Environ 150 caractères : affichée par les moteurs de recherche et dans l\'aperçu au partage sur les réseaux.'],
         'boutique.raison_sociale' => ['groupe' => 'Identité légale', 'label' => 'Raison sociale', 'type' => self::TYPE_TEXTE, 'requis' => true],
         'boutique.forme_juridique' => ['groupe' => 'Identité légale', 'label' => 'Forme juridique', 'type' => self::TYPE_TEXTE, 'requis' => true],
         'boutique.capital' => ['groupe' => 'Identité légale', 'label' => 'Capital social', 'type' => self::TYPE_TEXTE],

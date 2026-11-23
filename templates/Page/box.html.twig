@@ -2,6 +2,8 @@
 
 {% block title %}Nos Cookies - {{ boutique.nom_marque }}{% endblock %}
 
+{% block meta_description %}Boxes de cookies {{ boutique.nom_marque }} : boxes toutes prêtes ou box à composer soi-même (6, 12 ou 24 cookies), avec allergènes et prix.{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/box.css') }}">
@@ -36,8 +38,7 @@
     <div class="featured-box-inner">
 
         <div class="featured-box-image">
-            <img src="{{ asset('asset/images/boxs/' ~ box_personnalisable.image) }}"
-                 alt="{{ box_personnalisable.nom }}">
+            {{ image('asset/images/boxs/' ~ box_personnalisable.image, box_personnalisable.nom, '(min-width: 1024px) 560px, 100vw', {loading: 'eager', fetchpriority: 'high'}) }}
 
             <span class="featured-badge">
                 <i class="fas fa-magic"></i>
@@ -153,8 +154,7 @@
             <article class="box-card">
 
                 <div class="box-image">
-                    <img src="{{ asset('asset/images/boxs/' ~ box.image) }}"
-                         alt="{{ box.nom }}">
+                    {{ image('asset/images/boxs/' ~ box.image, box.nom, '(min-width: 1024px) 360px, 100vw', {}) }}
 
                     {% if box.stockDisponible == 0 %}
                         <span class="stock-badge out-of-stock">Rupture</span>
@@ -331,8 +331,7 @@
                     <div class="cookie-card" data-produit-id="{{ produit.id }}">
 
                         <div class="cookie-image">
-                            <img src="{{ asset('asset/images/produits/' ~ produit.image) }}"
-                                 alt="{{ produit.name }}">
+                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '200px', {loading: 'eager'}) }}
                         </div>
 
                         <div class="cookie-info">

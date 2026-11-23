@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <title>{% block title %}{{ boutique.nom_marque }}{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ boutique.description }}{% endblock %}">
+    {% block meta_robots %}{% endblock %}
+    {% include 'component/_head_icones.html.twig' %}
+
+    {# Aperçu au partage (Open Graph, Twitter) : titre, description, image et adresse de la page #}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ boutique.nom_marque }}">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="{{ block('title')|striptags|trim }}">
+    <meta property="og:description" content="{{ block('meta_description')|striptags|trim }}">
+    <meta property="og:url" content="{{ url(app.request.attributes.get('_route') ?: 'app_home', app.request.attributes.get('_route_params') ?: {}) }}">
+    <meta property="og:image" content="{{ absolute_url(asset('asset/og-image.jpg')) }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

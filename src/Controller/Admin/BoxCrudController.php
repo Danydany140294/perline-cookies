@@ -18,9 +18,21 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
 class BoxCrudController extends AbstractCrudController
 {
+    use GenereVariantesImage;
+
+    protected function dossierImages(): string
+    {
+        return 'boxs';
+    }
+
     public static function getEntityFqcn(): string
     {
         return Box::class;
+    }
+
+    public function configureCrud(\EasyCorp\Bundle\EasyAdminBundle\Config\Crud $crud): \EasyCorp\Bundle\EasyAdminBundle\Config\Crud
+    {
+        return $crud->setEntityLabelInSingular('Box')->setEntityLabelInPlural('Boxes');
     }
 
     public function configureActions(\EasyCorp\Bundle\EasyAdminBundle\Config\Actions $actions): \EasyCorp\Bundle\EasyAdminBundle\Config\Actions

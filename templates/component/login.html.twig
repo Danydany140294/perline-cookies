@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion - {{ boutique.nom_marque }}</title>
+    {% include 'component/_head_icones.html.twig' %}
+    <meta name="robots" content="noindex">
 
     <link rel="stylesheet" href="{{ asset('css/login.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -17,11 +19,7 @@
 
             <div class="logo">
                 <a href="{{ path('app_home') }}">
-                    <img
-                        src="{{ asset('asset/perline.png') }}"
-                        alt="Logo"
-                        style="max-width:150px; height:auto; border-radius:10px;"
-                    >
+                    {{ image('asset/perline.png', boutique.nom_marque, '150px', {style: 'max-width:150px; height:auto; border-radius:10px;'}) }}
                 </a>
             </div>
 

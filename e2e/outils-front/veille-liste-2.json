@@ -1,0 +1,13 @@
+[
+ {"id":"tech-viewtransitions-en","url":"https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API","bureauSeulement":true},
+ {"id":"video-replace-gifs","url":"https://web.dev/articles/replace-gifs-with-videos","bureauSeulement":true},
+ {"id":"admin-saleor-2","url":"https://demo.saleor.io/"},
+ {"id":"admin-adminkit-2","url":"https://adminkit.io/"},
+ {"id":"btn-polaris-react","url":"https://polaris-react.shopify.com/components/actions/button"},
+ {"id":"modal-polaris-react","url":"https://polaris-react.shopify.com/components/deprecated/modal"},
+ {"id":"admin-tabler-ecom","url":"https://preview.tabler.io/sign-in.html"},
+ {"id":"admin-filament-2","url":"https://filamentphp.com/"},
+ {"id":"tech-caniuse-dialog","url":"https://caniuse.com/dialog","bureauSeulement":true},
+ {"id":"tech-caniuse-color-scheme","url":"https://caniuse.com/prefers-color-scheme","bureauSeulement":true},
+ {"id":"tech-caniuse-fontdisplay","url":"https://caniuse.com/css-font-rendering-controls","bureauSeulement":true}
+]
