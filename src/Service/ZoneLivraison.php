@@ -35,7 +35,7 @@ class ZoneLivraison
     public function raisonNonDesservie(?string $codePostal, ?string $pays): ?string
     {
         if (mb_strtolower(trim((string) $pays)) !== mb_strtolower($this->pays)) {
-            return sprintf('nous livrons uniquement en %s métropolitaine pour le moment.', $this->pays);
+            return sprintf('nous livrons uniquement en %s continentale (hors Corse) pour le moment.', $this->pays);
         }
 
         return $this->raisonCodePostal($codePostal);

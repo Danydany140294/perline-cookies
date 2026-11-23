@@ -54,7 +54,7 @@
 <div class="legal-section">
     <h2 class="legal-section-title">6. Livraison et retrait</h2>
     {% if livraison.modes.livraison %}
-    <p>Les commandes sont livrées en <strong>France métropolitaine, hors Corse</strong> (la Corse et l'outre-mer ne sont pas desservis pour le moment), par {{ livraison.transporteur }} avec suivi.{% if livraison.modes.retrait %} Un retrait gratuit à l'atelier est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
+    <p>Les commandes sont livrées en <strong>France continentale (hors Corse)</strong> (la Corse et l'outre-mer ne sont pas desservis pour le moment), par {{ livraison.transporteur }} avec suivi.{% if livraison.modes.retrait %} Un retrait gratuit à l'atelier est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
     <ul class="legal-list">
         <li><strong>Préparation :</strong> {{ livraison.delais.preparation_jours_ouvres * 24 }} heures ouvrées</li>
         <li><strong>Expédition :</strong> le {{ jours_expedition() }} (produits frais : le colis ne passe pas le week-end en entrepôt)</li>

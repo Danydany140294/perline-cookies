@@ -237,8 +237,8 @@ class PaiementCheckoutRefusTest extends TestCase
         yield 'Haute-Corse' => ['20200', 'France', 'Corse'];
         yield 'Guadeloupe' => ['97100', 'France', 'outre-mer'];
         yield 'Polynésie' => ['98700', 'France', 'outre-mer'];
-        yield 'Belgique' => ['1000', 'Belgique', 'France métropolitaine'];
-        yield 'pays Autre' => ['34000', 'Autre', 'France métropolitaine'];
+        yield 'Belgique' => ['1000', 'Belgique', 'France continentale'];
+        yield 'pays Autre' => ['34000', 'Autre', 'France continentale'];
     }
 
     public function testRetraitDesactiveEstRefuseParLeServeur(): void
