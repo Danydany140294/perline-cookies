@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Validator\Constraints\Image;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
@@ -53,6 +54,14 @@ class ProduitCrudController extends AbstractCrudController
             IdField::new('id')->hideOnForm(),
             TextField::new('name', 'Nom'),
             TextareaField::new('description', 'Description')->hideOnIndex(),
+            FormField::addFieldset('Fiche détaillée (facultative : vide = « information à venir » sur le site)')->hideOnIndex(),
+            TextareaField::new('ingredients', 'Ingrédients')->hideOnIndex()->setRequired(false)
+                ->setHelp('Liste des ingrédients, telle qu\'elle figure sur l\'étiquette. Ne rien inventer : à laisser vide tant que la liste n\'est pas validée.'),
+            IntegerField::new('poidsGrammes', 'Poids (g)')->hideOnIndex()->setRequired(false)
+                ->setHelp('Poids d\'un cookie, en grammes (de 1 à 5 000).'),
+            TextField::new('conservation', 'Conservation')->hideOnIndex()->setRequired(false)
+                ->setHelp('Durée et mode de conservation, à faire valider par la pâtissière.'),
+            TextareaField::new('conseils', 'Conseils de dégustation')->hideOnIndex()->setRequired(false),
             // Prix saisis TTC, en euros (pas en centimes)
             MoneyField::new('prix', 'Prix TTC')->setCurrency('EUR')->setStoredAsCents(false),
             NumberField::new('tauxTva', 'Taux de TVA (%)')->setNumDecimals(2)->hideOnIndex()->setPermission('ROLE_ADMIN') // le gestionnaire ne voit ni ne modifie la TVA
