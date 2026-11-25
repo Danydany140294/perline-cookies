@@ -1,0 +1,308 @@
+
+▶ Vérification des prérequis
+
+▶ Création de la base MySQL jetable et du Mailpit de test
+
+▶ Migrations rejouées sur la base vierge
+[32m[notice] finished in 7206.7ms, used 28M memory, 32 migrations executed, 97 sql queries[39m
+[30;42m [OK] Successfully migrated to version: DoctrineMigrations\Version20261125030500                                       [39;49m
+
+▶ Chargement des fixtures
+
+▶ Création de l'utilisateur de test
+
+▶ Démarrage de l'application sur http://127.0.0.1:8001 (environnement e2e)
+
+▶ Tests Playwright
+
+Running 164 tests using 1 worker
+
+  ok   1 tests\01-panier-controles.spec.js:13:1 › page produits : au-delà du stock, un message lisible apparaît, le bouton est réactivé, aucune alert() (6.8s)
+  ok   2 tests\01-panier-controles.spec.js:31:1 › page panier : « + » au plafond du stock -> bandeau, quantité inchangée, aucune alert() (3.6s)
+  ok   3 tests\01-panier-controles.spec.js:45:1 › modale du panier : « + » au plafond -> bandeau (plus de fenêtre native) (3.9s)
+  ok   4 tests\01-panier-controles.spec.js:59:1 › stock cumulé : cookies seuls + cookies des boxes comptent ensemble (2.1s)
+  ok   5 tests\01-panier-controles.spec.js:69:1 › box personnalisable : composition forgée refusée, composition valide acceptée (2.6s)
+  ok   6 tests\01-panier-controles.spec.js:88:1 › variation de quantité absurde refusée par le serveur (1.7s)
+  ok   7 tests\01-panier-controles.spec.js:98:1 › box désactivée : « Payer » est bloqué, message affiché, aucune commande créée (6.3s)
+  ok   8 tests\01-panier-controles.spec.js:110:1 › stock insuffisant au clic sur « Payer » : le cookie fautif est nommé, aucune commande, bouton réactivé (6.0s)
+  ok   9 tests\01-panier-controles.spec.js:122:1 › deux onglets : seuls les articles payés quittent le panier (18.2s)
+  ok  10 tests\01-panier-controles.spec.js:140:1 › une box retire les cookies de sa recette, composition figée sur la commande (8.6s)
+  ok  11 tests\02-prix-box-perso.spec.js:16:1 › /box expose les prix de l'admin et affiche « dès 12,99 € » (le plus bas des prix par taille) (1.7s)
+  ok  12 tests\02-prix-box-perso.spec.js:26:3 › box de 6 cookies : panier, Stripe et commande au même prix (12,99 €) (8.5s)
+  ok  13 tests\02-prix-box-perso.spec.js:26:3 › box de 12 cookies : panier, Stripe et commande au même prix (19,99 €) (8.8s)
+  ok  14 tests\02-prix-box-perso.spec.js:26:3 › box de 24 cookies : panier, Stripe et commande au même prix (29,99 €) (8.7s)
+  ok  15 tests\02-prix-box-perso.spec.js:41:1 › un prix modifié dans l'admin s'applique tout de suite au panier (7.8s)
+  ok  16 tests\02-prix-box-perso.spec.js:52:1 › prix de la taille non défini : ajout refusé, et paiement bloqué si le prix disparaît ensuite (6.8s)
+  ok  17 tests\03-paiement-scenarios.spec.js:26:1 › paiement normal : commande payée, stock retiré une fois, panier vidé, e-mail, page de succès (9.4s)
+  ok  18 tests\03-paiement-scenarios.spec.js:42:1 › signature Stripe invalide : webhook refusé (400), rien ne change (7.1s)
+  ok  19 tests\03-paiement-scenarios.spec.js:52:1 › S2 annulation : retour au panier intact, commande « En attente », stock inchangé (8.0s)
+  ok  20 tests\03-paiement-scenarios.spec.js:63:1 › S3 session expirée : « Annulée », jamais supprimée, stock et panier inchangés (7.6s)
+  ok  21 tests\03-paiement-scenarios.spec.js:75:1 › S4 expiration rejouée : « déjà traité », la commande reste annulée (7.3s)
+  ok  22 tests\03-paiement-scenarios.spec.js:84:1 › S5 webhook en retard : message d'attente, puis paiement traité une seule fois (stock, e-mail) (15.6s)
+  ok  23 tests\03-paiement-scenarios.spec.js:104:1 › écart de montant : « À vérifier », stock et panier intacts, aucun e-mail (8.2s)
+  ok  24 tests\03-paiement-scenarios.spec.js:116:1 › paiement reçu sur une commande déjà annulée : jamais ignoré, « À vérifier » (7.7s)
+  ok  25 tests\03-paiement-scenarios.spec.js:127:1 › paiement sans référence de commande : aucune commande créée à l'aveugle (1.0s)
+  ok  26 tests\03-paiement-scenarios.spec.js:136:1 › S6 nettoyage : seules les « En attente » anciennes sont supprimées (24.1s)
+  ok  27 tests\03-paiement-scenarios.spec.js:168:1 › numéro de commande : PER-AAAAMMJJ-XXXXXX sans caractère ambigu, unique en base, visible partout (9.7s)
+  ok  28 tests\03-paiement-scenarios.spec.js:184:1 › deux commandes successives : des numéros différents, sans suite croissante (11.5s)
+  ok  29 tests\04-statuts-remboursements.spec.js:25:1 › historique : création, paiement (webhook) et expiration sont tracés avec leur source (14.4s)
+  ok  30 tests\04-statuts-remboursements.spec.js:41:1 › remboursement partiel : montant enregistré, statut inchangé, note dans l'historique, rejeu ignoré (9.7s)
+  ok  31 tests\04-statuts-remboursements.spec.js:55:1 › remboursement total (après un partiel) : « Remboursée », stock NON remis automatiquement (10.5s)
+  ok  32 tests\04-statuts-remboursements.spec.js:69:1 › remboursement d'un paiement inconnu : aucune commande touchée (8.8s)
+  ok  33 tests\04-statuts-remboursements.spec.js:100:3 › administration › transition autorisée : enregistrée avec l'historique (source admin) ; transition interdite : refusée (34.5s)
+  ok  34 tests\04-statuts-remboursements.spec.js:131:3 › administration › annuler une commande PAYÉE : avertissement « pense à la rembourser dans Stripe » et note dans l'historique (18.3s)
+  ok  35 tests\04-statuts-remboursements.spec.js:148:3 › administration › remise en stock : à cocher par l'admin, une seule fois, jamais automatique (25.9s)
+  ok  36 tests\04-statuts-remboursements.spec.js:175:3 › administration › remise en stock refusée pour une commande non annulée/remboursée (17.4s)
+  ok  37 tests\05-concurrence.spec.js:11:1 › deux paiements simultanés pour la dernière unité : un seul est payé, jamais de stock négatif (12.5s)
+  ok  38 tests\05-concurrence.spec.js:26:1 › le même événement livré en même temps aux deux serveurs : traité une seule fois (idempotence) (7.6s)
+  ok  39 tests\06-adresse-figee.spec.js:20:1 › livraison : l'adresse est copiée dans la commande (destinataire, rue, complément, CP, ville, pays, téléphone) avec les frais (8.1s)
+  ok  40 tests\06-adresse-figee.spec.js:34:1 › modifier puis supprimer l'adresse du compte : la commande garde sa copie, aucune erreur (12.1s)
+  ok  41 tests\06-adresse-figee.spec.js:58:1 › l'e-mail de confirmation liste les articles, les frais, le destinataire, l'adresse et le pays (7.4s)
+  ok  42 tests\06-adresse-figee.spec.js:79:1 › le téléphone (facultatif) se saisit dans le formulaire d'adresse et suit la commande (10.7s)
+  ok  43 tests\06-adresse-figee.spec.js:91:1 › un téléphone invalide est refusé par le formulaire (4.0s)
+  ok  44 tests\07-zones-frais.spec.js:16:1 › adresses hors zone (Corse, outre-mer, étranger) : non sélectionnables, raison affichée, paiement bloqué (3.7s)
+  ok  45 tests\07-zones-frais.spec.js:38:1 › le serveur refuse une adresse hors zone (même forgée), et accepte une adresse desservie (2.1s)
+  ok  46 tests\07-zones-frais.spec.js:50:1 › une adresse desservie reste utilisable à côté d'une adresse hors zone (7.1s)
+  ok  47 tests\07-zones-frais.spec.js:66:1 › formulaire d'adresse : un code postal de Corse est refusé avec un message clair, pays figé sur France (4.8s)
+  ok  48 tests\07-zones-frais.spec.js:79:1 › frais : forfait 4,50 € sous 50 €, offerts dès 50 €, détail Colissimo avant paiement, frais copiés sur la commande (15.6s)
+  ok  49 tests\07-zones-frais.spec.js:99:1 › réglage « retrait désactivé » : le retrait n'est ni affiché ni accepté (serveur de test configuré sans retrait) (3.2s)
+  ok  50 tests\07-zones-frais.spec.js:112:1 › les CGV reprennent la configuration : forfait 4,50 €, offerte dès 50 €, Colissimo, hors Corse (plus de Chronopost, de poids ni de 40 €) (1.3s)
+  ok  51 tests\08-delais.spec.js:12:1 › panier : période de livraison estimée et jours d'expédition (produits frais) affichés (1.8s)
+  ok  52 tests\08-delais.spec.js:22:1 › modale du panier : la livraison estimée apparaît avec le panier (2.7s)
+  ok  53 tests\08-delais.spec.js:32:1 › page de paiement : la période est annoncée avant validation (livraison), et le message de retrait en retrait (2.0s)
+  ok  54 tests\08-delais.spec.js:45:1 › la période annoncée est mémorisée sur la commande, en jours ouvrés, et reprise dans l'e-mail et le compte (9.2s)
+  ok  55 tests\08-delais.spec.js:71:1 › les jours de fermeture ne comptent pas : serveur configuré fermé pendant 15 jours et expédiant du lundi au vendredi (6.8s)
+  ok  56 tests\08-delais.spec.js:84:1 › les CGV et la FAQ annoncent les mêmes délais que la configuration (2.2s)
+  ok  57 tests\09-expedition-suivi.spec.js:65:3 › administration › expédition : dates et transporteur automatiques, numéro normalisé, un seul e-mail avec le lien de suivi (27.9s)
+  ok  58 tests\09-expedition-suivi.spec.js:90:3 › administration › retrait sur place : aucun e-mail d'expédition (14.4s)
+  ok  59 tests\09-expedition-suivi.spec.js:98:3 › administration › Retournée : motif obligatoire, inscrit dans l'historique ; message dans le compte du client (28.6s)
+  ok  60 tests\10-compte-adresses.spec.js:21:1 › l'onglet contient la vue complète : liste, formulaire d'ajout, actions ; plus de simple lien (1.7s)
+  ok  61 tests\10-compte-adresses.spec.js:34:1 › une seule source : /compte/adresses affiche les mêmes champs et la même liste que l'onglet (3.2s)
+  ok  62 tests\10-compte-adresses.spec.js:44:1 › ajouter une adresse dans l'onglet : on reste sur le tableau de bord, avec la nouvelle adresse (4.7s)
+  ok  63 tests\10-compte-adresses.spec.js:58:1 › erreur de validation dans l'onglet : message dans l'onglet, rien d'enregistré, saisie conservée (4.5s)
+  ok  64 tests\10-compte-adresses.spec.js:72:1 › modifier dans l'onglet : formulaire prérempli, enregistrement, retour dans l'onglet (7.8s)
+  ok  65 tests\10-compte-adresses.spec.js:89:1 › adresse par défaut puis suppression dans l'onglet ; l'adresse par défaut n'a pas de bouton de suppression (7.6s)
+  ok  66 tests\10-compte-adresses.spec.js:111:1 › contrôles identiques : jeton CSRF invalide refusé, adresse d'un autre client introuvable, visiteur renvoyé à la connexion (3.7s)
+  ok  67 tests\10-compte-adresses.spec.js:132:1 › l'ancienne création d'adresse par le tableau de bord n'existe plus : un POST sur /user/mon-compte ne crée rien (1.3s)
+  ok  68 tests\11-moyens-paiement-supprimes.spec.js:9:1 › le tableau de bord n'a plus d'onglet ni de bouton « Moyens de paiement » (1.5s)
+  ok  69 tests\11-moyens-paiement-supprimes.spec.js:17:1 › les anciennes routes /mon-compte/moyens-paiement/* n'existent plus et la table a disparu (1.8s)
+  ok  70 tests\12-boutique-identite.spec.js:5:1 › mode démo actif (serveur principal) : bandeau « Version de démonstration » sur le site (966ms)
+  ok  71 tests\12-boutique-identite.spec.js:11:1 › mode démo inactif (BOUTIQUE_MODE_DEMO=0) : aucun bandeau, tout est réel (1.1s)
+  ok  72 tests\12-boutique-identite.spec.js:16:1 › mentions légales, CGV, pied de page et contact affichent l'identité de la configuration (2.0s)
+  ok  73 tests\13-tva.spec.js:12:1 › un seul taux (5,5 % par défaut) : HT + TVA = TTC payé, taux figé sur chaque ligne (7.5s)
+  ok  74 tests\13-tva.spec.js:26:1 › taux mélangés : détail par taux, frais répartis, total TTC inchangé ; modifier le taux ensuite ne touche pas la commande (8.8s)
+  ok  75 tests\13-tva.spec.js:51:1 › une box a son propre taux (7.3s)
+  ok  76 tests\14-factures.spec.js:29:1 › paiement : facture F-AAAA-000001 émise une seule fois, PDF stocké hors public, joint à l'e-mail de confirmation (9.1s)
+  ok  77 tests\14-factures.spec.js:67:1 › deux paiements simultanés : numéros consécutifs, sans trou ni doublon (13.7s)
+  ok  78 tests\14-factures.spec.js:80:1 › téléchargement : le propriétaire reçoit le PDF, un autre compte ou un visiteur non (13.5s)
+  ok  79 tests\14-factures.spec.js:116:1 › remboursement : avoir A-AAAA-000001 qui référence la facture ; partiel puis total = deux avoirs ; rejeu sans effet (11.8s)
+  ok  80 tests\14-factures.spec.js:148:1 › taux mélangés : la ligne des frais affiche « — » et la mention du prorata (8.0s)
+  ok  81 tests\14-factures.spec.js:163:1 › mode démo inactif : facture réelle, sans filigrane (7.5s)
+  ok  82 tests\15-payee-reserve-au-systeme.spec.js:32:3 › administration › « Payée » n'est pas proposé depuis « En attente » et une requête forgée est refusée (17.2s)
+  ok  83 tests\15-payee-reserve-au-systeme.spec.js:52:3 › administration › le webhook Stripe, lui, passe bien la commande « Payée » (7.7s)
+  ok  84 tests\15-payee-reserve-au-systeme.spec.js:66:3 › administration › « Remboursée » et « À vérifier » ne sont jamais proposés à l'admin (même sur une commande livrée) et une requête forgée est refusée (24.6s)
+  ok  85 tests\15-payee-reserve-au-systeme.spec.js:86:3 › administration › « À vérifier » → « Payée » reste possible pour l'admin, mais la note est obligatoire et inscrite dans l'historique (23.5s)
+  ok  86 tests\16-compte-statuts.spec.js:14:1 › « Mes commandes » affiche le bon badge pour chaque statut (jamais « Inconnu ») (20.6s)
+  ok  87 tests\17-mentions-options.spec.js:8:1 › accueil : aucune mention chiffrée inventée (avis, note, étoiles, témoignage) (1.4s)
+  ok  88 tests\17-mentions-options.spec.js:14:1 › compte : favoris et points de fidélité masqués par défaut (1.6s)
+  ok  89 tests\17-mentions-options.spec.js:22:1 › interrupteurs activés (serveur de test 2) : favoris et points de fidélité réapparaissent, rien n'a été supprimé (1.6s)
+  ok  90 tests\18-acces-compte.spec.js:35:1 › détail de commande : articles, adresse, frais, TVA, facture, suivi — pour le propriétaire (10.6s)
+  ok  91 tests\18-acces-compte.spec.js:63:1 › détail de commande : 404 pour un autre compte, pour un visiteur et pour une commande inexistante (11.8s)
+  ok  92 tests\18-acces-compte.spec.js:76:1 › adresses : un autre compte reçoit 404 sur modifier / supprimer / définir par défaut, rien ne change (6.4s)
+  ok  93 tests\18-acces-compte.spec.js:90:1 › adresses : visiteur renvoyé vers la connexion, suppression et définition par défaut refusées en GET ou sans jeton CSRF (6.9s)
+  ok  94 tests\18-acces-compte.spec.js:115:1 › factures : un autre compte reçoit 404, un visiteur est renvoyé vers la connexion (11.8s)
+  ok  95 tests\19-compte-securite.spec.js:40:1 › inscription : connexion refusée tant que l'e-mail n'est pas confirmé, puis acceptée après le lien (10.1s)
+  ok  96 tests\19-compte-securite.spec.js:69:1 › renvoi du lien : même réponse pour une adresse inconnue, aucun e-mail envoyé (2.7s)
+  ok  97 tests\19-compte-securite.spec.js:77:1 › mot de passe oublié : e-mail en français envoyé par la boutique, lien à usage unique, pas de fuite sur l'existence du compte (10.1s)
+  ok  98 tests\19-compte-securite.spec.js:115:1 › changement de mot de passe depuis le compte : ancien mot de passe exigé, règles, e-mail de notification (11.7s)
+  ok  99 tests\19-compte-securite.spec.js:147:1 › changement d'adresse e-mail : mot de passe exigé, ancienne adresse valable jusqu'à la confirmation de la nouvelle (11.9s)
+  ok 100 tests\19-compte-securite.spec.js:183:1 › profil : validation côté serveur et jeton CSRF obligatoire (6.6s)
+  ok 101 tests\20-rgpd.spec.js:25:1 › export : fichier JSON avec informations, adresses et commandes du client connecté (8.2s)
+  ok 102 tests\20-rgpd.spec.js:51:1 › suppression refusée tant qu'une commande est en cours ; le mot de passe est exigé (8.3s)
+  ok 103 tests\20-rgpd.spec.js:62:1 › suppression : mot de passe incorrect refusé ; puis compte anonymisé, accès fermé, commande et facture conservées (18.9s)
+  ok 104 tests\21-admin-journal-roles.spec.js:29:1 › modifier prix, stock puis désactiver un cookie dans l'administration : tout est journalisé (25.4s)
+  ok 105 tests\21-admin-journal-roles.spec.js:56:1 › une commande de client (stock retiré au paiement) n'est pas une action d'administration : rien dans le journal (9.2s)
+  ok 106 tests\21-admin-journal-roles.spec.js:68:1 › gestionnaire : donné par l'administrateur (tracé), accès aux commandes / catalogue, refusé sur utilisateurs, journal et paniers (27.0s)
+  ok 107 tests\21-admin-journal-roles.spec.js:116:1 › journal : lecture seule (ni création, ni modification, ni suppression) et ligne non modifiable en base par l'application (8.3s)
+  ok 108 tests\21-admin-journal-roles.spec.js:129:1 › lignes de commande : lecture seule, composition figée des boxes visible dans le détail de la commande (14.3s)
+  ok 109 tests\22-disponibilite-archivage.spec.js:27:3 › administration › rupture calculée : à 0 le produit reste affiché « Indisponible » (achat désactivé) et redevient achetable tout seul au réapprovisionnement ; « actif » reste intact (13.0s)
+  ok 110 tests\22-disponibilite-archivage.spec.js:46:3 › administration › désactivation par l'administrateur : retiré du site, refusé au panier, et un réapprovisionnement ne le réactive jamais (26.8s)
+  ok 111 tests\22-disponibilite-archivage.spec.js:72:3 › administration › box désactivée : absente de la page des boxes et refusée au panier (2.4s)
+  ok 112 tests\22-disponibilite-archivage.spec.js:84:3 › administration › suppressions : pas de bouton ni de route pour cookies et boxes ; commandes et utilisateurs refusés avec un message clair (jamais d'erreur SQL) (22.4s)
+  ok 113 tests\23-dashboard-alertes-filtres.spec.js:48:3 › administration › tableau de bord : commandes du jour, en attente, à préparer, CA payé HT/TTC hors annulations et remboursements (34.1s)
+  ok 114 tests\23-dashboard-alertes-filtres.spec.js:81:3 › administration › le gestionnaire voit le tableau de bord sans les statistiques d'utilisateurs (5.5s)
+  ok 115 tests\23-dashboard-alertes-filtres.spec.js:91:3 › administration › alerte de stock : un seul e-mail au franchissement du seuil, de nouveau après remontée ; seuil propre au produit ; dashboard (57.8s)
+  ok 116 tests\23-dashboard-alertes-filtres.spec.js:134:3 › administration › alerte « commande payée » à l'administration, une seule fois ; stock retiré par un paiement qui franchit le seuil : alerte unique (8.4s)
+  ok 117 tests\23-dashboard-alertes-filtres.spec.js:151:3 › administration › filtres des commandes : statut, date, client (nom ou e-mail), numéro (33.1s)
+  ok 118 tests\24-images-export.spec.js:33:1 › image : JPEG/PNG/WebP acceptés avec un nom aléatoire ; GIF, faux PNG et fichier trop lourd refusés (33.5s)
+  ok 119 tests\24-images-export.spec.js:93:1 › export CSV : Excel français, payées par défaut, filtre de dates, ventes par article, injection de formules neutralisée, tracé (23.0s)
+  ok 120 tests\24-images-export.spec.js:150:1 › export CSV : réservé à l'administrateur (gestionnaire et visiteur refusés) (4.5s)
+  ok 121 tests\25-finition-administration.spec.js:31:1 › un cookie en rupture reste affiché avec « Indisponible » et achat désactivé ; un cookie désactivé disparaît (3.2s)
+  ok 122 tests\25-finition-administration.spec.js:49:1 › chiffre d'affaires et commandes du jour : date de PAIEMENT (émission de la facture) (21.2s)
+  ok 123 tests\25-finition-administration.spec.js:61:1 › alerte de stock : déclenchée quand le stock est ÉGAL au seuil ; « À vérifier » dans les alertes du tableau de bord (20.0s)
+  ok 124 tests\25-finition-administration.spec.js:74:1 › client : e-mail en lecture seule pour l'admin, modification tracée sans la valeur ; TVA invisible au gestionnaire, prix modifiable ; page 403 propre (28.0s)
+  ok 125 tests\26-parametres-boutique.spec.js:31:1 › l'administrateur change l'identité et la livraison : le site, les frais, les alertes et le journal suivent ; retour au défaut = ligne supprimée (25.7s)
+  ok 126 tests\26-parametres-boutique.spec.js:81:1 › validation : e-mail invalide, montant négatif, jours impossibles, aucun mode de réception : rien n'est enregistré (13.1s)
+  ok 127 tests\26-parametres-boutique.spec.js:98:1 › mode démo décoché dans les paramètres : le bandeau disparaît ; fonctions optionnelles activables (10.6s)
+  ok 128 tests\26-parametres-boutique.spec.js:110:1 › le gestionnaire n'a pas accès aux paramètres (403) et ne voit pas le menu (6.7s)
+  ok 129 tests\27-securite-entetes-cookies.spec.js:8:1 › en-têtes de sécurité sur le site, la connexion et l'administration ; pas de HSTS en HTTP (1.7s)
+  ok 130 tests\27-securite-entetes-cookies.spec.js:24:3 › connecté › cookie de session HttpOnly + SameSite=Lax ; déconnexion : le lien porte un jeton, l'adresse nue est refusée (7.1s)
+  ok 131 tests\28-allergenes.spec.js:17:1 › l'administrateur coche les allergènes d'un cookie : fiche produit, box (union) et journal (13.2s)
+  ok 132 tests\28-allergenes.spec.js:44:1 › cookie non renseigné : jamais « sans allergène » ; cookie sans allergène : mention explicite (1.6s)
+  ok 133 tests\28-allergenes.spec.js:55:1 › page de paiement : allergènes des articles du panier (cookie et box) (2.5s)
+  ok 134 tests\29-pages-legales.spec.js:12:1 › mentions légales : hébergeur réel (Hetzner), médiateur, plus d'OVH (1.4s)
+  ok 135 tests\29-pages-legales.spec.js:22:1 › CGV : exclusion de la rétractation pour les denrées périssables, produit abîmé, allergènes, médiateur, factures et avoirs (1.3s)
+  ok 136 tests\29-pages-legales.spec.js:37:1 › confidentialité : plus de données de carte, plus de fidélité (désactivée), sous-traitants réels, droits RGPD (1.2s)
+  ok 137 tests\29-pages-legales.spec.js:48:1 › cookies : uniquement des cookies nécessaires, ni Google Analytics ni bandeau d'acceptation (2.1s)
+  ok 138 tests\29-pages-legales.spec.js:58:1 › les pages légales suivent les paramètres : l'hébergeur et le médiateur changent sans toucher au code (2.6s)
+  ok 139 tests\30-adresse-creation.spec.js:9:1 › ajouter une adresse depuis la page des adresses : enregistrée, sans erreur (4.0s)
+  ok 140 tests\31-compte-au-paiement.spec.js:20:1 › le compte est créé sans téléphone, non confirmé ; le client reste connecté pour payer ; un e-mail de confirmation part (3.5s)
+  ok 141 tests\31-compte-au-paiement.spec.js:41:1 › une reconnexion par le formulaire reste refusée tant que l'adresse n'est pas confirmée (3.5s)
+  ok 142 tests\31-compte-au-paiement.spec.js:54:1 › erreurs champ par champ, adresse déjà utilisée, jeton invalide (2.6s)
+  ok 143 tests\31-compte-au-paiement.spec.js:74:1 › inscription raccourcie : un seul champ de mot de passe, téléphone facultatif (3.0s)
+  ok 144 tests\32-fiche-produit-admin.spec.js:19:1 › la fiche détaillée est vide au départ et se renseigne dans l'administration (12.0s)
+  ok 145 tests\32-fiche-produit-admin.spec.js:40:1 › un poids hors limites est refusé ; vider un champ le remet à « information à venir » (NULL) (14.9s)
+  ok 146 tests\33-nouveaute-dates.spec.js:19:1 › au départ aucune date n'est saisie : tous les cookies restent affichés et vendables (2.2s)
+  ok 147 tests\33-nouveaute-dates.spec.js:28:1 › un produit hors de sa période est masqué et refusé au panier ; dans sa période il est vendable (2.8s)
+  ok 148 tests\33-nouveaute-dates.spec.js:46:1 › l'administration enregistre nouveauté, édition limitée et dates ; une fin avant le début est refusée (14.8s)
+  ok 149 tests\34-faq-editable.spec.js:18:1 › table vide : la page FAQ annonce qu'elle arrive bientôt, sans texte inventé (1.8s)
+  ok 150 tests\34-faq-editable.spec.js:25:1 › seules les entrées publiées apparaissent, par rubrique et dans l'ordre ; le HTML saisi est neutralisé (1.6s)
+  ok 151 tests\34-faq-editable.spec.js:45:1 › l'administration crée une question non publiée, puis la publie (17.8s)
+  ok 152 tests\34-faq-editable.spec.js:66:1 › question et réponse sont obligatoires dans l'administration (9.8s)
+  x  153 tests\35-photos-multiples.spec.js:31:1 › au départ aucune photo supplémentaire : la photo actuelle de chaque cookie reste la seule (11.8s)
+  ok 154 tests\35-photos-multiples.spec.js:37:1 › l'administration ajoute des photos (nom aléatoire, variantes générées, texte alternatif obligatoire) et une seule est principale (24.4s)
+  ok 155 tests\35-photos-multiples.spec.js:58:1 › un texte alternatif vide est refusé (11.8s)
+  ok 156 tests\36-admin-mobile.spec.js:28:1 › accès réservé : un visiteur est renvoyé à la connexion, un client simple est refusé (2.4s)
+  x  157 tests\36-admin-mobile.spec.js:38:1 › recherche d'une commande et changement de statut autorisé, tracé dans l'historique (1.0m)
+  x  158 tests\36-admin-mobile.spec.js:57:1 › un statut à risque ou hors workflow est refusé, sans rien modifier (1.0m)
+  ok 159 tests\36-admin-mobile.spec.js:72:1 › ajustement du stock en un geste : jamais négatif, journalisé (10.4s)
+  ok 160 tests\37-tuiles-accueil.spec.js:29:1 › la table est vide au départ ; une tuile se personnalise sans photo ; un rôle ne se personnalise qu'une fois (18.8s)
+  ok 161 tests\37-tuiles-accueil.spec.js:43:1 › un point central hors 0-100 est refusé (10.8s)
+  ok 162 tests\37-tuiles-accueil.spec.js:51:1 › une vidéo de plus de 1 Mo est refusée (10.9s)
+  ok 163 tests\38-reglages-accueil.spec.js:18:1 › les deux réglages existent avec leurs valeurs par défaut ; un choix est enregistré, un retour au défaut supprime la ligne (14.2s)
+  ok 164 tests\38-reglages-accueil.spec.js:42:1 › une valeur inconnue saisie à la main en base retombe sur le défaut sans casser l'écran (6.1s)
+
+
+  1) tests\35-photos-multiples.spec.js:31:1 › au départ aucune photo supplémentaire : la photo actuelle de chaque cookie reste la seule 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('#product-1 img').first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('#product-1 img').first() with timeout 10000ms
+      - waiting for locator('#product-1 img').first()
+
+
+      32 |   expect(valeur('SELECT COUNT(*) FROM produit_image')).toBe('0');
+      33 |   await page.goto('/produits');
+    > 34 |   await expect(page.locator(`#product-${COOKIE.pistache} img`).first()).toBeVisible();
+         |                                                                         ^
+      35 | });
+      36 |
+      37 | test('l\'administration ajoute des photos (nom aléatoire, variantes générées, texte alternatif obligatoire) et une seule est principale', async ({ page }) => {
+        at C:\Users\Dany1\_CreaSelf_integration\e2e\tests\35-photos-multiples.spec.js:34:73
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\35-photos-multiples-au-dép-2753a-haque-cookie-reste-la-seule\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\35-photos-multiples-au-dép-2753a-haque-cookie-reste-la-seule\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\35-photos-multiples-au-dép-2753a-haque-cookie-reste-la-seule\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\35-photos-multiples-au-dép-2753a-haque-cookie-reste-la-seule\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\36-admin-mobile.spec.js:38:1 › recherche d'une commande et changement de statut autorisé, tracé dans l'historique 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.check: Test ended.
+    Call log:
+      - waiting for locator('input[name="mode"][value="livraison"]')
+
+
+       at ..\lib\aide.js:71
+
+      69 |   await page.route(/checkout\.stripe\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Page Stripe simulée</body></html>' }));
+      70 |   if (naviguer) await page.goto('/paiement'); // naviguer = false : la page de paiement est déjà ouverte (sélection faite à la main)
+    > 71 |   await page.check(`input[name="mode"][value="${mode}"]`);
+         |              ^
+      72 |   await page.waitForLoadState('networkidle'); // l'adresse par défaut est enregistrée en session par un appel asynchrone
+      73 |   const avant = nombreDeCommandes();
+      74 |   const alertesAvant = await bandeau(page).count(); // un message déjà affiché (flash d'une action précédente) n'est pas un refus
+        at cliquerSurPayer (C:\Users\Dany1\_CreaSelf_integration\e2e\lib\aide.js:71:14)
+        at commandePayee (C:\Users\Dany1\_CreaSelf_integration\e2e\tests\36-admin-mobile.spec.js:22:13)
+        at C:\Users\Dany1\_CreaSelf_integration\e2e\tests\36-admin-mobile.spec.js:39:13
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-recherche--54716-isé-tracé-dans-l-historique\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-recherche--54716-isé-tracé-dans-l-historique\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\36-admin-mobile-recherche--54716-isé-tracé-dans-l-historique\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-recherche--54716-isé-tracé-dans-l-historique\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\36-admin-mobile-recherche--54716-isé-tracé-dans-l-historique\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\36-admin-mobile.spec.js:57:1 › un statut à risque ou hors workflow est refusé, sans rien modifier 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: page.check: Test ended.
+    Call log:
+      - waiting for locator('input[name="mode"][value="livraison"]')
+
+
+       at ..\lib\aide.js:71
+
+      69 |   await page.route(/checkout\.stripe\.com/, (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Page Stripe simulée</body></html>' }));
+      70 |   if (naviguer) await page.goto('/paiement'); // naviguer = false : la page de paiement est déjà ouverte (sélection faite à la main)
+    > 71 |   await page.check(`input[name="mode"][value="${mode}"]`);
+         |              ^
+      72 |   await page.waitForLoadState('networkidle'); // l'adresse par défaut est enregistrée en session par un appel asynchrone
+      73 |   const avant = nombreDeCommandes();
+      74 |   const alertesAvant = await bandeau(page).count(); // un message déjà affiché (flash d'une action précédente) n'est pas un refus
+        at cliquerSurPayer (C:\Users\Dany1\_CreaSelf_integration\e2e\lib\aide.js:71:14)
+        at commandePayee (C:\Users\Dany1\_CreaSelf_integration\e2e\tests\36-admin-mobile.spec.js:22:13)
+        at C:\Users\Dany1\_CreaSelf_integration\e2e\tests\36-admin-mobile.spec.js:58:13
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-un-statut--d0e2c-t-refusé-sans-rien-modifier\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-un-statut--d0e2c-t-refusé-sans-rien-modifier\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\36-admin-mobile-un-statut--d0e2c-t-refusé-sans-rien-modifier\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\36-admin-mobile-un-statut--d0e2c-t-refusé-sans-rien-modifier\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\36-admin-mobile-un-statut--d0e2c-t-refusé-sans-rien-modifier\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\35-photos-multiples.spec.js:31:1 › au départ aucune photo supplémentaire : la photo actuelle de chaque cookie reste la seule 
+    tests\36-admin-mobile.spec.js:38:1 › recherche d'une commande et changement de statut autorisé, tracé dans l'historique 
+    tests\36-admin-mobile.spec.js:57:1 › un statut à risque ou hors workflow est refusé, sans rien modifier 
+  161 passed (29.8m)
+FIN
