@@ -112,6 +112,7 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linktoDashboard('Tableau de bord', 'fa fa-home');
+        yield MenuItem::linkToRoute('Administration mobile', 'fa fa-mobile-screen', 'admin_mobile');
 
         yield MenuItem::section('Gestion Utilisateurs')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class)
