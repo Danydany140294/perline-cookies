@@ -360,7 +360,7 @@ class Produit
      */
     public function isDisponible(): bool
     {
-        return $this->isActive && (int) $this->stock > 0;
+        return $this->isActive && (int) $this->stock > 0 && $this->estDansLaPeriodeDeVente();
     }
 
     /** Actif mais stock épuisé (rupture) : calculé, sans rien modifier en base. */
@@ -573,7 +573,11 @@ class Produit
         if (!$this->isActive) {
             return 'Produit indisponible';
         }
-        
+
+        if (!$this->estDansLaPeriodeDeVente()) {
+            return 'Hors période de vente';
+        }
+
         if ($this->isRuptureStock()) {
             return 'Rupture de stock';
         }
