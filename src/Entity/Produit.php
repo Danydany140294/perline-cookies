@@ -26,6 +26,15 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    /** Mise à la une (lot 14) : carrousel « À la une » de la page des cookies. Faux par défaut : rien n'est mis en avant tant que rien n'est coché. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $misEnAvant = false;
+
+    /** Ordre dans le carrousel (plus petit = plus tôt) ; vide = après ceux qui ont un ordre, par nom. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 0, max: 999, notInRangeMessage: 'L\'ordre doit être compris entre {{ min }} et {{ max }}.')]
+    private ?int $ordreMiseEnAvant = null;
+
     /** Fiche détaillée (lot 4) : tout est facultatif ; vide = « information à venir » sur le site (aucune valeur inventée). */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $ingredients = null;
@@ -313,6 +322,26 @@ class Produit
     public function aUneGalerie(): bool
     {
         return \count($this->getGalerie()) >= 2;
+    }
+
+    public function isMisEnAvant(): bool { return $this->misEnAvant; }
+
+    public function setMisEnAvant(?bool $misEnAvant): static
+    {
+        $this->misEnAvant = (bool) $misEnAvant;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getOrdreMiseEnAvant(): ?int { return $this->ordreMiseEnAvant; }
+
+    public function setOrdreMiseEnAvant(?int $ordre): static
+    {
+        $this->ordreMiseEnAvant = $ordre;
+        $this->dateModification = new \DateTime();
+
+        return $this;
     }
 
     public function setDescription(string $description): static

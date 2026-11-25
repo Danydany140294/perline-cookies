@@ -83,6 +83,10 @@ class ProduitCrudController extends AbstractCrudController
             ChoiceField::new('allergenes', 'Allergènes')
                 ->setChoices(\App\Enum\Allergene::choix())->allowMultipleChoices()->renderExpanded()->hideOnIndex()->setRequired(false)
                 ->setHelp('Obligatoire pour la vente de denrées alimentaires : cochez TOUS les allergènes présents (y compris traces volontaires). Rien de coché = « aucun des 14 allergènes ». Les boxes les reprennent automatiquement.'),
+            BooleanField::new('misEnAvant', 'Mettre à la une')
+                ->setHelp('Le cookie apparaît dans le carrousel « À la une » de la page des cookies. Décoché par défaut ; 6 cookies à la une au maximum sont conseillés.'),
+            IntegerField::new('ordreMiseEnAvant', 'Ordre à la une')->hideOnIndex()->setRequired(false)
+                ->setHelp('Facultatif, de 0 à 999 : plus petit = plus tôt dans le carrousel. Vide = après ceux qui ont un ordre, par ordre alphabétique.'),
             ImageField::new('image', 'Image')
                 ->setBasePath('asset/images/produits')
                 ->setUploadDir('public/asset/images/produits')

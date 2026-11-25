@@ -27,7 +27,7 @@ class JournalActionsAdmin
 {
     /** @var array<class-string, array<string, string>> champ => libellé */
     public const SUIVI = [
-        Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes', 'ingredients' => 'Ingrédients', 'poidsGrammes' => 'Poids (g)', 'conservation' => 'Conservation', 'conseils' => 'Conseils', 'nouveauteJusquAu' => "Nouveauté jusqu'au", 'editionLimitee' => 'Édition limitée', 'disponibleDu' => 'Disponible du', 'disponibleJusquAu' => "Disponible jusqu'au"],
+        Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes', 'ingredients' => 'Ingrédients', 'poidsGrammes' => 'Poids (g)', 'conservation' => 'Conservation', 'conseils' => 'Conseils', 'nouveauteJusquAu' => "Nouveauté jusqu'au", 'editionLimitee' => 'Édition limitée', 'disponibleDu' => 'Disponible du', 'disponibleJusquAu' => "Disponible jusqu'au", 'misEnAvant' => 'Mise à la une', 'ordreMiseEnAvant' => 'Ordre à la une'],
         Box::class => ['prix' => 'Prix', 'prix6' => 'Prix 6', 'prix12' => 'Prix 12', 'prix24' => 'Prix 24', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA'],
         FaqEntree::class => ['rubrique' => 'Rubrique', 'question' => 'Question', 'reponse' => 'Réponse', 'ordre' => 'Ordre', 'publiee' => 'Publiée', 'relueParLaPatissiere' => 'Relue par la pâtissière'],
         ProduitImage::class => ['fichier' => 'Photo', 'texteAlternatif' => 'Texte alternatif', 'ordre' => 'Ordre', 'principale' => 'Photo principale'],
