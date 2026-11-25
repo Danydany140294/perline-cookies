@@ -13,13 +13,13 @@ const TAILLES = [
   { taille: 24, prix: 29.99, texte: '29,99', cookies: { [COOKIE.pistache]: 12, [COOKIE.peche]: 12 } },
 ];
 
-test('/box expose les prix de l\'admin et affiche 19,99 € par défaut', async ({ page }) => {
+test('/box expose les prix de l\'admin et affiche « dès 12,99 € » (le plus bas des prix par taille)', async ({ page }) => {
   await page.goto('/box');
   const prix = page.locator('#box-prices');
   await expect(prix).toHaveAttribute('data-prix6', '12.99');
   await expect(prix).toHaveAttribute('data-prix12', '19.99');
   await expect(prix).toHaveAttribute('data-prix24', '29.99');
-  await expect(page.locator('.featured-price .price-value')).toContainText('19,99');
+  await expect(page.locator('.featured-price .price-value')).toContainText('dès 12,99');
 });
 
 for (const { taille, prix, texte, cookies } of TAILLES) {

@@ -44,6 +44,14 @@ class BoxCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        // Pour une box personnalisable, le champ « Prix » (prix de base) n'existe plus à l'écran : seuls les prix par taille comptent.
+        $instance = $this->getContext()?->getEntity()?->getInstance();
+        $prixDeBase = MoneyField::new('prix', 'Prix')->setCurrency('EUR')->setStoredAsCents(false)
+            ->setHelp('Prix des boxes classiques. Sans effet pour la box personnalisable : ses prix sont ceux des trois tailles ci-dessous.');
+        if ($instance instanceof Box && $instance->estPersonnalisable()) {
+            $prixDeBase->hideOnForm()->hideOnDetail();
+        }
+
         // Le « stock » de la box n'est plus saisi : il se déduit des stocks de ses cookies.
         return [
             IdField::new('id')->hideOnForm(),
@@ -67,8 +75,7 @@ class BoxCrudController extends AbstractCrudController
                 'Fixe (recette ci-dessous)' => 'fixe',
                 'Personnalisable' => 'personnalisable',
             ]),
-            MoneyField::new('prix', 'Prix')->setCurrency('EUR')->setStoredAsCents(false)
-                ->setHelp('Prix des boxes classiques. IGNORÉ pour la box personnalisable : ses prix sont ceux des trois tailles ci-dessous.'),
+            $prixDeBase,
             IntegerField::new('taille', 'Taille')->hideOnIndex(),
             MoneyField::new('prix6', 'Prix (6 cookies)')->setCurrency('EUR')->setStoredAsCents(false)->hideOnIndex()
                 ->setHelp('Box personnalisable : SEULE source du prix facturé et affiché pour cette taille (obligatoire, supérieur à 0).'),

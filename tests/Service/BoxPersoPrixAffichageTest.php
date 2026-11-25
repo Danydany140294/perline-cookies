@@ -20,7 +20,7 @@ class BoxPersoPrixAffichageTest extends TestCase
             if (!str_ends_with($fichier->getFilename(), '.twig') || str_contains($fichier->getPathname(), DIRECTORY_SEPARATOR . 'labo' . DIRECTORY_SEPARATOR)) {
                 continue;
             }
-            if (preg_match('/box_personnalisable\.prix(?![0-9])/', (string) file_get_contents($fichier->getPathname()))) {
+            if (preg_match('/box_personnalisable\.prix(?![0-9A-Za-z_])/', (string) file_get_contents($fichier->getPathname()))) {
                 $fautifs[] = $fichier->getPathname();
             }
         }
@@ -32,6 +32,6 @@ class BoxPersoPrixAffichageTest extends TestCase
     {
         $source = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/Page/produits.html.twig');
 
-        $this->assertStringContainsString('box_personnalisable.prix12', $source, 'La pastille et la bannière « 12 cookies » doivent lire le prix de la taille 12.');
+        $this->assertStringContainsString('box_personnalisable.prixMinimum', $source, 'La pastille et la bannière annoncent « dès » le prix le plus bas des tailles.');
     }
 }
