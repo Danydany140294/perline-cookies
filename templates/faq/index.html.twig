@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Questions fréquentes - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_description %}Livraison, conservation, allergènes, commandes : les réponses aux questions les plus posées sur {{ boutique.nom_marque }}.{% endblock %}
+
+{% block body %}
+<section class="faq-page" style="max-width: 52rem; margin: 3rem auto; padding: 0 1.2rem;">
+    <h1 style="text-align:center; font-size: 2.2rem; margin-bottom: .4rem;">Questions fréquentes</h1>
+    {% if rubriques is empty %}
+        <p style="text-align:center;" id="faq-vide">La FAQ arrive bientôt. En attendant, vous pouvez nous écrire depuis la page <a href="{{ path('app_contact') }}">Contactez-nous</a>.</p>
+    {% else %}
+        {% for cle, entrees in rubriques %}
+            <h2 id="{{ cle }}" style="margin: 2rem 0 .8rem; font-size: 1.4rem;">{{ libelles[cle] }}</h2>
+            {% for entree in entrees %}
+                <details style="background:#fff; border-radius:14px; margin-bottom:.6rem; padding:.2rem 1rem; box-shadow:0 1px 4px rgba(0,0,0,.08);">
+                    <summary style="cursor:pointer; padding:.8rem 0; font-weight:600;">{{ entree.question }}</summary>
+                    <div style="padding:0 0 1rem; line-height:1.6;">{{ entree.reponse|e|nl2br }}</div>
+                </details>
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+</section>
+{% endblock %}
