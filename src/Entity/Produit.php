@@ -99,6 +99,15 @@ class Produit
     private Collection $avis;
 
     /**
+     * Photos supplémentaires (lot 7). Vide = la photo actuelle ($image) reste la seule photo du cookie.
+     *
+     * @var Collection<int, ProduitImage>
+     */
+    #[ORM\OneToMany(targetEntity: ProduitImage::class, mappedBy: 'produit')]
+    #[ORM\OrderBy(['ordre' => 'ASC', 'id' => 'ASC'])]
+    private Collection $images;
+
+    /**
      * @var Collection<int, User>
      * Utilisateurs qui ont mis ce produit en favori
      */
@@ -108,6 +117,7 @@ class Produit
     public function __construct()
     {
         $this->avis = new ArrayCollection();
+        $this->images = new ArrayCollection();
         $this->utilisateursFavoris = new ArrayCollection();
         $this->dateCreation = new \DateTime();
     }
@@ -273,6 +283,38 @@ class Produit
 
         return $m->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
     }
+    /** @return Collection<int, ProduitImage> */
+    public function getImages(): Collection { return $this->images; }
+
+    /**
+     * Galerie du cookie : sa photo principale d'abord, puis les autres dans l'ordre saisi. Sans photo supplémentaire :
+     * uniquement la photo actuelle du cookie (aucune donnée nouvelle).
+     *
+     * @return list<array{fichier: string, alt: string, principale: bool}>
+     */
+    public function getGalerie(): array
+    {
+        if ($this->images->isEmpty()) {
+            return null !== $this->image && '' !== $this->image ? [['fichier' => $this->image, 'alt' => (string) $this->name, 'principale' => true]] : [];
+        }
+        $photos = $this->images->toArray();
+        usort($photos, static fn (ProduitImage $a, ProduitImage $b): int => [(int) !$a->isPrincipale(), $a->getOrdre(), $a->getId()] <=> [(int) !$b->isPrincipale(), $b->getOrdre(), $b->getId()]);
+
+        return array_map(static fn (ProduitImage $p): array => ['fichier' => (string) $p->getFichier(), 'alt' => (string) $p->getTexteAlternatif(), 'principale' => $p->isPrincipale()], $photos);
+    }
+
+    /** Photo à afficher sur les cartes : la photo principale de la galerie (ou la photo actuelle). */
+    public function getPhotoPrincipale(): ?string
+    {
+        return $this->getGalerie()[0]['fichier'] ?? null;
+    }
+
+    /** La galerie n'est montrée que s'il y a AU MOINS DEUX vraies photos (sinon une seule photo, sans vignettes). */
+    public function aUneGalerie(): bool
+    {
+        return \count($this->getGalerie()) >= 2;
+    }
+
     public function setDescription(string $description): static
     {
         $this->description = $description;

@@ -10,6 +10,7 @@ use App\Entity\LigneCommande;
 use App\Entity\LignePanier;
 use App\Entity\Panier;
 use App\Entity\Produit;
+use App\Entity\ProduitImage;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Form\ParametresBoutiqueType;
@@ -121,6 +122,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToCrud('Cookies', 'fa fa-cookie', Produit::class)
             ->setController(ProduitCrudController::class);
         yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', FaqEntree::class);
+        yield MenuItem::linkToCrud('Photos des cookies', 'fa fa-images', ProduitImage::class);
         yield MenuItem::linkToCrud('Boxes', 'fa fa-box', Box::class)
             ->setController(BoxCrudController::class);
 
