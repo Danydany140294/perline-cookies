@@ -13,10 +13,12 @@ use Symfony\Component\HttpFoundation\Request;
 class PaiementCompteBaseTest extends WebTestCase
 {
     private KernelBrowser $client;
+    private string $ip;
 
     protected function setUp(): void
     {
         $this->client = static::createClient();
+        $this->ip = '10.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(1, 254); // adresse unique : la limite de debit est conservee entre deux executions
     }
 
     protected function tearDown(): void
@@ -46,7 +48,7 @@ class PaiementCompteBaseTest extends WebTestCase
     private function poster(array $donnees, ?string $jeton = null): array
     {
         $donnees += ['nom' => 'Exemple', 'prenom' => 'Camille', 'telephone' => '', 'mot_de_passe' => 'Perline-Test-2026', '_token' => $jeton ?? $this->jeton()];
-        $this->client->request('POST', '/paiement/creer-compte', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($donnees, JSON_THROW_ON_ERROR));
+        $this->client->request('POST', '/paiement/creer-compte', [], [], ['CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => $this->ip], json_encode($donnees, JSON_THROW_ON_ERROR));
 
         return json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
     }
