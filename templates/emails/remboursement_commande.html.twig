@@ -1,0 +1,13 @@
+{% extends 'emails/_cadre.html.twig' %}
+{% block sujet %}Votre commande a été remboursée{% endblock %}
+{% block apercu %}Commande {{ commande.numeroCommande }} : remboursement effectué.{% endblock %}
+{% block corps %}
+<h1 class="titre" style="margin:0 0 20px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#4A2C21; font-weight:normal;">Votre commande a été <em style="color:#C2255C;">remboursée</em></h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F2EAE0" style="background-color:#F2EAE0; border-radius:16px;"><tr><td align="center" style="text-align:center; padding:18px 20px; font-size:15px;">
+    <strong>Commande :</strong> <span style="white-space:nowrap;">{{ commande.numeroCommande }}</span><br>
+    <strong>Avoir :</strong> <span style="white-space:nowrap;">{{ avoir.numero }}</span><br>
+    <strong>Montant remboursé :</strong> {{ avoir.totalTtc|abs|number_format(2, ',', ' ') }} €
+</td></tr></table>
+<p style="margin:22px 0 0; text-align:center;">Un remboursement a été effectué sur votre commande, sur le moyen de paiement utilisé lors de la commande. Vous trouverez l'avoir en pièce jointe.</p>
+<p style="margin:14px 0 0; font-size:14px; color:#5E473D;">Une question ? Écrivez-nous : <a href="mailto:{{ boutique.email_contact }}" style="color:#8A1D45;">{{ boutique.email_contact }}</a></p>
+{% endblock %}
