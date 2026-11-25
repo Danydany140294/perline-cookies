@@ -26,6 +26,15 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    /** Mise à la une (lot 14) : carrousel « À la une » de la page des cookies. Faux par défaut : rien n'est mis en avant tant que rien n'est coché. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $misEnAvant = false;
+
+    /** Ordre dans le carrousel (plus petit = plus tôt) ; vide = après ceux qui ont un ordre, par nom. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 0, max: 999, notInRangeMessage: 'L\'ordre doit être compris entre {{ min }} et {{ max }}.')]
+    private ?int $ordreMiseEnAvant = null;
+
     /** Taux de TVA en % applicable à ce prix TTC (5,5 % par défaut ; modifiable dans l'administration). */
     #[ORM\Column(type: 'decimal', precision: 4, scale: 2, options: ['default' => '5.50'])]
     #[Assert\Range(min: 0, max: 30, notInRangeMessage: 'Le taux de TVA doit être compris entre {{ min }} et {{ max }} %.')]
@@ -119,6 +128,26 @@ class Produit
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function isMisEnAvant(): bool { return $this->misEnAvant; }
+
+    public function setMisEnAvant(?bool $misEnAvant): static
+    {
+        $this->misEnAvant = (bool) $misEnAvant;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getOrdreMiseEnAvant(): ?int { return $this->ordreMiseEnAvant; }
+
+    public function setOrdreMiseEnAvant(?int $ordre): static
+    {
+        $this->ordreMiseEnAvant = $ordre;
+        $this->dateModification = new \DateTime();
+
+        return $this;
     }
 
     public function setDescription(string $description): static
