@@ -77,7 +77,7 @@ class PaiementCompteBaseTest extends WebTestCase
 
     public function testErreursDoublonEtJetonInvalide(): void
     {
-        $reponse = $this->poster(['email' => 'pas-un-email', 'mot_de_passe' => 'faible']);
+        $reponse = $this->poster(['email' => 'pas-un-email-' . bin2hex(random_bytes(3)), 'mot_de_passe' => 'faible']);
         $this->assertResponseStatusCodeSame(422);
         $this->assertArrayHasKey('email', $reponse['errors']);
         $this->assertArrayHasKey('mot_de_passe', $reponse['errors']);
