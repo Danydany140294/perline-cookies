@@ -33,9 +33,8 @@ async function inscrire(page, email) {
   await page.fill('[name="registration_form[Prenom]"]', 'Client');
   await page.fill('[name="registration_form[email]"]', email);
   await page.fill('[name="registration_form[Telephone]"]', '0612345678');
-  await page.fill('[name="registration_form[plainPassword][first]"]', MDP);
-  await page.fill('[name="registration_form[plainPassword][second]"]', MDP);
-  await page.press('[name="registration_form[plainPassword][second]"]', 'Enter');
+  await page.fill('[name="registration_form[plainPassword]"]', MDP);
+  await page.press('[name="registration_form[plainPassword]"]', 'Enter');
 }
 
 test('inscription : connexion refusée tant que l\'e-mail n\'est pas confirmé, puis acceptée après le lien', async ({ page }) => {

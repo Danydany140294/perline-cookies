@@ -8,7 +8,6 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -47,11 +46,11 @@ class RegistrationForm extends AbstractType
                     new Email(['message' => 'Email invalide']),
                 ],
             ])
+            // Téléphone facultatif : la longueur n'est contrôlée que s'il est renseigné (Length ignore une valeur vide)
             ->add('Telephone', TelType::class, [
-                'label' => 'Téléphone',
-                'attr' => ['required' => 'required'],
+                'label' => 'Téléphone (facultatif)',
+                'required' => false,
                 'constraints' => [
-                    new NotBlank(['message' => 'Veuillez entrer votre téléphone']),
                     new Length([
                         'min' => 10,
                         'max' => 20,
@@ -59,18 +58,11 @@ class RegistrationForm extends AbstractType
                     ]),
                 ],
             ])
-            ->add('plainPassword', RepeatedType::class, [
-                'type' => PasswordType::class,
+            // Un seul champ de mot de passe (pas de confirmation) : le bouton « Afficher » permet de vérifier la saisie
+            ->add('plainPassword', PasswordType::class, [
+                'label' => 'Mot de passe',
                 'mapped' => false,
-                'first_options'  => [
-                    'label' => 'Mot de passe',
-                    'attr' => ['required' => 'required', 'autocomplete' => 'new-password']
-                ],
-                'second_options' => [
-                    'label' => 'Confirmer le mot de passe',
-                    'attr' => ['required' => 'required', 'autocomplete' => 'new-password']
-                ],
-                'invalid_message' => 'Les mots de passe doivent correspondre',
+                'attr' => ['required' => 'required', 'autocomplete' => 'new-password'],
                 'constraints' => [
                     new NotBlank(['message' => 'Veuillez entrer un mot de passe']),
                     new Length([
