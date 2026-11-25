@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\UserAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\PreAuthenticatedUserBadge;
@@ -36,6 +37,8 @@ class PaiementCompteController extends AbstractController
         UserAuthenticatorInterface $userAuthenticator,
         LoginFormAuthenticator $authenticator,
         LoggerInterface $logger,
+        RateLimiterFactory $comptePaiementIpLimiter,
+        RateLimiterFactory $comptePaiementEmailLimiter,
     ): JsonResponse {
         if ($this->getUser() instanceof User) {
             return new JsonResponse(['success' => false, 'error' => 'Vous êtes déjà connecté.'], 409);
@@ -46,8 +49,23 @@ class PaiementCompteController extends AbstractController
             return new JsonResponse(['success' => false, 'error' => 'Session expirée : rechargez la page et réessayez.'], 403);
         }
 
+        // Limite de débit : par adresse IP, puis par adresse e-mail (évite la création en masse et l'envoi répété d'e-mails à un tiers).
+        $limites = [$comptePaiementIpLimiter->create($request->getClientIp() ?? 'inconnue')->consume()];
+        $emailSaisi = mb_strtolower(trim((string) ($donnees['email'] ?? '')));
+        if ('' !== $emailSaisi) {
+            $limites[] = $comptePaiementEmailLimiter->create($emailSaisi)->consume();
+        }
+        foreach ($limites as $limite) {
+            if (!$limite->isAccepted()) {
+                $reponse = new JsonResponse(['success' => false, 'error' => 'Trop de tentatives de création de compte. Merci de réessayer dans quelques minutes.'], 429);
+                $reponse->headers->set('Retry-After', (string) max(1, $limite->getRetryAfter()->getTimestamp() - time()));
+
+                return $reponse;
+            }
+        }
+
         $user = new User();
-        $form = $this->createForm(RegistrationForm::class, $user, ['csrf_protection' => false]);
+        $form =$this->createForm(RegistrationForm::class, $user, ['csrf_protection' => false]);
         $form->submit([
             'Nom' => $donnees['nom'] ?? '',
             'Prenom' => $donnees['prenom'] ?? '',

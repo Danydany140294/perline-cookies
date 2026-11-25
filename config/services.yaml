@@ -17,6 +17,8 @@ parameters:
     factures_dir: '%env(resolve:FACTURES_DIR)%'
 
     env(LOGIN_LIMITE): '5'
+    env(COMPTE_PAIEMENT_LIMITE_IP): '10'
+    env(COMPTE_PAIEMENT_LIMITE_EMAIL): '3'
     env(LIVRAISON_DOMICILE_ACTIF): '1'
     env(LIVRAISON_RETRAIT_ACTIF): '1'
     # Produits frais : jours d'expédition (1 = lundi ... 7 = dimanche, séparés par des virgules) et jours de fermeture
