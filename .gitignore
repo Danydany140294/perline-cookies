@@ -45,3 +45,6 @@ docs/front/captures/
 docs/front/avant/
 docs/front/apres/
 docs/front/veille/
+
+# Journaux des essais E2E d integration
+e2e-integration*.log
