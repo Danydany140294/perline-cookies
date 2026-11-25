@@ -5,6 +5,7 @@ namespace App\EventListener;
 use App\Entity\Box;
 use App\Entity\Commande;
 use App\Entity\JournalAdmin;
+use App\Entity\FaqEntree;
 use App\Entity\Produit;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
@@ -26,6 +27,7 @@ class JournalActionsAdmin
     public const SUIVI = [
         Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes', 'ingredients' => 'Ingrédients', 'poidsGrammes' => 'Poids (g)', 'conservation' => 'Conservation', 'conseils' => 'Conseils', 'nouveauteJusquAu' => "Nouveauté jusqu'au", 'editionLimitee' => 'Édition limitée', 'disponibleDu' => 'Disponible du', 'disponibleJusquAu' => "Disponible jusqu'au"],
         Box::class => ['prix' => 'Prix', 'prix6' => 'Prix 6', 'prix12' => 'Prix 12', 'prix24' => 'Prix 24', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA'],
+        FaqEntree::class => ['rubrique' => 'Rubrique', 'question' => 'Question', 'reponse' => 'Réponse', 'ordre' => 'Ordre', 'publiee' => 'Publiée', 'relueParLaPatissiere' => 'Relue par la pâtissière'],
         User::class => ['roles' => 'Rôles', 'nom' => 'Nom', 'prenom' => 'Prénom', 'telephone' => 'Téléphone', 'email' => 'E-mail'],
     ];
 

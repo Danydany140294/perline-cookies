@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Box;
 use App\Entity\Commande;
+use App\Entity\FaqEntree;
 use App\Entity\JournalAdmin;
 use App\Entity\LigneCommande;
 use App\Entity\LignePanier;
@@ -119,6 +120,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Catalogue');
         yield MenuItem::linkToCrud('Cookies', 'fa fa-cookie', Produit::class)
             ->setController(ProduitCrudController::class);
+        yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', FaqEntree::class);
         yield MenuItem::linkToCrud('Boxes', 'fa fa-box', Box::class)
             ->setController(BoxCrudController::class);
 
