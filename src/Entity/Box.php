@@ -179,6 +179,17 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
         return ($prix !== null && $prix > 0) ? $prix : null;
     }
 
+    /**
+     * Prix « dès » d'une box personnalisable : le plus bas des prix par taille (6, 12, 24 cookies), jamais le champ « prix » (ignoré).
+     * Null si aucune taille n'a de prix défini.
+     */
+    public function getPrixMinimum(): ?float
+    {
+        $prix = array_filter(array_map(fn (int $taille): ?float => $this->getPrixPourTaille($taille), self::TAILLES_PERSO));
+
+        return $prix === [] ? null : min($prix);
+    }
+
     /** Une box personnalisable doit avoir un prix > 0 pour chacune de ses tailles (sinon elle serait vendue à 0 €). */
     #[Assert\Callback]
     public function validerPrixDesTailles(ExecutionContextInterface $context): void

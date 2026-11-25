@@ -102,7 +102,7 @@ class CommandeFixtures extends Fixture implements DependentFixtureInterface
                 $ligne->setCommande($commande);
                 $ligne->setBox($boxPersonnalisable);
                 $ligne->setQuantite(1);
-                $ligne->setPrixUnitaire($boxPersonnalisable->getPrix());
+                $ligne->setPrixUnitaire($boxPersonnalisable->getPrixPourTaille(12) ?? 0.0);
                 
                 // Sélectionner aléatoirement 12 cookies (peut avoir des doublons)
                 $cookiesRestants = 12;
