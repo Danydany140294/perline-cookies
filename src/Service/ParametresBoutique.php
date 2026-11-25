@@ -26,6 +26,11 @@ class ParametresBoutique implements ResetInterface
     public const TYPE_JOURS = 'jours'; // liste de jours 1 à 7
     public const TYPE_DATES = 'dates'; // liste de dates ou de plages AAAA-MM-JJ[/AAAA-MM-JJ]
     public const TYPE_URL_SUIVI = 'url_suivi';
+    public const TYPE_CHOIX = 'choix'; // une valeur parmi une liste fermée (clé 'choix' du champ)
+
+    /** Dispositions et niveaux de photos de la page d'accueil (lot 10). Valeur => libellé. */
+    public const ACCUEIL_DISPOSITIONS = ['a' => 'Disposition A : titre à gauche, cookie vedette au centre', 'b' => 'Disposition B : titre en bandeau, vedette à gauche'];
+    public const ACCUEIL_PHOTOS = ['mixte' => '3 tuiles avec photo, les autres en couleur', 'photos' => 'Toutes les tuiles en photo', 'couleurs' => 'Aucune photo'];
 
     /**
      * Champs modifiables dans l'écran, dans l'ordre d'affichage. Clé = « parametre.chemin ». Seuls ces champs peuvent être
@@ -93,6 +98,8 @@ class ParametresBoutique implements ResetInterface
         'boutique.fonctions.points_fidelite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Points de fidélité', 'type' => self::TYPE_BOOLEEN],
 
         // Mode démo
+        'boutique.accueil.disposition' => ['groupe' => 'Page d\'accueil', 'label' => 'Disposition de la mosaïque du haut de page', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_DISPOSITIONS, 'requis' => true, 'aide' => 'Réglage de présentation : aucune donnée n\'est touchée.'],
+        'boutique.accueil.photos' => ['groupe' => 'Page d\'accueil', 'label' => 'Photos dans les tuiles', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_PHOTOS, 'requis' => true, 'aide' => 'Avec « toutes les tuiles en photo », prévoyez des photos soignées (voir le guide de prise de vue).'],
         'boutique.mode_demo' => ['groupe' => 'Mode démonstration', 'label' => 'Mode démo (bandeau et filigrane « sans valeur fiscale » sur les factures)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'À DÉCOCHER pour une boutique réelle (avec BOUTIQUE_MODE_DEMO=0 sur le serveur).'],
     ];
 
@@ -121,6 +128,24 @@ class ParametresBoutique implements ResetInterface
     public function boutique(): array
     {
         return $this->appliquer($this->boutique, 'boutique');
+    }
+
+    /**
+     * Réglages de la page d'accueil (lot 10), toujours valides : une valeur inconnue (ancienne ou saisie à la main en base)
+     * retombe sur la valeur par défaut.
+     *
+     * @return array{disposition: string, photos: string}
+     */
+    public function accueil(): array
+    {
+        $effectives = $this->valeursEffectives();
+        $disposition = (string) ($effectives['boutique.accueil.disposition'] ?? 'a');
+        $photos = (string) ($effectives['boutique.accueil.photos'] ?? 'mixte');
+
+        return [
+            'disposition' => \array_key_exists($disposition, self::ACCUEIL_DISPOSITIONS) ? $disposition : 'a',
+            'photos' => \array_key_exists($photos, self::ACCUEIL_PHOTOS) ? $photos : 'mixte',
+        ];
     }
 
     /** @return array<string, mixed> */

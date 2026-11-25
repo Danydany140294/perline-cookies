@@ -5,6 +5,7 @@ namespace App\Form;
 use App\Service\ParametresBoutique as P;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
@@ -64,6 +65,9 @@ class ParametresBoutiqueType extends AbstractType
                     $options['constraints'][] = new Assert\All([new Assert\Regex(pattern: "/^$date(\/$date)?$/", message: 'Dates AAAA-MM-JJ ou plages AAAA-MM-JJ/AAAA-MM-JJ, séparées par des virgules.')]);
                     $builder->add(self::nomChamp($cle), TextType::class, $options);
                     $this->listeEnTexte($builder, self::nomChamp($cle));
+                    break;
+                case P::TYPE_CHOIX:
+                    $builder->add(self::nomChamp($cle), ChoiceType::class, ['choices' => array_flip($champ['choix']), 'placeholder' => false] + $options);
                     break;
                 case P::TYPE_URL_SUIVI:
                     $options['constraints'][] = new Assert\Regex(pattern: '~^https://[^\s{}]+\{numero\}[^\s{}]*$~', message: 'Adresse https contenant {numero}.');
