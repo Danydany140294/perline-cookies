@@ -59,7 +59,7 @@ class ProduitImageCrudController extends AbstractCrudController
                     mimeTypesMessage: 'Format d\'image non autorisé : JPEG, PNG ou WebP uniquement.',
                 ))
                 ->setFormTypeOption('allow_delete', false)
-                ->setRequired(self::PAGE_NEW === $pageName)
+                ->setRequired(Crud::PAGE_NEW === $pageName)
                 ->setHelp('JPEG, PNG ou WebP, 4 Mo maximum, de préférence 3 000 px de côté (voir le guide de prise de vue). Nom renommé automatiquement.'),
             TextField::new('texteAlternatif', 'Texte alternatif')
                 ->setHelp('Décrit la photo aux personnes qui ne la voient pas (obligatoire). Ex. : « Cookie Pistache Cannelle, vue trois-quarts sur fond crème ».'),
