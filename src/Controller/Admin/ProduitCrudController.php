@@ -12,6 +12,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Validator\Constraints\Image;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
@@ -62,6 +63,16 @@ class ProduitCrudController extends AbstractCrudController
             TextField::new('conservation', 'Conservation')->hideOnIndex()->setRequired(false)
                 ->setHelp('Durée et mode de conservation, à faire valider par la pâtissière.'),
             TextareaField::new('conseils', 'Conseils de dégustation')->hideOnIndex()->setRequired(false),
+            FormField::addFieldset('Mise en avant et disponibilité par dates (facultatif : vide = aucune limite)')->hideOnIndex(),
+            DateField::new('nouveauteJusquAu', 'Nouveauté jusqu\'au')->hideOnIndex()->setRequired(false)
+                ->setHelp('Le badge « Nouveauté » s\'affiche jusqu\'à cette date incluse. Vide = pas de nouveauté.'),
+            BooleanField::new('editionLimitee', 'Édition limitée')->hideOnIndex()
+                ->setHelp('Affiche le badge « Édition limitée ».'),
+            DateField::new('disponibleDu', 'Disponible du')->hideOnIndex()->setRequired(false)
+                ->setHelp('Produit saisonnier : visible et vendable à partir de cette date incluse. Vide = déjà disponible.'),
+            DateField::new('disponibleJusquAu', 'Disponible jusqu\'au')->hideOnIndex()->setRequired(false)
+                ->setHelp('…et jusqu\'à cette date incluse. Vide = sans fin. Hors de ces dates, le produit n\'est ni affiché ni vendable (heure de Paris).'),
+            FormField::addFieldset('Prix et stock')->hideOnIndex(),
             // Prix saisis TTC, en euros (pas en centimes)
             MoneyField::new('prix', 'Prix TTC')->setCurrency('EUR')->setStoredAsCents(false),
             NumberField::new('tauxTva', 'Taux de TVA (%)')->setNumDecimals(2)->hideOnIndex()->setPermission('ROLE_ADMIN') // le gestionnaire ne voit ni ne modifie la TVA
