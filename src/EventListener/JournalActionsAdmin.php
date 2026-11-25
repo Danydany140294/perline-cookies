@@ -8,6 +8,7 @@ use App\Entity\JournalAdmin;
 use App\Entity\FaqEntree;
 use App\Entity\Produit;
 use App\Entity\ProduitImage;
+use App\Entity\TuileAccueil;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,6 +31,7 @@ class JournalActionsAdmin
         Box::class => ['prix' => 'Prix', 'prix6' => 'Prix 6', 'prix12' => 'Prix 12', 'prix24' => 'Prix 24', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA'],
         FaqEntree::class => ['rubrique' => 'Rubrique', 'question' => 'Question', 'reponse' => 'Réponse', 'ordre' => 'Ordre', 'publiee' => 'Publiée', 'relueParLaPatissiere' => 'Relue par la pâtissière'],
         ProduitImage::class => ['fichier' => 'Photo', 'texteAlternatif' => 'Texte alternatif', 'ordre' => 'Ordre', 'principale' => 'Photo principale'],
+        TuileAccueil::class => ['role' => 'Tuile', 'active' => 'Affichée', 'titre' => 'Titre', 'texte' => 'Texte', 'lien' => 'Lien', 'image' => 'Photo', 'video' => 'Vidéo', 'pointX' => 'Point central X', 'pointY' => 'Point central Y'],
         User::class => ['roles' => 'Rôles', 'nom' => 'Nom', 'prenom' => 'Prénom', 'telephone' => 'Téléphone', 'email' => 'E-mail'],
     ];
 
