@@ -37,7 +37,7 @@ class FaqEntreeCrudController extends AbstractCrudController
             ChoiceField::new('rubrique', 'Rubrique')->setChoices(array_flip(FaqEntree::RUBRIQUES)),
             TextField::new('question', 'Question'),
             TextareaField::new('reponse', 'Réponse')->hideOnIndex()
-                ->setHelp('Texte simple (les sauts de ligne sont conservés). À faire valider par la pâtissière avant de publier.'),
+                ->setHelp('Les sauts de ligne sont conservés. Gras : **mot**. Lien : [texte](https://…) ou [texte](/contact) pour une page du site. À faire valider par la pâtissière avant de publier.'),
             IntegerField::new('ordre', 'Ordre')->setHelp('Plus le nombre est petit, plus la question est haute dans sa rubrique.'),
             BooleanField::new('publiee', 'Publiée')->setHelp('Décochée : la question reste invisible sur le site.'),
             BooleanField::new('relueParLaPatissiere', 'Relue par la pâtissière')->setHelp('Simple repère pour vous : il ne bloque pas la publication.'),

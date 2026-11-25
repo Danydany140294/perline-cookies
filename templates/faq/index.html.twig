@@ -14,7 +14,7 @@
             {% for entree in entrees %}
                 <details style="background:#fff; border-radius:14px; margin-bottom:.6rem; padding:.2rem 1rem; box-shadow:0 1px 4px rgba(0,0,0,.08);">
                     <summary style="cursor:pointer; padding:.8rem 0; font-weight:600;">{{ entree.question }}</summary>
-                    <div style="padding:0 0 1rem; line-height:1.6;">{{ entree.reponse|e|nl2br }}</div>
+                    <div style="padding:0 0 1rem; line-height:1.6;">{{ entree.reponse|faq_texte }}</div>
                 </details>
             {% endfor %}
         {% endfor %}
