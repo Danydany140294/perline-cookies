@@ -26,6 +26,19 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    /** Nouveauté, édition limitée, disponibilité par dates (lot 5) : tout est facultatif et vide au départ. */
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $nouveauteJusquAu = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $editionLimitee = false;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $disponibleDu = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $disponibleJusquAu = null;
+
     /** Taux de TVA en % applicable à ce prix TTC (5,5 % par défaut ; modifiable dans l'administration). */
     #[ORM\Column(type: 'decimal', precision: 4, scale: 2, options: ['default' => '5.50'])]
     #[Assert\Range(min: 0, max: 30, notInRangeMessage: 'Le taux de TVA doit être compris entre {{ min }} et {{ max }} %.')]
@@ -121,6 +134,76 @@ class Produit
         return $this->description;
     }
 
+    public function getNouveauteJusquAu(): ?\DateTimeInterface { return $this->nouveauteJusquAu; }
+
+    public function setNouveauteJusquAu(?\DateTimeInterface $date): static
+    {
+        $this->nouveauteJusquAu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function isEditionLimitee(): bool { return $this->editionLimitee; }
+
+    public function setEditionLimitee(bool $editionLimitee): static
+    {
+        $this->editionLimitee = $editionLimitee;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getDisponibleDu(): ?\DateTimeInterface { return $this->disponibleDu; }
+
+    public function setDisponibleDu(?\DateTimeInterface $date): static
+    {
+        $this->disponibleDu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getDisponibleJusquAu(): ?\DateTimeInterface { return $this->disponibleJusquAu; }
+
+    public function setDisponibleJusquAu(?\DateTimeInterface $date): static
+    {
+        $this->disponibleJusquAu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    /** Nouveauté : la date « jusqu'au » n'est pas échue (le jour même compte). Jour calculé en heure de Paris. */
+    public function isNouveaute(?\DateTimeInterface $maintenant = null): bool
+    {
+        return null !== $this->nouveauteJusquAu && self::jour($maintenant) <= $this->nouveauteJusquAu->format('Y-m-d');
+    }
+
+    /** Dans sa période de vente : après « disponible du » (inclus) et avant « disponible jusqu'au » (inclus) ; une date vide = pas de limite. */
+    public function estDansLaPeriodeDeVente(?\DateTimeInterface $maintenant = null): bool
+    {
+        $jour = self::jour($maintenant);
+
+        return (null === $this->disponibleDu || $jour >= $this->disponibleDu->format('Y-m-d'))
+            && (null === $this->disponibleJusquAu || $jour <= $this->disponibleJusquAu->format('Y-m-d'));
+    }
+
+    #[Assert\Callback]
+    public function validerLaPeriodeDeVente(\Symfony\Component\Validator\Context\ExecutionContextInterface $context): void
+    {
+        if (null !== $this->disponibleDu && null !== $this->disponibleJusquAu && $this->disponibleJusquAu->format('Y-m-d') < $this->disponibleDu->format('Y-m-d')) {
+            $context->buildViolation('La date de fin de disponibilité ne peut pas précéder la date de début.')->atPath('disponibleJusquAu')->addViolation();
+        }
+    }
+
+    private static function jour(?\DateTimeInterface $maintenant): string
+    {
+        $m = null === $maintenant ? new \DateTimeImmutable('now') : \DateTimeImmutable::createFromInterface($maintenant);
+
+        return $m->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
+    }
+
     public function setDescription(string $description): static
     {
         $this->description = $description;
@@ -166,7 +249,7 @@ class Produit
      */
     public function isDisponible(): bool
     {
-        return $this->isActive && (int) $this->stock > 0;
+        return $this->isActive && (int) $this->stock > 0 && $this->estDansLaPeriodeDeVente();
     }
 
     /** Actif mais stock épuisé (rupture) : calculé, sans rien modifier en base. */
@@ -378,6 +461,10 @@ class Produit
     {
         if (!$this->isActive) {
             return 'Produit indisponible';
+        }
+
+        if (!$this->estDansLaPeriodeDeVente()) {
+            return 'Hors période de vente';
         }
         
         if ($this->isRuptureStock()) {
