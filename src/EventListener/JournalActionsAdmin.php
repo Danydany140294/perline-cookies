@@ -6,6 +6,7 @@ use App\Entity\Box;
 use App\Entity\Commande;
 use App\Entity\JournalAdmin;
 use App\Entity\Produit;
+use App\Entity\TuileAccueil;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
@@ -26,6 +27,7 @@ class JournalActionsAdmin
     public const SUIVI = [
         Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes'],
         Box::class => ['prix' => 'Prix', 'prix6' => 'Prix 6', 'prix12' => 'Prix 12', 'prix24' => 'Prix 24', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA'],
+        TuileAccueil::class => ['role' => 'Tuile', 'active' => 'Affichée', 'titre' => 'Titre', 'texte' => 'Texte', 'lien' => 'Lien', 'image' => 'Photo', 'video' => 'Vidéo', 'pointX' => 'Point central X', 'pointY' => 'Point central Y'],
         User::class => ['roles' => 'Rôles', 'nom' => 'Nom', 'prenom' => 'Prénom', 'telephone' => 'Téléphone', 'email' => 'E-mail'],
     ];
 
