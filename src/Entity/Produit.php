@@ -26,6 +26,21 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    /** Fiche détaillée (lot 4) : tout est facultatif ; vide = « information à venir » sur le site (aucune valeur inventée). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $ingredients = null;
+
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 1, max: 5000, notInRangeMessage: 'Le poids doit être compris entre {{ min }} et {{ max }} grammes.')]
+    private ?int $poidsGrammes = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255, maxMessage: 'La conservation ne peut pas dépasser {{ limit }} caractères.')]
+    private ?string $conservation = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $conseils = null;
+
     /** Taux de TVA en % applicable à ce prix TTC (5,5 % par défaut ; modifiable dans l'administration). */
     #[ORM\Column(type: 'decimal', precision: 4, scale: 2, options: ['default' => '5.50'])]
     #[Assert\Range(min: 0, max: 30, notInRangeMessage: 'Le taux de TVA doit être compris entre {{ min }} et {{ max }} %.')]
@@ -119,6 +134,60 @@ class Produit
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function getIngredients(): ?string { return $this->ingredients; }
+
+    public function setIngredients(?string $ingredients): static
+    {
+        $this->ingredients = self::nettoyer($ingredients);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getPoidsGrammes(): ?int { return $this->poidsGrammes; }
+
+    public function setPoidsGrammes(?int $poidsGrammes): static
+    {
+        $this->poidsGrammes = $poidsGrammes;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getConservation(): ?string { return $this->conservation; }
+
+    public function setConservation(?string $conservation): static
+    {
+        $this->conservation = self::nettoyer($conservation);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getConseils(): ?string { return $this->conseils; }
+
+    public function setConseils(?string $conseils): static
+    {
+        $this->conseils = self::nettoyer($conseils);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    /** Vrai si au moins une information de la fiche détaillée est renseignée (sinon le site affiche « information à venir »). */
+    public function aUneFicheDetaillee(): bool
+    {
+        return null !== $this->ingredients || null !== $this->poidsGrammes || null !== $this->conservation || null !== $this->conseils;
+    }
+
+    /** Un texte vide ou fait d'espaces devient null : « vide » veut toujours dire « information à venir ». */
+    private static function nettoyer(?string $texte): ?string
+    {
+        $texte = null === $texte ? null : trim($texte);
+
+        return '' === $texte ? null : $texte;
     }
 
     public function setDescription(string $description): static
