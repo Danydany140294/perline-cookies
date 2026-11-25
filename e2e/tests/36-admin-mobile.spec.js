@@ -39,7 +39,7 @@ test('recherche d\'une commande et changement de statut autorisé, tracé dans l
   const c = await commandePayee(browser);
   await connecter(page);
   await page.goto('/admin/mobile');
-  await page.fill('input[name="q"]', c.numeroCommande ?? String(c.id));
+  await page.fill('input[name="q"]', valeur(`SELECT numero_commande FROM commande WHERE id = ${c.id}`));
   await page.getByRole('button', { name: 'Chercher' }).click();
   const carte = page.locator(`#commande-${c.id}`);
   await expect(carte).toBeVisible();
