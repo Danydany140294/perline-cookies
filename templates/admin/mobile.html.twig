@@ -22,6 +22,11 @@
             form.rech button { grid-column: 2; grid-row: 1; }
             form.rech select { grid-column: 1 / -1; grid-row: 2; width: 100%; }
         }
+        @media (max-width: 360px) {
+            form.rech { gap: .35rem; }
+            form.rech input[type="search"] { padding: 0 .5rem; font-size: 14px; }
+            form.rech button { padding: 0 .6rem; }
+        }
         button { min-height: 46px; padding: 0 1rem; border-radius: 13px; border: 1.5px solid var(--bord); background: var(--carte); color: var(--texte); font: 700 .92rem inherit; font-family: inherit; cursor: pointer; }
         button.p { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
         :focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
