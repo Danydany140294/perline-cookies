@@ -15,6 +15,13 @@
         .liens { display: flex; gap: 1rem; font-size: .85rem; margin-top: .2rem; } a { color: var(--accent); }
         form.rech { display: flex; gap: .5rem; margin-top: .6rem; }
         input[type="search"], select { flex: 1; min-height: 46px; border-radius: 14px; border: 1.5px solid var(--bord); background: var(--carte); color: var(--texte); font: inherit; padding: 0 .9rem; min-width: 0; }
+        /* Téléphone : deux lignes (recherche + bouton, puis filtre des statuts), pour que les textes restent entiers */
+        @media (max-width: 640px) {
+            form.rech { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+            form.rech input[type="search"] { grid-column: 1; grid-row: 1; }
+            form.rech button { grid-column: 2; grid-row: 1; }
+            form.rech select { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+        }
         button { min-height: 46px; padding: 0 1rem; border-radius: 13px; border: 1.5px solid var(--bord); background: var(--carte); color: var(--texte); font: 700 .92rem inherit; font-family: inherit; cursor: pointer; }
         button.p { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
         :focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }

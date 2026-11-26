@@ -35,6 +35,26 @@ test('accès réservé : un visiteur est renvoyé à la connexion, un client sim
   await contexte.close();
 });
 
+test('sur téléphone, la recherche et le filtre des statuts tiennent sur deux lignes, textes entiers', async ({ page }) => {
+  await connecter(page);
+  for (const largeur of [320, 393, 440]) {
+    await page.setViewportSize({ width: largeur, height: 800 });
+    await page.goto('/admin/mobile');
+    const m = await page.evaluate(() => {
+      const i = document.querySelector('#q'); const s = document.querySelector('select[name="statut"]'); const b = document.querySelector('form.rech button');
+      const mesurer = (el, texte) => { const t = document.createElement('canvas').getContext('2d'); const c = getComputedStyle(el); t.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; return t.measureText(texte).width; };
+      const options = [...s.options].map((o) => mesurer(s, o.textContent));
+      const [ri, rs, rb] = [i, s, b].map((e) => e.getBoundingClientRect());
+      return { deborde: document.documentElement.scrollWidth - innerWidth, lignes: rs.top > ri.bottom, boutonEnHaut: Math.abs(rb.top - ri.top) < 4, saisie: i.clientWidth - 28, placeholder: mesurer(i, i.placeholder), filtre: s.clientWidth - 52, plusLong: Math.max(...options) };
+    });
+    expect(m.deborde).toBeLessThanOrEqual(0);
+    expect(m.lignes).toBe(true);
+    expect(m.boutonEnHaut).toBe(true);
+    expect(m.saisie).toBeGreaterThanOrEqual(m.placeholder);
+    expect(m.filtre).toBeGreaterThanOrEqual(m.plusLong);
+  }
+});
+
 test('recherche d\'une commande et changement de statut autorisé, tracé dans l\'historique', async ({ page, browser }) => {
   const c = await commandePayee(browser);
   await connecter(page);
