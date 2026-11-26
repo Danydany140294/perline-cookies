@@ -14,7 +14,8 @@ class AdminMobileTest extends TestCase
         foreach ([CommandeStatut::ANNULEE, CommandeStatut::REMBOURSEE, CommandeStatut::RETOURNEE, CommandeStatut::A_VERIFIER, CommandeStatut::PAYEE, CommandeStatut::EN_ATTENTE] as $risque) {
             $this->assertNotContains($risque, AdminMobileController::ETAPES_RAPIDES, $risque->getLibelle());
         }
-        $this->assertSame([CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE], AdminMobileController::ETAPES_RAPIDES);
+        // Livraison : Expédiée / Livrée ; retrait : Prête à retirer / Retirée (le mode de la commande filtre ce qui est proposé)
+        $this->assertSame([CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETIREE], AdminMobileController::ETAPES_RAPIDES);
     }
 
     public function testLesAjustementsDeStockSontPetitsEtBornes(): void
