@@ -42,6 +42,17 @@ test('seules les entrées publiées apparaissent, par rubrique et dans l\'ordre 
   await expect(page.locator('.faq-page img')).toHaveCount(0);
 });
 
+test('les liens d\'une réponse sont visibles : soulignés et en couleur d\'accent', async ({ page }) => {
+  executerSql(`INSERT INTO faq_entree (rubrique, question, reponse, ordre, publiee, relue_par_la_patissiere, date_modification) VALUES
+    ('livraison', 'Question lien', 'Voir [notre page contact](/contact) pour en savoir plus.', 1, 1, 0, NOW())`);
+  await page.goto('/faq');
+  await page.locator('summary').first().click();
+  const style = await page.locator('details a[href="/contact"]').evaluate((a) => ({ ligne: getComputedStyle(a).textDecorationLine, couleur: getComputedStyle(a).color, texte: getComputedStyle(a.parentElement).color }));
+  expect(style.ligne).toContain('underline');
+  expect(style.couleur).toBe('rgb(194, 37, 92)');
+  expect(style.couleur).not.toBe(style.texte);
+});
+
 test('l\'administration crée une question non publiée, puis la publie', async ({ page }) => {
   await connecterAdmin(page);
   await page.goto('/admin/faq-entree/new');
