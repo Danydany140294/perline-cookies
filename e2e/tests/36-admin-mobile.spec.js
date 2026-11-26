@@ -50,7 +50,7 @@ test('recherche d\'une commande et changement de statut autorisé, tracé dans l
   await page.waitForLoadState('networkidle');
   const apres = valeur(`SELECT statut FROM commande WHERE id = ${c.id}`);
   expect(apres).not.toBe(avant);
-  expect(['confirmee', 'en_preparation', 'expediee', 'livree']).toContain(apres);
+  expect(['confirmee', 'en_preparation', 'expediee', 'livree', 'prete_a_retirer', 'retiree']).toContain(apres);
   expect(valeur(`SELECT COUNT(*) FROM commande_historique WHERE commande_id = ${c.id} AND source = 'admin'`)).not.toBe('0');
 });
 

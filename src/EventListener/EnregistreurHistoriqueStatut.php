@@ -66,7 +66,7 @@ class EnregistreurHistoriqueStatut
                     $entite->setTransporteur($this->frais->transporteur());
                     $modifie = true;
                 }
-            } elseif ($nouveau === CommandeStatut::LIVREE->value && $entite->getDateLivraison() === null) {
+            } elseif (\in_array($nouveau, [CommandeStatut::LIVREE->value, CommandeStatut::RETIREE->value], true) && $entite->getDateLivraison() === null) {
                 $entite->setDateLivraison(new \DateTime());
                 $modifie = true;
             }

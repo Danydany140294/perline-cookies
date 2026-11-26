@@ -20,6 +20,8 @@ framework:
                 - en_preparation
                 - expediee
                 - livree
+                - prete_a_retirer
+                - retiree
                 - annulee
                 - a_verifier
                 - remboursee
@@ -45,9 +47,16 @@ framework:
                 expedier:
                     from: en_preparation
                     to: expediee
-                livrer:               # livrée au client, ou retirée sur place
+                livrer:               # livraison à domicile uniquement
                     from: [en_preparation, expediee]
                     to: livree
+                # Retrait sur place (jamais « Expédiée ») : le mode de la commande filtre les statuts, voir ChangementStatutCommande
+                preter:
+                    from: [en_preparation, expediee]   # « expediee » : seulement pour rattraper une ancienne commande en retrait
+                    to: prete_a_retirer
+                retirer:
+                    from: prete_a_retirer
+                    to: retiree
                 # Échec de livraison : le colis revient ; l'administrateur décide (note obligatoire) : réexpédier ou rembourser
                 retourner:
                     from: expediee
@@ -57,8 +66,8 @@ framework:
                     to: en_preparation
                 # Fin de parcours
                 annuler:
-                    from: [en_attente, payee, confirmee, en_preparation, a_verifier, retournee]
+                    from: [en_attente, payee, confirmee, en_preparation, prete_a_retirer, a_verifier, retournee]
                     to: annulee
                 rembourser:
-                    from: [payee, confirmee, en_preparation, expediee, livree, a_verifier, annulee, retournee]
+                    from: [payee, confirmee, en_preparation, expediee, livree, prete_a_retirer, retiree, a_verifier, annulee, retournee]
                     to: remboursee

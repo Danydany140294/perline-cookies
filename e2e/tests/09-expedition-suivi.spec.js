@@ -87,11 +87,37 @@ test.describe('administration', () => {
     expect(col(c.id, 'date_livraison')).not.toBeNull();
   });
 
-  test('retrait sur place : aucun e-mail d\'expédition', async ({ page, browser }) => {
+  test('retrait sur place : « Prête à retirer » puis « Retirée », jamais « Expédiée », aucun e-mail d\'expédition', async ({ page, browser }) => {
     const c = await commandeEnPreparation(browser, 'retrait');
     await utiliserAdmin(page);
-    await modifier(page, c.id, 'Expédiée');
-    expect(lireCommande(c.id).statut).toBe('expediee');
+    await page.goto(`/admin/commande/${c.id}/edit`);
+    const choix = (await page.locator('select[name="Commande[statut]"] option').allTextContents()).join('|');
+    expect(choix).toContain('Prête à retirer');
+    expect(choix).not.toContain('Expédiée');
+    expect(choix).not.toContain('Livrée');
+
+    await modifier(page, c.id, 'Prête à retirer');
+    expect(lireCommande(c.id).statut).toBe('prete_a_retirer');
+    await modifier(page, c.id, 'Retirée');
+    expect(lireCommande(c.id).statut).toBe('retiree');
+    expect(col(c.id, 'date_livraison')).not.toBe('NULL');
+    expect(col(c.id, 'date_expedition')).toBe('NULL');
+    expect((await emails()).length).toBe(0);
+  });
+
+  test('retrait sur place, administration mobile : seules les étapes de retrait sont proposées', async ({ page, browser }) => {
+    const c = await commandeEnPreparation(browser, 'retrait');
+    await utiliserAdmin(page);
+    await page.goto(`/admin/mobile?q=${col(c.id, 'numero_commande')}`);
+    await expect(page.getByRole('button', { name: 'Prête à retirer' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Expédiée' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Livrée' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Prête à retirer' }).click();
+    await page.waitForLoadState('networkidle');
+    expect(lireCommande(c.id).statut).toBe('prete_a_retirer');
+    await page.getByRole('button', { name: 'Retirée' }).click();
+    await page.waitForLoadState('networkidle');
+    expect(lireCommande(c.id).statut).toBe('retiree');
     expect((await emails()).length).toBe(0);
   });
 

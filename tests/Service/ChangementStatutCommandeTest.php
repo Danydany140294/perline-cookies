@@ -31,7 +31,7 @@ class ChangementStatutCommandeTest extends KernelTestCase
         yield 'préparation depuis confirmée' => [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION];
         yield 'expédition' => [CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE];
         yield 'livraison' => [CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE];
-        yield 'retrait sur place' => [CommandeStatut::EN_PREPARATION, CommandeStatut::LIVREE];
+        yield 'livraison sans expédition enregistrée' => [CommandeStatut::EN_PREPARATION, CommandeStatut::LIVREE];
         yield 'annulation d\'une payée' => [CommandeStatut::PAYEE, CommandeStatut::ANNULEE];
         yield 'remboursement d\'une payée' => [CommandeStatut::PAYEE, CommandeStatut::REMBOURSEE];
         yield 'remboursement d\'une livrée' => [CommandeStatut::LIVREE, CommandeStatut::REMBOURSEE];

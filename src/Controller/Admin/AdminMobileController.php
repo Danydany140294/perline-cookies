@@ -26,7 +26,7 @@ class AdminMobileController extends AbstractController
     public const ID_JETON = 'admin_mobile';
 
     /** Étapes courantes proposées d'un geste. Le workflow reste le seul juge : une étape non autorisée est refusée. */
-    public const ETAPES_RAPIDES = [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE];
+    public const ETAPES_RAPIDES = [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETIREE];
     public const PAS_STOCK = [-5, -1, 1, 5];
 
     public function __construct(

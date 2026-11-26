@@ -17,7 +17,7 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 class StatistiquesAdmin
 {
-    public const STATUTS_PAYES = ['payee', 'confirmee', 'en_preparation', 'expediee', 'livree', 'retournee'];
+    public const STATUTS_PAYES = ['payee', 'confirmee', 'en_preparation', 'expediee', 'livree', 'prete_a_retirer', 'retiree', 'retournee'];
 
     public function __construct(private EntityManagerInterface $em, private IdentiteBoutique $boutique)
     {
