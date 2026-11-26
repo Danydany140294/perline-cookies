@@ -156,11 +156,14 @@
                 </div>
             {% endfor %}
 
-            {% for message in app.flashes('reset_link') %}
-                <div class="alert-dev">
-                    {{ message|raw }}
-                </div>
-            {% endfor %}
+            {# Deuxième barrière : ce bloc n'est jamais rendu hors développement, quel que soit le contenu de la session. #}
+            {% if app.environment == 'dev' %}
+                {% for message in app.flashes('reset_link') %}
+                    <div class="alert-dev">
+                        {{ message|raw }}
+                    </div>
+                {% endfor %}
+            {% endif %}
             
             <div class="email-content">
                 <div style="font-size: 4em; margin-bottom: 20px;">✉️</div>
