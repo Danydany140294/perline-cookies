@@ -10,6 +10,11 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => { reinitialiser(); executerSql('DELETE FROM produit_image'); });
 
 const PHOTO = path.resolve('..', 'public', 'asset', 'og-image.jpg'); // image du dépôt, utilisée seulement comme fichier d'essai
+const DOSSIER = path.resolve('..', 'public', 'asset', 'images', 'produits');
+// Nettoyage : SEULS les fichiers apparus pendant l'essai sont supprimés (le dossier contient de vraies photos suivies par Git).
+let avant;
+test.beforeEach(() => { avant = new Set(fs.readdirSync(DOSSIER)); });
+test.afterEach(() => { for (const f of fs.readdirSync(DOSSIER)) { if (!avant.has(f)) { fs.rmSync(path.join(DOSSIER, f), { force: true }); } } });
 async function connecterAdmin(page) {
   await page.goto('/login');
   await page.fill('input[name="email"]', 'admin@creaself.com');
@@ -49,10 +54,6 @@ test('l\'administration ajoute des photos (nom aléatoire, variantes générées
   expect(valeur('SELECT COUNT(*) FROM produit_image WHERE principale = 1')).toBe('1');
   expect(valeur("SELECT texte_alternatif FROM produit_image WHERE principale = 1")).toBe('Cookie Pistache Cannelle, cœur fondant');
 
-  // nettoyage des fichiers d'essai
-  for (const f of fs.readdirSync(path.resolve('..', 'public', 'asset', 'images', 'produits'))) {
-    if (/^[0-9a-f]{20,}[.-]/.test(f)) { fs.rmSync(path.resolve('..', 'public', 'asset', 'images', 'produits', f)); }
-  }
 });
 
 test('un texte alternatif vide est refusé', async ({ page }) => {
@@ -63,7 +64,4 @@ test('un texte alternatif vide est refusé', async ({ page }) => {
   await page.locator('.action-saveAndReturn').first().click();
   await expect(page.locator('body')).toContainText('texte alternatif est obligatoire');
   expect(valeur('SELECT COUNT(*) FROM produit_image')).toBe('0');
-  for (const f of fs.readdirSync(path.resolve('..', 'public', 'asset', 'images', 'produits'))) {
-    if (/^[0-9a-f]{20,}[.-]/.test(f)) { fs.rmSync(path.resolve('..', 'public', 'asset', 'images', 'produits', f)); }
-  }
 });
