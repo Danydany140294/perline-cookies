@@ -15,7 +15,7 @@ Le formulaire du paiement n'est pas encore redessiné : on teste la route avec l
    Attendu : `success: true`, message « Un e-mail de confirmation a été envoyé à … », et vous êtes connecté pour payer.
 3. Dans Mailpit : l'e-mail de confirmation est arrivé (nouvel habillage centré).
 4. Déconnectez-vous, puis essayez de vous reconnecter avec ce compte **avant** d'avoir cliqué le lien : refusé. Après avoir cliqué le lien de Mailpit : accepté.
-5. Refaites l'étape 2 avec la même adresse : « Un compte existe déjà ». Refaites-la 4 fois de suite : au 4e essai, message « Trop de tentatives » (limite : 3 par heure et par e-mail, 10 par heure et par adresse IP).
+5. **Déconnectez-vous d'abord** (sinon la réponse est « Vous êtes déjà connecté ») et reprenez un jeton neuf (étape 1). Refaites l'étape 2 avec la même adresse : « Un compte existe déjà ». Continuez : à partir de la 4e tentative au total avec cette adresse dans l'heure, message « Trop de tentatives » (limite : 3 par heure et par e-mail, 10 par heure et par adresse IP).
 6. Inscription normale (page d'inscription) : un seul champ mot de passe, téléphone facultatif.
 
 ## 2. Fiche produit dans l'administration (lot 4), mise à la une (lot 14) et prix des box (lot 1)
@@ -43,6 +43,14 @@ Le formulaire du paiement n'est pas encore redessiné : on teste la route avec l
 20. Le journal des actions garde la trace des modifications des paramètres.
 
 ## 7. E-mails (lot 11), avec envoi vers Mailpit
+Avant les points 21 et 24, lancez dans un terminal PowerShell, et laissez-le ouvert (il transmet les événements Stripe de test au port 8001) :
+
+```powershell
+& C:\Users\Dany1\_CreaSelf\stripe.exe listen --api-key ((Select-String -Path C:\Users\Dany1\_CreaSelf_integration\.env -Pattern '^STRIPE_SECRET_KEY="?([^"\r\n]+)').Matches[0].Groups[1].Value) --forward-to http://127.0.0.1:8001/webhook/stripe --events checkout.session.completed,checkout.session.expired,charge.refunded
+```
+
+Chaque événement doit afficher `[200]`. Carte de test : 4242 4242 4242 4242, date future, 3 chiffres quelconques.
+
 21. Passez une commande de test (paiement Stripe en mode test) : l'e-mail de confirmation arrive dans Mailpit avec le nouvel habillage (centré, bouton).
 22. Dans l'admin, passez la commande à « expédiée » avec un suivi : e-mail d'expédition habillé.
 23. Mot de passe oublié : e-mail de réinitialisation habillé, lien fonctionnel.
