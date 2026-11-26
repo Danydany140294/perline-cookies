@@ -38,6 +38,20 @@ class FraisLivraisonService
         return (int) $this->livraison['seuil_gratuite_centimes'];
     }
 
+    /** @return list<string> transporteurs proposés sur les commandes : le transporteur par défaut d'abord, sans doublon */
+    public function transporteurs(): array
+    {
+        $liste = [$this->transporteur()];
+        foreach ((array) ($this->livraison['transporteurs'] ?? []) as $nom) {
+            $nom = trim((string) $nom);
+            if ('' !== $nom && !in_array(mb_strtolower($nom), array_map('mb_strtolower', $liste), true)) {
+                $liste[] = $nom;
+            }
+        }
+
+        return $liste;
+    }
+
     public function transporteur(): string
     {
         return (string) ($this->livraison['transporteur'] ?? 'Colissimo');

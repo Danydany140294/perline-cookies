@@ -776,7 +776,7 @@ public function setStripeSessionId(?string $stripeSessionId): static
         }
 
         // Date annoncée au moment de la commande (nouvelles commandes) : c'est elle qui fait foi
-        if ($this->getLivraisonEstimeeTexte() !== null && !$this->isRetrait()) {
+        if ($this->getLivraisonEstimeeTexte() !== null) {
             return $this->getLivraisonEstimeeTexte();
         }
 

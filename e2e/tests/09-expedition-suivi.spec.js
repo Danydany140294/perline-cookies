@@ -87,6 +87,28 @@ test.describe('administration', () => {
     expect(col(c.id, 'date_livraison')).not.toBeNull();
   });
 
+  test('transporteur : liste déroulante, Colissimo proposé, autre choix enregistré et repris dans l\'e-mail ; aucune saisie libre', async ({ page, browser }) => {
+    const c = await commandeEnPreparation(browser);
+    await utiliserAdmin(page);
+    await page.goto(`/admin/commande/${c.id}/edit`);
+    const liste = page.locator('select[name="Commande[transporteur]"]');
+    await expect(liste).toBeAttached();
+    await expect(liste).toHaveValue('Colissimo');
+    expect((await liste.locator('option').allTextContents()).join('|')).toContain('Chronopost');
+    await expect(page.locator('input[name="Commande[transporteur]"]')).toHaveCount(0);
+
+    await page.selectOption('select[name="Commande[transporteur]"]', 'Chronopost', { force: true });
+    await page.selectOption('select[name="Commande[statut]"]', { label: 'Expédiée' }, { force: true });
+    await page.fill('[name="Commande[numeroSuivi]"]', 'AB123456789');
+    await page.locator('.action-saveAndReturn').first().click();
+    await page.waitForLoadState('networkidle');
+    expect(col(c.id, 'transporteur')).toBe('Chronopost');
+    await expect.poll(async () => (await emails()).length).toBe(1);
+    const detail = await (await fetch(`${process.env.E2E_MAILPIT_API}/api/v1/message/${(await emails())[0].ID}`)).json();
+    expect(detail.HTML).toContain('Chronopost');
+    expect(detail.HTML).not.toContain('laposte.fr'); // le lien de suivi ne vaut que pour le transporteur par défaut
+  });
+
   test('retrait sur place : « Prête à retirer » puis « Retirée », jamais « Expédiée », aucun e-mail d\'expédition', async ({ page, browser }) => {
     const c = await commandeEnPreparation(browser, 'retrait');
     await utiliserAdmin(page);

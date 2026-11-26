@@ -66,6 +66,12 @@ class ParametresBoutiqueType extends AbstractType
                     $builder->add(self::nomChamp($cle), TextType::class, $options);
                     $this->listeEnTexte($builder, self::nomChamp($cle));
                     break;
+                case P::TYPE_NOMS:
+                    $options['constraints'][] = new Assert\Count(min: 1, minMessage: 'Indiquez au moins un nom.');
+                    $options['constraints'][] = new Assert\All([new Assert\Length(max: 50, maxMessage: '50 caractères au maximum par nom.')]);
+                    $builder->add(self::nomChamp($cle), TextType::class, $options);
+                    $this->listeEnTexte($builder, self::nomChamp($cle));
+                    break;
                 case P::TYPE_CHOIX:
                     $builder->add(self::nomChamp($cle), ChoiceType::class, ['choices' => array_flip($champ['choix']), 'placeholder' => false] + $options);
                     break;
