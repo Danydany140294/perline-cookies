@@ -5,6 +5,15 @@ namespace App\Service;
 /** Dates en français pour les messages clients (« vendredi 13 novembre »). */
 final class FormatDateFr
 {
+    /** « 3 déc. 2026 » ; l'heure n'est ajoutée que si elle n'est pas minuit. */
+    public static function court(\DateTimeInterface $date): string
+    {
+        $motif = '00:00' === $date->format('H:i') ? 'd MMM y' : "d MMM y 'à' HH:mm";
+        $formateur = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $date->getTimezone(), \IntlDateFormatter::GREGORIAN, $motif);
+
+        return (string) $formateur->format($date);
+    }
+
     public static function jourMois(\DateTimeInterface $date): string
     {
         $formateur = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'Europe/Paris', \IntlDateFormatter::GREGORIAN, 'EEEE d MMMM');
