@@ -12,6 +12,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Validator\Constraints\Image;
+use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
@@ -53,6 +55,24 @@ class ProduitCrudController extends AbstractCrudController
             IdField::new('id')->hideOnForm(),
             TextField::new('name', 'Nom'),
             TextareaField::new('description', 'Description')->hideOnIndex(),
+            FormField::addFieldset('Fiche détaillée (facultative : vide = « information à venir » sur le site)')->hideOnIndex(),
+            TextareaField::new('ingredients', 'Ingrédients')->hideOnIndex()->setRequired(false)
+                ->setHelp('Liste des ingrédients, telle qu\'elle figure sur l\'étiquette. Ne rien inventer : à laisser vide tant que la liste n\'est pas validée.'),
+            IntegerField::new('poidsGrammes', 'Poids (g)')->hideOnIndex()->setRequired(false)
+                ->setHelp('Poids d\'un cookie, en grammes (de 1 à 5 000).'),
+            TextField::new('conservation', 'Conservation')->hideOnIndex()->setRequired(false)
+                ->setHelp('Durée et mode de conservation, à faire valider par la pâtissière.'),
+            TextareaField::new('conseils', 'Conseils de dégustation')->hideOnIndex()->setRequired(false),
+            FormField::addFieldset('Mise en avant et disponibilité par dates (facultatif : vide = aucune limite)')->hideOnIndex(),
+            DateField::new('nouveauteJusquAu', 'Nouveauté jusqu\'au')->hideOnIndex()->setRequired(false)
+                ->setHelp('Le badge « Nouveauté » s\'affiche jusqu\'à cette date incluse. Vide = pas de nouveauté.'),
+            BooleanField::new('editionLimitee', 'Édition limitée')->hideOnIndex()
+                ->setHelp('Affiche le badge « Édition limitée ».'),
+            DateField::new('disponibleDu', 'Disponible du')->hideOnIndex()->setRequired(false)
+                ->setHelp('Produit saisonnier : visible et vendable à partir de cette date incluse. Vide = déjà disponible.'),
+            DateField::new('disponibleJusquAu', 'Disponible jusqu\'au')->hideOnIndex()->setRequired(false)
+                ->setHelp('…et jusqu\'à cette date incluse. Vide = sans fin. Hors de ces dates, le produit n\'est ni affiché ni vendable (heure de Paris).'),
+            FormField::addFieldset('Prix et stock')->hideOnIndex(),
             // Prix saisis TTC, en euros (pas en centimes)
             MoneyField::new('prix', 'Prix TTC')->setCurrency('EUR')->setStoredAsCents(false),
             NumberField::new('tauxTva', 'Taux de TVA (%)')->setNumDecimals(2)->hideOnIndex()->setPermission('ROLE_ADMIN') // le gestionnaire ne voit ni ne modifie la TVA
@@ -63,6 +83,10 @@ class ProduitCrudController extends AbstractCrudController
             ChoiceField::new('allergenes', 'Allergènes')
                 ->setChoices(\App\Enum\Allergene::choix())->allowMultipleChoices()->renderExpanded()->hideOnIndex()->setRequired(false)
                 ->setHelp('Obligatoire pour la vente de denrées alimentaires : cochez TOUS les allergènes présents (y compris traces volontaires). Rien de coché = « aucun des 14 allergènes ». Les boxes les reprennent automatiquement.'),
+            BooleanField::new('misEnAvant', 'Mettre à la une')
+                ->setHelp('Le cookie apparaît dans le carrousel « À la une » de la page des cookies. Décoché par défaut ; 6 cookies à la une au maximum sont conseillés.'),
+            IntegerField::new('ordreMiseEnAvant', 'Ordre à la une')->hideOnIndex()->setRequired(false)
+                ->setHelp('Facultatif, de 0 à 999 : plus petit = plus tôt dans le carrousel. Vide = après ceux qui ont un ordre, par ordre alphabétique.'),
             ImageField::new('image', 'Image')
                 ->setBasePath('asset/images/produits')
                 ->setUploadDir('public/asset/images/produits')

@@ -58,22 +58,16 @@
                 </div>
 
                 <div class="inputBox">
-                    {{ form_widget(registrationForm.Telephone, {'attr': {'required': 'required'}}) }}
+                    {{ form_widget(registrationForm.Telephone) }}
                     {{ form_errors(registrationForm.Telephone) }}
-                    <span>Téléphone</span>
+                    <span>Téléphone (facultatif)</span>
                 </div>
 
                 <div class="inputBox" style="position:relative;">
-    {{ form_widget(registrationForm.plainPassword.first, {'attr': {'required': 'required', 'id': 'password1'}}) }}
+    {{ form_widget(registrationForm.plainPassword, {'attr': {'required': 'required', 'id': 'password1'}}) }}
     {{ form_errors(registrationForm.plainPassword) }}
     <span>Mot de passe</span>
-    <i class="fas fa-eye" id="togglePassword1" onclick="togglePwd(this)"></i>
-</div>
-
-<div class="inputBox" style="position:relative;">
-    {{ form_widget(registrationForm.plainPassword.second, {'attr': {'required': 'required', 'id': 'password2'}}) }}
-    <span>Confirmer</span>
-    <i class="fas fa-eye" id="togglePassword2" onclick="togglePwd(this)"></i>
+    <i class="fas fa-eye" id="togglePassword1" role="button" tabindex="0" aria-label="Afficher ou masquer le mot de passe" onclick="togglePwd(this)" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); togglePwd(this); }"></i>
 </div>
 
                 <button type="submit" class="enter"> ENREGISTRE TOI </button>

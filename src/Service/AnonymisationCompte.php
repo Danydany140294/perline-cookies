@@ -23,7 +23,7 @@ class AnonymisationCompte
 {
     private const STATUTS_EN_COURS = [
         CommandeStatut::PAYEE, CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION,
-        CommandeStatut::EXPEDIEE, CommandeStatut::RETOURNEE, CommandeStatut::A_VERIFIER,
+        CommandeStatut::EXPEDIEE, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETOURNEE, CommandeStatut::A_VERIFIER,
     ];
 
     public function __construct(

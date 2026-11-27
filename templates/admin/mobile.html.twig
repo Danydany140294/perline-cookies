@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Administration mobile · {{ boutique.nom_marque }}</title>
+    <style>
+        :root { color-scheme: light dark; --fond: #F4F6FA; --carte: #fff; --texte: #1B2433; --doux: #566074; --bord: #D8DFEA; --accent: #2F7F79; --accent-texte: #fff; }
+        @media (prefers-color-scheme: dark) { :root { --fond: #0F1624; --carte: #172033; --texte: #E6EBF5; --doux: #A2AEC4; --bord: #2A3752; --accent: #5BC0B8; --accent-texte: #0F1624; } }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--fond); color: var(--texte); font: 400 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; padding-bottom: 2rem; }
+        header { position: sticky; top: 0; z-index: 5; background: var(--fond); padding: .8rem 1rem .5rem; border-bottom: 1px solid var(--bord); }
+        h1 { margin: 0; font-size: 1.2rem; } h2 { font-size: 1.05rem; margin: 1.4rem 1rem .5rem; }
+        .liens { display: flex; gap: 1rem; font-size: .85rem; margin-top: .2rem; } a { color: var(--accent); }
+        form.rech { display: flex; gap: .5rem; margin-top: .6rem; }
+        input[type="search"], select { flex: 1; min-height: 46px; border-radius: 14px; border: 1.5px solid var(--bord); background: var(--carte); color: var(--texte); font: inherit; padding: 0 .9rem; min-width: 0; }
+        /* Téléphone : deux lignes (recherche + bouton, puis filtre des statuts), pour que les textes restent entiers */
+        @media (max-width: 640px) {
+            form.rech { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+            form.rech input[type="search"] { grid-column: 1; grid-row: 1; }
+            form.rech button { grid-column: 2; grid-row: 1; }
+            form.rech select { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+        }
+        @media (max-width: 360px) {
+            form.rech { gap: .35rem; }
+            form.rech input[type="search"] { padding: 0 .5rem; font-size: 14px; }
+            form.rech button { padding: 0 .6rem; }
+        }
+        button { min-height: 46px; padding: 0 1rem; border-radius: 13px; border: 1.5px solid var(--bord); background: var(--carte); color: var(--texte); font: 700 .92rem inherit; font-family: inherit; cursor: pointer; }
+        button.p { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+        :focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+        ul { list-style: none; margin: 0; padding: 0 1rem; display: grid; gap: .7rem; }
+        .carte { background: var(--carte); border-radius: 18px; padding: .9rem 1rem; box-shadow: 0 1px 2px rgba(27,36,51,.08); }
+        .l { display: flex; justify-content: space-between; gap: .6rem; font-weight: 700; } .s { color: var(--doux); font-size: .85rem; }
+        .pastille { display: inline-block; padding: .1rem .6rem; border-radius: 99px; border: 1px solid var(--bord); font-size: .78rem; font-weight: 700; margin-top: .3rem; }
+        .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; } .actions form { flex: 1 1 8rem; display: flex; } .actions button { flex: 1; }
+        .msg { margin: .7rem 1rem 0; padding: .7rem 1rem; border-radius: 12px; border: 1.5px solid var(--bord); background: var(--carte); }
+        .msg.danger { border-color: #D23B30; } .msg.success { border-color: #2E8B57; }
+        .stock { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .stock output { min-width: 2.4rem; text-align: center; font-weight: 800; font-size: 1.1rem; }
+        .stock form { display: inline; } .stock button { min-width: 46px; padding: 0 .6rem; }
+        .bas { color: #B3470C; font-weight: 700; } @media (prefers-color-scheme: dark) { .bas { color: #FFB27A; } }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Administration mobile</h1>
+    <div class="liens"><a href="{{ path('admin_dashboard') }}">Tableau de bord complet</a><a href="{{ path('app_home') }}">Retour au site</a></div>
+    <form class="rech" method="get" action="{{ path('admin_mobile') }}" role="search">
+        <label class="sr-only" for="q" style="position:absolute;left:-9999px">Rechercher une commande</label>
+        <input id="q" type="search" name="q" value="{{ q }}" placeholder="Numéro, nom, e-mail" autocomplete="off">
+        <select name="statut" aria-label="Filtrer par statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option value="{{ s.value }}"{{ statut_filtre == s.value ? ' selected' : '' }}>{{ s.libelle }}</option>{% endfor %}</select>
+        <button class="p" type="submit">Chercher</button>
+    </form>
+</header>
+{% for type, messages in app.flashes %}{% for m in messages %}<p class="msg {{ type }}" role="status">{{ m }}</p>{% endfor %}{% endfor %}
+
+<h2>Commandes ({{ commandes|length }})</h2>
+<ul>
+{% for c in commandes %}
+    <li class="carte" id="commande-{{ c.id }}">
+        <div class="l"><span>{{ c.numeroCommande }}</span><span>{{ c.totalTTC|number_format(2, ',', ' ') }} €</span></div>
+        <div class="s">{{ c.user ? (c.user.prenom ~ ' ' ~ c.user.nom) : 'Client supprimé' }} · {{ c.dateCommande|date('d/m/Y H:i') }}</div>
+        <span class="pastille">{{ c.statut ? c.statut.libelle : '?' }}</span>
+        <div class="actions">
+            {% for etape in suivantes[c.id] %}
+                <form method="post" action="{{ path('admin_mobile_statut', {id: c.id}) }}">
+                    <input type="hidden" name="_token" value="{{ jeton }}"><input type="hidden" name="statut" value="{{ etape.value }}">
+                    <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="filtre" value="{{ statut_filtre }}">
+                    <button class="p" type="submit">{{ etape.libelle }}</button>
+                </form>
+            {% endfor %}
+            <a href="/admin/commande/{{ c.id }}" style="align-self:center">Voir la fiche</a>
+        </div>
+    </li>
+{% else %}
+    <li class="carte" id="aucune-commande">Aucune commande ne correspond.</li>
+{% endfor %}
+</ul>
+
+<h2>Stock</h2>
+<ul>
+{% for p in produits %}
+    <li class="carte" id="produit-{{ p.id }}">
+        <div class="l"><span>{{ p.name }}</span><span class="{{ p.isStockFaible() or p.isRuptureStock() ? 'bas' : '' }}">{{ p.isRuptureStock() ? 'Rupture' : (p.isStockFaible() ? 'Stock bas' : '') }}</span></div>
+        <div class="stock">
+            {% for pas in pas_stock|filter(x => x < 0) %}<form method="post" action="{{ path('admin_mobile_stock', {id: p.id}) }}"><input type="hidden" name="_token" value="{{ jeton }}"><input type="hidden" name="pas" value="{{ pas }}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="filtre" value="{{ statut_filtre }}"><button type="submit" aria-label="Retirer {{ -pas }} à {{ p.name }}">{{ pas }}</button></form>{% endfor %}
+            <output aria-label="Stock de {{ p.name }}">{{ p.stock }}</output>
+            {% for pas in pas_stock|filter(x => x > 0) %}<form method="post" action="{{ path('admin_mobile_stock', {id: p.id}) }}"><input type="hidden" name="_token" value="{{ jeton }}"><input type="hidden" name="pas" value="{{ pas }}"><input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="filtre" value="{{ statut_filtre }}"><button type="submit" aria-label="Ajouter {{ pas }} à {{ p.name }}">+{{ pas }}</button></form>{% endfor %}
+        </div>
+    </li>
+{% endfor %}
+</ul>
+</body>
+</html>

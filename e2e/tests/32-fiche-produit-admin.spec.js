@@ -1,0 +1,53 @@
+// Lot 4 : fiche détaillée du produit (ingrédients, poids, conservation, conseils), saisie dans l'administration. Tout est vide au départ.
+import { test } from '@playwright/test';
+import { reinitialiser, COOKIE } from '../lib/etat.js';
+import { executerSql, valeur } from '../lib/db.js';
+import { expect } from '../lib/aide.js';
+
+test.use({ storageState: { cookies: [], origins: [] } });
+test.beforeEach(() => { reinitialiser(); });
+
+async function connecterAdmin(page) {
+  await page.goto('/login');
+  await page.fill('input[name="email"]', 'admin@creaself.com');
+  await page.fill('input[name="password"]', 'admin1234');
+  await page.press('input[name="password"]', 'Enter');
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 });
+}
+const enregistrer = async (page) => { await page.locator('.action-saveAndReturn').first().click(); await page.waitForLoadState('networkidle'); };
+
+test('la fiche détaillée est vide au départ et se renseigne dans l\'administration', async ({ page }) => {
+  // vide au départ : aucune valeur inventée
+  for (const colonne of ['ingredients', 'poids_grammes', 'conservation', 'conseils']) {
+    expect(valeur(`SELECT COUNT(*) FROM produit WHERE ${colonne} IS NOT NULL`), colonne).toBe('0');
+  }
+  await connecterAdmin(page);
+  await page.goto(`/admin/produit/${COOKIE.pistache}/edit`);
+  await expect(page.getByLabel('Ingrédients')).toBeVisible();
+  await expect(page.getByLabel('Poids (g)')).toBeVisible();
+  await page.getByLabel('Ingrédients').fill('Farine, beurre, pistache');
+  await page.getByLabel('Poids (g)').fill('85');
+  await page.getByLabel('Conservation').fill('À consommer sous 5 jours');
+  await page.getByLabel('Conseils de dégustation').fill('Légèrement tiédi');
+  await enregistrer(page);
+  expect(valeur(`SELECT ingredients FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('Farine, beurre, pistache');
+  expect(valeur(`SELECT poids_grammes FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('85');
+  expect(valeur(`SELECT conservation FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('À consommer sous 5 jours');
+  // les autres produits restent vides
+  expect(valeur(`SELECT COUNT(*) FROM produit WHERE id <> ${COOKIE.pistache} AND (ingredients IS NOT NULL OR poids_grammes IS NOT NULL)`)).toBe('0');
+});
+
+test('un poids hors limites est refusé ; vider un champ le remet à « information à venir » (NULL)', async ({ page }) => {
+  executerSql(`UPDATE produit SET conservation = 'Texte', poids_grammes = 60 WHERE id = ${COOKIE.peche}`);
+  await connecterAdmin(page);
+  await page.goto(`/admin/produit/${COOKIE.peche}/edit`);
+  await page.getByLabel('Poids (g)').fill('9999');
+  await enregistrer(page);
+  await expect(page.locator('body')).toContainText('compris entre 1 et 5000');
+  expect(valeur(`SELECT poids_grammes FROM produit WHERE id = ${COOKIE.peche}`)).toBe('60');
+  await page.getByLabel('Poids (g)').fill('');
+  await page.getByLabel('Conservation').fill('   ');
+  await enregistrer(page);
+  expect(valeur(`SELECT poids_grammes FROM produit WHERE id = ${COOKIE.peche}`)).toBe('NULL');
+  expect(valeur(`SELECT conservation FROM produit WHERE id = ${COOKIE.peche}`)).toBe('NULL');
+});

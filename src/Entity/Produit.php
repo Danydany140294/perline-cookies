@@ -26,6 +26,44 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    /** Mise à la une (lot 14) : carrousel « À la une » de la page des cookies. Faux par défaut : rien n'est mis en avant tant que rien n'est coché. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $misEnAvant = false;
+
+    /** Ordre dans le carrousel (plus petit = plus tôt) ; vide = après ceux qui ont un ordre, par nom. */
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 0, max: 999, notInRangeMessage: 'L\'ordre doit être compris entre {{ min }} et {{ max }}.')]
+    private ?int $ordreMiseEnAvant = null;
+
+    /** Fiche détaillée (lot 4) : tout est facultatif ; vide = « information à venir » sur le site (aucune valeur inventée). */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $ingredients = null;
+
+    #[ORM\Column(type: Types::SMALLINT, nullable: true, options: ['unsigned' => true])]
+    #[Assert\Range(min: 1, max: 5000, notInRangeMessage: 'Le poids doit être compris entre {{ min }} et {{ max }} grammes.')]
+    private ?int $poidsGrammes = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255, maxMessage: 'La conservation ne peut pas dépasser {{ limit }} caractères.')]
+    private ?string $conservation = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $conseils = null;
+
+
+    /** Nouveauté, édition limitée, disponibilité par dates (lot 5) : tout est facultatif et vide au départ. */
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $nouveauteJusquAu = null;
+
+    #[ORM\Column(options: ['default' => false])]
+    private bool $editionLimitee = false;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $disponibleDu = null;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $disponibleJusquAu = null;
+
     /** Taux de TVA en % applicable à ce prix TTC (5,5 % par défaut ; modifiable dans l'administration). */
     #[ORM\Column(type: 'decimal', precision: 4, scale: 2, options: ['default' => '5.50'])]
     #[Assert\Range(min: 0, max: 30, notInRangeMessage: 'Le taux de TVA doit être compris entre {{ min }} et {{ max }} %.')]
@@ -70,6 +108,15 @@ class Produit
     private Collection $avis;
 
     /**
+     * Photos supplémentaires (lot 7). Vide = la photo actuelle ($image) reste la seule photo du cookie.
+     *
+     * @var Collection<int, ProduitImage>
+     */
+    #[ORM\OneToMany(targetEntity: ProduitImage::class, mappedBy: 'produit')]
+    #[ORM\OrderBy(['ordre' => 'ASC', 'id' => 'ASC'])]
+    private Collection $images;
+
+    /**
      * @var Collection<int, User>
      * Utilisateurs qui ont mis ce produit en favori
      */
@@ -79,6 +126,7 @@ class Produit
     public function __construct()
     {
         $this->avis = new ArrayCollection();
+        $this->images = new ArrayCollection();
         $this->utilisateursFavoris = new ArrayCollection();
         $this->dateCreation = new \DateTime();
     }
@@ -119,6 +167,181 @@ class Produit
     public function getDescription(): ?string
     {
         return $this->description;
+    }
+
+    public function getIngredients(): ?string { return $this->ingredients; }
+
+    public function setIngredients(?string $ingredients): static
+    {
+        $this->ingredients = self::nettoyer($ingredients);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getPoidsGrammes(): ?int { return $this->poidsGrammes; }
+
+    public function setPoidsGrammes(?int $poidsGrammes): static
+    {
+        $this->poidsGrammes = $poidsGrammes;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getConservation(): ?string { return $this->conservation; }
+
+    public function setConservation(?string $conservation): static
+    {
+        $this->conservation = self::nettoyer($conservation);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getConseils(): ?string { return $this->conseils; }
+
+    public function setConseils(?string $conseils): static
+    {
+        $this->conseils = self::nettoyer($conseils);
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    /** Vrai si au moins une information de la fiche détaillée est renseignée (sinon le site affiche « information à venir »). */
+    public function aUneFicheDetaillee(): bool
+    {
+        return null !== $this->ingredients || null !== $this->poidsGrammes || null !== $this->conservation || null !== $this->conseils;
+    }
+
+    /** Un texte vide ou fait d'espaces devient null : « vide » veut toujours dire « information à venir ». */
+    private static function nettoyer(?string $texte): ?string
+    {
+        $texte = null === $texte ? null : trim($texte);
+
+        return '' === $texte ? null : $texte;
+    }
+
+    public function getNouveauteJusquAu(): ?\DateTimeInterface { return $this->nouveauteJusquAu; }
+
+    public function setNouveauteJusquAu(?\DateTimeInterface $date): static
+    {
+        $this->nouveauteJusquAu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function isEditionLimitee(): bool { return $this->editionLimitee; }
+
+    public function setEditionLimitee(bool $editionLimitee): static
+    {
+        $this->editionLimitee = $editionLimitee;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getDisponibleDu(): ?\DateTimeInterface { return $this->disponibleDu; }
+
+    public function setDisponibleDu(?\DateTimeInterface $date): static
+    {
+        $this->disponibleDu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getDisponibleJusquAu(): ?\DateTimeInterface { return $this->disponibleJusquAu; }
+
+    public function setDisponibleJusquAu(?\DateTimeInterface $date): static
+    {
+        $this->disponibleJusquAu = $date;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    /** Nouveauté : la date « jusqu'au » n'est pas échue (le jour même compte). Jour calculé en heure de Paris. */
+    public function isNouveaute(?\DateTimeInterface $maintenant = null): bool
+    {
+        return null !== $this->nouveauteJusquAu && self::jour($maintenant) <= $this->nouveauteJusquAu->format('Y-m-d');
+    }
+
+    /** Dans sa période de vente : après « disponible du » (inclus) et avant « disponible jusqu'au » (inclus) ; une date vide = pas de limite. */
+    public function estDansLaPeriodeDeVente(?\DateTimeInterface $maintenant = null): bool
+    {
+        $jour = self::jour($maintenant);
+
+        return (null === $this->disponibleDu || $jour >= $this->disponibleDu->format('Y-m-d'))
+            && (null === $this->disponibleJusquAu || $jour <= $this->disponibleJusquAu->format('Y-m-d'));
+    }
+
+    #[Assert\Callback]
+    public function validerLaPeriodeDeVente(\Symfony\Component\Validator\Context\ExecutionContextInterface $context): void
+    {
+        if (null !== $this->disponibleDu && null !== $this->disponibleJusquAu && $this->disponibleJusquAu->format('Y-m-d') < $this->disponibleDu->format('Y-m-d')) {
+            $context->buildViolation('La date de fin de disponibilité ne peut pas précéder la date de début.')->atPath('disponibleJusquAu')->addViolation();
+        }
+    }
+
+    private static function jour(?\DateTimeInterface $maintenant): string
+    {
+        $m = null === $maintenant ? new \DateTimeImmutable('now') : \DateTimeImmutable::createFromInterface($maintenant);
+
+        return $m->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
+    }
+    /** @return Collection<int, ProduitImage> */
+    public function getImages(): Collection { return $this->images; }
+
+    /**
+     * Galerie du cookie : sa photo principale d'abord, puis les autres dans l'ordre saisi. Sans photo supplémentaire :
+     * uniquement la photo actuelle du cookie (aucune donnée nouvelle).
+     *
+     * @return list<array{fichier: string, alt: string, principale: bool}>
+     */
+    public function getGalerie(): array
+    {
+        if ($this->images->isEmpty()) {
+            return null !== $this->image && '' !== $this->image ? [['fichier' => $this->image, 'alt' => (string) $this->name, 'principale' => true]] : [];
+        }
+        $photos = $this->images->toArray();
+        usort($photos, static fn (ProduitImage $a, ProduitImage $b): int => [(int) !$a->isPrincipale(), $a->getOrdre(), $a->getId()] <=> [(int) !$b->isPrincipale(), $b->getOrdre(), $b->getId()]);
+
+        return array_map(static fn (ProduitImage $p): array => ['fichier' => (string) $p->getFichier(), 'alt' => (string) $p->getTexteAlternatif(), 'principale' => $p->isPrincipale()], $photos);
+    }
+
+    /** Photo à afficher sur les cartes : la photo principale de la galerie (ou la photo actuelle). */
+    public function getPhotoPrincipale(): ?string
+    {
+        return $this->getGalerie()[0]['fichier'] ?? null;
+    }
+
+    /** La galerie n'est montrée que s'il y a AU MOINS DEUX vraies photos (sinon une seule photo, sans vignettes). */
+    public function aUneGalerie(): bool
+    {
+        return \count($this->getGalerie()) >= 2;
+    }
+
+    public function isMisEnAvant(): bool { return $this->misEnAvant; }
+
+    public function setMisEnAvant(?bool $misEnAvant): static
+    {
+        $this->misEnAvant = (bool) $misEnAvant;
+        $this->dateModification = new \DateTime();
+
+        return $this;
+    }
+
+    public function getOrdreMiseEnAvant(): ?int { return $this->ordreMiseEnAvant; }
+
+    public function setOrdreMiseEnAvant(?int $ordre): static
+    {
+        $this->ordreMiseEnAvant = $ordre;
+        $this->dateModification = new \DateTime();
+
+        return $this;
     }
 
     public function setDescription(string $description): static
@@ -166,7 +389,7 @@ class Produit
      */
     public function isDisponible(): bool
     {
-        return $this->isActive && (int) $this->stock > 0;
+        return $this->isActive && (int) $this->stock > 0 && $this->estDansLaPeriodeDeVente();
     }
 
     /** Actif mais stock épuisé (rupture) : calculé, sans rien modifier en base. */
@@ -379,7 +602,11 @@ class Produit
         if (!$this->isActive) {
             return 'Produit indisponible';
         }
-        
+
+        if (!$this->estDansLaPeriodeDeVente()) {
+            return 'Hors période de vente';
+        }
+
         if ($this->isRuptureStock()) {
             return 'Rupture de stock';
         }

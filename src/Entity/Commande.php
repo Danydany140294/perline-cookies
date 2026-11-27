@@ -664,6 +664,7 @@ public function setStripeSessionId(?string $stripeSessionId): static
     {
         return !in_array($this->statut, [
             CommandeStatut::LIVREE,
+            CommandeStatut::RETIREE,
             CommandeStatut::ANNULEE,
             CommandeStatut::REMBOURSEE,
         ]);
@@ -765,8 +766,17 @@ public function setStripeSessionId(?string $stripeSessionId): static
      */
     public function getMessageLivraison(): string
     {
+        // Retrait sur place : pas de livraison à annoncer
+        if ($this->isRetrait()) {
+            return match ($this->statut) {
+                CommandeStatut::PRETE_A_RETIRER => 'Votre commande est prête à retirer',
+                CommandeStatut::RETIREE, CommandeStatut::LIVREE => 'Commande retirée',
+                default => 'Nous vous préviendrons quand votre commande sera prête à retirer',
+            };
+        }
+
         // Date annoncée au moment de la commande (nouvelles commandes) : c'est elle qui fait foi
-        if ($this->getLivraisonEstimeeTexte() !== null && !$this->isRetrait()) {
+        if ($this->getLivraisonEstimeeTexte() !== null) {
             return $this->getLivraisonEstimeeTexte();
         }
 

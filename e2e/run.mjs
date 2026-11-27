@@ -56,7 +56,7 @@ rmSync(DOSSIER_FACTURES, { recursive: true, force: true });
 const envApp = {
   ...process.env,
   FACTURES_DIR: DOSSIER_FACTURES,
-  APP_ENV: 'e2e', LOGIN_LIMITE: '1000',
+  APP_ENV: 'e2e', LOGIN_LIMITE: '1000', COMPTE_PAIEMENT_LIMITE_IP: '1000', COMPTE_PAIEMENT_LIMITE_EMAIL: '1000',
   APP_DEBUG: process.env.E2E_DEBUG ?? '0', // E2E_DEBUG=1 pour voir le détail des erreurs 500
   DATABASE_URL,
   MAILER_DSN: `smtp://127.0.0.1:${CONF.mailpit.smtp}`,

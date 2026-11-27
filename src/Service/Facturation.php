@@ -38,7 +38,7 @@ class Facturation
             && $commande->getTvaDetail() !== []
             && in_array($commande->getStatut(), [
                 CommandeStatut::PAYEE, CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE,
-                CommandeStatut::LIVREE, CommandeStatut::RETOURNEE, CommandeStatut::REMBOURSEE,
+                CommandeStatut::LIVREE, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETIREE, CommandeStatut::RETOURNEE, CommandeStatut::REMBOURSEE,
             ], true);
     }
 

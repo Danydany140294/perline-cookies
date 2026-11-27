@@ -5,11 +5,15 @@ namespace App\EventListener;
 use App\Entity\Box;
 use App\Entity\Commande;
 use App\Entity\JournalAdmin;
+use App\Entity\FaqEntree;
 use App\Entity\Produit;
+use App\Entity\ProduitImage;
+use App\Entity\TuileAccueil;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
+use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Events;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -20,12 +24,16 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * Les mouvements de stock causés par les commandes des clients ne sont pas des actions d'administration : ils ne sont pas journalisés ici.
  */
 #[AsDoctrineListener(event: Events::onFlush)]
+#[AsDoctrineListener(event: Events::postFlush)]
 class JournalActionsAdmin
 {
     /** @var array<class-string, array<string, string>> champ => libellé */
     public const SUIVI = [
-        Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes'],
+        Produit::class => ['prix' => 'Prix', 'stock' => 'Stock', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA', 'allergenes' => 'Allergènes', 'ingredients' => 'Ingrédients', 'poidsGrammes' => 'Poids (g)', 'conservation' => 'Conservation', 'conseils' => 'Conseils', 'nouveauteJusquAu' => "Nouveauté jusqu'au", 'editionLimitee' => 'Édition limitée', 'disponibleDu' => 'Disponible du', 'disponibleJusquAu' => "Disponible jusqu'au", 'misEnAvant' => 'Mise à la une', 'ordreMiseEnAvant' => 'Ordre à la une'],
         Box::class => ['prix' => 'Prix', 'prix6' => 'Prix 6', 'prix12' => 'Prix 12', 'prix24' => 'Prix 24', 'isActive' => 'Actif', 'tauxTva' => 'Taux de TVA'],
+        FaqEntree::class => ['rubrique' => 'Rubrique', 'question' => 'Question', 'reponse' => 'Réponse', 'ordre' => 'Ordre', 'publiee' => 'Publiée', 'relueParLaPatissiere' => 'Relue par la pâtissière'],
+        ProduitImage::class => ['fichier' => 'Photo', 'texteAlternatif' => 'Texte alternatif', 'ordre' => 'Ordre', 'principale' => 'Photo principale'],
+        TuileAccueil::class => ['role' => 'Tuile', 'active' => 'Affichée', 'titre' => 'Titre', 'texte' => 'Texte', 'lien' => 'Lien', 'image' => 'Photo', 'video' => 'Vidéo', 'pointX' => 'Point central X', 'pointY' => 'Point central Y'],
         User::class => ['roles' => 'Rôles', 'nom' => 'Nom', 'prenom' => 'Prénom', 'telephone' => 'Téléphone', 'email' => 'E-mail'],
     ];
 
@@ -34,8 +42,30 @@ class JournalActionsAdmin
         User::class => ['nom', 'prenom', 'telephone', 'email'],
     ];
 
+    /** Contenus éditoriaux dont les créations et les suppressions sont aussi journalisées (en plus des modifications). */
+    private const CREATIONS_ET_SUPPRESSIONS = [FaqEntree::class, TuileAccueil::class, ProduitImage::class];
+
+    /** @var list<array{0: string, 1: object}> créations en attente de leur identifiant (connu après l'écriture) */
+    private array $creations = [];
+
     public function __construct(private Security $security, private RequestStack $requetes)
     {
+    }
+
+    /** Après l'écriture : les nouveaux contenus ont un identifiant, on peut les inscrire au journal. */
+    public function postFlush(PostFlushEventArgs $args): void
+    {
+        if ([] === $this->creations) {
+            return;
+        }
+        $attente = $this->creations;
+        $this->creations = []; // vidé AVANT d'écrire : l'écriture du journal relance les écouteurs
+        /** @var EntityManagerInterface $em */
+        $em = $args->getObjectManager();
+        foreach ($attente as [$auteur, $entite]) {
+            $em->persist(new JournalAdmin($auteur, JournalAdmin::ACTION_CREATION, $this->nomEntite($entite), $entite->getId(), $this->libelle($entite), null, $this->apercu($entite, $em)));
+        }
+        $em->flush();
     }
 
     public function onFlush(OnFlushEventArgs $args): void
@@ -77,9 +107,17 @@ class JournalActionsAdmin
             $lignes[] = new JournalAdmin($auteur, $this->action($avant, $apres), $this->nomEntite($entite), $entite->getId(), $this->libelle($entite), $avant, $apres);
         }
 
+        foreach ($uow->getScheduledEntityInsertions() as $entite) {
+            if (\in_array($entite::class, self::CREATIONS_ET_SUPPRESSIONS, true)) {
+                $this->creations[] = [$auteur, $entite];
+            }
+        }
+
         foreach ($uow->getScheduledEntityDeletions() as $entite) {
             if ($entite instanceof Produit || $entite instanceof Box || $entite instanceof User || $entite instanceof Commande) {
                 $lignes[] = new JournalAdmin($auteur, JournalAdmin::ACTION_SUPPRESSION, $this->nomEntite($entite), $entite->getId(), $this->libelle($entite));
+            } elseif (\in_array($entite::class, self::CREATIONS_ET_SUPPRESSIONS, true)) {
+                $lignes[] = new JournalAdmin($auteur, JournalAdmin::ACTION_SUPPRESSION, $this->nomEntite($entite), $entite->getId(), $this->libelle($entite), $this->apercu($entite, $em), null);
             }
         }
 
@@ -119,8 +157,26 @@ class JournalActionsAdmin
         return JournalAdmin::ACTION_MODIFICATION;
     }
 
+    /** @return array<string, mixed> les champs suivis d'un contenu, au moment de sa création ou de sa suppression */
+    private function apercu(object $entite, EntityManagerInterface $em): array
+    {
+        $meta = $em->getClassMetadata($entite::class);
+        $resultat = [];
+        foreach (self::SUIVI[$entite::class] as $champ => $libelle) {
+            if ($meta->hasField($champ)) {
+                $resultat[$libelle] = $this->normaliser($meta->getFieldValue($entite, $champ));
+            }
+        }
+
+        return $resultat;
+    }
+
     private function normaliser(mixed $valeur): mixed
     {
+        // Les dates sont gardées en texte court : lisibles et comparables (jamais l'objet brut)
+        if ($valeur instanceof \DateTimeInterface) {
+            return '00:00' === $valeur->format('H:i') ? $valeur->format('Y-m-d') : $valeur->format('Y-m-d H:i');
+        }
         if (is_numeric($valeur) && !is_int($valeur)) {
             return (float) $valeur;
         }
@@ -140,6 +196,9 @@ class JournalActionsAdmin
             $entite instanceof Box => 'Box « ' . $entite->getNom() . ' »',
             $entite instanceof User => 'Utilisateur ' . $entite->getEmail(),
             $entite instanceof Commande => 'Commande ' . $entite->getNumeroCommande(),
+            $entite instanceof FaqEntree => 'Question « ' . $entite->getQuestion() . ' »',
+            $entite instanceof TuileAccueil => 'Tuile de l\'accueil « ' . $entite->getRole() . ' »',
+            $entite instanceof ProduitImage => 'Photo « ' . $entite->getFichier() . ' »',
             default => $this->nomEntite($entite),
         };
     }

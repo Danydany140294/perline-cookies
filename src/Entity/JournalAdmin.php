@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Service\FormatDateFr;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -14,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_journal_entite', columns: ['entite', 'entite_id'])]
 class JournalAdmin
 {
+    public const ACTION_CREATION = 'creation';
     public const ACTION_MODIFICATION = 'modification';
     public const ACTION_DESACTIVATION = 'desactivation';
     public const ACTION_REACTIVATION = 'reactivation';
@@ -85,10 +87,29 @@ class JournalAdmin
     {
         $lignes = [];
         foreach (array_unique(array_merge(array_keys($this->avant ?? []), array_keys($this->apres ?? []))) as $cle) {
-            $format = static fn (mixed $v): string => is_bool($v) ? ($v ? 'oui' : 'non') : (is_array($v) ? implode(', ', $v) : (string) ($v ?? '—'));
+            $format = self::lisible(...);
             $lignes[] = sprintf('%s : %s → %s', $cle, $format($this->avant[$cle] ?? null), $format($this->apres[$cle] ?? null));
         }
 
         return implode("\n", $lignes);
+    }
+
+    /** Valeur lisible ; les dates (y compris l'ancien format brut déjà enregistré) deviennent « 3 déc. 2026 ». */
+    private static function lisible(mixed $v): string
+    {
+        if (is_bool($v)) {
+            return $v ? 'oui' : 'non';
+        }
+        if (is_array($v) && isset($v['date'], $v['timezone'])) {
+            return FormatDateFr::court(new \DateTimeImmutable((string) $v['date'], new \DateTimeZone((string) $v['timezone'])));
+        }
+        if (is_string($v) && 1 === preg_match('/^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}(:\d{2})?)?$/', $v)) {
+            return FormatDateFr::court(new \DateTimeImmutable($v, new \DateTimeZone('Europe/Paris')));
+        }
+        if (is_array($v)) {
+            return implode(', ', array_map(self::lisible(...), $v));
+        }
+
+        return null === $v || '' === $v ? '—' : (string) $v;
     }
 }

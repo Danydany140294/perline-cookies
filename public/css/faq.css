@@ -1,0 +1,4 @@
+/* Page FAQ : les liens des réponses (et de la page vide) se distinguent du texte : soulignés et en couleur d'accent (framboise, contraste AA). */
+.faq-page a { color: #C2255C; font-weight: 600; text-decoration: underline; text-decoration-thickness: .1em; text-underline-offset: .18em; }
+.faq-page a:hover { color: #8F1B44; text-decoration-thickness: .16em; }
+.faq-page a:focus-visible { outline: 3px solid #C2255C; outline-offset: 3px; border-radius: 3px; }

@@ -49,6 +49,7 @@ class ChangementStatutCommande
         CommandeStatut::PAYEE,
         CommandeStatut::CONFIRMEE,
         CommandeStatut::EN_PREPARATION,
+        CommandeStatut::PRETE_A_RETIRER,
         CommandeStatut::A_VERIFIER,
         CommandeStatut::RETOURNEE,
     ];
@@ -117,7 +118,10 @@ class ChangementStatutCommande
         $possibles = [];
         foreach ($this->workflow($commande)->getEnabledTransitions($commande) as $transition) {
             foreach ($transition->getTos() as $place) {
-                $possibles[] = CommandeStatut::from($place);
+                $statut = CommandeStatut::from($place);
+                if ($statut->convientAuMode($commande->getModeLivraison())) {
+                    $possibles[] = $statut;
+                }
             }
         }
 
@@ -132,7 +136,8 @@ class ChangementStatutCommande
     /** La transition qui mène de $de à $vers depuis cet état (null si aucune). */
     private function transition(Commande $commande, ?CommandeStatut $de, CommandeStatut $vers): ?Transition
     {
-        if ($de === null) {
+        // Retrait sur place : jamais « Expédiée » ni « Livrée » ; livraison : jamais « Prête à retirer » ni « Retirée »
+        if ($de === null || !$vers->convientAuMode($commande->getModeLivraison())) {
             return null;
         }
 

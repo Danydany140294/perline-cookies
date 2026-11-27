@@ -168,6 +168,7 @@ class TraitementEvenementStripe
                     ->to($commande->getUser()->getEmail())
                     ->subject($sujet)
                     ->text($texte)
+                    ->html($this->twig->render('emails/remboursement_commande.html.twig', ['commande' => $commande, 'avoir' => $document]))
                     ->attachFromPath($chemin, $document->getNumero() . '.pdf', 'application/pdf')
             );
         } catch (\Throwable $e) {

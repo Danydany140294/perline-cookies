@@ -1,0 +1,29 @@
+
+▶ Vérification des prérequis
+
+▶ Création de la base MySQL jetable et du Mailpit de test
+
+▶ Migrations rejouées sur la base vierge
+[32m[notice] finished in 6008.5ms, used 28M memory, 33 migrations executed, 98 sql queries[39m
+[30;42m [OK] Successfully migrated to version: DoctrineMigrations\Version20261125040000                                       [39;49m
+
+▶ Chargement des fixtures
+
+▶ Création de l'utilisateur de test
+
+▶ Démarrage de l'application sur http://127.0.0.1:8001 (environnement e2e)
+
+▶ Tests Playwright
+
+Running 8 tests using 1 worker
+
+  ok 1 tests\04-statuts-remboursements.spec.js:25:1 › historique : création, paiement (webhook) et expiration sont tracés avec leur source (13.6s)
+  ok 2 tests\04-statuts-remboursements.spec.js:41:1 › remboursement partiel : montant enregistré, statut inchangé, note dans l'historique, rejeu ignoré (9.0s)
+  ok 3 tests\04-statuts-remboursements.spec.js:55:1 › remboursement total (après un partiel) : « Remboursée », stock NON remis automatiquement (9.7s)
+  ok 4 tests\04-statuts-remboursements.spec.js:69:1 › remboursement d'un paiement inconnu : aucune commande touchée (7.7s)
+  ok 5 tests\04-statuts-remboursements.spec.js:100:3 › administration › transition autorisée : enregistrée avec l'historique (source admin) ; transition interdite : refusée (25.8s)
+  ok 6 tests\04-statuts-remboursements.spec.js:131:3 › administration › annuler une commande PAYÉE : avertissement « pense à la rembourser dans Stripe » et note dans l'historique (17.0s)
+  ok 7 tests\04-statuts-remboursements.spec.js:148:3 › administration › remise en stock : à cocher par l'admin, une seule fois, jamais automatique (24.7s)
+  ok 8 tests\04-statuts-remboursements.spec.js:175:3 › administration › remise en stock refusée pour une commande non annulée/remboursée (17.2s)
+
+  8 passed (2.2m)

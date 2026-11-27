@@ -13,6 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use App\Service\EmailExpeditionService;
 use App\Service\ContexteChangementStatut;
 use App\Service\RestitutionStockService;
+use App\Service\FraisLivraisonService;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,7 +37,8 @@ class CommandeCrudController extends AbstractCrudController
         private ChangementStatutCommande $statuts,
         private ContexteChangementStatut $contexte,
         private RestitutionStockService $restitutionStock,
-        private EmailExpeditionService $emailExpedition
+        private EmailExpeditionService $emailExpedition,
+        private FraisLivraisonService $frais
     ) {
     }
 
@@ -92,6 +94,8 @@ class CommandeCrudController extends AbstractCrudController
                     'En préparation' => CommandeStatut::EN_PREPARATION->value,
                     'Expédiée' => CommandeStatut::EXPEDIEE->value,
                     'Livrée' => CommandeStatut::LIVREE->value,
+                    'Prête à retirer' => CommandeStatut::PRETE_A_RETIRER->value,
+                    'Retirée' => CommandeStatut::RETIREE->value,
                     'Annulée' => CommandeStatut::ANNULEE->value,
                     'À vérifier' => CommandeStatut::A_VERIFIER->value,
                     'Remboursée' => CommandeStatut::REMBOURSEE->value,
@@ -104,11 +108,34 @@ class CommandeCrudController extends AbstractCrudController
                     CommandeStatut::EN_PREPARATION->value => 'primary',
                     CommandeStatut::EXPEDIEE->value => 'secondary',
                     CommandeStatut::LIVREE->value => 'success',
+                    CommandeStatut::PRETE_A_RETIRER->value => 'info',
+                    CommandeStatut::RETIREE->value => 'success',
                     CommandeStatut::ANNULEE->value => 'danger',
                     CommandeStatut::A_VERIFIER->value => 'danger',
                     CommandeStatut::REMBOURSEE->value => 'secondary',
                     CommandeStatut::RETOURNEE->value => 'warning',
                 ]);
+        }
+
+        // Transporteur : liste déroulante (Paramètres de la boutique), jamais de saisie libre ; Colissimo proposé d'office.
+        $courante = $this->getContext()?->getEntity()?->getInstance();
+        $courante = $courante instanceof Commande ? $courante : null;
+        $noms = $this->frais->transporteurs();
+        $choixTransporteurs = array_combine($noms, $noms);
+        $actuel = $courante?->getTransporteur();
+        if (null !== $actuel && !in_array($actuel, $noms, true)) {
+            $choixTransporteurs[$actuel . ' (ancienne saisie)'] = $actuel; // la fiche reste modifiable : choisissez le bon nom dans la liste
+        }
+        $transporteur = ChoiceField::new('transporteur', 'Transporteur')->setChoices($choixTransporteurs)->setRequired(false)->hideOnIndex()->renderAsNativeWidget()
+            ->setHelp('Liste modifiable dans les Paramètres de la boutique (Livraison > Transporteurs proposés). Le lien de suivi n\'apparaît que pour le transporteur par défaut.');
+        $numeroSuivi = TextField::new('numeroSuivi', 'Numéro de suivi')->setRequired(false)->hideOnIndex()
+            ->setHelp('6 à 30 lettres/chiffres. Le lien de suivi apparaît dans le compte du client et l\'e-mail d\'expédition.');
+        if (null !== $courante && null === $actuel) {
+            $transporteur->setFormTypeOption('data', $noms[0]);
+        }
+        if ($courante?->isRetrait()) { // retrait sur place : ni transporteur ni suivi
+            $transporteur->hideOnForm();
+            $numeroSuivi->hideOnForm();
         }
 
         return [
@@ -135,10 +162,8 @@ class CommandeCrudController extends AbstractCrudController
                 ->formatValue(static fn ($valeur) => nl2br(htmlspecialchars((string) $valeur)))
                 ->renderAsHtml(),
 
-            TextField::new('transporteur', 'Transporteur')->setRequired(false)->hideOnIndex()
-                ->setHelp('Rempli tout seul (Colissimo) au passage à « Expédiée » ; modifiable.'),
-            TextField::new('numeroSuivi', 'Numéro de suivi')->setRequired(false)->hideOnIndex()
-                ->setHelp('6 à 30 lettres/chiffres. Le lien de suivi apparaît dans le compte du client et l\'e-mail d\'expédition.'),
+            $transporteur,
+            $numeroSuivi,
             DateTimeField::new('dateExpedition', 'Date d\'expédition')->hideOnIndex()->setFormTypeOption('disabled', true)
                 ->setHelp('Automatique au passage à « Expédiée ».'),
             DateTimeField::new('dateLivraison', 'Date de livraison')->hideOnIndex()->setFormTypeOption('disabled', true)

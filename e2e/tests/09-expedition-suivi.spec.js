@@ -87,11 +87,59 @@ test.describe('administration', () => {
     expect(col(c.id, 'date_livraison')).not.toBeNull();
   });
 
-  test('retrait sur place : aucun e-mail d\'expédition', async ({ page, browser }) => {
+  test('transporteur : liste déroulante, Colissimo proposé, autre choix enregistré et repris dans l\'e-mail ; aucune saisie libre', async ({ page, browser }) => {
+    const c = await commandeEnPreparation(browser);
+    await utiliserAdmin(page);
+    await page.goto(`/admin/commande/${c.id}/edit`);
+    const liste = page.locator('select[name="Commande[transporteur]"]');
+    await expect(liste).toBeAttached();
+    await expect(liste).toHaveValue('Colissimo');
+    expect((await liste.locator('option').allTextContents()).join('|')).toContain('Chronopost');
+    await expect(page.locator('input[name="Commande[transporteur]"]')).toHaveCount(0);
+
+    await page.selectOption('select[name="Commande[transporteur]"]', 'Chronopost', { force: true });
+    await page.selectOption('select[name="Commande[statut]"]', { label: 'Expédiée' }, { force: true });
+    await page.fill('[name="Commande[numeroSuivi]"]', 'AB123456789');
+    await page.locator('.action-saveAndReturn').first().click();
+    await page.waitForLoadState('networkidle');
+    expect(col(c.id, 'transporteur')).toBe('Chronopost');
+    await expect.poll(async () => (await emails()).length).toBe(1);
+    const detail = await (await fetch(`${process.env.E2E_MAILPIT_API}/api/v1/message/${(await emails())[0].ID}`)).json();
+    expect(detail.HTML).toContain('Chronopost');
+    expect(detail.HTML).not.toContain('laposte.fr'); // le lien de suivi ne vaut que pour le transporteur par défaut
+  });
+
+  test('retrait sur place : « Prête à retirer » puis « Retirée », jamais « Expédiée », aucun e-mail d\'expédition', async ({ page, browser }) => {
     const c = await commandeEnPreparation(browser, 'retrait');
     await utiliserAdmin(page);
-    await modifier(page, c.id, 'Expédiée');
-    expect(lireCommande(c.id).statut).toBe('expediee');
+    await page.goto(`/admin/commande/${c.id}/edit`);
+    const choix = (await page.locator('select[name="Commande[statut]"] option').allTextContents()).join('|');
+    expect(choix).toContain('Prête à retirer');
+    expect(choix).not.toContain('Expédiée');
+    expect(choix).not.toContain('Livrée');
+
+    await modifier(page, c.id, 'Prête à retirer');
+    expect(lireCommande(c.id).statut).toBe('prete_a_retirer');
+    await modifier(page, c.id, 'Retirée');
+    expect(lireCommande(c.id).statut).toBe('retiree');
+    expect(col(c.id, 'date_livraison')).not.toBe('NULL');
+    expect(col(c.id, 'date_expedition')).toBe('NULL');
+    expect((await emails()).length).toBe(0);
+  });
+
+  test('retrait sur place, administration mobile : seules les étapes de retrait sont proposées', async ({ page, browser }) => {
+    const c = await commandeEnPreparation(browser, 'retrait');
+    await utiliserAdmin(page);
+    await page.goto(`/admin/mobile?q=${col(c.id, 'numero_commande')}`);
+    await expect(page.getByRole('button', { name: 'Prête à retirer' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Expédiée' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Livrée' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Prête à retirer' }).click();
+    await page.waitForLoadState('networkidle');
+    expect(lireCommande(c.id).statut).toBe('prete_a_retirer');
+    await page.getByRole('button', { name: 'Retirée' }).click();
+    await page.waitForLoadState('networkidle');
+    expect(lireCommande(c.id).statut).toBe('retiree');
     expect((await emails()).length).toBe(0);
   });
 

@@ -66,8 +66,8 @@
     </div>
     {% if box_personnalisable %}
     <div class="nc-tag-item">
-        <span class="nc-tag-label">{{ box_personnalisable.prix12|number_format(2, ',', ' ') }}€</span>
-        <span class="nc-tag-text">Box 12 cookies</span>
+        <span class="nc-tag-label">dès {{ box_personnalisable.prixMinimum|number_format(2, ',', ' ') }}€</span>
+        <span class="nc-tag-text">Box personnalisable</span>
     </div>
     {% endif %}
     <div class="nc-tag-item">
@@ -85,7 +85,7 @@
             </div>
             <div class="nc-box-text">
                 <h2>🍪 Compose ta box personnalisée !</h2>
-                <p>Choisis 12 cookies parmi nos {{ produits|length }} saveurs pour seulement {{ box_personnalisable.prix12|number_format(2, ',', ' ') }} €</p>
+                <p>Choisis 6, 12 ou 24 cookies parmi nos {{ produits|length }} saveurs, dès {{ box_personnalisable.prixMinimum|number_format(2, ',', ' ') }} €</p>
             </div>
             <a href="{{ path('app_box') }}#modalBoxPerso" class="nc-btn nc-btn-primary">
     <i class="fas fa-cookie-bite"></i> Composer ma box

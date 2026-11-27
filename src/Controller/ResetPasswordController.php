@@ -30,7 +30,8 @@ class ResetPasswordController extends AbstractController
     public function __construct(
         private ResetPasswordHelperInterface $resetPasswordHelper,
         private EntityManagerInterface $entityManager,
-        private IdentiteBoutique $boutique
+        private IdentiteBoutique $boutique,
+        private \App\Service\LiensDeDeveloppement $liensDeDeveloppement
     ) {
     }
 
@@ -47,7 +48,7 @@ class ResetPasswordController extends AbstractController
             /** @var string $email */
             $email = $form->get('email')->getData();
 
-            return $this->processSendingPasswordResetEmail($email, $mailer, $translator);
+            return $this->processSendingPasswordResetEmail($email, $mailer, $translator, $request);
         }
 
         return $this->render('reset_password/request.html.twig', [
@@ -134,7 +135,7 @@ class ResetPasswordController extends AbstractController
         ]);
     }
 
-    private function processSendingPasswordResetEmail(string $emailFormData, MailerInterface $mailer, TranslatorInterface $translator): RedirectResponse
+    private function processSendingPasswordResetEmail(string $emailFormData, MailerInterface $mailer, TranslatorInterface $translator, Request $request): RedirectResponse
     {
         $user = $this->entityManager->getRepository(User::class)->findOneBy([
             'email' => $emailFormData,
@@ -178,8 +179,8 @@ class ResetPasswordController extends AbstractController
             $this->addFlash('demo', '🎭 Version de démonstration : un e-mail de réinitialisation vient d\'être envoyé à ' . $user->getEmail());
         }
         
-        // 🔗 Lien direct pour faciliter les tests en développement
-        if ($this->getParameter('kernel.environment') === 'dev') {
+        // 🔗 Lien direct pour faciliter les essais : développement local UNIQUEMENT (jamais en production, mode démo ou non)
+        if ($this->liensDeDeveloppement->autorises($request)) {
             $resetLink = $this->generateUrl('app_reset_password', 
                 ['token' => $resetToken->getToken()], 
                 UrlGeneratorInterface::ABSOLUTE_URL

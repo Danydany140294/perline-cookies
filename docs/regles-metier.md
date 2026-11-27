@@ -86,12 +86,17 @@ statut n'est possible en dehors de ces transitions ; tout passe par `ChangementS
 | valider_verification | À vérifier | Payée |
 | confirmer | Payée | Confirmée |
 | preparer | Payée, Confirmée | En préparation |
-| expedier | En préparation | Expédiée |
-| livrer (livrée ou retirée sur place) | En préparation, Expédiée | Livrée |
-| annuler | En attente, Payée, Confirmée, En préparation, À vérifier | Annulée |
-| rembourser | Payée, Confirmée, En préparation, Expédiée, Livrée, À vérifier, Annulée | Remboursée |
+| expedier (livraison) | En préparation | Expédiée |
+| livrer (livraison) | En préparation, Expédiée | Livrée |
+| preter (retrait) | En préparation (Expédiée : rattrapage d'une ancienne commande) | Prête à retirer |
+| retirer (retrait) | Prête à retirer | Retirée |
+| annuler | En attente, Payée, Confirmée, En préparation, Prête à retirer, À vérifier | Annulée |
+| rembourser | Payée, Confirmée, En préparation, Expédiée, Livrée, Prête à retirer, Retirée, À vérifier, Annulée | Remboursée |
 
 « Remboursée » est un statut final. Aucun retour en arrière (une livrée ne redevient pas « En attente »).
+
+**Selon le mode** : en **retrait sur place**, une commande n'est jamais « Expédiée », « Livrée » ni « Retournée » (aucun e-mail
+d'expédition) ; elle passe par « Prête à retirer » puis « Retirée ». En livraison, ces deux statuts de retrait n'existent pas.
 
 **Historique** (table `commande_historique`) : une ligne par changement, avec la **date**, le statut **avant** et **après**, la
 **source** (`client`, `admin`, `webhook_stripe`, `rattrapage`, `systeme`), l'**auteur** (e-mail du client ou de l'administrateur) et

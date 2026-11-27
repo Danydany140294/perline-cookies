@@ -12,3 +12,12 @@ framework:
             policy: sliding_window
             limit: 3
             interval: '15 minutes'
+        # Creation de compte pendant le paiement : par adresse IP, et par adresse e-mail (1 heure glissante).
+        compte_paiement_ip:
+            policy: sliding_window
+            limit: '%env(int:COMPTE_PAIEMENT_LIMITE_IP)%'   # 10 par defaut ; releve uniquement pour les tests E2E
+            interval: '1 hour'
+        compte_paiement_email:
+            policy: sliding_window
+            limit: '%env(int:COMPTE_PAIEMENT_LIMITE_EMAIL)%'   # 3 par defaut ; releve uniquement pour les tests E2E
+            interval: '1 hour'

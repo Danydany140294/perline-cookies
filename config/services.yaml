@@ -17,6 +17,8 @@ parameters:
     factures_dir: '%env(resolve:FACTURES_DIR)%'
 
     env(LOGIN_LIMITE): '5'
+    env(COMPTE_PAIEMENT_LIMITE_IP): '10'
+    env(COMPTE_PAIEMENT_LIMITE_EMAIL): '3'
     env(LIVRAISON_DOMICILE_ACTIF): '1'
     env(LIVRAISON_RETRAIT_ACTIF): '1'
     # Produits frais : jours d'expédition (1 = lundi ... 7 = dimanche, séparés par des virgules) et jours de fermeture
@@ -27,7 +29,8 @@ parameters:
     # Livraison (décisions du 11 novembre 2026) : UNE seule source pour les frais, les zones et les modes.
     # Ces valeurs alimentent le calcul serveur, les pages (panier, paiement) ET les CGV.
     livraison:
-        transporteur: 'Colissimo'
+        transporteur: 'Colissimo'          # transporteur par defaut
+        transporteurs: ['Colissimo', 'Chronopost', 'Mondial Relay']   # liste proposee sur les commandes (modifiable dans les Parametres)
         suivi_url: 'https://www.laposte.fr/outils/suivre-vos-envois?code={numero}'   # lien de suivi du colis
         modes:
             livraison: '%env(bool:LIVRAISON_DOMICILE_ACTIF)%'

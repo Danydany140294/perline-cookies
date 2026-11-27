@@ -4,11 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\Box;
 use App\Entity\Commande;
+use App\Entity\FaqEntree;
 use App\Entity\JournalAdmin;
 use App\Entity\LigneCommande;
 use App\Entity\LignePanier;
 use App\Entity\Panier;
 use App\Entity\Produit;
+use App\Entity\ProduitImage;
+use App\Entity\TuileAccueil;
 use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Form\ParametresBoutiqueType;
@@ -109,6 +112,7 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linktoDashboard('Tableau de bord', 'fa fa-home');
+        yield MenuItem::linkToRoute('Administration mobile', 'fa fa-mobile-screen', 'admin_mobile');
 
         yield MenuItem::section('Gestion Utilisateurs')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class)
@@ -119,6 +123,9 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Catalogue');
         yield MenuItem::linkToCrud('Cookies', 'fa fa-cookie', Produit::class)
             ->setController(ProduitCrudController::class);
+        yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', FaqEntree::class);
+        yield MenuItem::linkToCrud('Photos des cookies', 'fa fa-images', ProduitImage::class);
+        yield MenuItem::linkToCrud('Accueil : tuiles', 'fa fa-table-cells-large', TuileAccueil::class);
         yield MenuItem::linkToCrud('Boxes', 'fa fa-box', Box::class)
             ->setController(BoxCrudController::class);
 
