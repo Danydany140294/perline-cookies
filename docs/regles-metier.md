@@ -96,7 +96,8 @@ statut n'est possible en dehors de ces transitions ; tout passe par `ChangementS
 « Remboursée » est un statut final. Aucun retour en arrière (une livrée ne redevient pas « En attente »).
 
 **Selon le mode** : en **retrait sur place**, une commande n'est jamais « Expédiée », « Livrée » ni « Retournée » (aucun e-mail
-d'expédition) ; elle passe par « Prête à retirer » puis « Retirée ». En livraison, ces deux statuts de retrait n'existent pas.
+d'expédition) ; elle passe par « Prête à retirer » puis « Retirée ».
+À « Prête à retirer », le client reçoit une fois l'e-mail « Votre commande est prête à retirer » (adresse et horaires de retrait des Paramètres). En livraison, ces deux statuts de retrait n'existent pas.
 
 **Historique** (table `commande_historique`) : une ligne par changement, avec la **date**, le statut **avant** et **après**, la
 **source** (`client`, `admin`, `webhook_stripe`, `rattrapage`, `systeme`), l'**auteur** (e-mail du client ou de l'administrateur) et
