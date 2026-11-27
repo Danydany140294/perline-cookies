@@ -293,9 +293,9 @@ class CommandeCrudController extends AbstractCrudController
 
         parent::updateEntity($entityManager, $entityInstance);
 
-        // Passage à « Expédiée » : e-mail avec le lien de suivi (une seule fois, livraison à domicile)
-        if ($entityInstance instanceof Commande && $entityInstance->getStatut() === CommandeStatut::EXPEDIEE && $this->emailExpedition->envoyer($entityInstance)) {
-            $this->addFlash('success', 'E-mail d\'expédition envoyé au client.');
+        // « Expédiée » (livraison, avec le suivi) ou « Prête à retirer » (retrait) : un e-mail au client, une seule fois
+        if ($entityInstance instanceof Commande && $this->emailExpedition->envoyer($entityInstance)) {
+            $this->addFlash('success', $entityInstance->isRetrait() ? 'E-mail « commande prête à retirer » envoyé au client.' : 'E-mail d\'expédition envoyé au client.');
         }
     }
 

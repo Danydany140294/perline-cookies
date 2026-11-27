@@ -109,7 +109,7 @@ test.describe('administration', () => {
     expect(detail.HTML).not.toContain('laposte.fr'); // le lien de suivi ne vaut que pour le transporteur par défaut
   });
 
-  test('retrait sur place : « Prête à retirer » puis « Retirée », jamais « Expédiée », aucun e-mail d\'expédition', async ({ page, browser }) => {
+  test('retrait sur place : « Prête à retirer » puis « Retirée », jamais « Expédiée », un seul e-mail « prête à retirer »', async ({ page, browser }) => {
     const c = await commandeEnPreparation(browser, 'retrait');
     await utiliserAdmin(page);
     await page.goto(`/admin/commande/${c.id}/edit`);
@@ -120,11 +120,17 @@ test.describe('administration', () => {
 
     await modifier(page, c.id, 'Prête à retirer');
     expect(lireCommande(c.id).statut).toBe('prete_a_retirer');
+    await expect.poll(async () => (await emails()).length).toBe(1);
+    const message = (await emails())[0];
+    expect(message.Subject).toContain('est prête à retirer');
+    const detail = await (await fetch(`${process.env.E2E_MAILPIT_API}/api/v1/message/${message.ID}`)).json();
+    expect(detail.HTML).toContain(col(c.id, 'numero_commande'));
+    expect(detail.HTML).toContain('Horaires');
     await modifier(page, c.id, 'Retirée');
     expect(lireCommande(c.id).statut).toBe('retiree');
     expect(col(c.id, 'date_livraison')).not.toBe('NULL');
     expect(col(c.id, 'date_expedition')).toBe('NULL');
-    expect((await emails()).length).toBe(0);
+    expect((await emails()).length).toBe(1); // aucun second e-mail au retrait
   });
 
   test('retrait sur place, administration mobile : seules les étapes de retrait sont proposées', async ({ page, browser }) => {
@@ -140,7 +146,8 @@ test.describe('administration', () => {
     await page.getByRole('button', { name: 'Retirée' }).click();
     await page.waitForLoadState('networkidle');
     expect(lireCommande(c.id).statut).toBe('retiree');
-    expect((await emails()).length).toBe(0);
+    await expect.poll(async () => (await emails()).length).toBe(1);
+    expect((await emails())[0].Subject).toContain('est prête à retirer');
   });
 
   test('Retournée : motif obligatoire, inscrit dans l\'historique ; message dans le compte du client', async ({ page, browser }) => {

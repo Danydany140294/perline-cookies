@@ -97,8 +97,8 @@ class AdminMobileController extends AbstractController
             return $retour;
         }
         $this->addFlash('success', sprintf('Commande %s : %s.', $commande->getNumeroCommande(), $vers->getLibelle()));
-        if (CommandeStatut::EXPEDIEE === $vers && $this->emailExpedition->envoyer($commande)) {
-            $this->addFlash('success', 'E-mail d\'expédition envoyé au client.');
+        if ($this->emailExpedition->envoyer($commande)) {
+            $this->addFlash('success', $commande->isRetrait() ? 'E-mail « commande prête à retirer » envoyé au client.' : 'E-mail d\'expédition envoyé au client.');
         }
 
         return $retour;

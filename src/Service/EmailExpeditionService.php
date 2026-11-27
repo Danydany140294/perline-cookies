@@ -11,7 +11,12 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
-/** E-mail « Votre commande est expédiée » : une seule fois par commande, livraison à domicile uniquement. */
+/**
+ * E-mail qui prévient le client que sa commande est en route ou l'attend, une seule fois par commande :
+ * - livraison à domicile, statut « Expédiée » : « Votre commande est expédiée » ;
+ * - retrait sur place, statut « Prête à retirer » : « Votre commande est prête à retirer » (adresse et horaires des Paramètres).
+ * La date d'envoi est gardée dans la même colonne (email_expedition_envoye_le) : une commande n'a qu'un des deux modes.
+ */
 class EmailExpeditionService
 {
     public function __construct(
@@ -21,33 +26,35 @@ class EmailExpeditionService
         private SuiviColis $suivi,
         private LoggerInterface $logger,
         private IdentiteBoutique $boutique,
+        private ParametresBoutique $parametres,
     ) {
     }
 
     /** @return bool true si un e-mail a été envoyé */
     public function envoyer(Commande $commande): bool
     {
-        if ($commande->getStatut() !== CommandeStatut::EXPEDIEE
-            || $commande->getModeLivraison() !== ModeLivraison::LIVRAISON
-            || $commande->getEmailExpeditionEnvoyeLe() !== null
-            || !$commande->getUser()?->getEmail()) {
+        $retrait = match (true) {
+            CommandeStatut::EXPEDIEE === $commande->getStatut() && ModeLivraison::LIVRAISON === $commande->getModeLivraison() => false,
+            CommandeStatut::PRETE_A_RETIRER === $commande->getStatut() && ModeLivraison::RETRAIT === $commande->getModeLivraison() => true,
+            default => null,
+        };
+        if (null === $retrait || $commande->getEmailExpeditionEnvoyeLe() !== null || !$commande->getUser()?->getEmail()) {
             return false;
         }
 
         try {
-            $html = $this->twig->render('emails/expedition_commande.html.twig', [
-                'commande' => $commande,
-                'lien_suivi' => $this->suivi->lien($commande),
-            ]);
+            $html = $retrait
+                ? $this->twig->render('emails/commande_prete.html.twig', ['commande' => $commande, 'retrait' => $this->parametres->retrait()])
+                : $this->twig->render('emails/expedition_commande.html.twig', ['commande' => $commande, 'lien_suivi' => $this->suivi->lien($commande)]);
             $this->mailer->send(
                 (new Email())
                     ->from($this->boutique->expediteur())
                     ->to($commande->getUser()->getEmail())
-                    ->subject('Votre commande ' . $commande->getNumeroCommande() . ' est expédiée')
+                    ->subject('Votre commande ' . $commande->getNumeroCommande() . ($retrait ? ' est prête à retirer' : ' est expédiée'))
                     ->html($html)
             );
         } catch (\Throwable $e) {
-            $this->logger->error('Échec de l\'envoi de l\'e-mail d\'expédition.', ['numero' => $commande->getNumeroCommande(), 'erreur' => $e->getMessage()]);
+            $this->logger->error('Échec de l\'envoi de l\'e-mail d\'expédition ou de retrait.', ['numero' => $commande->getNumeroCommande(), 'erreur' => $e->getMessage()]);
 
             return false; // pas de date : un nouvel essai reste possible
         }
