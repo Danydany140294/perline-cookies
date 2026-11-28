@@ -76,7 +76,6 @@ services:
     restart: unless-stopped
     environment:
       DOMAINE: ${DOMAINE:-localhost}
-      EMAIL_CERTIFICATS: ${EMAIL_CERTIFICATS:-}
     ports:
       - "${PORT_HTTP:-80}:80"
       - "${PORT_HTTPS:-443}:443"

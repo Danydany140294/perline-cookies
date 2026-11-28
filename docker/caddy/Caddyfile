@@ -1,11 +1,8 @@
 # Serveur web de la boutique. DOMAINE (fichier .env) :
 #   - un vrai nom de domaine (ex. « perlinecookies.com, www.perlinecookies.com ») : certificat HTTPS
-#     obtenu et renouvelé automatiquement (Let's Encrypt), les ports 80 et 443 doivent être ouverts ;
+#     obtenu et renouvelé automatiquement (Let's Encrypt), les ports 80 et 443 doivent être ouverts
+#     (aucune adresse e-mail à fournir : Caddy renouvelle seul les certificats) ;
 #   - « localhost » : certificat local (le navigateur avertit une fois) ; « http://localhost » : sans HTTPS.
-{
-	email {$EMAIL_CERTIFICATS}
-}
-
 {$DOMAINE:localhost} {
 	root * /app/public
 	encode zstd gzip
