@@ -75,6 +75,7 @@ export async function cliquerSurPayer(page, mode = 'retrait', { naviguer = true 
   // Étapes en accordéon (phase 5) : on passe à l'étape « Paiement » pour faire apparaître le bouton
   const versPaiement = page.locator('.pay-etape[data-etape="2"] [data-suivant="3"]');
   if (await versPaiement.isVisible()) await versPaiement.click();
+  if (await page.locator('#caseAllerg').count()) await page.check('#caseAllerg'); // case obligatoire (allergènes vérifiés)
   await page.click('#checkout-btn');
 
   // Attend soit la commande avec sa session Stripe, soit un bandeau de refus

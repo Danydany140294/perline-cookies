@@ -71,7 +71,7 @@ final class DonneesDemo
             ['Cookie Chocolat' => 2, 'Cookie Noisette Vanille' => 1, 'Cookie Fruits Rouges' => 1, 'Cookie Caramel Salé' => 1, 'Cookie Avoine Raisins' => 1]],
         'Box Gourmande' => ['box-gourmande.jpg', 24.90, 'Les recettes les plus généreuses, pour les grandes envies de chocolat et de caramel.',
             ['Cookie Double Chocolat' => 2, 'Cookie Triple Chocolat' => 2, 'Cookie Caramel Salé' => 1, 'Cookie Cookies & Cream' => 1]],
-        'Box Prestige' => ['box-prestige.png', 34.90, 'Huit cookies d\'exception dans un coffret à offrir.',
+        'Box Prestige' => ['box-prestige.jpg', 34.90, 'Huit cookies d\'exception dans un coffret à offrir.',
             ['Cookie Pistache Cannelle' => 2, 'Cookie Macadamia Framboise' => 2, 'Cookie Matcha' => 2, 'Cookie Citron Chocolat Blanc' => 2]],
         'Box Surprise' => ['box-surprise.png', 22.90, 'La sélection du moment, choisie par l\'atelier.',
             ['Cookie Spéculoos' => 2, 'Cookie Beurre de Cacahuète' => 2, 'Cookie Pêche Caramel' => 2]],

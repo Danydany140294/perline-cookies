@@ -209,6 +209,11 @@ final class PaiementController extends AbstractController
             return new JsonResponse(['error' => 'Ce mode de réception n\'est pas proposé pour le moment.'], 400);
         }
 
+        // Le client confirme avoir vérifié les allergènes de ses articles (case obligatoire de l'étape « Paiement »)
+        if (true !== ($donnees['allergenes_verifies'] ?? false)) {
+            return new JsonResponse(['error' => 'Cochez la case « J\'ai vérifié les allergènes de mes articles » pour payer.', 'allergenes' => true], 400);
+        }
+
         // Livraison : une adresse du client est obligatoire. Retrait : aucune adresse.
         $adresse = null;
         if ($mode === ModeLivraison::LIVRAISON) {

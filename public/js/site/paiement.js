@@ -130,11 +130,20 @@
     });
     choisir($('.adresse-card.selected', pay));
 
+    var caseA = $('#caseAllerg');
+    if (caseA) { caseA.addEventListener('change', function () { if (caseA.checked) { $('#allergenes-warning').hidden = true; caseA.removeAttribute('aria-invalid'); } }); }
+
     btn.addEventListener('click', function () {
       if (mode === 'livraison' && !adresseChoisie) { $('#adresse-warning').hidden = false; afficher(2, true); return; }
+      var allerg = $('#caseAllerg');
+      if (allerg && !allerg.checked) {
+        var avert = $('#allergenes-warning'); avert.hidden = false;
+        allerg.setAttribute('aria-invalid', 'true'); allerg.setAttribute('aria-describedby', 'allergenes-warning'); allerg.focus();
+        return;
+      }
       btn.disabled = true; btn.setAttribute('aria-busy', 'true'); libelle().textContent = 'Redirection vers le paiement…';
       var retablir = function () { btn.disabled = false; btn.removeAttribute('aria-busy'); libelle().textContent = 'Payer ' + LIB[mode].total; };
-      fetch(pay.dataset.session, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode }) })
+      fetch(pay.dataset.session, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode, allergenes_verifies: !!(allerg && allerg.checked) }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d.redirect) { window.location.href = d.redirect; return; } // session expirée : reconnexion
