@@ -1,0 +1,20 @@
+# Ce qui n'entre JAMAIS dans l'image : secrets, données, dépendances reconstruites, outils de test
+.git
+.env
+.env.*
+!.env.example
+vendor/
+var/
+node_modules/
+public/bundles/
+public/uploads/
+public/_labo/
+e2e/
+tests/
+docs/
+migrations_backup/
+stripe.exe
+*.log
+compose*.yaml
+.idea/
+.vscode/

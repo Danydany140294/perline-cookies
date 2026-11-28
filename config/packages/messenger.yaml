@@ -3,14 +3,14 @@ framework:
         failure_transport: failed
 
         transports:
+            # E-mails aux clients : envoyés par le worker (conteneur « worker ») avec 3 nouveaux essais espacés.
+            # En développement et pendant les tests de bout en bout : MESSENGER_TRANSPORT_DSN=sync:// (envoi immédiat).
             async:
                 dsn: '%env(MESSENGER_TRANSPORT_DSN)%'
-                options:
-                    use_notify: true
-                    check_delayed_interval: 60000
                 retry_strategy:
                     max_retries: 3
-                    multiplier: 2
+                    delay: 30000
+                    multiplier: 4
             failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
 
@@ -20,6 +20,13 @@ framework:
             messenger.bus.default: []
 
         routing:
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: sync
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
+
+when@test:
+    framework:
+        messenger:
+            transports:
+                async: 'sync://'
+                failed: 'in-memory://'

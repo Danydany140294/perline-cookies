@@ -1,27 +1,98 @@
-version: "3.8"
+# La boutique complète, IDENTIQUE en local et en production : seul le fichier .env change.
+#   docker compose up -d --build     démarrer (ou mettre à jour) le site
+#   docker compose ps                voir l'état des services
+#   docker compose logs -f app       lire le journal d'un service
+# Tout est expliqué dans README.md et dans le guide « Changer de serveur ».
+
+x-journaux: &journaux
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }   # journaux limités à 50 Mo par service
+
+x-application: &application
+  image: ${IMAGE_APPLICATION:-perline/application:local}
+  build: { context: ., target: application }
+  restart: unless-stopped
+  env_file: [.env]
+  environment: &environnement
+    APP_ENV: prod
+    APP_DEBUG: "0"
+    DATABASE_URL: "mysql://${MYSQL_UTILISATEUR:?définir MYSQL_UTILISATEUR dans .env}:${MYSQL_MOT_DE_PASSE:?définir MYSQL_MOT_DE_PASSE dans .env}@base:3306/${MYSQL_BASE:-perline}?serverVersion=8.4.0&charset=utf8mb4"
+    MESSENGER_TRANSPORT_DSN: "doctrine://default?auto_setup=0"
+    LOCK_DSN: "flock:///app/var/verrous"     # verrous partagés entre app, worker et taches (numéros de facture)
+    FACTURES_DIR: /app/var/factures
+    SAUVEGARDE_DOSSIER: /app/var/sauvegardes
+    MYSQL_HOTE: base
+    TZ: Europe/Paris
+  volumes:
+    - uploads:/app/public/uploads
+    - factures:/app/var/factures
+    - sauvegardes:/app/var/sauvegardes
+    - verrous:/app/var/verrous
+  depends_on:
+    base: { condition: service_healthy }
+  logging: *journaux
 
 services:
-  mysql:
-    image: mysql:8.0
-    restart: always
+  # Base de données : jamais ouverte vers l'extérieur (aucun port publié)
+  base:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: creaself
-      MYSQL_USER: user
-      MYSQL_PASSWORD: password
-    ports:
-      - "3307:3306"
+      MYSQL_DATABASE: ${MYSQL_BASE:-perline}
+      MYSQL_USER: ${MYSQL_UTILISATEUR:?définir MYSQL_UTILISATEUR dans .env}
+      MYSQL_PASSWORD: ${MYSQL_MOT_DE_PASSE:?définir MYSQL_MOT_DE_PASSE dans .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_MOT_DE_PASSE_ROOT:?définir MYSQL_MOT_DE_PASSE_ROOT dans .env}
+      TZ: Europe/Paris
     volumes:
-      - mysql_data:/var/lib/mysql
+      - donnees_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    logging: *journaux
 
-  phpmyadmin:
-    image: phpmyadmin
-    restart: always
-    ports:
-      - "8080:80"
+  # PHP : exécute le site
+  app:
+    <<: *application
+
+  # Worker : envoie les e-mails aux clients (3 nouveaux essais en cas d'échec, puis alerte)
+  worker:
+    <<: *application
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=256M"]
+
+  # Tâches planifiées : nettoyages, factures manquantes, sauvegarde quotidienne, surveillance
+  # (liste : docker compose exec taches php bin/console debug:scheduler)
+  taches:
+    <<: *application
+    command: ["php", "bin/console", "messenger:consume", "scheduler_taches", "--time-limit=3600", "--memory-limit=256M"]
+
+  # Serveur web : HTTPS automatique (Caddy), fichiers publics et photos
+  web:
+    image: ${IMAGE_WEB:-perline/web:local}
+    build: { context: ., target: web }
+    restart: unless-stopped
     environment:
-      PMA_HOST: mysql
-      MYSQL_ROOT_PASSWORD: root
+      DOMAINE: ${DOMAINE:-localhost}
+      EMAIL_CERTIFICATS: ${EMAIL_CERTIFICATS:-}
+    ports:
+      - "${PORT_HTTP:-80}:80"
+      - "${PORT_HTTPS:-443}:443"
+      - "${PORT_HTTPS:-443}:443/udp"
+    volumes:
+      - uploads:/app/public/uploads:ro
+      - caddy_donnees:/data
+      - caddy_config:/config
+    depends_on: [app]
+    logging: *journaux
 
 volumes:
-  mysql_data:
+  donnees_mysql:     # la base de données
+  uploads:           # photos et fichiers envoyés depuis l'administration
+  factures:          # PDF des factures et avoirs (originaux légaux, 10 ans)
+  sauvegardes:       # archives de sauvegarde (copie locale ; l'original part hors du serveur)
+  verrous:
+  caddy_donnees:     # certificats HTTPS
+  caddy_config:
