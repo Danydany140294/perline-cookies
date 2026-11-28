@@ -75,6 +75,8 @@ const envApp = {
   DATABASE_URL,
   MAILER_DSN: `smtp://127.0.0.1:${CONF.mailpit.smtp}`,
   STRIPE_WEBHOOK_SECRET: CONF.secretWebhook,
+  FIXTURES_MDP_ADMIN: SECRETS.admin,       // mots de passe des comptes des fixtures (tirés au hasard, voir plus haut)
+  FIXTURES_MDP_CLIENTS: SECRETS.clients,
 };
 const envCli = { ...envApp, APP_ENV: 'dev', APP_DEBUG: '1' }; // migrations et fixtures : bundles de dev
 
