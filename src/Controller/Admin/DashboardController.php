@@ -106,7 +106,15 @@ class DashboardController extends AbstractDashboardController
 
     public function configureDashboard(): Dashboard
     {
-        return Dashboard::new()->setTitle('Administration · ' . $this->boutique->get('nom_marque'));
+        // Clair / sombre : sélecteur d'EasyAdmin (menu de l'utilisateur), choix mémorisé ; par défaut celui du système
+        return Dashboard::new()->setTitle('Administration · ' . $this->boutique->get('nom_marque'))
+            ->setDefaultColorScheme(\EasyCorp\Bundle\EasyAdminBundle\Config\Option\ColorScheme::AUTO);
+    }
+
+    /** Thème « sauge sur ardoise » (phase 5) : variables d'EasyAdmin remplacées, sur toutes les pages de l'administration. */
+    public function configureAssets(): \EasyCorp\Bundle\EasyAdminBundle\Config\Assets
+    {
+        return \EasyCorp\Bundle\EasyAdminBundle\Config\Assets::new()->addCssFile('css/admin/perline-admin.css');
     }
 
     public function configureMenuItems(): iterable
