@@ -67,14 +67,17 @@ final class DonneesDemo
 
     /** Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]] */
     public const BOXES = [
-        'Box Découverte' => ['box-decouverte.png', 19.90, 'Six cookies pour découvrir la gamme : les incontournables de l\'atelier.',
+        'Box Découverte' => ['box-decouverte.jpg', 19.90, 'Six cookies pour découvrir la gamme : les incontournables de l\'atelier.',
             ['Cookie Chocolat' => 2, 'Cookie Noisette Vanille' => 1, 'Cookie Fruits Rouges' => 1, 'Cookie Caramel Salé' => 1, 'Cookie Avoine Raisins' => 1]],
-        'Box Gourmande' => ['box-gourmande.png', 24.90, 'Les recettes les plus généreuses, pour les grandes envies de chocolat et de caramel.',
+        'Box Gourmande' => ['box-gourmande.jpg', 24.90, 'Les recettes les plus généreuses, pour les grandes envies de chocolat et de caramel.',
             ['Cookie Double Chocolat' => 2, 'Cookie Triple Chocolat' => 2, 'Cookie Caramel Salé' => 1, 'Cookie Cookies & Cream' => 1]],
         'Box Prestige' => ['box-prestige.png', 34.90, 'Huit cookies d\'exception dans un coffret à offrir.',
             ['Cookie Pistache Cannelle' => 2, 'Cookie Macadamia Framboise' => 2, 'Cookie Matcha' => 2, 'Cookie Citron Chocolat Blanc' => 2]],
         'Box Surprise' => ['box-surprise.png', 22.90, 'La sélection du moment, choisie par l\'atelier.',
             ['Cookie Spéculoos' => 2, 'Cookie Beurre de Cacahuète' => 2, 'Cookie Pêche Caramel' => 2]],
+        'Box Dessert' => ['box-dessert.jpg', 21.90, 'Six cookies à partager en fin de repas, du plus intense au plus fruité.',
+            ['Cookie Triple Chocolat' => 1, 'Cookie Pistache Cannelle' => 1, 'Cookie Macadamia Framboise' => 1,
+                'Cookie Chocolat' => 1, 'Cookie Caramel Salé' => 1, 'Cookie Matcha' => 1]],
     ];
 
     /** Box personnalisable : prix par taille (6, 12, 24 cookies) */
