@@ -52,3 +52,9 @@ e2e-integration*.log
 ###> fichiers envoyes depuis l administration et generes (sauvegardes, jamais dans Git) ###
 /public/uploads/
 ###< fichiers envoyes ###
+
+###> sauvegardes et restauration (donnees et cles : jamais dans Git) ###
+/restauration/*
+!/restauration/LISEZMOI.txt
+/sauvegardes/
+###< sauvegardes ###

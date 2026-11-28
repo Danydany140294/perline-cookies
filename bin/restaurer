@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+#  Remet le site en ligne à partir d'une sauvegarde (serveur neuf ou existant), en UNE commande.
+#
+#  Avant : git clone <dépôt> && cd <dossier>
+#          cp .env.example .env   (puis remplir .env : voir README.md)
+#          déposer l'archive (et le fichier de la clé privée) dans le dossier restauration/
+#
+#  Puis :  bin/restaurer restauration/perline-AAAA-MM-JJ-HHMM.tar.gz.age restauration/cle-privee.txt
+#          (ajouter --remplacer si le site contient déjà des données : elles seront REMPLACÉES)
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+set -euo pipefail
+export MSYS_NO_PATHCONV=1   # Git Bash sous Windows : ne pas réécrire les chemins passés à Docker
+cd "$(dirname "$0")/.."
+
+ARCHIVE=""; CLE=""; REMPLACER=()
+for argument in "$@"; do
+  case "$argument" in
+    --remplacer) REMPLACER=(--remplacer) ;;
+    *) if [ -z "$ARCHIVE" ]; then ARCHIVE="$argument"; else CLE="$argument"; fi ;;
+  esac
+done
+[ -n "$ARCHIVE" ] || { echo "Usage : bin/restaurer restauration/<archive> [restauration/<clé privée>] [--remplacer]"; exit 1; }
+for f in "$ARCHIVE" $CLE; do
+  case "$f" in restauration/*) ;; *) echo "✖ $f : déposez les fichiers dans le dossier restauration/ du projet."; exit 1 ;; esac
+  [ -f "$f" ] || { echo "✖ Fichier introuvable : $f"; exit 1; }
+done
+[ -f .env ] || { echo "✖ Fichier .env absent : copiez .env.example en .env et remplissez-le."; exit 1; }
+
+DEBUT=$(date +%s)
+etape() { echo; echo "▶ $1  (+$(( $(date +%s) - DEBUT )) s)"; }
+
+etape "1/4 Construction du site (images Docker)"
+docker compose build --quiet
+
+etape "2/4 Démarrage de la base de données"
+docker compose up -d --wait base
+
+etape "3/4 Restauration de la sauvegarde"
+DOSSIER=$(pwd -W 2>/dev/null || pwd)
+COMMANDE=(php bin/console app:sauvegarde:restaurer "/app/$ARCHIVE" "${REMPLACER[@]}")
+[ -n "$CLE" ] && COMMANDE+=(--cle "/app/$CLE")
+docker compose run --rm --no-deps -v "$DOSSIER/restauration:/app/restauration:ro" app "${COMMANDE[@]}"
+
+etape "4/4 Démarrage de tous les services"
+docker compose up -d --wait
+
+FIN=$(( $(date +%s) - DEBUT ))
+echo
+echo "✔ Site remis en ligne en $(( FIN / 60 )) min $(( FIN % 60 )) s."
+echo "  Vérifiez : docker compose ps   puis ouvrez le site (adresse DOMAINE du fichier .env)."

@@ -18,3 +18,5 @@ stripe.exe
 compose*.yaml
 .idea/
 .vscode/
+restauration/
+sauvegardes/

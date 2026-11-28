@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Sauvegarde complète tout de suite (la même que celle de chaque nuit), puis, avec --ici, copie de l'archive
+# dans le dossier sauvegardes/ du projet (pour la garder sur votre ordinateur ou la déplacer vers un autre serveur).
+#   bin/sauvegarder            bin/sauvegarder --ici
+set -euo pipefail
+export MSYS_NO_PATHCONV=1
+cd "$(dirname "$0")/.."
+ICI=0; OPTIONS=()
+for a in "$@"; do [ "$a" = "--ici" ] && ICI=1 || OPTIONS+=("$a"); done
+
+docker compose exec -T taches php bin/console app:sauvegarde:creer "${OPTIONS[@]}"
+if [ "$ICI" = 1 ]; then
+  NOM=$(docker compose exec -T taches sh -c 'ls -1t var/sauvegardes/quotidiennes | head -n 1' | tr -d '\r')
+  mkdir -p sauvegardes
+  docker compose cp "taches:/app/var/sauvegardes/quotidiennes/$NOM" "sauvegardes/$NOM"
+  echo "Copie locale : sauvegardes/$NOM"
+fi
