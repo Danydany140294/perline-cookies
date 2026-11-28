@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
 </head>
 {% set page = block('page') is defined ? block('page')|trim : '' %}
-<body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="860">
+<body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="860"{% block attributs_corps %}{% endblock %}>
     {% include 'component/_navbar.html.twig' with {page: page} %}
     {% include 'component/_modal_panier.html.twig' %}
 

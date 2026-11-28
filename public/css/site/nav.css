@@ -45,13 +45,13 @@
 .entete__liens a,
 .entete__liens button.lien { display: inline-flex; align-items: center; gap: .45rem; position: relative; text-decoration: none; color: var(--brun); font: 600 .95rem/1 var(--police-texte); padding: .8rem 1rem; border: 0; background: none; cursor: pointer; border-radius: var(--r-pilule); min-height: 2.75rem; }
 .entete__liens svg { width: 1.1rem; height: 1.1rem; display: none; }
-.entete__liens a,
-.entete__liens button.lien { text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; font-weight: 600; }
+:not(._) .entete__liens a,
+:not(._) .entete__liens button.lien { text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; font-weight: 600; }
 .entete__liens button.lien .chevron { display: block; width: .8rem; height: .8rem; transition: transform .2s; }
 .entete__liens button.lien[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 /* Survol / actif (jamais la couleur seule : le lien actif est aussi souligné ou en fond) */
 .entete__indic { position: absolute; bottom: .4rem; height: 3px; border-radius: 3px; background: var(--rose); width: 0; left: 0; opacity: 0; transition: transform .3s var(--ease), width .3s var(--ease), opacity .2s; pointer-events: none; }
-.entete__indic { opacity: 1; }
+:not(._) .entete__indic { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .entete__indic { transition: none; } }
 .entete__liens a:active,
 .entete__liens button.lien:active { transform: scale(.97); }
@@ -176,11 +176,11 @@ html.mode-mobile .barre-bas.est-masquee { transform: translateY(100%); }   /* cl
 .barre-bas button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 3.5rem; border: 0; background: transparent; color: var(--brun-2); font: 600 .72rem/1.1 var(--police-texte); text-decoration: none; cursor: pointer; border-radius: 16px; }
 .barre-bas svg { width: 1.5rem; height: 1.5rem; }
 .barre-bas [aria-current="page"] { color: var(--brun); font-weight: 800; }
-.barre-bas [aria-current="page"]::before { content: ""; position: absolute; top: 1px; width: 1.8rem; height: 3px; border-radius: 3px; background: var(--rose); }   /* le texte reste pour les lecteurs d'écran */
+:not(._) .barre-bas [aria-current="page"]::before { content: ""; position: absolute; top: 1px; width: 1.8rem; height: 3px; border-radius: 3px; background: var(--rose); }   /* le texte reste pour les lecteurs d'écran */
 .barre-bas .compteur { position: absolute; top: .15rem; left: calc(50% + .3rem); }
-.barre-bas .centre { margin-top: -1.1rem; }
-.barre-bas .centre svg { width: 3.4rem; height: 3.4rem; padding: .8rem; border-radius: 50%; background: var(--choco); color: #fff; box-shadow: 0 6px 16px rgb(var(--ombre-rgb, 59 42 36) / .3); border: 4px solid #fff; }
-.barre-bas .centre[aria-current="page"]::before { display: none; }
+:not(._) .barre-bas .centre { margin-top: -1.1rem; }
+:not(._) .barre-bas .centre svg { width: 3.4rem; height: 3.4rem; padding: .8rem; border-radius: 50%; background: var(--choco); color: #fff; box-shadow: 0 6px 16px rgb(var(--ombre-rgb, 59 42 36) / .3); border: 4px solid #fff; }
+:not(._) .barre-bas .centre[aria-current="page"]::before { display: none; }
 html.mode-mobile body.avec-barre { padding-bottom: 4.8rem; }
 dialog.rech-plein { border: 0; padding: 1rem 1.2rem; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; background: var(--creme); overflow: auto; z-index: 7000; }
 dialog.rech-plein::backdrop { background: var(--creme); }
@@ -190,20 +190,20 @@ dialog.rech-plein::backdrop { background: var(--creme); }
 /* ---------- Choix du 23 novembre ---------- */
 .compteur[hidden] { display: none; }
 .mobile-recherche-barre { display: none; }          /* jamais visible hors du mode mobile (défaut corrigé) */
-.entete__liens a[aria-current="page"],
-.entete__liens a:hover { color: var(--brun); }
+:not(._) .entete__liens a[aria-current="page"],
+:not(._) .entete__liens a:hover { color: var(--brun); }
 .entete__indic { z-index: 1; }
 
 /* Fond : trait fin en haut de page, puis verre flouté quand la barre est réduite.
    Lisibilité sur les photos : fond crème à 82 % (pire cas : photo noire dessous = contraste 8,4:1 pour le texte brun) ;
    repli crème uni si le flou n'est pas pris en charge. */
-.entete { border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .14); }
-.entete.is-compact { background: rgba(250,247,242,.82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 rgb(var(--ombre-rgb, 59 42 36) / .08); }
+:not(._) .entete { border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .14); }
+:not(._) .entete.is-compact { background: rgba(250,247,242,.82); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 rgb(var(--ombre-rgb, 59 42 36) / .08); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .entete.is-compact { background: var(--creme); }
+  :not(._) .entete.is-compact { background: var(--creme); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .entete.is-compact { background: var(--creme); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  :not(._) .entete.is-compact { background: var(--creme); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 /* Menu ☰ : panneau sous la barre du haut, qui s'arrête sous le dernier élément ; voile léger ; la barre du bas reste utilisable */

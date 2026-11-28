@@ -1,6 +1,7 @@
 /* ==========================================================================
    SOCLE DU SITE : polices hébergées, jetons (couleurs, rayons, ombres), base, boutons, badges, toasts, cartes.
    Issu du labo (phase 4) : seules les options validées par Dany sont gardées. CSS maison, sans Tailwind.
+   « :not(._) » remplace une option du labo toujours vraie : il garde la même priorité (spécificité) que dans le labo.
    Ordre de chargement : base, nav, pages, perline-footer, style, [feuille de la page], finitions.
    ========================================================================== */
 

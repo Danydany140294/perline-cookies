@@ -10,7 +10,7 @@
    --encre       : texte posé sur un fond vif (rose, pêche, or) : plus foncé que --brun, jamais en grande surface
    --noir-choco  : fond de la tuile titre du bento et des bandes sombres ; --sombre-rgb : voiles sur photos et fonds de fenêtres
    Contrastes (calculés) : prune sur crème 11,7:1 ; crème sur prune 11,7:1 ; rose sur prune 4,6:1 ; or clair sur prune 9,9:1 ; framboise sur prune 2,2:1 (JAMAIS de texte framboise sur prune). */
-body { --brun: #5A1E3A; --brun-2: #5A1E3A; --encre: #3A1226; --choco: #8A3A5E; --choco-fonce: #5A1E3A; --noir-choco: #5A1E3A; --ombre-rgb: 90 30 58; --sombre-rgb: 58 18 38; }
+body:not(._) { --brun: #5A1E3A; --brun-2: #5A1E3A; --encre: #3A1226; --choco: #8A3A5E; --choco-fonce: #5A1E3A; --noir-choco: #5A1E3A; --ombre-rgb: 90 30 58; --sombre-rgb: 58 18 38; }
 
 /* Éléments vifs de la marque */
 body {
@@ -20,7 +20,7 @@ body {
 }
 
 /* Pied de page : le fond suit le marron choisi */
-body .perline-footer { --footer-bg: var(--brun); --footer-bg-light: color-mix(in srgb, var(--brun) 84%, #fff); --footer-cream: #FFF7EA; --footer-cream-muted: #F6E9D6; --footer-gold: #FFD27A; --footer-border: rgb(255 247 234 / .22); }
+body:not(._) .perline-footer { --footer-bg: var(--brun); --footer-bg-light: color-mix(in srgb, var(--brun) 84%, #fff); --footer-cream: #FFF7EA; --footer-cream-muted: #F6E9D6; --footer-gold: #FFD27A; --footer-border: rgb(255 247 234 / .22); }
 .entete,
 .barre-nav { --fond-sombre: var(--brun); }
 
@@ -234,12 +234,12 @@ html.mode-mobile .perline-footer .footer-bottom-inner { padding: .5rem 1rem; }
 @media (max-width: 380px) { .mp-total-ligne { font-size: .95rem; } .mp-ligne__actions { gap: .3rem .6rem; } }
 
 /* ---------- Contrastes AA : texte posé sur un fond vif = « encre » ; titres des en-têtes de fenêtres ; or du pied de page ---------- */
-body .mp-haut h2,
-body .composeur-dialog__haut h2,
-body .panneau-filtres__haut h2 { color: var(--encre); }
+body:not(._) .mp-haut h2,
+body:not(._) .composeur-dialog__haut h2,
+body:not(._) .panneau-filtres__haut h2 { color: var(--encre); }
 .btn-vedette { color: var(--encre, var(--brun)); }
 .btn-vedette__texte { color: var(--encre, var(--brun)); }
-body .perline-footer { --footer-gold: #FFE29A; }
+body:not(._) .perline-footer { --footer-gold: #FFE29A; }
 .tuile__prixpastille { color: var(--encre, var(--brun)); }
 @media (min-width: 761px) {
   .composeur-dialog__haut { top: -1.2rem; padding: .8rem 1.4rem; }
@@ -312,7 +312,7 @@ body .commande-carte--derniere .etiquette-mini { display: inline-block; margin: 
 .compte__defile.reste-apres::after { opacity: 1; }
   .defile-fleche span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #C2255C; color: #fff; box-shadow: 0 3px 10px rgb(0 0 0 / .2); }
   .defile-fleche--avant { left: -.35rem; } .defile-fleche--apres { right: -.35rem; }
-  .compte .compte__onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; position: static; padding: 0; }
-  .compte .compte__onglets > a { flex-direction: column; justify-content: center; gap: .25rem; text-align: center; white-space: normal; line-height: 1.2; font-size: .9rem; min-height: 4.4rem; padding: .5rem .4rem; margin: 0; }
-  .compte .compte__onglets > a.compte__quitter { grid-column: 1 / -1; flex-direction: row; min-height: 2.9rem; }
+  .compte:not(._) .compte__onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; position: static; padding: 0; }
+  .compte:not(._) .compte__onglets > a { flex-direction: column; justify-content: center; gap: .25rem; text-align: center; white-space: normal; line-height: 1.2; font-size: .9rem; min-height: 4.4rem; padding: .5rem .4rem; margin: 0; }
+  .compte:not(._) .compte__onglets > a.compte__quitter { grid-column: 1 / -1; flex-direction: row; min-height: 2.9rem; }
 }
