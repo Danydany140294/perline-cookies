@@ -1,9 +1,9 @@
 {% import 'component/_icones.html.twig' as i %}
 {# Carte d'un cookie : photo carrée arrondie, nom, prix, « + » (ajout au panier, fonctionne aussi sans JavaScript).
    Badges calculés sur les vraies données : indisponible, stock limité, nouveauté (dates saisies dans l'administration). #}
-<article class="carte">
+<article class="carte" id="product-{{ produit.id }}" data-produit="{{ produit.id }}">
     {% if produit.isRuptureStock() %}
-        <span class="badge badge--brun carte__badge">Indisponible</span>
+        <span class="badge badge--brun carte__badge badge-indisponible">Indisponible</span>
     {% elseif produit.isNouveaute() %}
         <span class="badge badge--rose carte__badge">Nouveauté</span>
     {% elseif produit.isStockFaible() %}

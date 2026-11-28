@@ -51,11 +51,11 @@
 
   /* ---------- Rendu ---------- */
   function carte(p) {
-    var badge = p.stock <= 0 ? '<span class="badge badge--brun carte__badge">Indisponible</span>' : (p.nouveaute ? '<span class="badge badge--rose carte__badge">Nouveauté</span>' : (p.faible ? '<span class="badge badge--or carte__badge">Stock limité</span>' : ''));
+    var badge = p.stock <= 0 ? '<span class="badge badge--brun carte__badge badge-indisponible">Indisponible</span>' : (p.nouveaute ? '<span class="badge badge--rose carte__badge">Nouveauté</span>' : (p.faible ? '<span class="badge badge--or carte__badge">Stock limité</span>' : ''));
     var bouton = p.stock > 0
       ? '<form method="post" action="' + esc(p.ajout) + '" data-ajout data-nom="' + esc(p.nom) + '"><input type="hidden" name="quantite" value="1"><button class="ajout" type="submit" aria-label="Ajouter ' + esc(p.nom) + ' au panier">' + ICONES.plus + '</button></form>'
       : '<button class="ajout" type="button" disabled aria-label="' + esc(p.nom) + ' : indisponible">' + ICONES.fermer + '</button>';
-    return '<article class="carte">' + badge +
+    return '<article class="carte" id="product-' + esc(p.id) + '" data-produit="' + esc(p.id) + '">' + badge +
       '<a class="carte__lien" href="' + esc(p.lien) + '" aria-label="' + esc(p.nom) + ', ' + esc(p.prixTxt) + '"><div class="carte__photo"><img src="' + esc(p.img) + '" alt="" width="480" height="480" loading="lazy" decoding="async"></div><h3>' + esc(p.nom) + '</h3><p class="carte__prix">' + esc(p.prixTxt) + '</p></a>' +
       '<div class="carte__bas">' + bouton + '</div></article>';
   }

@@ -35,7 +35,7 @@ test('seules les entrées publiées apparaissent, par rubrique et dans l\'ordre 
   const titres = await page.locator('.faq-page h2').allTextContents();
   expect(titres).toEqual(['Livraison', 'Allergènes']);
   // à l'intérieur d'une rubrique : l'ordre saisi
-  const questions = await page.locator('#livraison ~ details summary').allTextContents();
+  const questions = await page.locator('#livraison details summary') // phase 5 : chaque rubrique est une section.allTextContents();
   expect(questions.slice(0, 2).map((t) => t.trim())).toEqual(['Question A', 'Question B']);
   // aucun script ni attribut d'événement exécuté
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();

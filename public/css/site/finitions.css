@@ -403,3 +403,6 @@ button.avatar-grand.avec-photo { color: transparent; }
 .tableau { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .tableau th, .tableau td { text-align: left; padding: .6rem .4rem; border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .15); vertical-align: top; }
 .tableau .nombre { text-align: right; white-space: nowrap; }
+
+/* FAQ : liens des réponses bien visibles (soulignés, couleur d'accent framboise ; 5,4:1 sur blanc) */
+.faq-page .faq details a { color: #C2255C; text-decoration: underline; text-underline-offset: 2px; }

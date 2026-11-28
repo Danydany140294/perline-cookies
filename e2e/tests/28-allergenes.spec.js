@@ -30,10 +30,12 @@ test('l\'administrateur coche les allergènes d\'un cookie : fiche produit, box 
 
   const visiteur = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: process.env.E2E_BASE_URL });
   const site = await visiteur.newPage();
-  await site.goto('/produits');
-  await expect(site.locator(`#product-${COOKIE.noisette} [data-allergenes]`)).toContainText('Fruits à coque');
-  await expect(site.locator(`#product-${COOKIE.pistache} [data-allergenes]`)).toContainText('Gluten, Œufs, Lait');
-  await expect(site.locator(`#product-${COOKIE.pistache} [data-allergenes]`)).not.toContainText('Fruits à coque');
+  // Phase 5 : les allergènes sont sur la fiche du cookie (les cartes de la liste n'en affichent plus)
+  await site.goto(`/produits/${COOKIE.noisette}`);
+  await expect(site.locator('.allergenes-fiche__liste')).toContainText('Fruits à coque');
+  await site.goto(`/produits/${COOKIE.pistache}`);
+  for (const a of ['Gluten', 'Œufs', 'Lait']) await expect(site.locator('.allergenes-fiche__liste')).toContainText(a);
+  await expect(site.locator('.allergenes-fiche__liste')).not.toContainText('Fruits à coque');
 
   await site.goto('/box');
   expect(await site.locator('body').evaluate((n) => n.textContent)).toMatch(/Allergènes[^:]*:\s*Gluten, Œufs, Lait, Fruits à coque/);
@@ -45,10 +47,12 @@ test('cookie non renseigné : jamais « sans allergène » ; cookie sans allerg�
   executerSql(`UPDATE produit SET allergenes = NULL WHERE id = ${COOKIE.pistache}; UPDATE produit SET allergenes = '[]' WHERE id = ${COOKIE.peche}`);
   const contexte = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: process.env.E2E_BASE_URL });
   const site = await contexte.newPage();
-  await site.goto('/produits');
-  await expect(site.locator(`#product-${COOKIE.pistache} [data-allergenes]`)).toContainText('contactez-nous');
-  await expect(site.locator(`#product-${COOKIE.pistache} [data-allergenes]`)).not.toContainText('aucun des 14');
-  await expect(site.locator(`#product-${COOKIE.peche} [data-allergenes]`)).toContainText('aucun des 14 allergènes');
+  // Phase 5 : sur la fiche du cookie
+  await site.goto(`/produits/${COOKIE.pistache}`);
+  await expect(site.locator('.allergenes-fiche')).toContainText(/contactez-nous/i);
+  await expect(site.locator('.allergenes-fiche')).not.toContainText(/aucun des 14/i);
+  await site.goto(`/produits/${COOKIE.peche}`);
+  await expect(site.locator('.allergenes-fiche')).toContainText(/aucun des 14 allergènes/i);
   await contexte.close();
 });
 
