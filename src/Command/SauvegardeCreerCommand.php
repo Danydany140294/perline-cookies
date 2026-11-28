@@ -67,6 +67,8 @@ class SauvegardeCreerCommand extends Command
             $distant = false;
             if (!$input->getOption('sans-envoi') && $this->destination) {
                 $cible = rtrim($this->destination, '/');
+                $this->rclone(['mkdir', $cible . '/quotidiennes']); // la rotation échoue sur un dossier qui n'existe pas encore
+                $this->rclone(['mkdir', $cible . '/hebdomadaires']);
                 $this->rclone(['copyto', $archive, $cible . '/quotidiennes/' . $nom]);
                 if ($hebdomadaire) {
                     $this->rclone(['copyto', $archive, $cible . '/hebdomadaires/' . $nom]);

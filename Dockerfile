@@ -48,9 +48,13 @@ RUN echo "# Configuration fournie par Docker Compose (voir .env.example)" > .env
 FROM socle AS application
 COPY --from=construction /app /app
 COPY docker/php/entrypoint.sh /usr/local/bin/demarrer
+# Tout tourne sous l'utilisateur www-data (jamais root) : aucun fichier créé à la main ne peut devenir illisible
+# pour le site. Les dossiers des volumes existent dans l'image avec ce propriétaire : un volume neuf en hérite.
 RUN chmod +x /usr/local/bin/demarrer bin/console \
- && mkdir -p var && chown www-data:www-data var
-VOLUME ["/app/public/uploads", "/app/var/factures"]
+ && mkdir -p var/cache var/log var/factures var/sauvegardes var/verrous \
+             public/uploads/produits public/uploads/boxs public/uploads/accueil public/uploads/avatars \
+ && chown -R www-data:www-data var public/uploads
+USER www-data
 ENTRYPOINT ["demarrer"]
 CMD ["php-fpm"]
 
