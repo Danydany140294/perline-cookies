@@ -347,3 +347,38 @@ button.avatar-grand.avec-photo { color: transparent; }
 .commande-carte__info { margin: .4rem 0; font-weight: 600; color: var(--brun); }
 .champ input[type="date"] { width: 100%; min-height: 3rem; padding: .6rem .95rem; border-radius: 14px; border: 1.5px solid rgb(var(--ombre-rgb, 59 42 36) / .35); background: #fff; color: var(--brun); font: 500 1rem var(--police-texte); }
 .champ input[readonly] { background: var(--creme); border-style: dashed; }
+
+/* Contactez-nous : coordonnées à gauche, formulaire à droite (une colonne sur mobile) ; champ piège invisible */
+.contact-page__corps { display: grid; gap: 1.5rem; margin-bottom: 3rem; }
+@media (min-width: 900px) { .contact-page__corps { grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: start; } }
+.contact-page__infos { display: grid; gap: 1rem; }
+.contact-page__infos .carte-info { display: grid; gap: .3rem; }
+.contact-page__infos .carte-info svg { width: 1.5rem; height: 1.5rem; color: var(--choco); }
+.contact-page__infos a { overflow-wrap: anywhere; }
+.contact-page__reseaux { display: flex; gap: .5rem; flex-wrap: wrap; }
+.erreur-champ { margin: .35rem 0 0; color: var(--erreur); font-size: .88rem; font-weight: 600; }
+.hp-field { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Pages légales : sommaire à gauche (au-dessus sur mobile), texte confortable à lire (70 caractères par ligne) */
+.legal-page__corps { display: grid; gap: 1.5rem; margin-bottom: 3rem; }
+@media (min-width: 900px) { .legal-page__corps { grid-template-columns: 15rem 1fr; align-items: start; } .legal-nav { position: sticky; top: 7rem; } }
+.legal-nav { display: grid; gap: .2rem; }
+.legal-nav-title { font-weight: 700; margin: 0 0 .4rem; }
+.legal-nav-link { display: block; padding: .55rem .8rem; border-radius: 12px; text-decoration: none; color: var(--brun); min-height: 2.75rem; }
+.legal-nav-link:hover { background: var(--creme-2); }
+.legal-nav-link.active { background: var(--creme-2); font-weight: 700; box-shadow: inset 3px 0 0 var(--rose); }
+.legal-date { color: var(--brun-2); font-size: .95rem; }
+.legal-content { max-width: 75ch; line-height: 1.7; }
+.legal-content h2, .legal-section-title { font-size: clamp(1.25rem, 2.4vw, 1.5rem); margin: 1.8rem 0 .6rem; }
+.legal-section:first-child .legal-section-title { margin-top: 0; }
+.legal-list { padding-left: 1.2rem; }
+.legal-list li { margin-bottom: .35rem; }
+.legal-intro { font-size: 1.05rem; }
+.legal-highlight { display: block; padding: 1rem 1.1rem; border-radius: 16px; background: var(--creme-2); border-left: 4px solid var(--or); margin: 1rem 0; }
+.legal-cookie-card { border: 1.5px solid rgb(var(--ombre-rgb, 59 42 36) / .2); border-radius: 16px; padding: 1rem 1.1rem; margin: .8rem 0; }
+.cookie-card-header { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; justify-content: space-between; }
+.cookie-card-header h3 { margin: 0; font-size: 1.1rem; }
+.cookie-badge { display: inline-block; padding: .2em .7em; border-radius: 99px; background: var(--or-clair); color: var(--brun); font-size: .8rem; font-weight: 700; }
+.cookie-duration { color: var(--brun-2); font-size: .9rem; margin: .4rem 0 0; }
+.legal-content table { width: 100%; border-collapse: collapse; }
+.legal-content th, .legal-content td { text-align: left; padding: .5rem; border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .15); vertical-align: top; }

@@ -1,85 +1,63 @@
+{# Contactez-nous (phase 5) : mêmes champs et même fonctionnement (vrai envoi Symfony : validation, jeton, champ piège
+   anti-spam, e-mail) ; coordonnées de la boutique et réseaux lus dans les Paramètres (masqués si vides). #}
 {% extends 'base.html.twig' %}
-{% block page %}contact{% endblock %}
+{% import 'component/_icones.html.twig' as i %}
 
 {% block title %}Contact - {{ boutique.nom_marque }}{% endblock %}
-
 {% block meta_description %}Une question sur une commande, un allergène ou une box ? Écrivez à {{ boutique.nom_marque }} : nous répondons par e-mail.{% endblock %}
+{% block page %}contact{% endblock %}
+{% block stylesheets %}{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/contact.css') }}">
-{% endblock %}
+{% macro champ(f) %}
+    <div class="champ{{ f.vars.errors|length ? ' est-erreur' : '' }}">
+        {{ form_label(f) }}
+        {{ form_widget(f, f.vars.errors|length ? {attr: {'aria-invalid': 'true', 'aria-describedby': f.vars.id ~ '-erreur'}} : {}) }}
+        {% for erreur in f.vars.errors %}<p class="erreur-champ" id="{{ f.vars.id }}-erreur">{{ erreur.message }}</p>{% endfor %}
+    </div>
+{% endmacro %}
 
 {% block body %}
-    <main class="contact-universe">
-        <section class="contact-hero fade-in">
-            <h1 class="gradient-text">Parle <span>Nous</span></h1>
-            <p>Une question ? Une envie particulière ? Un devis ? L'équipe vous répondra...</p>
-        </section>
+<div class="conteneur contact-page">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">Contactez-nous</li></ol></nav>
+    <header class="page-entete"><h1>Contactez-<em>nous</em></h1><p>Une question sur une commande, un allergène ou une box ? Écrivez-nous : nous répondons par e-mail.</p></header>
 
-        <section class="contact-container">
-            <!-- Infos de contact -->
-            <div class="contact-info glass" data-aos="fade-right">
-                <div class="info-item">
-                    <span class="neon-icon">✉️</span>
-                    <h3>{{ boutique.nom_marque }}</h3>
-                    <p>{{ boutique.email_contact }}</p>
-                </div>
-                <div class="info-item">
-                    <span class="neon-icon">📍</span>
-                    <h3>L'Atelier</h3>
-                    <p>{{ boutique.adresse_rue }}<br>{{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}</p>
-                </div>
-                <div class="social-links">
-    <a href="#" class="social-icon">
-        <i class="fab fa-instagram"></i>
-        <span>Instagram</span>
-    </a>
-    <a href="#" class="social-icon">
-        <i class="fab fa-tiktok"></i>
-        <span>TikTok</span>
-    </a>
+    <div class="contact-page__corps">
+        <aside class="contact-page__infos" aria-label="Nos coordonnées">
+            <div class="carte-info">{{ i.icone('bulle') }}<strong>Par e-mail</strong><a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a><span class="aide">{{ boutique.horaires_service_client }}</span></div>
+            <div class="carte-info">{{ i.icone('epingle') }}<strong>L'atelier</strong><span>{{ boutique.adresse_rue }}<br>{{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}</span></div>
+            {% if boutique.instagram_url|default('') or boutique.tiktok_url|default('') %}
+            <div class="carte-info"><strong>Sur les réseaux</strong><span class="contact-page__reseaux">
+                {% if boutique.instagram_url|default('') %}<a class="btn btn--ghost btn--sm" href="{{ boutique.instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                {% if boutique.tiktok_url|default('') %}<a class="btn btn--ghost btn--sm" href="{{ boutique.tiktok_url }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+            </span></div>
+            {% endif %}
+            <p class="aide">Pour une question fréquente (livraison, conservation, allergènes), la réponse est peut-être déjà dans la <a href="{{ path('app_faq') }}">FAQ</a>.</p>
+        </aside>
+
+        <div class="carte-info contact-page__form">
+            {% if form.vars.errors|length %}
+                <div class="message message--erreur" role="alert">{{ i.icone('erreur') }}<div>{% for erreur in form.vars.errors %}{{ erreur.message }} {% endfor %}</div></div>
+            {% endif %}
+            {{ form_start(form, {attr: {id: 'formContact', novalidate: 'novalidate'}}) }}
+                <div class="grille-2">{{ _self.champ(form.nom) }}{{ _self.champ(form.email) }}</div>
+                {{ _self.champ(form.sujet) }}
+                {{ _self.champ(form.message) }}
+                {# Champ piège anti-spam : masqué aux humains, ne pas le remplir #}
+                <div class="hp-field" aria-hidden="true">{{ form_label(form.site_web, 'Ne pas remplir ce champ') }}{{ form_widget(form.site_web, {attr: {tabindex: '-1', autocomplete: 'off'}}) }}</div>
+                <p class="aide">Vos informations servent uniquement à vous répondre (voir la <a href="{{ path('app_politique_confidentialite') }}">politique de confidentialité</a>).</p>
+                <p class="pay-actions"><button type="submit" class="btn btn--primary" id="btnContact">{{ i.icone('bulle') }}Envoyer le message</button></p>
+            {{ form_end(form) }}
+        </div>
+    </div>
 </div>
-            </div>
-
-            <!-- Formulaire Futuriste -->
-            <div class="contact-form-wrapper glass" data-aos="fade-left">
-                {{ form_start(form, {attr: {id: 'future-form', novalidate: 'novalidate'}}) }}
-                    {% for champ in [form.nom, form.email, form.sujet, form.message] %}
-                    <div class="input-group">
-                        {{ form_widget(champ) }}
-                        {{ form_label(champ) }}
-                        <div class="bar"></div>
-                        {% for erreur in champ.vars.errors %}
-                            <p class="field-error">{{ erreur.message }}</p>
-                        {% endfor %}
-                    </div>
-                    {% endfor %}
-
-                    {# Champ piège anti-spam : masqué aux humains, ne pas le remplir #}
-                    <div class="hp-field" aria-hidden="true">
-                        {{ form_label(form.site_web, 'Ne pas remplir ce champ') }}
-                        {{ form_widget(form.site_web) }}
-                    </div>
-
-                    {% for erreur in form.vars.errors %}
-                        <p class="field-error">{{ erreur.message }}</p>
-                    {% endfor %}
-
-                    <button type="submit" class="btn-send">
-                        <span>ENVOYER L'ÉTINCELLE</span>
-                        <div class="btn-glow"></div>
-                    </button>
-                {{ form_end(form) }}
-            </div>
-        </section>
-    </main>
 {% endblock %}
 
 {% block javascripts %}
-    {{ parent() }}
-    
-  <script src="{{ asset('js/contact.js') }}"></script>
-    
+<script>
+    // Évite le double envoi : le bouton est désactivé une fois le formulaire parti (vrai envoi Symfony)
+    document.getElementById('formContact').addEventListener('submit', function () {
+        var b = document.getElementById('btnContact');
+        setTimeout(function () { b.disabled = true; b.setAttribute('aria-busy', 'true'); b.lastChild.textContent = 'Envoi en cours…'; }, 0);
+    });
+</script>
 {% endblock %}

@@ -1,50 +1,28 @@
-{# templates/legal/base_legal.html.twig #}
+{# Pages légales (phase 5) : mentions légales, CGV, confidentialité, cookies. Textes inchangés ; habillage du site
+   (fil d'Ariane, titre, sommaire des autres pages légales). #}
 {% extends 'base.html.twig' %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/perline-legal.css') }}">
-{% endblock %}
+{% block page %}legal{% endblock %}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-<div class="legal-wrapper">
+{% set routes_legales = {app_mentions_legales: 'Mentions légales', app_cgv: 'CGV', app_politique_confidentialite: 'Confidentialité', app_gestion_cookies: 'Cookies'} %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="conteneur legal-page">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">{{ block('legal_title') }}</li></ol></nav>
+    <header class="page-entete legal-header">
+        <h1 class="legal-title">{% block legal_title %}{% endblock %}</h1>
+        <p class="legal-date">Dernière mise à jour : {% block legal_date %}{% endblock %}</p>
+    </header>
 
-    <div class="legal-container">
-
-        {# En-tête de page #}
-        <div class="legal-header">
-            <a href="{{ path('app_home') }}" class="legal-back">
-                <span class="material-symbols-outlined">arrow_back</span>
-                Retour à l'accueil
-            </a>
-            <h1 class="legal-title">{% block legal_title %}{% endblock %}</h1>
-            <p class="legal-date">Dernière mise à jour : {% block legal_date %}{% endblock %}</p>
-        </div>
-
-        {# Contenu #}
-        <div class="legal-content">
-            {% block legal_content %}{% endblock %}
-        </div>
-
-        {# Navigation entre pages légales #}
-        <nav class="legal-nav">
-            <p class="legal-nav-title">Autres informations légales</p>
-            <div class="legal-nav-links">
-                <a href="{{ path('app_mentions_legales') }}" class="legal-nav-link {% if app.request.attributes.get('_route') == 'app_mentions_legales' %}active{% endif %}">
-                    Mentions légales
-                </a>
-                <a href="{{ path('app_cgv') }}" class="legal-nav-link {% if app.request.attributes.get('_route') == 'app_cgv' %}active{% endif %}">
-                    CGV
-                </a>
-                <a href="{{ path('app_politique_confidentialite') }}" class="legal-nav-link {% if app.request.attributes.get('_route') == 'app_politique_confidentialite' %}active{% endif %}">
-                    Confidentialité
-                </a>
-                <a href="{{ path('app_gestion_cookies') }}" class="legal-nav-link {% if app.request.attributes.get('_route') == 'app_gestion_cookies' %}active{% endif %}">
-                    Cookies
-                </a>
-            </div>
+    <div class="legal-page__corps">
+        <nav class="legal-nav carte-info" aria-label="Informations légales">
+            <p class="legal-nav-title">Informations légales</p>
+            {% for r, lib in routes_legales %}<a href="{{ path(r) }}" class="legal-nav-link{{ route == r ? ' active' : '' }}"{% if route == r %} aria-current="page"{% endif %}>{{ lib }}</a>{% endfor %}
         </nav>
-
+        <article class="legal-content carte-info">
+            {% block legal_content %}{% endblock %}
+        </article>
     </div>
 </div>
 {% endblock %}
