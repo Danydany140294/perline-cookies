@@ -406,3 +406,6 @@ button.avatar-grand.avec-photo { color: transparent; }
 
 /* FAQ : liens des réponses bien visibles (soulignés, couleur d'accent framboise ; 5,4:1 sur blanc) */
 .faq-page .faq details a { color: #C2255C; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Étapes du paiement sur petit téléphone : seul l'intitulé de l'étape en cours reste écrit (une seule ligne) */
+@media (max-width: 480px) { .etapes li:not([aria-current]) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
