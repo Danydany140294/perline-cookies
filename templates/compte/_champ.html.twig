@@ -1,0 +1,6 @@
+{# Un champ de formulaire Symfony au style du site : étiquette, saisie, erreurs (sous-pages du compte). #}
+<div class="champ{{ champ.vars.errors|length ? ' est-erreur' : '' }}">
+    {{ form_label(champ) }}
+    {{ form_widget(champ) }}
+    {{ form_errors(champ) }}
+</div>

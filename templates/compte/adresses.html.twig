@@ -1,28 +1,12 @@
 {% extends 'base.html.twig' %}
-
 {% block title %}Mes adresses — {{ boutique.nom_marque }}{% endblock %}
-
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-
+{% block page %}compte{% endblock %}
+{% block stylesheets %}{% endblock %}
 {% block body %}
-<div class="min-h-screen bg-creme py-12 px-4">
-    <div class="max-w-4xl mx-auto">
-
-        {# Titre #}
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-chocolat">Mes adresses</h1>
-            <p class="text-gray-500 mt-1">Gérez vos adresses de livraison</p>
-        </div>
-
-        {% include 'compte/_adresses_vue.html.twig' with {adresses: app.user.adresses, depuis: false} %}
-
-        {# Retour #}
-        <div class="mt-8">
-            <a href="{{ path('app_home') }}" class="text-sm text-gray-400 hover:text-chocolat transition">
-                ← Retour à l'accueil
-            </a>
-        </div>
-
-    </div>
+<div class="conteneur compte-sous-page">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_user_dashboard') }}#adresses">Mon compte</a></li><li aria-current="page">Mes adresses</li></ol></nav>
+    <header class="page-entete"><h1>Mes <em>adresses</em></h1><p>Gérez vos adresses de livraison.</p></header>
+    {% include 'compte/_adresses_vue.html.twig' with {adresses: app.user.adresses, depuis: false} %}
 </div>
 {% endblock %}

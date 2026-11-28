@@ -32,7 +32,7 @@
   /* ---------- Compteur de la barre ---------- */
   function compteur(d) { if (d && d.success && window.perlineCompteur) { window.perlineCompteur(d.nombre_articles || 0, d.total || 0); } }
   window.perlineRafraichirPanier = function () {
-    return lire().then(function (d) { compteur(d); if (dlg && dlg.open) { rendre(d); } return d; }).catch(function () { return null; });
+    return lire().then(function (d) { compteur(d); rendre(d); return d; }).catch(function () { if (page) { afficher('erreur', page); } return null; });
   };
 
   /* ---------- Fenêtre du panier ---------- */
@@ -46,7 +46,7 @@
   function ligne(l) {
     var perso = /Personnalis/.test(l.type || '');
     var compo = (l.composition || []).map(function (c) { return esc(c.quantite + ' × ' + c.nom); }).join(', ');
-    return '<li class="mp-ligne" data-id="' + esc(l.id) + '" data-type="' + esc(l.type) + '" data-nom="' + esc(l.nom) + '">' + photo(l) +
+    return '<li class="mp-ligne cart-row" data-id="' + esc(l.id) + '" data-type="' + esc(l.type) + '" data-nom="' + esc(l.nom) + '">' + photo(l) +
       '<div class="mp-ligne__infos"><strong>' + esc(l.nom) + '</strong><span class="mp-pu">' + euros(l.prix_unitaire) + ' l\'unité</span>' +
       (compo ? '<span class="mp-pu">' + compo + '</span>' : '') +
       '<p class="mp-msg" role="alert" hidden></p><div class="mp-ligne__actions">' +
@@ -55,22 +55,26 @@
       '<button class="mp-retirer" type="button" data-retirer>' + ICONES.corbeille + 'Retirer</button></div></div>' +
       '<strong class="mp-total-ligne">' + euros(l.sous_total) + '</strong></li>';
   }
-  function afficher(zone) {
-    ['#mpChargement', '#mpCorps', '#mpVide', '#mpErreur'].forEach(function (s) { var e = $(s, dlg); if (e) { e.hidden = s !== zone; } });
+  /* Zones d'affichage : la fenêtre du panier, et la page « panier en pleine page » (mêmes repères data-mp) */
+  var page = document.querySelector('[data-panier-page]');
+  var zones = [dlg, page].filter(Boolean);
+  function q(z, nom) { return z.querySelector('[data-mp="' + nom + '"]'); }
+  function afficher(etat, z) {
+    (z ? [z] : zones).forEach(function (zz) { ['chargement', 'corps', 'vide', 'erreur'].forEach(function (n) { var e = q(zz, n); if (e) { e.hidden = n !== etat; } }); });
   }
-  function rendre(d) {
-    if (!dlg) { return; }
-    if (!d || !d.success) { afficher('#mpErreur'); return; }
+  function rendre(d) { zones.forEach(function (z) { if (z === dlg && !dlg.open) { return; } rendreDans(z, d); }); }
+  function rendreDans(z, d) {
+    if (!d || !d.success) { afficher('erreur', z); return; }
     var lignes = d.items || [];
     var nb = d.nombre_articles || 0;
-    $('#mpNb', dlg).textContent = nb ? '(' + nb + (nb > 1 ? ' articles' : ' article') + ')' : '';
-    if (!lignes.length) { afficher('#mpVide'); return; }
-    $('#mpLignes', dlg).innerHTML = lignes.map(ligne).join('');
+    var nbz = q(z, 'nb'); if (nbz) { nbz.textContent = nb ? '(' + nb + (nb > 1 ? ' articles' : ' article') + ')' : ''; }
+    if (!lignes.length) { afficher('vide', z); return; }
+    q(z, 'lignes').innerHTML = lignes.map(ligne).join('');
     var sous = Number(d.total) || 0, frais = Number(d.frais_livraison) || 0, seuil = Number(d.seuil_gratuite) || 0;
-    $('#mpSous', dlg).textContent = euros(sous);
-    $('#mpLivr', dlg).textContent = frais === 0 && sous > 0 ? 'Offerte' : 'dès ' + euros(frais);
-    $('#mpTotal', dlg).textContent = euros(d.total_ttc !== undefined ? d.total_ttc : sous + frais);
-    var bloc = $('[data-livraison-mp]', dlg);
+    q(z, 'sous').textContent = euros(sous);
+    q(z, 'livr').textContent = frais === 0 && sous > 0 ? 'Offerte' : 'dès ' + euros(frais);
+    q(z, 'total').textContent = euros(d.total_ttc !== undefined ? d.total_ttc : sous + frais);
+    var bloc = $('[data-livraison-mp]', z);
     if (seuil > 0) {
       var atteinte = sous >= seuil;
       bloc.hidden = false;
@@ -79,14 +83,14 @@
       $('.livraison-offerte__jauge', bloc).style.width = Math.min(100, Math.round(sous / seuil * 100)) + '%';
       var piste = $('.livraison-offerte__piste', bloc); piste.setAttribute('aria-valuemax', seuil.toFixed(2)); piste.setAttribute('aria-valuenow', Math.min(sous, seuil).toFixed(2));
     } else { bloc.hidden = true; }
-    var est = $('#deliveryEstimate', dlg);
+    var est = q(z, 'estimation');
     est.textContent = d.livraison_estimee || ''; est.hidden = !d.livraison_estimee;
-    afficher('#mpCorps');
+    afficher('corps', z);
   }
   function ouvrir() {
     if (!dlg) { window.location.href = base; return Promise.resolve(); }
     if (!dlg.open) { dlg.showModal(); }
-    if (!$('#mpLignes', dlg).children.length) { afficher('#mpChargement'); }
+    if (!q(dlg, 'lignes').children.length) { afficher('chargement', dlg); }
     return lire().then(function (d) { compteur(d); rendre(d); }).catch(function () { rendre(null); });
   }
   function fermer() { if (dlg && dlg.open) { dlg.close(); } }
@@ -95,8 +99,7 @@
     return envoyer('/update-quantity', { id: id, type: type, change: delta }).then(function (r) {
       if (!r || !r.success) {
         var texte = (r && r.message) || 'Modification impossible pour le moment. Réessayez.';
-        var l = dlg && dlg.querySelector('.mp-ligne[data-id="' + String(id).replace(/"/g, '') + '"] .mp-msg');
-        if (l) { l.textContent = texte; l.hidden = false; }
+        zones.forEach(function (z) { var l = z.querySelector('.mp-ligne[data-id="' + String(id).replace(/"/g, '') + '"] .mp-msg'); if (l) { l.textContent = texte; l.hidden = false; } });
         message(texte, 'error');
       }
       return window.perlineRafraichirPanier();
@@ -110,17 +113,17 @@
     });
   }
 
-  if (dlg) {
-    dlg.addEventListener('click', function (e) {
-      if (e.target === dlg || e.target.closest('[data-ferme-panier-complet]')) { fermer(); return; }
-      if (e.target.closest('[data-recharger-panier]')) { ouvrir(); return; }
+  zones.forEach(function (z) {
+    z.addEventListener('click', function (e) {
+      if (z === dlg && (e.target === dlg || e.target.closest('[data-ferme-panier-complet]'))) { fermer(); return; }
+      if (e.target.closest('[data-recharger-panier]')) { if (z === dlg) { ouvrir(); } else { window.perlineRafraichirPanier(); } return; }
       var l = e.target.closest('.mp-ligne[data-id]'); if (!l) { return; }
       var m = e.target.closest('[data-m]');
       if (m && !m.disabled) { m.disabled = true; changer(l.dataset.id, l.dataset.type, parseInt(m.dataset.m, 10)); return; }
       var r = e.target.closest('[data-retirer]');
       if (r) { r.disabled = true; retirer(l.dataset.id, l.dataset.type, l.dataset.nom); }
     });
-  }
+  });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ouvre-panier]');
     if (!b) { return; }

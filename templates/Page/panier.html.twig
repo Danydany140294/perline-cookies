@@ -1,283 +1,50 @@
+{# Panier en pleine page (phase 5) : même affichage et mêmes actions que la fenêtre du panier (js/site/panier.js,
+   repères data-mp), plus « Vider le panier ». Utile au retour de la page de paiement Stripe (« Retour »). #}
 {% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
 {% block title %}Mon Panier - {{ boutique.nom_marque }}{% endblock %}
-
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/panier.css') }}">
-{% endblock %}
+{% block page %}panier{% endblock %}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-<main class="cart-experience">
-    <div class="cart-container">
-        <!-- En-tête de page -->
-        <header class="cart-header">
-            <h1 class="fade-in">
-                Votre <span class="pink-neon-text italic">Sélection</span>
-            </h1>
-            <p class="cart-subtitle">
-                {{ panier.nombre_articles ?? 0 }} Trésors prêts à être dégustés
-            </p>
-        </header>
+<div class="conteneur panier-page" data-panier-page>
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">Mon panier</li></ol></nav>
+    <header class="page-entete"><h1>Mon <em>panier</em> <span class="mp-nb" data-mp="nb"></span></h1></header>
 
-        {% if panier.is_empty is defined and panier.is_empty %}
-            <!-- Panier vide -->
-            <div class="empty-cart glass-premium">
-                <i class="fa-solid fa-basket-shopping empty-icon"></i>
-                <h2>Votre panier est vide</h2>
-                <p>Découvrez nos délicieux cookies et boxes gourmandes !</p>
-                <a href="{{ path('app_home') }}" class="btn-back-shop">
-                    <i class="fas fa-arrow-left"></i>
-                    Retour à la boutique
-                </a>
-            </div>
-        {% else %}
-            <!-- Panier avec articles -->
-            <div class="cart-layout">
-                <!-- Liste des produits -->
-                <section class="cart-items-wrapper">
-                    
-                    {# ========== PANIER BDD (Utilisateur connecté) ========== #}
-                    {% if panier.lignes is defined %}
-    {% for ligne in panier.lignes %}
-        <div class="cart-row glass-premium" data-id="{{ ligne.id }}" data-type="{{ ligne.type }}">
-
-            <div class="product-preview">
-                <div class="img-glow-wrap">
-                    {% if ligne.image %}
-                        {% if ligne.type == 'Cookie' %}
-                            {{ image('uploads/produits/' ~ ligne.image, ligne.nom, '160px', {}) }}
-                        {% else %}
-                            {{ image('uploads/boxs/' ~ ligne.image, ligne.nom, '160px', {}) }}
-                        {% endif %}
-                    {% else %}
-                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect fill='%23f6ecd8' width='150' height='150'/%3E%3C/svg%3E" width="150" height="150" alt="{{ ligne.nom }}">
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="product-details">
-                <span class="product-category">{{ ligne.type|upper }}</span>
-                <h3>{{ ligne.nom }}</h3>
-
-                {% if ligne.composition is defined and ligne.composition is not empty %}
-                    <div class="box-composition">
-                        <p class="flavor-notes">📦 Composition :</p>
-                        <div class="composition-list">
-                            {% for compo in ligne.composition %}
-                                <span class="composition-item">{{ compo.quantite }}x {{ compo.nom }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% else %}
-                    <p class="flavor-notes">Prix unitaire : {{ ligne.prix_unitaire|number_format(2, ',', ' ') }} €</p>
-                {% endif %}
-            </div>
-
-            <div class="product-qty">
-                {% if ligne.type != 'Box Personnalisée' and not (ligne.type starts with 'Box Personnalisée') %}
-                    <div class="qty-stepper">
-                        <button onclick="changeQtyDB({{ ligne.id }}, '{{ ligne.type }}', -1)">−</button>
-                        <input type="text" value="{{ ligne.quantite }}" readonly>
-                        <button onclick="changeQtyDB({{ ligne.id }}, '{{ ligne.type }}', 1)">+</button>
-                    </div>
-                {% else %}
-                    <div class="qty-display">Quantité : {{ ligne.quantite }}</div>
-                {% endif %}
-            </div>
-
-            <div class="product-price">
-                <span class="total-item-price">{{ ligne.sous_total|number_format(2, ',', ' ') }} €</span>
-                <button class="btn-remove" onclick="removeItemDB({{ ligne.id }}, '{{ ligne.type }}')">
-                    SUPPRIMER
-                </button>
-            </div>
-        </div>
-    {% endfor %}
-{% endif %}
-
-                    {# ========== PANIER SESSION (Visiteur) - PRODUITS ========== #}
-                    {% if panier.produits is defined %}
-                        {% for item in panier.produits %}
-                            <div class="cart-row glass-premium" data-id="{{ item.produit.id }}" data-type="Cookie">
-                                
-                                <div class="product-preview">
-                                    <div class="img-glow-wrap">
-                                        {{ image('uploads/produits/' ~ item.produit.image, item.produit.name, '160px', {}) }}
-                                    </div>
-                                </div>
-
-                                <div class="product-details">
-                                    <span class="product-category">COOKIE ARTISANAL</span>
-                                    <h3>{{ item.produit.name }}</h3>
-                                    <p class="flavor-notes">Prix unitaire : {{ item.produit.prix|number_format(2, ',', ' ') }} €</p>
-                                </div>
-
-                                <div class="product-qty">
-                                    <div class="qty-stepper">
-                                        <button onclick="changeQtySession({{ item.produit.id }}, 'Cookie', -1)">−</button>
-                                        <input type="text" value="{{ item.quantite }}" readonly>
-                                        <button onclick="changeQtySession({{ item.produit.id }}, 'Cookie', 1)">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="product-price">
-                                    <span class="total-item-price">{{ (item.produit.prix * item.quantite)|number_format(2, ',', ' ') }} €</span>
-                                    <button class="btn-remove" onclick="removeItemSession({{ item.produit.id }}, 'Cookie')">
-                                        SUPPRIMER
-                                    </button>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-
-                    {# ========== PANIER SESSION - BOXES FIXES ========== #}
-                    {% if panier.boxes is defined %}
-                        {% for item in panier.boxes %}
-                            <div class="cart-row glass-premium" data-id="{{ item.box.id }}" data-type="Box">
-                                
-                                <div class="product-preview">
-                                    <div class="img-glow-wrap">
-                                        {{ image('uploads/boxs/' ~ item.box.image, item.box.nom, '160px', {}) }}
-                                    </div>
-                                </div>
-
-                                <div class="product-details">
-                                    <span class="product-category">BOX {{ item.box.type|upper }}</span>
-                                    <h3>{{ item.box.nom }}</h3>
-                                    <p class="flavor-notes">Prix unitaire : {{ item.box.prix|number_format(2, ',', ' ') }} €</p>
-                                </div>
-
-                                <div class="product-qty">
-                                    <div class="qty-stepper">
-                                        <button onclick="changeQtySession({{ item.box.id }}, 'Box', -1)">−</button>
-                                        <input type="text" value="{{ item.quantite }}" readonly>
-                                        <button onclick="changeQtySession({{ item.box.id }}, 'Box', 1)">+</button>
-                                    </div>
-                                </div>
-
-                                <div class="product-price">
-                                    <span class="total-item-price">{{ (item.box.prix * item.quantite)|number_format(2, ',', ' ') }} €</span>
-                                    <button class="btn-remove" onclick="removeItemSession({{ item.box.id }}, 'Box')">
-                                        SUPPRIMER
-                                    </button>
-                                </div>
-                            </div>
-                        {% endfor %}
-                    {% endif %}
-
-                    
-                   {# ========== PANIER SESSION - BOXES PERSO ========== #}
-{% if panier.boxes_perso is defined %}
-    {% for key, item in panier.boxes_perso %}
-        <div class="cart-row glass-premium" data-id="{{ key }}" data-type="BoxPerso">
-            
-            <div class="product-preview">
-                <div class="img-glow-wrap">
-                    {{ image('uploads/boxs/' ~ item.box.image, 'Box Personnalisée', '160px', {}) }}
-                </div>
-            </div>
-
-            <div class="product-details">
-                <span class="product-category">BOX PERSONNALISÉE</span>
-                <h3>Ma Box Sur-Mesure — {{ item.taille }} cookies</h3>
-                <div class="box-composition">
-                    <p class="flavor-notes">📦 Composition :</p>
-                    <div class="composition-list">
-                        {% for compo in item.compositions %}
-                            <span class="composition-item">
-                                {{ compo.quantite }}x {{ compo.produit.name }}
-                            </span>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            <div class="product-qty">
-                <div class="qty-display">
-                    Quantité : 1
-                </div>
-            </div>
-
-            <div class="product-price">
-                <span class="total-item-price">{{ item.prix|number_format(2, ',', ' ') }} €</span>
-                <button class="btn-remove" onclick="removeItemSession({{ key }}, 'BoxPerso')">
-                    SUPPRIMER
-                </button>
-            </div>
-        </div>
-    {% endfor %}
-{% endif %}
-
-                </section>
-
-                <!-- Sidebar de résumé -->
-                <aside class="cart-sidebar">
-                    <div class="summary-card glass-premium sticky-summary">
-                        <h2>Résumé de la <span>Commande</span></h2>
-
-                        <!-- Barre de progression pour livraison gratuite -->
-                        <div class="shipping-info">
-                            {% set seuil_gratuit = panier.seuil_gratuite %}
-                            {% set reste = seuil_gratuit - panier.total %}
-                            {% if reste > 0 %}
-                                <p>Livraison offerte : <span class="remaining">Plus que {{ reste|number_format(2, ',', ' ') }} €</span></p>
-                                <div class="progress-container">
-                                    <div class="progress-bar-fill" style="width: {{ (panier.total / seuil_gratuit * 100)|round }}%;"></div>
-                                </div>
-                            {% else %}
-                                <p class="free-shipping">🎉 Livraison offerte !</p>
-                            {% endif %}
-                        </div>
-
-                        <!-- Détails du résumé -->
-                        <div class="summary-details">
-                            <div class="detail-line">
-                                <span>Sous-total</span>
-                                <span>{{ panier.total|number_format(2, ',', ' ') }} €</span>
-                            </div>
-                            <div class="detail-line">
-                                <span>Livraison</span>
-                                <span>{{ panier.frais_livraison > 0 ? panier.frais_livraison|number_format(2, ',', ' ') ~ ' €' : 'Gratuite' }}</span>
-                            </div>
-                            <div class="detail-line total">
-                                <span>TOTAL</span>
-                                <span class="final-amount">
-                                    {{ panier.total_ttc|number_format(2, ',', ' ') }} €
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Bouton de commande -->
-                        <a href="{{ path('app_paiement') }}" class="btn-checkout-neon" style="display:block; text-align:center; text-decoration:none;">
-    PASSER AU PAIEMENT
-    <span class="btn-sparkle">✨</span>
-</a>
-
-                        <!-- Bouton vider le panier -->
-                        <form method="POST" action="{{ path('app_panier_vider') }}" onsubmit="return confirm('Vider tout le panier ?')" style="margin-top: 15px;">
-                            <button type="submit" class="btn-clear-cart">
-                                <i class="fas fa-trash-alt"></i> Vider le panier
-                            </button>
-                        </form>
-
-                        <!-- Trust badges -->
-                        <div class="trust-badges">
-                            <span>🛡️ Paiement 100% Sécurisé</span>
-                            <span>🚚 {{ panier.livraison_estimee }}</span>
-                            <span>🥐 Expédition le {{ panier.jours_expedition }} (produits frais)</span>
-                        </div>
-                    </div>
-                </aside>
-            </div>
-        {% endif %}
+    <div class="mp-corps" data-mp="chargement" aria-busy="true">
+        <div>{% for k in 1..2 %}<div class="mp-ligne"><div class="squelette" style="width:72px;height:72px;border-radius:50%"></div><div style="flex:1"><div class="squelette" style="height:1.2rem;width:60%;margin-bottom:.5rem"></div><div class="squelette" style="height:1rem;width:30%"></div></div></div>{% endfor %}</div>
+        <div class="squelette" style="height:12rem"></div>
     </div>
-</main>
-{% endblock %}
 
-{% block javascripts %}
-      {{ parent() }}
-    <script src="{{ asset('js/panier.js') }}"></script>
+    <div class="mp-corps" data-mp="corps" hidden>
+        <ul class="mp-lignes" data-mp="lignes"></ul>
+        <aside class="mp-resume carte-info" aria-labelledby="titreResumePage">
+            <h2 id="titreResumePage">Résumé</h2>
+            <dl>
+                <div><dt>Sous-total</dt><dd data-mp="sous">0,00 €</dd></div>
+                <div><dt>Livraison</dt><dd data-mp="livr">—</dd></div>
+                <div class="mp-total"><dt>Total estimé</dt><dd data-mp="total">0,00 €</dd></div>
+            </dl>
+            <div class="livraison-offerte" data-livraison-mp hidden>
+                <div class="livraison-offerte__texte"></div>
+                <div class="livraison-offerte__piste" role="progressbar" aria-label="Progression vers la livraison offerte" aria-valuemin="0"><div class="livraison-offerte__jauge" style="width:0"></div></div>
+            </div>
+            <div class="trust-badges mp-aide">
+                <p>{{ i.icone('cadenas') }} Paiement sécurisé par carte bancaire (Stripe).</p>
+                {% if panier.livraison_estimee|default('') %}<p data-mp="estimation">{{ panier.livraison_estimee }}</p>{% endif %}
+                {% if panier.jours_expedition|default('') %}<p>Expédition le {{ panier.jours_expedition }} (produits frais).</p>{% endif %}
+            </div>
+            <a class="btn btn--primary mp-payer" href="{{ path('app_paiement') }}">Passer au paiement</a>
+            <a class="btn btn--ghost mp-continuer" href="{{ path('app_produits') }}">Continuer mes achats</a>
+            <form method="POST" action="{{ path('app_panier_vider') }}" onsubmit="return confirm('Vider tout le panier ?')" class="panier-page__vider">
+                <button type="submit" class="mp-retirer">{{ i.icone('corbeille') }}Vider le panier</button>
+            </form>
+        </aside>
+    </div>
+
+    <div class="etat-vide" data-mp="vide" hidden>{{ i.icone('panier') }}<h2>Votre panier est vide</h2><p>Ajoutez vos cookies préférés ou une box : ils apparaîtront ici.</p><p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap"><a class="btn btn--primary" href="{{ path('app_produits') }}">Voir les cookies</a><a class="btn btn--ghost" href="{{ path('app_box') }}">Voir les box</a></p></div>
+    <div class="etat-vide" data-mp="erreur" hidden>{{ i.icone('erreur') }}<h2>Impossible d'afficher le panier</h2><p>Un problème est survenu pendant le chargement. Votre panier n'est pas touché.</p><p><button class="btn btn--primary" type="button" data-recharger-panier>Réessayer</button></p></div>
+</div>
 {% endblock %}

@@ -37,7 +37,7 @@ test('page panier : « + » au plafond du stock -> bandeau, quantité inchangée
 
   await page.goto('/panier');
   const ligneId = valeur(`SELECT id FROM ligne_panier WHERE produit_id = ${COOKIE.pistache}`);
-  await page.locator(`.cart-row[data-id="${ligneId}"] button:text-is("+")`).click();
+  await page.locator(`[data-panier-page] .cart-row[data-id="${ligneId}"] button[data-m="1"]`).click(); // « + » (icône avec libellé)
 
   await expect(bandeau(page).first()).toContainText('Stock insuffisant pour Cookie Pistache Cannelle : 3 demandé(s), 2 disponible(s)');
   expect(quantiteEnPanier(COOKIE.pistache)).toBe(2);

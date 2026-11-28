@@ -382,3 +382,24 @@ button.avatar-grand.avec-photo { color: transparent; }
 .cookie-duration { color: var(--brun-2); font-size: .9rem; margin: .4rem 0 0; }
 .legal-content table { width: 100%; border-collapse: collapse; }
 .legal-content th, .legal-content td { text-align: left; padding: .5rem; border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .15); vertical-align: top; }
+
+/* Panier en pleine page : mêmes lignes et même résumé que la fenêtre du panier */
+.panier-page { padding-bottom: 3rem; }
+.panier-page .mp-corps { padding-inline: 0; }
+.panier-page .mp-resume { position: sticky; top: 7rem; }
+.panier-page .trust-badges p { display: flex; gap: .4rem; align-items: center; margin: .3rem 0; }
+.panier-page .trust-badges svg { width: 1rem; height: 1rem; flex: none; }
+.panier-page__vider { margin-top: .8rem; text-align: center; }
+
+/* Sous-pages du compte (détail d'une commande, mot de passe, e-mail, données, adresses) */
+.compte-sous-page { padding-bottom: 3rem; }
+.compte-sous-page__carte { max-width: 34rem; margin: 1rem auto 0; }
+.compte-sous-page__carte h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+.compte-sous-page__pile { display: grid; gap: 1.2rem; max-width: 52rem; }
+.compte-sous-page h2 { font-size: 1.3rem; }
+.commande-detail__entete { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin: 1rem 0 1.2rem; }
+.commande-detail__entete h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.tableau-defile { overflow-x: auto; }
+.tableau { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tableau th, .tableau td { text-align: left; padding: .6rem .4rem; border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .15); vertical-align: top; }
+.tableau .nombre { text-align: right; white-space: nowrap; }
