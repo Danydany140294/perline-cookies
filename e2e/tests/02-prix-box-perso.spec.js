@@ -19,7 +19,7 @@ test('/box expose les prix de l\'admin et affiche « dès 12,99 € » (le plus 
   await expect(prix).toHaveAttribute('data-prix6', '12.99');
   await expect(prix).toHaveAttribute('data-prix12', '19.99');
   await expect(prix).toHaveAttribute('data-prix24', '29.99');
-  await expect(page.locator('.featured-price .price-value')).toContainText('dès 12,99');
+  await expect(page.locator('#box-prices .prix-des')).toContainText('dès 12,99');
 });
 
 for (const { taille, prix, texte, cookies } of TAILLES) {

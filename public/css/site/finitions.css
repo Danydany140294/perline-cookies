@@ -330,3 +330,7 @@ form[data-ajout].en-ligne { display: contents; }
 .quantite__champ::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .fiche__vue { display: contents; }
 .fiche__vue[hidden] { display: none; }
+/* Boxes : stock restant affiché seulement quand il devient bas (calculé sur le cookie le plus limitant) */
+.box-carte__stock { margin: .5rem 0 0; font-size: .85rem; font-weight: 700; color: var(--alerte); }
+.box-carte__bas form { display: contents; }
+.composeur-section__prix { margin-top: .4rem; }
