@@ -9,7 +9,8 @@ class ContactLegalTest extends WebTestCase
 {
     public function testContactMemesChampsEtErreurs(): void
     {
-        $client = static::createClient();
+        // Adresse IP propre au test : la limite de débit du formulaire ne dépend pas des autres tests
+        $client = static::createClient([], ['REMOTE_ADDR' => '10.9.' . random_int(1, 250) . '.' . random_int(1, 250)]);
         $crawler = $client->request('GET', '/contact');
         $this->assertResponseIsSuccessful();
         $form = $crawler->filter('form#formContact');
