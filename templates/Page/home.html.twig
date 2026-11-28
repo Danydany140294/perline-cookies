@@ -1,504 +1,73 @@
 {% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
 {% block title %}{{ boutique.nom_marque }}{% endblock %}
-
 {% block meta_description %}{{ boutique.description }}{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/home.css') }}">
-{% endblock %}
+{% block page %}accueil{% endblock %}
+{% block attributs_corps %} data-heros="{{ reglages.disposition }}"{% endblock %}
+{# Page refaite (phase 5) : aucune feuille de l'ancien site #}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-<main class="home-page">
+    {% include 'component/_bento.html.twig' %}
 
-    {# ===================================================
-       HERO
-    =================================================== #}
-    <section class="hero">
-        <div class="hero__content">
-
-            <p class="hero__eyebrow">
-                Cookies artisanaux
-            </p>
-
-            <h1 class="hero__title">
-                <span class="hero__title-line">Cookies</span>
-                <span class="hero__title-accent">d'exception</span>
-            </h1>
-
-            <p class="hero__text">
-                Des recettes artisanales, des ingrédients d'exception.
-            </p>
-
-            <div class="hero__actions">
-                <a href="{{ path('app_produits') }}" class="btn btn--primary">
-                    Commander
-                </a>
-
-                <a href="{{ path('app_box') }}" class="btn btn--secondary">
-                    Composer ma box
-                </a>
-            </div>
-
-        </div>
-
-        <div class="hero__visual">
-            <div class="hero__image-wrap">
-                {{ image('asset/images/Cookiebackhome.png', 'Assortiment de cookies artisanaux', '(min-width: 1024px) 50vw, 100vw', {class: 'hero__img', loading: 'eager', fetchpriority: 'high'}) }}
-            </div>
-        </div>
-    </section>
-
-    {# ===================================================
-       REASSURANCE
-    =================================================== #}
-    <section class="reassurance">
-
-        <article class="reassurance__item">
-            <div class="reassurance__icon">🚚</div>
-
-            <div>
-                <strong>Livraison {{ livraison.transporteur }}</strong>
-                <span>{{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés après expédition</span>
-            </div>
-        </article>
-
-        <article class="reassurance__item">
-            <div class="reassurance__icon">👩‍🍳</div>
-
-            <div>
-                <strong>Fabrication artisanale</strong>
-                <span>en France</span>
-            </div>
-        </article>
-
-    </section>
-
-    {# ===================================================
-       COLLECTIONS
-    =================================================== #}
-    <section class="collections">
-
-        <div class="section-heading">
-            <h2>
-                Nos <span>Collections</span>
-            </h2>
-
-            <p>
-                Des cookies gourmands pour chaque envie.
-            </p>
-        </div>
-
-        <div class="collections__grid">
-
-            {% if produits is defined and produits|length > 0 %}
-
-                {% for produit in produits|slice(0, 3) %}
-
-                    <article class="cookie-card">
-
-                        {# Badge #}
-                        {% if produit.stock <= 0 %}
-                            <div class="cookie-card__badge cookie-card__badge--brown badge-indisponible">
-                                Indisponible
-                            </div>
-
-                        {% elseif loop.first %}
-                            <div class="cookie-card__badge cookie-card__badge--pink">
-                                Best-seller
-                            </div>
-
-                        {% elseif produit.stock > 0 and produit.stock < 5 %}
-                            <div class="cookie-card__badge cookie-card__badge--brown">
-                                Stock limité
-                            </div>
-
-                        {% else %}
-                            <div class="cookie-card__badge cookie-card__badge--beige">
-                                Nouveau
-                            </div>
-                        {% endif %}
-
-                        <div class="cookie-card__media">
-                            {{ image('uploads/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 380px, 100vw', {}) }}
-                        </div>
-
-                        <div class="cookie-card__body">
-
-                            <h3>{{ produit.name }}</h3>
-
-                            <p>
-                                {{ produit.description|default('Cookie artisanal fait maison avec amour.') }}
-                            </p>
-
-                            <div class="cookie-card__footer">
-
-                                <strong>
-                                    {{ produit.prix|number_format(2, ',', ' ') }} €
-                                </strong>
-
-                                {% if produit.stock > 0 %}
-
-                                    <button
-                                        type="button"
-                                        class="cookie-card__add js-add-to-cart"
-                                        data-id="{{ produit.id }}"
-                                        data-name="{{ produit.name }}"
-                                    >
-                                        +
-                                    </button>
-
-                                {% else %}
-
-                                    <button
-                                        type="button"
-                                        class="cookie-card__add cookie-card__add--disabled"
-                                        aria-label="Indisponible"
-                                        title="Indisponible"
-                                        disabled
-                                    >
-                                        ✕
-                                    </button>
-
-                                {% endif %}
-
-                            </div>
-
-                        </div>
-
-                    </article>
-
+    {# ===== COOKIES : à la une d'abord (administration), puis les autres cookies en vente ===== #}
+    <section class="section bande-1" id="cookies">
+        <div class="conteneur">
+            <div class="titre-section apparait"><h2>Nos <span>cookies</span></h2><p>Des cookies gourmands pour chaque envie.</p></div>
+            {% if cookies|length %}
+            <div class="grille-cartes apparait">
+                {% for produit in cookies %}
+                    {% include 'component/_carte_cookie.html.twig' with {produit: produit} only %}
                 {% endfor %}
-
-            {% endif %}
-
-        </div>
-
-        <div class="collections__cta">
-            <a href="{{ path('app_produits') }}" class="btn btn--ghost">
-                Découvrir toutes les collections
-            </a>
-        </div>
-
-    </section>
-
-    {# ===================================================
-       STORY
-    =================================================== #}
-    <section class="story">
-
-        <div class="story__media">
-            {{ image('asset/images/CuisineHome.png', 'Assortiment de cookies artisanaux', '(min-width: 1024px) 560px, 100vw', {}) }}
-        </div>
-
-        <div class="story__content">
-
-            <p class="story__eyebrow">
-                Notre histoire
-            </p>
-
-            <h2>
-                L'artisanat au cœur de chaque bouchée
-            </h2>
-
-            <p class="story__text">
-                Chez {{ boutique.nom_marque }}, chaque cookie est imaginé et fabriqué à la main
-                avec des ingrédients sélectionnés avec soin.
-            </p>
-
-
-        </div>
-
-    </section>
-
-    {# ===================================================
-       MEDIA BLOCK
-    =================================================== #}
-    <section class="media-block">
-
-        <div class="media-block__content">
-
-            <p class="media-block__eyebrow">
-                Un aperçu gourmand
-            </p>
-
-            <h2>
-                Un moment de fabrication, en images
-            </h2>
-
-            <p>
-              Nos cookies sont aussi bons que les vôtres — mais eux, on vous demande la permission. 🍪
-            </p>
-
-        </div>
-
-        <div class="media-block__frame">
-
-            <video autoplay muted loop playsinline>
-                <source
-                    src="{{ asset('asset/CookieGif.mp4') }}"
-                    type="video/mp4"
-                >
-
-                Votre navigateur ne supporte pas la vidéo.
-            </video>
-
-        </div>
-
-    </section>
-
-    {# ===================================================
-       FAQ
-    =================================================== #}
-    <section class="faq" aria-labelledby="faq-title">
-
-        <div class="section-heading">
-            <h2 id="faq-title">
-                Questions fréquentes
-            </h2>
-
-            <p>
-                Les réponses aux questions les plus posées.
-            </p>
-        </div>
-
-        <div class="faq__list">
-
-            <article class="faq-item">
-
-                <button
-                    class="faq-item__btn"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="faq-1"
-                    id="faq-btn-1"
-                >
-                    Quels sont les délais de livraison ?
-                    <span>+</span>
-                </button>
-
-                <div
-                    class="faq-item__panel"
-                    id="faq-1"
-                    role="region"
-                    aria-labelledby="faq-btn-1"
-                    hidden
-                >
-                    <p>
-                        Préparation sous {{ livraison.delais.preparation_jours_ouvres * 24 }} h ouvrées, expédition le {{ jours_expedition() }} (produits frais),
-                        puis {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés avec {{ livraison.transporteur }}.
-                        Une date de livraison estimée est affichée avant la validation de votre commande.
-                    </p>
-                </div>
-
-            </article>
-
-            <article class="faq-item">
-
-                <button
-                    class="faq-item__btn"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="faq-2"
-                    id="faq-btn-2"
-                >
-                    Comment composer ma box ?
-                    <span>+</span>
-                </button>
-
-                <div
-                    class="faq-item__panel"
-                    id="faq-2"
-                    role="region"
-                    aria-labelledby="faq-btn-2"
-                    hidden
-                >
-                    <p>
-                        Tu choisis tes saveurs, tu valides ton panier
-                        et ta box est préparée avec soin.
-                    </p>
-                </div>
-
-            </article>
-
-            <article class="faq-item">
-
-                <button
-                    class="faq-item__btn"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="faq-3"
-                    id="faq-btn-3"
-                >
-                    Les cookies sont-ils artisanaux ?
-                    <span>+</span>
-                </button>
-
-                <div
-                    class="faq-item__panel"
-                    id="faq-3"
-                    role="region"
-                    aria-labelledby="faq-btn-3"
-                    hidden
-                >
-                    <p>
-                        Oui, les cookies sont fabriqués de façon artisanale
-                        avec des ingrédients sélectionnés.
-                    </p>
-                </div>
-
-            </article>
-
-            <article class="faq-item">
-
-                <button
-                    class="faq-item__btn"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="faq-4"
-                    id="faq-btn-4"
-                >
-                    Peut-on offrir une box ?
-                    <span>+</span>
-                </button>
-
-                <div
-                    class="faq-item__panel"
-                    id="faq-4"
-                    role="region"
-                    aria-labelledby="faq-btn-4"
-                    hidden
-                >
-                    <p>
-                        Oui, la box est idéale pour offrir
-                        et peut être présentée comme un cadeau gourmand.
-                    </p>
-                </div>
-
-            </article>
-
-        </div>
-
-    </section>
-
-    {# ===================================================
-       TOAST CONTAINER
-    =================================================== #}
-    <div id="toast-container" aria-live="polite"></div>
-
-    {# ===================================================
-       MODAL SUCCÈS PAIEMENT
-       VERSION ISOLÉE
-    =================================================== #}
-    {% if app.session.get('commande_success') %}
-
-        <div class="home-modal-overlay" id="success-modal">
-
-            <div class="home-modal">
-
-                <div class="home-modal__icon">
-                    ✓
-                </div>
-
-                <div class="home-modal__body">
-
-                    <h2 class="home-modal__title">
-                        Félicitations !
-                    </h2>
-
-                    <p class="home-modal__subtitle">
-                        Votre commande a été confirmée avec succès 🎉
-                    </p>
-
-                    <div class="home-modal__details">
-
-                        <div class="home-modal__row">
-                            <span>Numéro de commande</span>
-
-                            <strong>
-                                {{ app.session.get('commande_success').numero }}
-                            </strong>
-                        </div>
-
-                        <div class="home-modal__row">
-                            <span>Montant total</span>
-
-                            <strong class="home-modal__total">
-                                {{ app.session.get('commande_success').total|number_format(2, ',', ' ') }} €
-                            </strong>
-                        </div>
-
-                        <div class="home-modal__row">
-                            <span>Date</span>
-
-                            <strong>
-                                {{ app.session.get('commande_success').date|date('d/m/Y à H:i') }}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <p class="home-modal__email">
-
-                        {% if app.session.get('commande_success').email %}
-
-                            Un email de confirmation a été envoyé à
-                            <strong>
-                                {{ app.session.get('commande_success').email }}
-                            </strong>
-
-                        {% else %}
-
-                            Merci pour votre confiance !
-                            Vos cookies seront préparés avec amour.
-
-                        {% endif %}
-
-                    </p>
-
-                    <button
-                        onclick="closeSuccessModal()"
-                        class="btn btn--primary home-modal__btn"
-                    >
-                        Continuer mes achats
-                    </button>
-
-                </div>
-
             </div>
+            {% else %}
+            <p class="etat-vide" style="text-align:center">Nos cookies arrivent bientôt.</p>
+            {% endif %}
+            <p style="text-align:center;margin-top:2rem"><a href="{{ path('app_produits') }}" class="btn btn--secondary">Découvrir tous les cookies</a></p>
 
+            {% include 'component/_assortiment.html.twig' with {box_personnalisable: box_personnalisable} %}
         </div>
+    </section>
 
-        <script>
-            function closeSuccessModal() {
+    {# ===== HISTOIRE ===== #}
+    <section class="section bande-2" id="histoire">
+        <div class="conteneur histoire">
+            <div class="histoire__image apparait">{{ image('asset/images/CuisineHome.png', 'Cookies artisanaux en préparation', '(min-width: 1024px) 560px, 100vw', {}) }}</div>
+            <div class="apparait">
+                <p class="eyebrow">Notre histoire</p>
+                <h2>L'artisanat au cœur de chaque bouchée</h2>
+                <p>Chez {{ boutique.nom_marque }}, chaque cookie est imaginé et fabriqué à la main avec des ingrédients sélectionnés avec soin.</p>
+                <span class="signature">Chaque bouchée est une promesse.</span>
+            </div>
+        </div>
+    </section>
 
-                const modal = document.getElementById('success-modal');
+    {# ===== VIDÉO : courte boucle sans son, chargée seulement à l'arrivée dans l'écran (jamais en économie de données ni en mouvement réduit) ===== #}
+    <section class="section bande-3">
+        <div class="conteneur apercu apparait">
+            <div>
+                <p class="eyebrow">Un aperçu gourmand</p>
+                <h2>Un moment de fabrication, <em>en images</em></h2>
+                <p>Nos cookies sont aussi bons que les vôtres, mais eux, on vous demande la permission.</p>
+            </div>
+            <div class="apercu__cadre"><video muted loop playsinline preload="none" data-src="{{ asset('asset/video/fabrication-boucle.mp4') }}" aria-label="Fabrication des cookies : vidéo sans son"></video></div>
+        </div>
+    </section>
 
-                modal.classList.add('home-modal-overlay--hiding');
+    {# ===== QUESTIONS FRÉQUENTES (textes du site, au vouvoiement) ===== #}
+    <section class="section bande-4" id="faq">
+        <div class="conteneur">
+            <div class="titre-section apparait"><h2>Questions <span>fréquentes</span></h2><p>Les réponses aux questions les plus posées.</p></div>
+            <div class="faq apparait">
+                <details><summary>Quels sont les délais de livraison ?</summary><div>Préparation sous {{ livraison.delais.preparation_jours_ouvres * 24 }} h ouvrées, expédition le {{ jours_expedition() }} (produits frais), puis {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés avec {{ livraison.transporteur }}. Une date de livraison estimée est affichée avant la validation de votre commande.</div></details>
+                <details><summary>Comment composer ma box ?</summary><div>Vous choisissez vos saveurs, vous validez votre panier et votre box est préparée avec soin.</div></details>
+                <details><summary>Les cookies sont-ils artisanaux ?</summary><div>Oui, les cookies sont fabriqués de façon artisanale avec des ingrédients sélectionnés.</div></details>
+                <details><summary>Peut-on offrir une box ?</summary><div>Oui, la box est idéale pour offrir et peut être présentée comme un cadeau gourmand.</div></details>
+            </div>
+            <p class="faq-lien-mobile"><a class="btn btn--secondary" href="{{ path('app_faq') }}">Voir toutes les questions</a></p>
+        </div>
+    </section>
 
-                setTimeout(() => {
-
-                    fetch('{{ path('app_clear_commande_session') }}', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        }
-                    }).then(() => modal.remove());
-
-                }, 300);
-            }
-        </script>
-
-    {% endif %}
-
-</main>
-    {# Identité de la boutique pour les moteurs de recherche (schema.org) #}
     {{ donnees_structurees_boutique() }}
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-
-    <script src="{{ asset('js/home.js') }}" defer></script>
 {% endblock %}

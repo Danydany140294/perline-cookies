@@ -1,0 +1,13 @@
+{% import 'component/_icones.html.twig' as i %}
+{# Bandeau « Envie d'un assortiment ? » (grande carte) : les trois tailles de la box personnalisable et leur prix (lus en base). #}
+{% set bp = box_personnalisable|default(null) %}
+{% if bp and bp.prixMinimum %}
+<aside class="assort assort--carte" id="box" aria-label="Box personnalisable">
+    <h3>{{ titre|default('Envie d\'un assortiment ?') }}</h3>
+    <p>Composez votre box de 6, 12 ou 24 cookies, dès {{ bp.prixMinimum|number_format(2, ',', ' ') }} €.</p>
+    <ul class="assort__tailles" aria-label="Tailles et prix">
+        {% for taille, prix in {6: bp.prix6, 12: bp.prix12, 24: bp.prix24} %}{% if prix %}<li><b>{{ taille }}</b>cookies · {{ prix|number_format(2, ',', ' ') }} €</li>{% endif %}{% endfor %}
+    </ul>
+    <div class="assort__actions"><a class="btn btn--primary" href="{{ path('app_box') }}#composer">{{ i.icone('box') }}Composer ma box</a></div>
+</aside>
+{% endif %}

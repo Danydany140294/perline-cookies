@@ -2,9 +2,13 @@
 
 namespace App\Twig;
 
+use App\Entity\Produit;
 use App\Repository\ProduitRepository;
 use App\Service\ImagesResponsives;
 use Symfony\Component\Asset\Packages;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -21,12 +25,16 @@ class SiteExtension extends AbstractExtension
         private readonly ProduitRepository $produits,
         private readonly ImagesResponsives $images,
         private readonly Packages $packages,
+        private readonly UrlGeneratorInterface $urls,
     ) {
     }
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('catalogue_recherche', $this->catalogueRecherche(...))];
+        return [
+            new TwigFunction('catalogue_recherche', $this->catalogueRecherche(...)),
+            new TwigFunction('lien_produit', $this->lienProduit(...)),
+        ];
     }
 
     /**
@@ -49,6 +57,22 @@ class SiteExtension extends AbstractExtension
         }
 
         return $this->catalogue;
+    }
+
+    /** Adresse de la fiche d'un cookie : /produits/{id}/{nom-du-cookie} (sans fiche : la liste des cookies). */
+    public function lienProduit(Produit $produit): string
+    {
+        try {
+            return $this->urls->generate('app_produit', ['id' => $produit->getId(), 'slug' => self::slug((string) $produit->getName())]);
+        } catch (RouteNotFoundException) {
+            return $this->urls->generate('app_produits') . '#cookie-' . $produit->getId();
+        }
+    }
+
+    /** Nom du cookie pour l'adresse : minuscules, sans accent ni espace (« Cookie Caramel Salé » => « cookie-caramel-sale ») */
+    public static function slug(string $nom): string
+    {
+        return strtolower((string) (new AsciiSlugger('fr'))->slug(str_replace('&', ' ', $nom)));
     }
 
     /** Plus petite variante WebP de la photo (sinon l'original) */

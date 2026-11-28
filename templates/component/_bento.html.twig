@@ -1,0 +1,91 @@
+{# Mosaïque « bento » du haut de l'accueil. Tout vient de la base et des Paramètres :
+   - tuiles : TuilesAccueil (valeurs par défaut remplacées par ce que l'administration a saisi, ordre, tuiles masquées) ;
+   - reglages.photos : mixte (3 tuiles en photo), photos (toutes), couleurs (aucune) ;
+   - la tuile « nouveauté » n'existe qu'avec une vraie nouveauté et prend alors la place de la tuile « information ».
+   Une photo envoyée dans l'administration remplace la photo par défaut de la tuile (sauf réglage « aucune photo »). #}
+{% import 'component/_icones.html.twig' as i %}
+{% set photos = reglages.photos %}
+{% set liens = {cookies: path('app_produits'), boxes: path('app_box'), faq: path('app_faq'), contact: path('app_contact')} %}
+{% set roles = tuiles|map(t => t.role) %}
+{% set vedette = (tuiles|filter(t => t.role == 'vedette')|first).produit|default(null) %}
+{% set box_photo = box_personnalisable ?: (boxes|first ?: null) %}
+{% set box_livraison = boxes|length ? boxes|last : box_photo %}
+{% set seuil = livraison.seuil_gratuite_centimes / 100 %}
+{# Photo par défaut de chaque tuile (chemin public), et rôles en photo pour le réglage « mixte » #}
+{% set autres = cookies|filter(p => vedette is null or p.id != vedette.id) %}
+{% set defauts = {
+    titre: 'asset/images/Cookiebackhome.png',
+    vedette: vedette ? 'uploads/produits/' ~ vedette.image : null,
+    nouveaute: nouveaute ? 'uploads/produits/' ~ nouveaute.image : null,
+    boxes: box_photo ? 'uploads/boxs/' ~ box_photo.image : null,
+    livraison: box_livraison ? 'uploads/boxs/' ~ box_livraison.image : null,
+    saveurs: autres|length ? 'uploads/produits/' ~ (autres|first).image : null,
+    artisan: 'asset/images/CuisineHome.png',
+    info: autres|length > 1 ? 'uploads/produits/' ~ (autres|slice(1, 1)|first).image : null
+} %}
+{% set mixte = ['vedette', 'boxes', 'artisan', 'nouveaute'] %}
+{% set classes = {titre: 'titre', vedette: 'vedette', nouveaute: 'allerg', boxes: 'boxes', livraison: 'livraison', saveurs: 'saveurs', artisan: 'artisan', info: 'allerg'} %}
+{% set premiere = photos == 'photos' ? 'titre' : 'vedette' %}
+
+{% macro fond(chemin, sizes, eager) %}<span class="tuile__fond" aria-hidden="true">{{ image(chemin, '', sizes, eager ? {loading: 'eager', fetchpriority: 'high', decoding: 'async'} : {}) }}</span>{% endmacro %}
+
+<section class="bento-section" aria-label="À la une">
+    <div class="conteneur">
+        <div class="bento">
+        {% for t in tuiles %}
+            {% set r = t.role %}
+            {% if not (r == 'info' and 'nouveaute' in roles) and not (r == 'vedette' and t.produit is null) and not (r == 'livraison' and seuil <= 0) %}
+            {% set perso = t.image ? 'uploads/accueil/' ~ t.image : null %}
+            {% set photo = photos == 'couleurs' ? null : (photos == 'photos' or r in mixte or perso ? (perso ?: defauts[r]) : null) %}
+            {% set lien = liens[t.lien] ?? path('app_produits') %}
+            <article class="tuile tuile--{{ classes[r] }}{{ photo ? ' tuile--photo' : (r == 'vedette' ? ' tuile--couleur' : '') }}" style="--fx: {{ t.pointX }}%; --fy: {{ t.pointY }}%"{% if r == 'titre' %} data-incline="non"{% endif %}>
+                {% if photo and t.video and r != 'titre' %}
+                    <span class="tuile__fond tuile__fond--video" aria-hidden="true">{{ image(photo, '', '(min-width: 1024px) 320px, 50vw', {}) }}<video muted loop playsinline preload="none" tabindex="-1" data-tuile-video data-tuile-src="{{ asset('uploads/accueil/' ~ t.video) }}"></video></span>
+                {% elseif photo %}
+                    {{ _self.fond(photo, r == 'titre' ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 420px, 100vw', r == premiere) }}
+                {% endif %}
+
+                {% if r == 'titre' %}
+                    {% if t.titre == "Cookies d'exception" %}<h1>Cookies <em>d'exception</em></h1>{% else %}<h1>{{ t.titre }}</h1>{% endif %}
+                    {% if t.texte %}<p class="tuile__texte">{{ t.texte }}</p>{% endif %}
+                    <a class="btn btn--primary tuile__bouton" href="{{ lien }}">{{ t.bouton ?: 'Découvrir nos cookies' }} {{ i.icone('fleche') }}</a>
+                {% elseif r == 'vedette' %}
+                    {% if not photo %}<span class="tuile__cookie" aria-hidden="true">{{ image('uploads/produits/' ~ t.produit.image, '', '(min-width: 1024px) 340px, 60vw', r == premiere ? {loading: 'eager', fetchpriority: 'high'} : {}) }}</span>{% endif %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
+                    <span class="tuile__etiquette">{{ t.titre ?: 'Cookie vedette' }}</span>
+                    <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien_produit(t.produit) }}">{{ t.produit.name }}</a></h2>
+                    <span class="tuile__prixpastille">{{ t.produit.prix|number_format(2, ',', ' ') }} €</span>
+                {% elseif r == 'nouveaute' %}
+                    <span class="tuile__icone">{{ i.icone('cookie') }}</span>
+                    <div><span class="tuile__etiquette">{{ t.titre ?: 'Nouveauté' }}</span>
+                        <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien_produit(nouveaute) }}">{{ nouveaute.name }}</a></h2>
+                        {% if t.texte %}<p class="tuile__texte">{{ t.texte }}</p>{% endif %}</div>
+                {% elseif r == 'boxes' %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
+                    {% if not photo %}<span class="tuile__icone-seule">{{ i.icone('box') }}</span>{% endif %}
+                    <span class="tuile__etiquette">Nos boxes</span>
+                    {% set nb_boxes = boxes|length + (box_personnalisable ? 1 : 0) %}
+                    <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">{{ t.titre == "Boxes à offrir ou à s'offrir" and nb_boxes > 1 ? nb_boxes ~ ' boxes à offrir ou à s\'offrir' : t.titre }}</a></h2>
+                {% elseif r == 'livraison' %}
+                    {% if not photo %}<span class="tuile__icone-seule">{{ i.icone('camion') }}</span>{% endif %}
+                    <span class="tuile__etiquette">{{ t.titre }}</span>
+                    <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">Dès {{ seuil == seuil|round ? seuil|number_format(0, ',', ' ') : seuil|number_format(2, ',', ' ') }} € d'achats</a></h2>
+                {% elseif r == 'saveurs' %}
+                    <span class="tuile__chiffre">{{ nb_saveurs }}</span>
+                    <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">{{ t.titre }}</a></h2>
+                {% elseif r == 'artisan' %}
+                    {% if not photo %}<span class="tuile__icone-seule">{{ i.icone('toque') }}</span>{% endif %}
+                    <span class="tuile__etiquette">En France</span>
+                    <h2 class="tuile__titre"><a class="tuile__lien" href="{{ t.lien == 'cookies' and t.titre == 'Fabrication artisanale' ? '#histoire' : lien }}">{{ t.titre }}</a></h2>
+                {% else %}
+                    <span class="tuile__icone">{{ i.icone('info') }}</span>
+                    <div><span class="tuile__etiquette">Information</span>
+                        <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">{{ t.titre }}</a></h2>
+                        {% if t.texte %}<p class="tuile__texte">{{ t.texte }}</p>{% endif %}</div>
+                {% endif %}
+            </article>
+            {% endif %}
+        {% endfor %}
+        </div>
+    </div>
+</section>

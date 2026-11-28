@@ -316,3 +316,11 @@ body .commande-carte--derniere .etiquette-mini { display: inline-block; margin: 
   .compte:not(._) .compte__onglets > a { flex-direction: column; justify-content: center; gap: .25rem; text-align: center; white-space: normal; line-height: 1.2; font-size: .9rem; min-height: 4.4rem; padding: .5rem .4rem; margin: 0; }
   .compte:not(._) .compte__onglets > a.compte__quitter { grid-column: 1 / -1; flex-direction: row; min-height: 2.9rem; }
 }
+
+/* ==========================================================================
+   INTÉGRATION AU SITE (phase 5) : ajustements propres au vrai site (formulaires réels à la place des boutons de maquette)
+   ========================================================================== */
+/* Le « + » des cartes est un vrai formulaire (ajout au panier sans JavaScript) : le formulaire ne change pas la mise en page */
+.carte__bas form,
+form[data-ajout].en-ligne { display: contents; }
+.ajout[aria-busy="true"] { opacity: .7; cursor: progress; }
