@@ -1,14 +1,29 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Erreur serveur — {{ boutique.nom_marque }}{% endblock %}
-
-{% block body %}
-<div class="min-h-screen flex flex-col items-center justify-center text-center px-6 py-20">
-    <p class="text-8xl font-bold text-chocolat mb-4">500</p>
-    <h1 class="text-2xl font-semibold text-gray-700 mb-3">Une erreur est survenue !</h1>
-    <p class="text-gray-500 mb-8">Nos cookies sont en train de refroidir, revenez dans un instant... 🍪</p>
-    <a href="{{ path('app_home') }}" class="bg-chocolat text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 transition">
-        Retour à l'accueil
-    </a>
-</div>
-{% endblock %}
+{# Page 500 : volontairement AUTONOME (sans le gabarit du site) : la barre de navigation lit la base de données, or une
+   erreur 500 vient souvent d'une base indisponible. Styles du site, aucune requête, aucune information technique. #}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Une erreur est survenue</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/base.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/pages.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
+</head>
+<body class="page-erreur">
+<main id="contenu">
+    <div class="conteneur erreur-page">
+        <div class="erreur-page__carte">
+            <p style="margin:0 0 1rem"><a href="/"><img src="{{ asset('asset/perline-160.webp') }}" alt="Accueil" width="160" style="margin-inline:auto;height:auto"></a></p>
+            <p class="erreur-page__code" aria-hidden="true">500</p>
+            <h1>Un petit <em>souci</em> de notre côté</h1>
+            <p>Une erreur est survenue. Votre panier n'est pas touché : réessayez dans quelques instants, ou contactez-nous si le problème continue.</p>
+            <p class="erreur-page__actions"><a class="btn btn--primary" href="/">Retour à l'accueil</a><a class="btn btn--secondary" href="/produits">Voir les cookies</a><a class="btn btn--ghost" href="/contact">Contactez-nous</a></p>
+        </div>
+    </div>
+</main>
+</body>
+</html>
