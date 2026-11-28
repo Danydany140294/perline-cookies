@@ -37,7 +37,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Recrée un site de démonstration complet sur une base VIDE (après les migrations) : 15 cookies avec leurs photos,
- * 5 boxes, 8 clients fictifs (@exemple.fr), 13 commandes à toutes les étapes, avec leurs factures (et un avoir).
+ * 6 boxes, 8 clients fictifs (@exemple.fr), 13 commandes à toutes les étapes, avec leurs factures (et un avoir).
  *
  * Les commandes passent par les MÊMES services que les vraies (paiement, stock, TVA, factures, historique) : seul
  * Stripe est simulé. Garde-fous : refus si la base contient déjà des données ou si le mode démonstration est coupé ;
