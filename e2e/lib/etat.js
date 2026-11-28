@@ -2,7 +2,7 @@ import { rmSync } from 'node:fs';
 // Remet la base de test dans un état CONNU avant chaque scénario.
 import { executerSql } from './db.js';
 
-export const COOKIE = { pistache: 1, peche: 2, noisette: 3, macadamia: 4, fruitsRouges: 5, oreo: 6 };
+export const COOKIE = { pistache: 1, peche: 2, noisette: 3, macadamia: 4, fruitsRouges: 5, cookiesCream: 6 };
 export const BOX = { gourmande: 1, decouverte: 2, surprise: 3, personnalisable: 4, prestige: 5 };
 
 export function reinitialiser() {

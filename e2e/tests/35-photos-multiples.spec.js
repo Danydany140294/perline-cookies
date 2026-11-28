@@ -59,7 +59,7 @@ test('l\'administration ajoute des photos (nom aléatoire, variantes générées
 test('un texte alternatif vide est refusé', async ({ page }) => {
   await connecterAdmin(page);
   await page.goto('/admin/produit-image/new');
-  await page.evaluate((id) => { const s = document.querySelector('select[name$="[produit]"]'); s.value = String(id); s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelectorAll('form').forEach((f) => { f.noValidate = true; }); }, COOKIE.oreo);
+  await page.evaluate((id) => { const s = document.querySelector('select[name$="[produit]"]'); s.value = String(id); s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelectorAll('form').forEach((f) => { f.noValidate = true; }); }, COOKIE.cookiesCream);
   await page.locator('input[type="file"]').first().setInputFiles(PHOTO);
   await page.locator('.action-saveAndReturn').first().click();
   await expect(page.locator('body')).toContainText('texte alternatif est obligatoire');

@@ -90,21 +90,21 @@ test('un statut à risque ou hors workflow est refusé, sans rien modifier', asy
 });
 
 test('ajustement du stock en un geste : jamais négatif, journalisé', async ({ page }) => {
-  executerSql(`UPDATE produit SET stock = 3 WHERE id = ${COOKIE.oreo}`);
+  executerSql(`UPDATE produit SET stock = 3 WHERE id = ${COOKIE.cookiesCream}`);
   await connecter(page);
   await page.goto('/admin/mobile');
   const journalAvant = Number(valeur("SELECT COUNT(*) FROM journal_admin"));
-  await page.getByRole('button', { name: `Ajouter 5 à Cookie Oreo` }).click();
+  await page.getByRole('button', { name: `Ajouter 5 à Cookie Cookies & Cream` }).click();
   await page.waitForLoadState('networkidle');
-  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('8');
-  await page.getByRole('button', { name: `Retirer 5 à Cookie Oreo` }).click();
+  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('8');
+  await page.getByRole('button', { name: `Retirer 5 à Cookie Cookies & Cream` }).click();
   await page.waitForLoadState('networkidle');
-  await page.getByRole('button', { name: `Retirer 5 à Cookie Oreo` }).click();
+  await page.getByRole('button', { name: `Retirer 5 à Cookie Cookies & Cream` }).click();
   await page.waitForLoadState('networkidle');
-  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('0');
+  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('0');
   expect(Number(valeur('SELECT COUNT(*) FROM journal_admin'))).toBeGreaterThan(journalAvant);
   // un pas non autorisé est refusé
   const jeton = await page.locator('input[name="_token"]').first().inputValue();
-  await page.request.post(`/admin/mobile/produit/${COOKIE.oreo}/stock`, { form: { _token: jeton, pas: '500' } });
-  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('0');
+  await page.request.post(`/admin/mobile/produit/${COOKIE.cookiesCream}/stock`, { form: { _token: jeton, pas: '500' } });
+  expect(valeur(`SELECT stock FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('0');
 });
