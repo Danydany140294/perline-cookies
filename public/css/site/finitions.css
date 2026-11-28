@@ -334,3 +334,16 @@ form[data-ajout].en-ligne { display: contents; }
 .box-carte__stock { margin: .5rem 0 0; font-size: .85rem; font-weight: 700; color: var(--alerte); }
 .box-carte__bas form { display: contents; }
 .composeur-section__prix { margin-top: .4rem; }
+/* Espace client : photo de profil cliquable, vue des adresses (liste + formulaire), erreurs des formulaires Symfony */
+button.avatar-grand { border: 0; cursor: pointer; font: inherit; background-size: cover; background-position: center; }
+button.avatar-grand.avec-photo { color: transparent; }
+.adresses-vue { display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .adresses-vue { grid-template-columns: 1fr 1fr; align-items: start; } }
+.titre-sous { font: 700 1.05rem var(--police-texte); margin: 0 0 .8rem; }
+.adresse__actions form, .en-ligne { display: contents; }
+.adresse.est-en-modification { outline: 2px solid var(--brun); }
+.champ ul { list-style: none; margin: .35rem 0 0; padding: 0; color: var(--erreur); font-size: .88rem; font-weight: 600; }
+.champ select { width: 100%; }
+.commande-carte__info { margin: .4rem 0; font-weight: 600; color: var(--brun); }
+.champ input[type="date"] { width: 100%; min-height: 3rem; padding: .6rem .95rem; border-radius: 14px; border: 1.5px solid rgb(var(--ombre-rgb, 59 42 36) / .35); background: #fff; color: var(--brun); font: 500 1rem var(--police-texte); }
+.champ input[readonly] { background: var(--creme); border-style: dashed; }

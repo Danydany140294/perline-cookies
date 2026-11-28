@@ -1,596 +1,130 @@
-{# templates/user/mon_compte.html.twig #}
+{# Espace client (phase 5) : onglets Mon profil, Mes commandes, Mes informations, Mes adresses (grille 2 × 2 sur mobile).
+   Mêmes données et mêmes actions qu'avant : commandes réelles (suivi, factures, avoirs), modification des informations,
+   photo de profil, adresses (AdresseController), sécurité. Favoris et points de fidélité : seulement si activés. #}
 {% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
 {% block title %}Mon Compte - {{ boutique.nom_marque }}{% endblock %}
-
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/perline-dashboard.css') }}">
-    <link href="{{ asset('vendor/polices/quicksand-pacifico.css') }}" rel="stylesheet">
-    <link href="{{ asset('vendor/polices/material-symbols-variable.css') }}" rel="stylesheet">
-{% endblock %}
+{% block page %}compte{% endblock %}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-{# Après une erreur de validation ou en modification, l'URL est celle de /compte/adresses : on la ramène sur le tableau de bord et on ouvre l'onglet #}
+{# Après une erreur de validation ou en modification, l'URL est celle de /compte/adresses : on la ramène sur l'espace client et on ouvre l'onglet #}
 {% if onglet_force is defined and onglet_force %}<script>history.replaceState(null, '', '{{ path('app_user_dashboard') }}#{{ onglet_force }}');</script>{% endif %}
-<div class="dashboard-wrapper">
-    <div class="dashboard-container">
-        <main class="dashboard-main">
+{% set user = app.user %}
+{% set commandes = user.commandes|reverse %}
+<div class="conteneur compte" id="compte" data-onglets="grille" data-profil="{{ path('app_user_update_profil') }}" data-avatar="{{ path('app_user_update_avatar') }}" data-jeton="{{ csrf_token('profil') }}">
+    <header class="compte__entete">
+        <button type="button" class="avatar-grand{{ user.avatar ? ' avec-photo' : '' }}" id="avatar-preview" aria-label="Changer ma photo de profil"{% if user.avatar %} style="background-image: url('{{ asset('uploads/avatars/' ~ user.avatar) }}')"{% endif %}>{% if not user.avatar %}{{ user.initiales }}{% endif %}</button>
+        <input type="file" id="input-avatar" accept="image/*" hidden>
+        <div><p class="signature compte__bonjour">Bonjour {{ user.prenom }} !</p><h1>Mon compte</h1></div>
+    </header>
 
-            {# SIDEBAR - Menu de navigation #}
-            <aside class="dashboard-sidebar">
-                <div class="sidebar-content">
-                    <div class="user-header">
+    <div class="compte__corps">
+        <div class="compte__defile" data-defile>
+            <nav class="compte__onglets" aria-label="Espace client" role="tablist">
+                {% for cle, lib in {'profil': 'Mon profil', 'commandes': 'Mes commandes', 'informations': 'Mes informations', 'adresses': 'Mes adresses'} %}
+                    <a href="#{{ cle }}" role="tab" data-tab="{{ cle }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" id="onglet-{{ cle }}" aria-controls="tab-{{ cle }}">{{ i.icone({'profil': 'compte', 'commandes': 'box', 'informations': 'liste', 'adresses': 'epingle'}[cle]) }}<span>{{ lib }}</span></a>
+                {% endfor %}
+                <a class="compte__quitter" href="{{ logout_path() }}">{{ i.icone('fermer') }}<span>Déconnexion</span></a>
+            </nav>
+        </div>
 
-                        {# Avatar : photo si dispo, sinon initiales #}
-                        <div class="user-avatar-wrapper" style="cursor:pointer" onclick="document.getElementById('input-avatar').click()">
-                            {% if app.user.avatar %}
-                                <div class="user-avatar" id="avatar-preview"
-                                     style="background-image: url('{{ asset('uploads/avatars/' ~ app.user.avatar) }}');"></div>
-                            {% else %}
-                                <div class="user-avatar user-avatar-initiales" id="avatar-preview">
-                                    {{ app.user.initiales }}
-                                </div>
-                            {% endif %}
-                            <div class="user-badge">
-                                <span class="material-symbols-outlined">verified</span>
-                            </div>
-                            <div class="avatar-overlay">
-                                <span class="material-symbols-outlined">photo_camera</span>
-                            </div>
-                            <input type="file" id="input-avatar" accept="image/*" style="display:none">
-                        </div>
-
-                        <div class="user-info">
-                            <h1 class="user-name">{{ app.user.prenom }} {{ app.user.nom }}</h1>
-                            <p class="user-title">Client {{ boutique.nom_marque }}</p>
-                        </div>
-                    </div>
-
-                    <nav class="sidebar-nav">
-                        <a href="#profil" class="nav-item active" data-tab="profil">
-                            <span class="material-symbols-outlined">dashboard</span>
-                            <span class="nav-text">Mon Profil</span>
-                        </a>
-                        <a href="#commandes" class="nav-item" data-tab="commandes">
-                            <span class="material-symbols-outlined">shopping_bag</span>
-                            <span class="nav-text">Mes Commandes</span>
-                        </a>
-                        <a href="#informations" class="nav-item" data-tab="informations">
-                            <span class="material-symbols-outlined">badge</span>
-                            <span class="nav-text">Mes Informations</span>
-                        </a>
-                        <a href="#adresses" class="nav-item" data-tab="adresses">
-                            <span class="material-symbols-outlined">location_on</span>
-                            <span class="nav-text">Mes Adresses</span>
-                        </a>
-                        <div class="nav-divider"></div>
-                        <a href="{{ logout_path() }}" class="nav-item logout-item">
-                            <span class="material-symbols-outlined">logout</span>
-                            <span class="nav-text">Déconnexion</span>
-                        </a>
-                    </nav>
+        <div class="compte__panneaux">
+            {# ===== Profil ===== #}
+            <section class="compte__panneau" id="tab-profil" role="tabpanel" aria-labelledby="onglet-profil" tabindex="0">
+                <h2>Mon profil</h2>
+                {% set derniere = commandes|first %}
+                {% if derniere %}
+                <article class="commande-carte commande-carte--derniere">
+                    <p class="etiquette-mini">Dernière commande</p>
+                    <div class="commande-carte__haut"><div><strong>Commande n° {{ derniere.numeroCommande }}</strong><span>{{ derniere.dateCommande|date('d/m/Y') }}</span></div><span class="statut-b badge {{ derniere.statutBadgeClass }}">{{ derniere.statutLabel }}</span></div>
+                    <p>{% for ligne in derniere.lignesCommande|slice(0, 3) %}{{ ligne.quantite }} × {{ ligne.designation }}{{ loop.last ? '' : ', ' }}{% endfor %}{% if derniere.lignesCommande|length > 3 %}…{% endif %} · <strong>{{ derniere.totalTTC|number_format(2, ',', ' ') }} €</strong></p>
+                    <p><a class="btn btn--secondary btn--sm" href="{{ path('app_compte_commande', {id: derniere.id}) }}">Suivre ma commande</a></p>
+                </article>
+                {% else %}
+                    <div class="etat-vide">{{ i.icone('cookie') }}<h3>Pas encore de commande</h3><p>Votre première commande apparaîtra ici.</p><p><a class="btn btn--primary" href="{{ path('app_produits') }}">Découvrir les cookies</a></p></div>
+                {% endif %}
+                <div class="raccourcis">
+                    <a class="carte-info" href="#informations" data-vers="informations">{{ i.icone('liste') }}<strong>Mes informations</strong><span>Nom, e-mail, téléphone, mot de passe</span></a>
+                    <a class="carte-info" href="#adresses" data-vers="adresses">{{ i.icone('epingle') }}<strong>Mes adresses</strong><span>Livraison en France continentale (hors Corse)</span></a>
                 </div>
-            </aside>
+                {% if boutique.fonctions.points_fidelite %}
+                <div class="carte-info card-loyalty"><h3>Points de fidélité</h3><p><strong>{{ user.pointsFidelite }}</strong> points</p></div>
+                {% endif %}
+                {% if boutique.fonctions.favoris %}
+                <section class="favorites-section"><h3>Mes favoris</h3>
+                    {% if user.favoris|length %}<div class="grille-cartes">{% for produit in user.favoris %}{% include 'component/_carte_cookie.html.twig' with {produit: produit} only %}{% endfor %}</div>
+                    {% else %}<p class="aide">Vous n'avez pas encore de favoris.</p>{% endif %}
+                </section>
+                {% endif %}
+            </section>
 
-            {# CONTENU PRINCIPAL #}
-            <div class="dashboard-content">
-
-                <header class="content-header">
-                    <h2 class="welcome-title">Bonjour {{ app.user.prenom }} !</h2>
-                    <p class="welcome-subtitle">Heureux de vous revoir. Vos cookies vous attendent.</p>
-                </header>
-
-                {# ==================== ONGLET 1 : Mon Profil ==================== #}
-                <div id="tab-profil" class="tab-content active">
-                    <div class="cards-grid">
-
-                        {# Carte Dernière commande #}
-                        {% set derniereCommande = app.user.commandes|last %}
-                        <div class="card card-order">
-                            <div class="card-body">
-                                {% if derniereCommande %}
-                                    <div class="card-header-flex">
-                                        <div>
-                                            <h3 class="card-title">Dernière commande</h3>
-                                            <p class="card-subtitle">{{ derniereCommande.numeroCommande }} — {{ derniereCommande.dateCommande|date('d M Y') }}</p>
-                                        </div>
-                                        <span class="badge badge-success">
-                                            <span class="badge-dot"></span>
-                                            {{ derniereCommande.statutLabel }}
-                                        </span>
-                                    </div>
-                                    <div class="order-preview">
-                                        <div class="order-images">
-                                            {% for ligne in derniereCommande.lignesCommande|slice(0, 2) %}
-                                                {% if ligne.produit %}
-                                                    {{ image('uploads/produits/' ~ ligne.produit.image, ligne.produit.name, '260px', {class: 'order-img'}) }}
-                                                {% endif %}
-                                            {% endfor %}
-                                            {% if derniereCommande.lignesCommande|length > 2 %}
-                                                <div class="order-img-more">+{{ derniereCommande.lignesCommande|length - 2 }}</div>
-                                            {% endif %}
-                                        </div>
-                                        <div class="order-info">
-                                            <p class="order-name">{{ derniereCommande.totalTTC|number_format(2, ',', ' ') }}€</p>
-                                            <p class="order-delivery">{{ derniereCommande.statutLabel }}</p>
-                                        </div>
-                                    </div>
-                                {% else %}
-                                    <p class="empty-state">Vous n'avez pas encore passé de commande.</p>
-                                {% endif %}
+            {# ===== Commandes ===== #}
+            <section class="compte__panneau" id="tab-commandes" role="tabpanel" aria-labelledby="onglet-commandes" tabindex="0" hidden>
+                <h2>Mes commandes</h2>
+                {% if commandes is empty %}
+                    <div class="etat-vide">{{ i.icone('box') }}<h3>Aucune commande pour le moment</h3><p>Dès votre première commande, vous la retrouverez ici avec son suivi et sa facture.</p><p><a class="btn btn--primary" href="{{ path('app_produits') }}">Découvrir les cookies</a></p></div>
+                {% else %}
+                <div class="commandes">
+                    {% for commande in commandes %}
+                    <article class="commande-carte order-item">
+                        <div class="commande-carte__haut"><div><strong>Commande n° {{ commande.numeroCommande }}</strong><span>Passée le {{ commande.dateCommande|date('d/m/Y') }}</span></div><span class="statut-b badge {{ commande.statutBadgeClass }}">{{ commande.statutLabel }}</span></div>
+                        <p class="aide">{{ commande.nombreLignes }} article(s) · {{ commande.nombreTotalArticles }} unité(s)</p>
+                        {% if commande.enCours %}<p class="commande-carte__info">{{ commande.messageLivraison }}</p>{% endif %}
+                        {% if commande.statut.value == 'retournee' %}<p class="commande-carte__info">Votre colis nous a été retourné. Nous vous contactons pour convenir d'un remboursement ou d'une réexpédition.</p>{% endif %}
+                        {% if commande.dateExpedition or commande.numeroSuivi %}
+                            <div class="order-suivi">
+                                {% if commande.dateExpedition %}<p>Expédiée le {{ commande.dateExpedition|date('d/m/Y') }}{% if commande.transporteur %} avec {{ commande.transporteur }}{% endif %}</p>{% endif %}
+                                {% if commande.numeroSuivi %}<p>Numéro de suivi : <strong>{{ commande.numeroSuivi }}</strong>{% set lien = lien_suivi(commande) %}{% if lien %} — <a href="{{ lien }}" target="_blank" rel="noopener noreferrer">Suivre mon colis</a>{% endif %}</p>{% endif %}
                             </div>
-                            {% if derniereCommande %}
-                                <a href="{{ path('app_compte_commande', {id: derniereCommande.id}) }}" class="btn btn-primary btn-full">
-                                    <span class="material-symbols-outlined">local_shipping</span>
-                                    Suivre ma livraison
-                                </a>
-                            {% endif %}
-                            <span class="card-icon-bg material-symbols-outlined">package</span>
-                        </div>
-
-{% if boutique.fonctions.points_fidelite %}
-                        {# Carte Points de fidélité #}
-                        <div class="card card-loyalty">
-                            <div class="card-body">
-                                <div class="card-header-flex">
-                                    <div>
-                                        <h3 class="loyalty-title">Club Miettes d'Or</h3>
-                                        <p class="loyalty-subtitle">Votre solde de gourmandise</p>
-                                    </div>
-                                    <span class="material-symbols-outlined loyalty-icon">loyalty</span>
-                                </div>
-                                <div class="loyalty-points">
-                                    <span class="points-number">{{ app.user.pointsFidelite }}</span>
-                                    <span class="points-label">points</span>
-                                </div>
-                                <div class="loyalty-reward">
-                                    <p class="reward-label">RÉCOMPENSE DISPONIBLE</p>
-                                    <div class="reward-card">
-                                        <div class="reward-content">
-                                            <span class="material-symbols-outlined">redeem</span>
-                                            <span class="reward-text">1 Cookie Triple Chocolat OFFERT</span>
-                                        </div>
-                                        <button class="btn-reward">UTILISER</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="loyalty-progress">
-                                <p class="progress-text">Prochain palier : 1500 pts</p>
-                                <div class="progress-bar">
-                                    <div class="progress-fill" style="width: {{ (app.user.pointsFidelite / 1500 * 100)|number_format(0) }}%;"></div>
-                                </div>
-                            </div>
-                        </div>
-{% endif %}
-
-                    </div>
-
-{% if boutique.fonctions.favoris %}
-                    {# Section Favoris #}
-                    <section class="favorites-section">
-                        <div class="section-header">
-                            <h3 class="section-title">
-                                <span class="material-symbols-outlined">favorite</span>
-                                Vos Incontournables
-                            </h3>
-                            <div class="section-nav">
-                                <button class="nav-btn" id="favPrev">
-                                    <span class="material-symbols-outlined">chevron_left</span>
-                                </button>
-                                <button class="nav-btn" id="favNext">
-                                    <span class="material-symbols-outlined">chevron_right</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="favorites-slider" id="favoritesSlider">
-                            {% if app.user.favoris|length > 0 %}
-                                {% for produit in app.user.favoris %}
-                                    <div class="product-card">
-                                        <div class="product-image">
-                                            {{ image('uploads/produits/' ~ produit.image, produit.name, '260px', {}) }}
-                                            <div class="product-overlay">
-                                                <button class="btn-add" onclick="window.location.href='{{ path('app_panier_ajouter_produit', {id: produit.id}) }}'">Ajouter vite !</button>
-                                            </div>
-                                        </div>
-                                        <h4 class="product-name">{{ produit.name }}</h4>
-                                        <p class="product-price">{{ produit.prix|number_format(2, ',', ' ') }}€</p>
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <p class="empty-state">Vous n'avez pas encore de favoris. Explorez notre boutique !</p>
-                            {% endif %}
-                        </div>
-                    </section>
-{% endif %}
+                        {% endif %}
+                        {% if commande.dateLivraison %}<p>{{ commande.isRetrait() ? 'Retirée' : 'Livrée' }} le {{ commande.dateLivraison|date('d/m/Y') }}</p>{% endif %}
+                        <div class="commande-carte__bas"><span>Total <strong>{{ commande.totalTTC|number_format(2, ',', ' ') }} €</strong></span>
+                            <span class="commande-carte__actions order-documents"><a class="btn btn--secondary btn--sm" href="{{ path('app_compte_commande', {id: commande.id}) }}">Voir le détail</a>
+                                {% for document in commande.factures %}<a class="btn btn--ghost btn--sm" href="{{ path('app_facture_telecharger', {id: document.id}) }}">{{ document.avoir ? 'Télécharger l\'avoir' : 'Télécharger la facture' }} {{ document.numero }}</a>{% endfor %}</span></div>
+                    </article>
+                    {% endfor %}
                 </div>
+                {% endif %}
+            </section>
 
-                {# ==================== ONGLET 2 : Mes Commandes ==================== #}
-                <div id="tab-commandes" class="tab-content">
-                    <div class="tab-inner">
-                        <h3 class="tab-title">Mes Commandes</h3>
-                        <p class="tab-description">Retrouvez l'historique de toutes vos commandes</p>
-                        <div class="orders-list">
-                            {% if app.user.commandes|length > 0 %}
-                                {% for commande in app.user.commandes %}
-                                    <div class="order-item">
-                                        <div class="order-header">
-                                            <p><strong>{{ commande.numeroCommande }}</strong></p>
-                                            <span class="badge {{ commande.statutBadgeClass }}">
-                                                {{ commande.statutLabel }}
-                                            </span>
-                                        </div>
-                                        <p>Date : {{ commande.dateCommande|date('d/m/Y') }}</p>
-                                        <p><a href="{{ path('app_compte_commande', {id: commande.id}) }}" class="btn btn-sm btn-outline">Voir le détail</a></p>
-                                        <p>{{ commande.nombreLignes }} article(s) - {{ commande.nombreTotalArticles }} unité(s)</p>
-                                        <p><strong>Total : {{ commande.totalTTC|number_format(2, ',', ' ') }}€</strong></p>
-                                        {% if commande.enCours %}
-                                            <p class="text-info">{{ commande.messageLivraison }}</p>
-                                        {% endif %}
-                                        {% if commande.statut.value == 'retournee' %}
-                                            <p class="text-warning">Votre colis nous a été retourné. Nous vous contactons pour convenir d'un remboursement ou d'une réexpédition.</p>
-                                        {% endif %}
-                                        {% if commande.dateExpedition or commande.numeroSuivi %}
-                                            <div class="order-suivi">
-                                                {% if commande.dateExpedition %}<p>Expédiée le {{ commande.dateExpedition|date('d/m/Y') }}{% if commande.transporteur %} avec {{ commande.transporteur }}{% endif %}</p>{% endif %}
-                                                {% if commande.numeroSuivi %}
-                                                    <p>Numéro de suivi : <strong>{{ commande.numeroSuivi }}</strong>
-                                                    {% set lien = lien_suivi(commande) %}{% if lien %} — <a href="{{ lien }}" target="_blank" rel="noopener noreferrer">Suivre mon colis</a>{% endif %}</p>
-                                                {% endif %}
-                                            </div>
-                                        {% endif %}
-                                        {% if commande.dateLivraison %}<p>{{ commande.isRetrait() ? 'Retirée' : 'Livrée' }} le {{ commande.dateLivraison|date('d/m/Y') }}</p>{% endif %}
-                                        {% if commande.factures|length > 0 %}
-                                            <div class="order-documents">
-                                                {% for document in commande.factures %}
-                                                    <a href="{{ path('app_facture_telecharger', {id: document.id}) }}" class="btn btn-sm {{ document.avoir ? 'btn-outline' : 'btn-primary' }}">
-                                                        <span class="material-symbols-outlined">download</span>
-                                                        {{ document.avoir ? 'Télécharger l\'avoir' : 'Télécharger la facture' }} {{ document.numero }}
-                                                    </a>
-                                                {% endfor %}
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
-                            {% else %}
-                                <p class="empty-state">Vous n'avez pas encore passé de commande.</p>
-                            {% endif %}
-                        </div>
+            {# ===== Informations ===== #}
+            <section class="compte__panneau" id="tab-informations" role="tabpanel" aria-labelledby="onglet-informations" tabindex="0" hidden>
+                <h2>Mes informations</h2>
+                <form class="carte-info" id="formInfos" action="{{ path('app_user_update_profil') }}" novalidate>
+                    <div class="carte-info__haut"><h3>Informations personnelles</h3><span><button class="btn btn--secondary btn--sm" type="button" id="btn-modifier">Modifier</button><button class="btn btn--primary btn--sm" type="submit" id="btn-enregistrer" hidden>Enregistrer</button> <button class="btn btn--ghost btn--sm" type="button" id="btn-annuler" hidden>Annuler</button></span></div>
+                    <div class="grille-2">
+                        <div class="champ"><label for="edit-prenom">Prénom</label><input id="edit-prenom" name="prenom" type="text" value="{{ user.prenom }}" readonly autocomplete="given-name"></div>
+                        <div class="champ"><label for="edit-nom">Nom</label><input id="edit-nom" name="nom" type="text" value="{{ user.nom }}" readonly autocomplete="family-name"></div>
+                        <div class="champ"><label for="edit-telephone">Téléphone</label><input id="edit-telephone" name="telephone" type="tel" value="{{ user.telephone ?? '' }}" placeholder="Non renseigné" readonly autocomplete="tel"></div>
+                        <div class="champ"><label for="edit-dateNaissance">Date de naissance</label><input id="edit-dateNaissance" name="dateNaissance" type="date" value="{{ user.dateNaissance ? user.dateNaissance|date('Y-m-d') : '' }}" readonly></div>
+                        <div class="champ"><label for="i-mail">Adresse e-mail</label><input id="i-mail" type="email" value="{{ user.email }}" readonly><span class="aide">Se modifie dans « Sécurité » (confirmation par e-mail).</span></div>
+                        <div class="champ"><label for="i-depuis">Client depuis</label><input id="i-depuis" type="text" value="{{ user.dateInscription ? user.dateInscription|date('d/m/Y') : 'Non disponible' }}" readonly></div>
                     </div>
+                </form>
+                {% if boutique.fonctions.points_fidelite %}
+                <div class="carte-info info-loyalty-card" style="margin-top:1rem"><h3>Points de fidélité</h3><p>Cumulez des points à chaque achat : <strong>{{ user.pointsFidelite }}</strong> points.</p></div>
+                {% endif %}
+                <div class="carte-info" style="margin-top:1rem">
+                    <h3>Sécurité et données</h3>
+                    <ul class="liste-actions">
+                        <li><span><strong>Mot de passe</strong><br><small>Changez-le régulièrement.</small></span><a class="btn btn--secondary btn--sm" href="{{ path('app_compte_mot_de_passe') }}" id="lien-mot-de-passe">Changer le mot de passe</a></li>
+                        <li><span><strong>Adresse e-mail</strong><br><small>Un lien de confirmation est envoyé à la nouvelle adresse.</small></span><a class="btn btn--secondary btn--sm" href="{{ path('app_compte_email') }}" id="lien-email">Changer l'e-mail</a></li>
+                        <li><span><strong>Mes données et suppression du compte</strong><br><small>Téléchargez une copie de vos données ; supprimer votre compte (vos factures sont conservées 10 ans, obligation légale).</small></span><a class="btn btn--secondary btn--sm" href="{{ path('app_compte_donnees') }}" id="lien-donnees">Mes données</a></li>
+                    </ul>
                 </div>
+            </section>
 
-                {# ==================== ONGLET 3 : Mes Informations ==================== #}
-                <div id="tab-informations" class="tab-content">
-                    <div class="tab-inner">
-                        <h3 class="tab-title">Mes Informations</h3>
-                        <p class="tab-description">Gérez vos informations personnelles</p>
-
-                        <div class="info-card">
-                            <div class="info-card-header">
-                                <div class="info-header-content">
-                                    <span class="material-symbols-outlined info-header-icon">person</span>
-                                    <div>
-                                        <h4 class="info-header-title">Informations personnelles</h4>
-                                        <p class="info-header-subtitle">Vos coordonnées et informations de contact</p>
-                                    </div>
-                                </div>
-                                <div class="info-header-actions">
-                                    <button type="button" class="btn btn-outline btn-sm" id="btn-modifier">
-                                        <span class="material-symbols-outlined">edit</span>
-                                        Modifier
-                                    </button>
-                                    <button type="button" class="btn btn-primary btn-sm" id="btn-enregistrer" style="display:none">
-                                        <span class="material-symbols-outlined">save</span>
-                                        Enregistrer
-                                    </button>
-                                    <button type="button" class="btn btn-outline btn-sm" id="btn-annuler" style="display:none">
-                                        <span class="material-symbols-outlined">close</span>
-                                        Annuler
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="info-grid">
-
-                                {# Email — non éditable #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">mail</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Email</label>
-                                        <p class="info-value">{{ app.user.email }}</p>
-                                    </div>
-                                </div>
-
-                                {# Nom #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">badge</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Nom</label>
-                                        <p class="info-value" id="view-nom">{{ app.user.nom }}</p>
-                                        <input type="text" class="form-control" id="edit-nom" value="{{ app.user.nom }}" style="display:none">
-                                    </div>
-                                </div>
-
-                                {# Prénom #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">person</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Prénom</label>
-                                        <p class="info-value" id="view-prenom">{{ app.user.prenom }}</p>
-                                        <input type="text" class="form-control" id="edit-prenom" value="{{ app.user.prenom }}" style="display:none">
-                                    </div>
-                                </div>
-
-                                {# Téléphone #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">phone</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Téléphone</label>
-                                        <p class="info-value" id="view-telephone">{{ app.user.telephone ?? 'Non renseigné' }}</p>
-                                        <input type="tel" class="form-control" id="edit-telephone" value="{{ app.user.telephone ?? '' }}" style="display:none">
-                                    </div>
-                                </div>
-
-                                {# Date de naissance #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">cake</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Date de naissance</label>
-                                        <p class="info-value" id="view-dateNaissance">
-                                            {{ app.user.dateNaissance ? app.user.dateNaissance|date('d/m/Y') : 'Non renseignée' }}
-                                        </p>
-                                        <input type="date" class="form-control" id="edit-dateNaissance"
-                                               value="{{ app.user.dateNaissance ? app.user.dateNaissance|date('Y-m-d') : '' }}" style="display:none">
-                                    </div>
-                                </div>
-
-                                {# Membre depuis — non éditable #}
-                                <div class="info-item">
-                                    <div class="info-icon-wrapper">
-                                        <span class="material-symbols-outlined">schedule</span>
-                                    </div>
-                                    <div class="info-content">
-                                        <label class="info-label">Membre depuis</label>
-                                        <p class="info-value">
-                                            {{ app.user.dateInscription ? app.user.dateInscription|date('d/m/Y') : 'Non disponible' }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
-{% if boutique.fonctions.points_fidelite %}
-                        {# Carte de fidélité #}
-                        <div class="info-loyalty-card">
-                            <div class="info-loyalty-content">
-                                <div class="info-loyalty-icon-wrapper">
-                                    <span class="material-symbols-outlined">redeem</span>
-                                </div>
-                                <div class="info-loyalty-text">
-                                    <h4 class="info-loyalty-title">Points de fidélité</h4>
-                                    <p class="info-loyalty-subtitle">Cumulez des points à chaque achat</p>
-                                </div>
-                            </div>
-                            <div class="info-loyalty-points">
-                                <span class="points-number">{{ app.user.pointsFidelite }}</span>
-                                <span class="points-label">points</span>
-                            </div>
-                        </div>
-{% endif %}
-
-                        {# Section sécurité #}
-                        <div class="info-security-section">
-                            <h4 class="info-security-title">
-                                <span class="material-symbols-outlined">security</span>
-                                Sécurité
-                            </h4>
-                            <div class="info-security-actions">
-                                <a href="{{ path('app_compte_mot_de_passe') }}" class="btn btn-outline" id="lien-mot-de-passe">
-                                    <span class="material-symbols-outlined">lock</span>
-                                    Modifier mon mot de passe
-                                </a>
-                                <a href="{{ path('app_compte_donnees') }}" class="btn btn-outline" id="lien-donnees">
-                                    <span class="material-symbols-outlined">database</span>
-                                    Mes données et suppression du compte
-                                </a>
-                                <a href="{{ path('app_compte_email') }}" class="btn btn-outline" id="lien-email">
-                                    <span class="material-symbols-outlined">mail</span>
-                                    Modifier mon adresse e-mail
-                                </a>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                {# ==================== ONGLET 4 : Mes Adresses ==================== #}
-                {# Même vue que /compte/adresses : compte/_adresses_vue.html.twig (une seule source ; les actions passent par AdresseController) #}
-                <div id="tab-adresses" class="tab-content">
-                    <div class="tab-inner">
-                        <h3 class="tab-title">Mes Adresses</h3>
-                        <p class="tab-description">Gérez vos adresses de livraison</p>
-
-                        {% include 'compte/_adresses_vue.html.twig' with {adresses: app.user.adresses, depuis: true} %}
-                    </div>
-                </div>
-
-            </div>
-        </main>
+            {# ===== Adresses ===== #}
+            <section class="compte__panneau" id="tab-adresses" role="tabpanel" aria-labelledby="onglet-adresses" tabindex="0" hidden>
+                <h2>Mes adresses</h2>
+                {% include 'compte/_adresses_vue.html.twig' with {adresses: user.adresses, depuis: true} %}
+            </section>
+        </div>
     </div>
 </div>
 {% endblock %}
 
-{% block javascripts %}
-    {{ parent() }}
-    <script src="{{ asset('js/perline-dashboard.js') }}"></script>
-<script>
-function initInlineEditProfil() {
-    const btnModifier    = document.getElementById('btn-modifier');
-    const btnEnregistrer = document.getElementById('btn-enregistrer');
-    const btnAnnuler     = document.getElementById('btn-annuler');
-
-    if (!btnModifier || !btnEnregistrer || !btnAnnuler) return;
-
-    const champs = ['nom', 'prenom', 'telephone', 'dateNaissance'];
-
-    btnModifier.addEventListener('click', function () {
-        champs.forEach(champ => {
-            document.getElementById('view-' + champ).style.display = 'none';
-            document.getElementById('edit-' + champ).style.display = 'block';
-        });
-        btnModifier.style.display    = 'none';
-        btnEnregistrer.style.display = 'inline-block';
-        btnAnnuler.style.display     = 'inline-block';
-    });
-
-    btnAnnuler.addEventListener('click', function () {
-        champs.forEach(champ => {
-            document.getElementById('view-' + champ).style.display = 'block';
-            document.getElementById('edit-' + champ).style.display = 'none';
-        });
-        btnModifier.style.display    = 'inline-block';
-        btnEnregistrer.style.display = 'none';
-        btnAnnuler.style.display     = 'none';
-    });
-
-    btnEnregistrer.addEventListener('click', function () {
-        const payload = {};
-        champs.forEach(champ => {
-            payload[champ] = document.getElementById('edit-' + champ).value;
-        });
-
-        fetch('{{ path('app_user_update_profil') }}', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token('profil') }}' },
-            body: JSON.stringify(payload)
-        })
-        .then(res => res.json().then(data => ({ ok: res.ok, data })))
-        .then(({ ok, data }) => {
-            if (!ok && !data.error) throw new Error('Erreur serveur');
-            return data;
-        })
-        .then(data => {
-            if (data.success) {
-                champs.forEach(champ => {
-                    const span  = document.getElementById('view-' + champ);
-                    const input = document.getElementById('edit-' + champ);
-                    if (span && input) span.textContent = input.value;
-                    span.style.display  = 'block';
-                    input.style.display = 'none';
-                });
-                btnModifier.style.display    = 'inline-block';
-                btnEnregistrer.style.display = 'none';
-                btnAnnuler.style.display     = 'none';
-                showNotification('Profil mis à jour !', 'success');
-            } else {
-                showNotification(data.error || 'Erreur lors de la mise à jour', 'error');
-            }
-        })
-        .catch((err) => {
-            console.error('Erreur update profil :', err);
-            showNotification('Une erreur est survenue : ' + err.message, 'error');
-        });
-    });
-}
-
-function initAvatarUpload() {
-    const input = document.getElementById('input-avatar');
-    if (!input) return;
-
-    input.addEventListener('change', function () {
-        const file = this.files[0];
-        if (!file) return;
-
-        // Redimensionne et compresse avant envoi
-        compressImage(file, 800, 0.85).then(blob => {
-            const formData = new FormData();
-            formData.append('avatar', blob, file.name);
-
-            fetch('{{ path('app_user_update_avatar') }}', {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': '{{ csrf_token('profil') }}' },
-                body: formData
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Statut HTTP : ' + res.status);
-                return res.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    const preview = document.getElementById('avatar-preview');
-                    preview.textContent = '';
-                    preview.classList.remove('user-avatar-initiales');
-                    preview.style.backgroundImage = `url('${data.avatarUrl}?t=${Date.now()}')`;
-                    showNotification('Photo de profil mise à jour !', 'success');
-                } else {
-                    showNotification(data.error || 'Erreur lors de l\'upload', 'error');
-                }
-            })
-            .catch(err => {
-                console.error('Erreur avatar :', err);
-                showNotification('Erreur : ' + err.message, 'error');
-            });
-        });
-    });
-}
-
-
-function compressImage(file, maxSize, quality) {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-
-        img.onload = () => {
-            URL.revokeObjectURL(url);
-
-            let { width, height } = img;
-
-            // Calcul du ratio pour ne pas dépasser maxSize
-            if (width > height && width > maxSize) {
-                height = Math.round((height * maxSize) / width);
-                width  = maxSize;
-            } else if (height > width && height > maxSize) {
-                width  = Math.round((width * maxSize) / height);
-                height = maxSize;
-            } else if (width > maxSize) {
-                height = maxSize;
-                width  = maxSize;
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width  = width;
-            canvas.height = height;
-
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            canvas.toBlob(
-                blob => blob ? resolve(blob) : reject(new Error('Compression échouée')),
-                'image/jpeg',
-                quality
-            );
-        };
-
-        img.onerror = () => reject(new Error('Impossible de lire l\'image'));
-        img.src = url;
-    });
-}
-document.addEventListener('DOMContentLoaded', function () {
-    initInlineEditProfil();
-    initAvatarUpload();
-});
-</script>
-{% endblock %}
+{% block javascripts %}<script src="{{ asset('js/site/compte.js') }}" defer></script>{% endblock %}
