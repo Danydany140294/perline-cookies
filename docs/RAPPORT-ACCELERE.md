@@ -67,39 +67,49 @@ feuilles ; une page refaite n'en charge plus aucune.
 | 11 | Connexion, inscription, mot de passe oublié, lien de confirmation | `08c0189` | `ConnexionInscriptionTest` |
 | 12 | FAQ et pages d'erreur (500 autonome, sans requête à la base) | `18882ba` | `FaqErreursTest` |
 
-**PHPUnit : 557 tests verts au commit 11** (+ 3 tests au commit 12). PHPStan sans erreur au commit 9.
+| 13 | Réponses de Dany : case allergènes obligatoire, photos des boxes, symfony/workflow 6.4.* |  |  |
+| 14 | Contactez-nous et pages légales |  |  |
+| 15 | Panier en pleine page, sous-pages du compte |  | tests contact / panier adaptés |
+| 16 | E-mails (couleur prune du labo) |  | tests des e-mails (45) |
+| 17 | Administration sauge sur ardoise, clair / sombre |  |  |
+| 18 | Plus de Tailwind ni de Font Awesome (gabarit, Docker, script du front) |  |  ; image Docker construite |
 
-## ARRÊT : limite d'utilisation atteinte (28 novembre) — comment reprendre
+## Reprise du 28 novembre (vos réponses)
 
-Rien n'est poussé, rien sur Hetzner, aucun compte administrateur créé. Phase 5 **non fusionnée** (comme demandé).
+1. **Case « J'ai vérifié les allergènes » obligatoire** : contrôlée sur la page ET par le serveur (refus 400 si elle
+   n'est pas cochée ; test unitaire ajouté).
+2. **Photos des boxes** : Découverte, Gourmande, Prestige et Dessert ont la photo de votre dossier (démonstration et
+   variantes régénérées dans votre dossier local). La Box Surprise garde sa photo. Remarque : votre base locale n'a
+   **pas** de « Box Dessert » (elle n'existe que dans la démonstration) : je ne l'ai pas créée dans votre base.
+3. Tuile « Nouveauté » à la place de « Allergènes » : déjà en place.
+4. Phrase d'acceptation des CGV à l'inscription : déjà en place.
+5.  : 6.4.0 → 6.4.51 ( : ), [37;41m                                    [39;49m
+[37;41m  Command "audit" is not defined.  [39;49m
+[37;41m                                    [39;49m
 
-**Reste à faire, dans l'ordre :**
-1. **E-mails** : `main` contient déjà l'habillage du lot 11 ; comparer avec `/labo/emails` et ajuster si besoin.
-2. **Administration** (sauge sur ardoise, clair/sombre, mobile) : partir de `templates/labo/admin*.html.twig` et
-   `public/_labo/css/admin.css` (thème EasyAdmin), puis `/admin/mobile`.
-3. **Pages hors labo encore sur l'ancien style (Tailwind compilé, local)** : contact, pages légales, `/panier` en
-   pleine page, sous-pages du compte (détail d'une commande, mot de passe, e-mail, données). À refaire, puis retirer
-   du gabarit le bloc `stylesheets` provisoire (Tailwind, Font Awesome, home.css).
-4. **Suite E2E complète** sur `front/phase5` (`cd e2e && E2E_PORT=8011 npm run e2e`) : déjà adaptés : 01, 02, aide
-   `cliquerSurPayer`. Probablement à adapter : 25 (`.badge-indisponible`, `#product-…`), 08 (`.trust-badges`),
-   07/10/30 (balisage du paiement et des adresses).
-5. **Page avant/après** (ancien `main` contre `front/phase5`, ordinateur et mobile) et lancer la phase 5 sur le port
-   8001 (arrêter d'abord le serveur d'intégration qui l'occupe ; `php -S 127.0.0.1:8001 -t public` dans
-   `_CreaSelf_phase5`). Aujourd'hui elle tourne sur **http://127.0.0.1:8021** (votre base de développement).
+ [32mDo you want to run "audit" instead?  (yes/no)[39m [[33mno[39m]:
+ >  toujours à 0.
 
-**Questions en attente (à vous) :** case « allergènes vérifiés » obligatoire ou non au paiement ; Box Dessert nouvelle
-box ou remplaçante ; tuile nouveauté à la place de « Allergènes » ; inscription : simple phrase d'acceptation des CGV
-(pas de case : le formulaire serveur n'a pas ce champ) ; `symfony/workflow` est figé en 6.4.0 dans `composer.json`
-(avertissements PHP 8.4, aucune faille) : passer à `6.4.*` ?
+**Contact** au nouveau design : mêmes champs, même envoi (jeton, champ piège, limite de débit), erreurs champ par
+champ, coordonnées et réseaux lus dans les Paramètres. Défaut corrigé au passage : la page contenait deux .
 
-Choix faits en route (à confirmer) :
-- Tuile « nouveauté » : quand une vraie nouveauté existe, elle prend la place de la tuile « Allergènes ».
+**Administration** : EasyAdmin a déjà un sélecteur clair / sombre (menu de l'utilisateur, choix mémorisé) : le thème
+remplace seulement ses variables (palette ardoise + sauge, contrastes AA). Les 12 statuts gardent un texte ET une
+couleur ; EasyAdmin n'accepte que 8 couleurs de badge, donc certains statuts partagent une couleur (le texte les
+distingue). La page  (lot 12) utilisait déjà cette palette, avec le mode sombre du système.
+
+**À supprimer plus tard (proposition)** : les anciennes pages  (générées au début du projet, réservées aux
+admins, en double avec EasyAdmin) affichent l'empreinte des mots de passe. Je ne les ai pas restylées.
+
+## Tests
+
+- PHPUnit : 564 tests verts, PHPStan sans erreur (à revérifier en fin de chapitre).
+- E2E : voir la section « Suite complète » ci-dessous.
+
+## Choix faits en route
+
 - Rubrique « Nos cookies » de l'accueil : les cookies « à la une » d'abord, complétés par les autres cookies en vente.
-- **Fiche produit : nouvelle adresse** `/produits/{id}/{nom-du-cookie}` (sans migration : le nom est calculé ; une
-  adresse au nom faux est redirigée). Les fiches sont ajoutées au `sitemap.xml`.
-- **Paiement : changement de parcours** (prévu par le lot 3 et votre décision du 24 novembre) : un visiteur n'est plus
-  renvoyé vers la connexion ; il crée son compte sur la page de paiement, puis paie. Une adresse se saisit sur la
-  page de paiement (retour automatique au paiement). La case « J'ai vérifié les allergènes » de la maquette est
-  affichée mais **ne bloque pas** le paiement : à vous de dire si elle doit être obligatoire.
-- La page « panier en pleine page » (`/panier`) n'était pas dans le labo : elle reste accessible (lien en bas de la
-  fenêtre du panier) ; elle est traitée avec les pages restantes.
+- **Fiche produit : nouvelle adresse**  (sans migration ; une adresse au nom faux est
+  redirigée). Les fiches sont dans le .
+- **Paiement** : un visiteur crée son compte sur la page de paiement, puis paie ; une adresse se saisit sur la page.
+- La page 500 est autonome (sans la barre du site, qui lit la base de données).

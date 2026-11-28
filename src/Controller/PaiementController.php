@@ -441,17 +441,21 @@ final class PaiementController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
-        if ($commande) {
-            $session->set('commande_success', [
-                'numero' => $commande->getNumeroCommande(),
-                'total' => $commande->getTotalTTC(),
-                'date' => $commande->getDateCommande(),
-                'email' => $commande->getUser()?->getEmail()
-            ]);
-        }
-
         // ✅ Nettoyer l'adresse de session
         $session->remove('adresse_livraison_id');
+
+        // Phase 5 : page de confirmation de commande (maquette du labo), au lieu d'une fenêtre sur l'accueil
+        if ($commande) {
+            return $this->render('Page/paiement.html.twig', [
+                'show_success_modal' => true,
+                'commande' => [
+                    'numero' => $commande->getNumeroCommande(),
+                    'total' => $commande->getTotalTTC(),
+                    'date' => $commande->getDateCommande(),
+                    'email' => $commande->getUser()?->getEmail(),
+                ],
+            ]);
+        }
 
         return $this->redirectToRoute('app_home');
     }
