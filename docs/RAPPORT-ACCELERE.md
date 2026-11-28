@@ -18,14 +18,10 @@ administrateur n'est créé.
     utilise). Je les ai remises depuis le tag de sauvegarde, puis `app:uploads:migrer --executer` (144 fichiers
     déplacés vers `public/uploads`) et `app:images:optimiser` (110 variantes).
   - Vérifié : accueil, cookies, boxes, contact, connexion, labo répondent 200, toutes les images aussi (0 erreur).
-  - Ce piège concerne tout autre dossier de travail : voir « Questions en attente ».
 
-## Questions en attente (décisions qui vous appartiennent)
 
-1. **Box Dessert** : j'en ai fait une nouvelle box (prix et description inventés, marqués démonstration). Si elle
-   devait remplacer « Box Prestige » ou « Box Surprise », dites-le.
-2. Autres dossiers de travail (`_CreaSelf_integration`, `_CreaSelf_lots`, `_CreaSelf_lots2`) : non touchés ; ils
-   seraient concernés par le même piège si on y intégrait `main`.
+
+  - Box Dessert : vous avez confirmé (28 nov.) qu'elle reste une nouvelle box.
 
 ## 2. Sécurité (branche `chapitre/securite`, dossier `_CreaSelf_main`)
 
@@ -46,70 +42,100 @@ administrateur n'est créé.
   de `_CreaSelf` est régénérée ; les fichiers de l'administration (`assets:install`) sont installés dans les trois
   dossiers. Port 8000 vérifié (labo et administration).
 
-## 3. Phase 5 (branche `front/phase5`, dossier `_CreaSelf_phase5`)
+
+## 3. Phase 5 (branche `front/phase5`, dossier `_CreaSelf_phase5`) : terminée, NON fusionnée
 
 Méthode : les feuilles du labo sont « aplaties » sur vos choix validés (les variantes non retenues disparaissent ;
-la priorité des règles reste identique au labo). Les pages pas encore refaites gardent provisoirement leurs anciennes
-feuilles ; une page refaite n'en charge plus aucune.
+la priorité des règles reste identique au labo). **Plus de Tailwind ni de Font Awesome** : CSS maison
+(`public/css/site/`), icônes SVG en ligne, polices hébergées (`public/fonts/`).
 
-| # | Page | Commit | Tests |
+| # | Étape | Commit | Tests |
 |---|---|---|---|
 | 1 | Socle (polices, jetons, boutons, CSS maison, scripts) + meilleures ventes et réseaux repris du labo | `252c45e`, `5358245` | unitaires |
-| 2 | Barre de navigation et barre mobile (recherche sur les vrais cookies, menu compte, administration pour les admins) | `a43f198` | `BarreNavigationTest` |
+| 2 | Barre de navigation et barre mobile (recherche sur les vrais cookies, menu compte) | `a43f198` | `BarreNavigationTest` |
 | 3 | Pied de page (réseaux des Paramètres, liens réels) | `d0287df` | `PiedDePageTest` |
-| 4 | Accueil (bento) branché sur les tuiles, les réglages, « à la une » et les nouveautés | `85d8f10` | `AccueilTest` |
+| 4 | Accueil (bento) : tuiles, réglages, « à la une », nouveautés | `85d8f10` | `AccueilTest` |
 | 5 | Liste des cookies (carrousel Swiper 14, filtres, rendu sans JavaScript) | `e89c5c8` | `ListeCookiesTest` |
 | 6 | Fiche produit (nouvelle page `/produits/{id}/{nom}`, galerie, lot 4) | `df25702` | `FicheProduitTest` |
 | 7 | Page des boxes et composeur (envoi réel au panier) | `50dd20a` | `BoxesTest`, E2E 02 |
-| 8 | Modale panier (API du panier, feuille sur mobile) | `7ae51bd` | `ModalePanierTest`, E2E 01 |
-| 9 | Paiement (accordéon, compte créé au paiement, adresse sur la page) | `e99a767` | `PaiementPageTest`, aide E2E |
-| 10 | Espace client (onglets en grille 2 × 2 sur mobile, adresses au nouveau style) | `ce06ab9` | `EspaceClientTest` |
+| 8 | Fenêtre du panier (feuille sur mobile) | `7ae51bd` | `ModalePanierTest`, E2E 01 |
+| 9 | Paiement (accordéon, compte créé au paiement, adresse sur la page) | `e99a767` | `PaiementPageTest` |
+| 10 | Espace client (onglets en grille 2 × 2 sur mobile) | `ce06ab9` | `EspaceClientTest` |
 | 11 | Connexion, inscription, mot de passe oublié, lien de confirmation | `08c0189` | `ConnexionInscriptionTest` |
 | 12 | FAQ et pages d'erreur (500 autonome, sans requête à la base) | `18882ba` | `FaqErreursTest` |
+| 13 | Vos réponses : case allergènes obligatoire, photos des boxes, `symfony/workflow` 6.4.* | `7a71686` | `PaiementCheckoutRefusTest` |
+| 14 | Contactez-nous et pages légales | `ce40fd0` | `ContactLegalTest` |
+| 15 | Panier en pleine page, sous-pages du compte | `7d60b69` | tests contact / panier adaptés |
+| 16 | E-mails (couleur prune du labo) | `b919569` | tests des e-mails |
+| 17 | Administration sauge sur ardoise, clair / sombre | `55d1bf4` | `AdministrationThemeTest` |
+| 18 | Retrait de Tailwind, Font Awesome et anciennes polices (gabarit, image Docker, script du front) | `2a923ee` | `SansCdnTest`, image Docker construite |
+| 19 | Corrections trouvées par la suite E2E (voir plus bas) | divers | E2E |
 
-| 13 | Réponses de Dany : case allergènes obligatoire, photos des boxes, symfony/workflow 6.4.* |  |  |
-| 14 | Contactez-nous et pages légales |  |  |
-| 15 | Panier en pleine page, sous-pages du compte |  | tests contact / panier adaptés |
-| 16 | E-mails (couleur prune du labo) |  | tests des e-mails (45) |
-| 17 | Administration sauge sur ardoise, clair / sombre |  |  |
-| 18 | Plus de Tailwind ni de Font Awesome (gabarit, Docker, script du front) |  |  ; image Docker construite |
+### Vos réponses du 28 novembre : appliquées
 
-## Reprise du 28 novembre (vos réponses)
+1. **Case « J'ai vérifié les allergènes » obligatoire** : contrôlée sur la page ET par le serveur (refus si elle n'est
+   pas cochée).
+2. **Photos des boxes** : Découverte, Gourmande, Prestige et Dessert ont la photo de votre dossier (démonstration ;
+   variantes régénérées aussi dans votre dossier local). La Box Surprise garde sa photo. Votre base locale n'a **pas**
+   de « Box Dessert » (elle n'existe que dans la démonstration) : je ne l'ai pas créée dans votre base.
+3. Tuile « Nouveauté » à la place de « Allergènes », 4. phrase d'acceptation des CGV : en place.
+5. `symfony/workflow` 6.4.0 → 6.4.51 (`composer.json` : `6.4.*`), `composer audit` toujours à 0.
 
-1. **Case « J'ai vérifié les allergènes » obligatoire** : contrôlée sur la page ET par le serveur (refus 400 si elle
-   n'est pas cochée ; test unitaire ajouté).
-2. **Photos des boxes** : Découverte, Gourmande, Prestige et Dessert ont la photo de votre dossier (démonstration et
-   variantes régénérées dans votre dossier local). La Box Surprise garde sa photo. Remarque : votre base locale n'a
-   **pas** de « Box Dessert » (elle n'existe que dans la démonstration) : je ne l'ai pas créée dans votre base.
-3. Tuile « Nouveauté » à la place de « Allergènes » : déjà en place.
-4. Phrase d'acceptation des CGV à l'inscription : déjà en place.
-5.  : 6.4.0 → 6.4.51 ( : ), [37;41m                                    [39;49m
-[37;41m  Command "audit" is not defined.  [39;49m
-[37;41m                                    [39;49m
+### Changements de fonctionnement à connaître
 
- [32mDo you want to run "audit" instead?  (yes/no)[39m [[33mno[39m]:
- >  toujours à 0.
-
-**Contact** au nouveau design : mêmes champs, même envoi (jeton, champ piège, limite de débit), erreurs champ par
-champ, coordonnées et réseaux lus dans les Paramètres. Défaut corrigé au passage : la page contenait deux .
-
-**Administration** : EasyAdmin a déjà un sélecteur clair / sombre (menu de l'utilisateur, choix mémorisé) : le thème
-remplace seulement ses variables (palette ardoise + sauge, contrastes AA). Les 12 statuts gardent un texte ET une
-couleur ; EasyAdmin n'accepte que 8 couleurs de badge, donc certains statuts partagent une couleur (le texte les
-distingue). La page  (lot 12) utilisait déjà cette palette, avec le mode sombre du système.
-
-**À supprimer plus tard (proposition)** : les anciennes pages  (générées au début du projet, réservées aux
-admins, en double avec EasyAdmin) affichent l'empreinte des mots de passe. Je ne les ai pas restylées.
-
-## Tests
-
-- PHPUnit : 564 tests verts, PHPStan sans erreur (à revérifier en fin de chapitre).
-- E2E : voir la section « Suite complète » ci-dessous.
-
-## Choix faits en route
-
-- Rubrique « Nos cookies » de l'accueil : les cookies « à la une » d'abord, complétés par les autres cookies en vente.
-- **Fiche produit : nouvelle adresse**  (sans migration ; une adresse au nom faux est
-  redirigée). Les fiches sont dans le .
+- **Fiche produit** : nouvelle adresse `/produits/{id}/{nom-du-cookie}` (sans migration ; un nom faux est redirigé).
+  Les fiches sont dans le `sitemap.xml`.
 - **Paiement** : un visiteur crée son compte sur la page de paiement, puis paie ; une adresse se saisit sur la page.
-- La page 500 est autonome (sans la barre du site, qui lit la base de données).
+  Le retour de Stripe affiche **une page de confirmation** (adresse e-mail bien visible, rappel de confirmer
+  l'adresse pour un compte créé au paiement), au lieu de la fenêtre qui s'ouvrait sur l'accueil.
+- **Contact** : mêmes champs, même envoi (jeton, champ piège, limite de débit) ; défaut corrigé : deux `<main>`.
+- **Administration** : EasyAdmin a son propre sélecteur clair / sombre (menu de l'utilisateur, choix mémorisé,
+  système par défaut) ; le thème ne remplace que ses variables. EasyAdmin n'accepte que 8 couleurs de badge : certains
+  des 12 statuts partagent une couleur, le texte les distingue toujours. `/admin/mobile` (lot 12) avait déjà la palette.
+- La page 500 est autonome (la barre du site lit la base de données, souvent en panne lors d'une erreur 500).
+- Messages flash : le gabarit n'affiche que les types courants ; le lien de réinitialisation reste réservé au
+  développement (garde-fou conservé).
+
+### Proposition (non faite)
+
+Les anciennes pages `/user` (générées au début du projet, réservées aux admins, en double avec EasyAdmin) affichent
+l'empreinte des mots de passe : je propose de les supprimer.
+
+### Suite E2E complète (front/phase5)
+
+- **Premier passage : 155 / 170.** Les 15 échecs venaient du nouveau balisage, pas du fonctionnement :
+  - vrais défauts corrigés : avertissements cachés qui portaient le rôle « alert » (le premier message lu par les tests
+    était un message caché) ; retour de Stripe qui renvoyait vers l'accueil où s'ouvrait l'ancienne fenêtre de succès
+    (maintenant une vraie page de confirmation) ; cartes sans identifiant ; liens de la FAQ pas assez visibles ;
+  - tests adaptés au nouveau design (sans rien relâcher) : allergènes lus sur la fiche du cookie, boutons visés dans la
+    page et non dans la recherche, succès annoncé en « status », jeton du profil, « Offerte », rubriques de la FAQ,
+    accueil qui montre d'abord les cookies en vente.
+- Les 9 fichiers concernés relancés : tout vert (58/58 + 4/4).
+- **Passage final complet : **170 / 170 verts** (22 min 36).**
+
+Autres vérifications : PHPUnit 564 tests verts, PHPStan sans erreur, `composer audit` 0 alerte, image Docker
+construite (sans l'étape Tailwind), aucune page du site ne charge plus Tailwind, Font Awesome ni polices tierces.
+
+### Page avant / après
+
+`docs/front/phase5-avant-apres.html` (dans le dossier `_CreaSelf_phase5`) : **16 pages × ordinateur et mobile**,
+ancien `main` (v1.19) contre `front/phase5`, côte à côte et avec curseur glissant. Captures (hors Git) dans
+`docs/front/captures/phase5/`. Les deux sites lisent la même base de développement. Pages : accueil, cookies, fiche
+produit (nouvelle), boxes, panier, fenêtre du panier, paiement (visiteur), connexion, inscription, mot de passe oublié,
+contact, FAQ, CGV, cookies, 404, 500. L'espace client et l'administration demandent un compte : non capturés (je ne
+crée aucun compte sur votre base) ; vous pouvez les voir en vous connectant.
+Pour refaire les captures : `node e2e/audit-front/phase5-avant-apres.mjs` (ancien site sur 8022, phase 5 sur 8021).
+
+### Phase 5 sur le port 8001
+
+Le port 8001 est occupé par **votre serveur d'intégration** (`_CreaSelf_integration`) ; l'arrêter m'a été refusé (c'est
+votre processus). La phase 5 tourne donc sur **http://127.0.0.1:8021** (même base que votre site du port 8000).
+Pour la passer sur 8001 : fermez le serveur d'intégration (fenêtre où il tourne, ou Gestionnaire des tâches, `php.exe`
+avec `-S 127.0.0.1:8001`), puis dans `C:\Users\Dany1\_CreaSelf_phase5` : `php -S 127.0.0.1:8001 -t public`.
+L'ancien `main` tourne sur http://127.0.0.1:8022 (pour comparer).
+
+## Pour valider
+
+Rien n'est fusionné ni poussé. Après votre « validé » : `git checkout main ; git merge --no-ff front/phase5`, tag
+conseillé `v2.0-phase5`, puis dans votre dossier de travail : `composer install`, `npm ci`, `php bin/console cache:clear`.
+Retour en arrière possible à tout moment : la branche `main` (v1.19-securite) n'est pas touchée.
