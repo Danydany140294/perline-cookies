@@ -61,9 +61,7 @@ class SeoController extends AbstractController
             $lignes[] = 'Sitemap: ' . $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
         }
 
-        $reponse = new Response(implode("
-", $lignes) . "
-", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        $reponse = new Response(implode("\n", $lignes) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
         $reponse->setPublic();
         $reponse->setMaxAge(3600);
 
@@ -82,19 +80,15 @@ class SeoController extends AbstractController
             }
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "
-" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "
-";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach (self::PAGES_SITEMAP as $route => $priorite) {
             $xml .= '  <url><loc>' . htmlspecialchars($this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL), ENT_XML1) . '</loc>';
             if ($catalogue !== null && in_array($route, ['app_home', 'app_produits', 'app_box'], true)) {
                 $xml .= '<lastmod>' . $catalogue->format('Y-m-d') . '</lastmod>';
             }
-            $xml .= '<priority>' . $priorite . '</priority></url>' . "
-";
+            $xml .= '<priority>' . $priorite . '</priority></url>' . "\n";
         }
-        $xml .= '</urlset>' . "
-";
+        $xml .= '</urlset>' . "\n";
 
         $reponse = new Response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
         $reponse->setPublic();
