@@ -15,13 +15,13 @@
 {% set autres = cookies|filter(p => vedette is null or p.id != vedette.id) %}
 {% set defauts = {
     titre: 'asset/images/Cookiebackhome.png',
-    vedette: vedette ? 'uploads/produits/' ~ vedette.image : null,
-    nouveaute: nouveaute ? 'uploads/produits/' ~ nouveaute.image : null,
+    vedette: vedette ? 'uploads/produits/' ~ (vedette.photoPrincipale ?: vedette.image) : null,
+    nouveaute: nouveaute ? 'uploads/produits/' ~ (nouveaute.photoPrincipale ?: nouveaute.image) : null,
     boxes: box_photo ? 'uploads/boxs/' ~ box_photo.image : null,
     livraison: box_livraison ? 'uploads/boxs/' ~ box_livraison.image : null,
-    saveurs: autres|length ? 'uploads/produits/' ~ (autres|first).image : null,
+    saveurs: autres|length ? 'uploads/produits/' ~ ((autres|first).photoPrincipale ?: (autres|first).image) : null,
     artisan: 'asset/images/CuisineHome.png',
-    info: autres|length > 1 ? 'uploads/produits/' ~ (autres|slice(1, 1)|first).image : null
+    info: autres|length > 1 ? 'uploads/produits/' ~ ((autres|slice(1, 1)|first).photoPrincipale ?: (autres|slice(1, 1)|first).image) : null
 } %}
 {% set mixte = ['vedette', 'boxes', 'artisan', 'nouveaute'] %}
 {% set classes = {titre: 'titre', vedette: 'vedette', nouveaute: 'allerg', boxes: 'boxes', livraison: 'livraison', saveurs: 'saveurs', artisan: 'artisan', info: 'allerg'} %}
@@ -50,7 +50,7 @@
                     {% if t.texte %}<p class="tuile__texte">{{ t.texte }}</p>{% endif %}
                     <a class="btn btn--primary tuile__bouton" href="{{ lien }}">{{ t.bouton ?: 'Découvrir nos cookies' }} {{ i.icone('fleche') }}</a>
                 {% elseif r == 'vedette' %}
-                    {% if not photo %}<span class="tuile__cookie" aria-hidden="true">{{ image('uploads/produits/' ~ t.produit.image, '', '(min-width: 1024px) 340px, 60vw', r == premiere ? {loading: 'eager', fetchpriority: 'high'} : {}) }}</span>{% endif %}
+                    {% if not photo %}<span class="tuile__cookie" aria-hidden="true">{{ image('uploads/produits/' ~ (t.produit.photoPrincipale ?: t.produit.image), '', '(min-width: 1024px) 340px, 60vw', r == premiere ? {loading: 'eager', fetchpriority: 'high'} : {}) }}</span>{% endif %}
                     <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
                     <span class="tuile__etiquette">{{ t.titre ?: 'Cookie vedette' }}</span>
                     <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien_produit(t.produit) }}">{{ t.produit.name }}</a></h2>

@@ -16,7 +16,7 @@
         nom: p.name,
         prix: p.prix,
         prixTxt: p.prix|number_format(2, ',', ' ') ~ ' €',
-        img: photo_url('uploads/produits/' ~ p.image, 480),
+        img: photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 480),
         lien: lien_produit(p),
         ajout: path('app_panier_ajouter_produit', {id: p.id}),
         stock: p.isAchetable() ? p.stock : 0,
@@ -46,7 +46,7 @@
                     <article class="carte vitrine__carte">
                         <span class="vitrine__tag vitrine__tag--{{ s.classe }}">{{ s.tag }}</span>
                         <a class="carte__lien" href="{{ lien_produit(s.p) }}" aria-label="{{ s.p.name }}, {{ s.p.prix|number_format(2, ',', ' ') }} €">
-                            <div class="carte__photo">{{ image('uploads/produits/' ~ s.p.image, s.p.name, '(min-width: 1024px) 300px, 70vw', {loading: loop.index < 4 ? 'eager' : 'lazy'}) }}</div>
+                            <div class="carte__photo">{{ image('uploads/produits/' ~ (s.p.photoPrincipale ?: s.p.image), s.p.name, '(min-width: 1024px) 300px, 70vw', {loading: loop.index < 4 ? 'eager' : 'lazy'}) }}</div>
                             <h3>{{ s.p.name }}</h3>
                             <p class="carte__prix">{{ s.p.prix|number_format(2, ',', ' ') }} €</p>
                         </a>

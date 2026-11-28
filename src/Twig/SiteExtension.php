@@ -77,7 +77,7 @@ class SiteExtension extends AbstractExtension
             $this->catalogue[] = [
                 'nom' => (string) $p->getName(),
                 'prix' => number_format((float) $p->getPrix(), 2, ',', ' ') . ' €',
-                'img' => $this->petitePhoto((string) $p->getImage()),
+                'img' => $this->petitePhoto((string) ($p->getPhotoPrincipale() ?? $p->getImage())),
             ];
         }
 

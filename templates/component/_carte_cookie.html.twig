@@ -10,7 +10,7 @@
         <span class="badge badge--or carte__badge">Stock limité</span>
     {% endif %}
     <a class="carte__lien" href="{{ lien_produit(produit) }}" aria-label="{{ produit.name }}, {{ produit.prix|number_format(2, ',', ' ') }} €">
-        <div class="carte__photo">{{ image('uploads/produits/' ~ produit.image, produit.name, sizes|default('(min-width: 1024px) 340px, 45vw'), {}) }}</div>
+        <div class="carte__photo">{{ image('uploads/produits/' ~ (produit.photoPrincipale ?: produit.image), produit.name, sizes|default('(min-width: 1024px) 340px, 45vw'), {}) }}</div>
         <h3>{{ produit.name }}</h3>
         <p class="carte__prix">{{ produit.prix|number_format(2, ',', ' ') }} €</p>
     </a>

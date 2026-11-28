@@ -324,3 +324,9 @@ body .commande-carte--derniere .etiquette-mini { display: inline-block; margin: 
 .carte__bas form,
 form[data-ajout].en-ligne { display: contents; }
 .ajout[aria-busy="true"] { opacity: .7; cursor: progress; }
+/* Fiche produit : quantité saisissable (champ envoyé avec le formulaire), sans flèches du navigateur ; vues de la galerie */
+.quantite__champ { -moz-appearance: textfield; appearance: textfield; }
+.quantite__champ::-webkit-outer-spin-button,
+.quantite__champ::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.fiche__vue { display: contents; }
+.fiche__vue[hidden] { display: none; }

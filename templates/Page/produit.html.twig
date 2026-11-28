@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
+
+{% set p = produit %}
+{% set al = allergenes_produit(p) %}
+{% set galerie = p.galerie %}
+{% set dispo = p.isAchetable() %}
+{% set seuil = livraison.seuil_gratuite_centimes / 100 %}
+
+{% block title %}{{ p.name }} - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_description %}{% set d = (p.description ?: p.name ~ ', cookie artisanal ' ~ boutique.nom_marque)|striptags %}{{ d|length > 155 ? d|slice(0, 154) ~ '…' : d }}{% endblock %}
+{% block page %}produit{% endblock %}
+{% block stylesheets %}{% endblock %}
+
+{% block body %}
+<div class="conteneur">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li><a href="{{ path('app_produits') }}">Nos cookies</a></li><li aria-current="page">{{ p.name }}</li></ol></nav>
+
+    <article class="fiche" id="fiche" data-zoom="clic" data-stock="{{ dispo ? p.stock : 0 }}">
+        <div class="fiche__galerie">
+            <div class="fiche__principale" id="principale">
+                {% if galerie|length %}<button class="fiche__zoom" type="button" id="btnZoom" aria-label="Agrandir la photo" aria-haspopup="dialog">{{ i.icone('recherche') }}<span>Agrandir</span></button>{% endif %}
+                {% for photo in galerie %}
+                    <div class="fiche__vue" data-vue="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>{{ image('uploads/produits/' ~ photo.fichier, photo.alt ?: p.name, '(min-width: 1024px) 560px, 92vw', loop.first ? {loading: 'eager', fetchpriority: 'high'} : {}) }}</div>
+                {% else %}
+                    <div class="etat-vide">{{ i.icone('cookie') }}<p>Photo à venir.</p></div>
+                {% endfor %}
+            </div>
+            {% if p.aUneGalerie() %}
+            <ul class="fiche__vignettes" aria-label="Autres vues">
+                {% for photo in galerie %}<li><button type="button" class="vignette" data-vue="{{ loop.index0 }}" aria-label="Vue {{ loop.index }} sur {{ galerie|length }}"{% if loop.first %} aria-current="true"{% endif %}>{{ image('uploads/produits/' ~ photo.fichier, '', '96px', {}) }}</button></li>{% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <div class="fiche__achat">
+            <p class="fiche__badges">
+                {% if not dispo %}<span class="badge badge--brun">Indisponible</span>{% elseif p.isNouveaute() %}<span class="badge badge--rose">Nouveauté</span>{% endif %}
+                {% if dispo and p.isStockFaible() %}<span class="badge badge--or">Stock limité</span>{% endif %}
+            </p>
+            <h1>{{ p.name }}</h1>
+            <p class="fiche__prix">{{ p.prix|number_format(2, ',', ' ') }} €</p>
+            <p class="fiche__description">{{ p.description ?: 'Description à venir.' }}</p>
+
+            <section class="allergenes-fiche" aria-labelledby="titreAllergenes">
+                <h2 id="titreAllergenes">{{ i.icone('alerte') }}Allergènes</h2>
+                {% if not al.connus %}
+                    <p><strong>Information à venir.</strong> Contactez-nous avant de commander : {{ boutique.email_contact }}.</p>
+                {% elseif al.liste is empty %}
+                    <p><strong>Aucun des 14 allergènes réglementaires</strong> dans la recette.</p>
+                {% else %}
+                    <p class="allergenes-fiche__liste"><b>Contient :</b> {% for a in al.liste %}<span>{{ a }}</span>{% endfor %}</p>
+                {% endif %}
+                <p class="allergenes-fiche__traces">Fabriqué dans un atelier qui manipule : {{ boutique.traces_atelier }}.</p>
+            </section>
+
+            {% if dispo %}
+            <form class="fiche__formulaire" id="formAchat" method="post" action="{{ path('app_panier_ajouter_produit', {id: p.id}) }}" data-ajout data-nom="{{ p.name }}">
+                <div class="fiche__ligne">
+                    <div><label class="etiquette-q" id="etqQ" for="qteChamp">Quantité</label>
+                    <div class="quantite" role="group" aria-labelledby="etqQ">
+                        <button type="button" data-q="-1" aria-label="Diminuer la quantité" disabled>{{ i.icone('retrait') }}</button>
+                        <input type="number" id="qteChamp" name="quantite" value="1" min="1" max="{{ p.stock }}" inputmode="numeric" class="quantite__champ">
+                        <button type="button" data-q="1" aria-label="Augmenter la quantité"{% if p.stock <= 1 %} disabled{% endif %}>{{ i.icone('plus') }}</button>
+                    </div></div>
+                    <p class="fiche__stock">{% if p.isStockFaible() %}Plus que {{ p.stock }} en stock{% else %}En stock{% endif %}</p>
+                </div>
+                <button class="btn btn--primary fiche__ajouter" type="submit" id="btnAjouter">{{ i.icone('panier') }}Ajouter au panier</button>
+            </form>
+            {% else %}
+            <div class="message message--erreur" role="status" style="margin-bottom:1rem">{{ i.icone('info') }}<div><strong>Indisponible pour le moment</strong>Ce cookie n'est plus en stock. Découvrez nos autres saveurs ci-dessous.</div></div>
+            <button class="btn btn--primary fiche__ajouter" type="button" disabled>Indisponible</button>
+            {% endif %}
+
+            <ul class="fiche__reassure">
+                {% if livraison.modes.livraison %}<li>{{ i.icone('camion') }}<span>Livraison {{ livraison.transporteur }} : {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés après expédition.{% if seuil > 0 %} Offerte dès {{ seuil|number_format(0, ',', ' ') }} €.{% endif %}</span></li>{% endif %}
+                <li>{{ i.icone('toque') }}<span>Fabrication artisanale en France.</span></li>
+            </ul>
+
+            {# Informations saisies dans l'administration (lot 4) : « Information à venir » tant qu'elles sont vides #}
+            <div class="fiche__details">
+                <details><summary>Ingrédients</summary><div>{% if p.ingredients %}<p>{{ p.ingredients|nl2br }}</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
+                <details><summary>Poids</summary><div>{% if p.poidsGrammes %}<p>{{ p.poidsGrammes }} g</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
+                <details><summary>Conservation</summary><div>{% if p.conservation %}<p>{{ p.conservation|nl2br }}</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
+                {% if p.conseils %}<details><summary>Conseils de dégustation</summary><div><p>{{ p.conseils|nl2br }}</p></div></details>{% endif %}
+            </div>
+        </div>
+    </article>
+
+    {# Mobile : barre d'ajout fixe, AU-DESSUS de la barre de navigation du bas ; elle envoie le formulaire de la page #}
+    {% if dispo %}
+    <div class="achat-barre" id="achatBarre" hidden>
+        <div><strong>{{ p.name }}</strong><span>{{ p.prix|number_format(2, ',', ' ') }} €</span></div>
+        <button class="btn btn--primary btn--sm" type="submit" form="formAchat">{{ i.icone('panier') }}Ajouter</button>
+    </div>
+    {% endif %}
+
+    {% if galerie|length %}
+    <dialog class="zoom-dialog" id="zoomDialog" aria-label="Photo agrandie de {{ p.name }}">
+        <button class="icone-bouton zoom-fermer" type="button" data-ferme-zoom aria-label="Fermer la photo agrandie">{{ i.icone('fermer') }}</button>
+        <img id="imgZoom" src="" alt="{{ p.name }}">
+    </dialog>
+    {% endif %}
+
+    {% if autres|length %}
+    <section class="complementaires" aria-labelledby="titreCompl">
+        <h2 id="titreCompl">D’autres cookies disponibles</h2>
+        <div class="grille-cartes complementaires__grille">
+            {% for q in autres %}{% include 'component/_carte_cookie.html.twig' with {produit: q} only %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{{ donnees_structurees_catalogue([p], 'app_produits') }}
+{% endblock %}
+
+{% block javascripts %}<script src="{{ asset('js/site/produit.js') }}" defer></script>{% endblock %}
