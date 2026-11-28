@@ -28,7 +28,7 @@ class LiensSecretsBaseTest extends WebTestCase
         $em->flush();
 
         $crawler = $client->request('GET', '/reset-password');
-        $formulaire = $crawler->filter('form')->form();
+        $formulaire = $crawler->filter('.connexion form')->form(); // le premier formulaire de la page est la recherche de la barre
         $formulaire['reset_password_request_form[email]'] = $email;
         $client->submit($formulaire);
         $this->assertEmailCount(1);
@@ -46,7 +46,7 @@ class LiensSecretsBaseTest extends WebTestCase
         $email = 'liens-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
 
         $crawler = $client->request('GET', '/register');
-        $formulaire = $crawler->filter('form')->form();
+        $formulaire = $crawler->filter('.connexion form')->form(); // le premier formulaire de la page est la recherche de la barre
         $nom = $formulaire->getName();
         $formulaire[$nom . '[Nom]'] = 'Exemple';
         $formulaire[$nom . '[Prenom]'] = 'Camille';

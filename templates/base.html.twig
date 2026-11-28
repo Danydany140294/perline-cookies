@@ -48,9 +48,11 @@
     {% include 'component/_modal_panier.html.twig' %}
 
     <main id="contenu">
-        {# Messages flash (succès, avertissement, erreur) : messages persistants en haut de la page #}
-        {% set flash_messages = app.flashes %}
-        {% if flash_messages|length > 0 %}
+        {# Messages flash (succès, avertissement, erreur) : messages persistants en haut de la page.
+           Seulement ces types : les messages propres à une page (« reset_link » réservé au développement, « demo »,
+           « reset_password_error ») restent affichés par leur page, avec leurs propres garde-fous. #}
+        {% set flash_messages = app.flashes(['success', 'warning', 'error', 'danger']) %}
+        {% if flash_messages|filter(m => m|length > 0)|length > 0 %}
             {% import 'component/_icones.html.twig' as i %}
             <div class="conteneur messages-page">
                 {% for type, messages in flash_messages %}

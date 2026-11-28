@@ -1,52 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mot de passe oublié - {{ boutique.nom_marque }}</title>
-    {% include 'component/_head_icones.html.twig' %}
-    <meta name="robots" content="noindex">
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
-</head>
-<body>
-    <a href="{{ path('app_login') }}" class="back-btn">BACK</a>
-    
-    <div class="container">
-        <div class="floating-elements">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-        </div>
-        <div class="form">
-            <div class="logo">
-    <a href="{{ path('app_home') }}">
-        {{ image('asset/perline.png', boutique.nom_marque, '150px', {style: 'max-width: 150px; height: auto; border-radius: 10px;'}) }}
-    </a>
-</div>
-            
-            <p style="color: white; text-align: center; margin-bottom: 30px; font-size: 0.9em;">
-                Entrez votre email pour recevoir un lien de réinitialisation
-            </p>
-            
-            {{ form_start(requestForm) }}
-                {% for flash_error in app.flashes('reset_password_error') %}
-                    <div class="alert">{{ flash_error }}</div>
-                {% endfor %}
-
-                <div class="inputBox">
-                    {{ form_widget(requestForm.email, {'attr': {'required': 'required'}}) }}
-                    <span>Email</span>
-                </div>
-
-                <button type="submit" class="enter">ENVOYER</button>
-                
-                <div class="links" style="justify-content: center;">
-                    <a href="{{ path('app_login') }}">← Retour à la connexion</a>
-                </div>
-            {{ form_end(requestForm) }}
-        </div>
-    </div>
-</body>
-</html>
+{# Mot de passe oublié (phase 5) : carte centrée ; même formulaire (ResetPasswordRequestFormType). #}
+{% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
+{% block title %}Mot de passe oublié - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block page %}connexion{% endblock %}
+{% block stylesheets %}{% endblock %}
+{% block body %}
+<div class="connexion connexion--carte"><div class="connexion__zone"><div class="connexion__carte carte-info">
+    <h1>Mot de passe oublié</h1><p class="connexion__intro">Saisissez votre adresse e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+    {% for flash_error in app.flashes('reset_password_error') %}<div class="message message--erreur" role="alert">{{ i.icone('erreur') }}<div>{{ flash_error }}</div></div>{% endfor %}
+    {{ form_start(requestForm, {attr: {novalidate: 'novalidate'}}) }}
+        <div class="champ{{ requestForm.email.vars.errors|length ? ' est-erreur' : '' }}"><label for="{{ requestForm.email.vars.id }}">Adresse e-mail</label>{{ form_widget(requestForm.email, {attr: {autocomplete: 'email', inputmode: 'email'}}) }}{{ form_errors(requestForm.email) }}</div>
+        <button class="btn btn--primary connexion__envoi" type="submit">Envoyer le lien</button>
+    {{ form_end(requestForm) }}
+    <p class="connexion__bas"><a href="{{ path('app_login') }}">← Retour à la connexion</a></p>
+</div></div></div>
+{% endblock %}
+{% block javascripts %}<script src="{{ asset('js/site/formulaires.js') }}" defer></script>{% endblock %}
