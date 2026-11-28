@@ -6,8 +6,8 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/polices/material-symbols.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/produits.css') }}">
 {% endblock %}
 
@@ -218,7 +218,7 @@
     {{ parent() }}
     
     {# Swiper JS - OBLIGATOIRE AVANT produits.js #}
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
     
     {# Script principal Perline - Contient TOUT : Swiper init, AJAX, animations #}
     <script src="{{ asset('js/produits.js') }}"></script>

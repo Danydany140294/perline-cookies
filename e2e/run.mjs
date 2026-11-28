@@ -34,8 +34,8 @@ if (!SECRETS) {
 export const CONF = {
   mysql: { conteneur: 'creaself-e2e-mysql', port: 3311, base: 'creaself_e2e', motDePasse: SECRETS.mysql },
   mailpit: { conteneur: 'creaself-e2e-mailpit', smtp: 1026, api: 8026 },
-  appPort: 8001,
-  appPort2: 8004, // second serveur sur LA MÊME base : sert à tester de vraies requêtes simultanées (verrous MySQL)
+  appPort: Number(process.env.E2E_PORT ?? 8001), // réglable si le port est déjà pris (E2E_PORT=8011 npm run e2e)
+  appPort2: Number(process.env.E2E_PORT2 ?? 8004), // second serveur sur LA MÊME base : sert à tester de vraies requêtes simultanées (verrous MySQL)
   secretWebhook: SECRETS.webhook,
   utilisateur: { email: 'e2e@perline.test', motDePasse: SECRETS.utilisateur },
   admin: { email: 'admin@perline.test', motDePasse: SECRETS.admin },

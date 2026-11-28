@@ -16,6 +16,18 @@ COPY docker/php/php.ini /usr/local/etc/php/conf.d/zz-perline.ini
 COPY docker/php/zz-perline.conf /usr/local/etc/php-fpm.d/zz-perline.conf
 WORKDIR /app
 
+# ── Styles : Tailwind recompilé à partir des gabarits (le fichier suivi par Git est ainsi toujours à jour) ─
+FROM node:22-alpine AS styles
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tailwind.config.js ./
+COPY assets ./assets
+COPY templates ./templates
+COPY public/js ./public/js
+COPY src ./src
+RUN node node_modules/tailwindcss/lib/cli.js -c tailwind.config.js -i assets/tailwind.css -o public/css/tailwind.css --minify
+
 # ── Construction : dépendances PHP (sans les outils de développement) ──────────────────────
 FROM socle AS construction
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
@@ -23,6 +35,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY composer.json composer.lock symfony.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-progress --no-interaction
 COPY . .
+COPY --from=styles /app/public/css/tailwind.css public/css/tailwind.css
 # Variables factices, seulement pour construire : les vraies viennent du fichier .env du serveur
 RUN echo "# Configuration fournie par Docker Compose (voir .env.example)" > .env \
  && composer dump-autoload --classmap-authoritative --no-dev \
