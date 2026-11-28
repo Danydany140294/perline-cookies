@@ -55,7 +55,7 @@
                     {% else %}
                         <p class="pay-intro">Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a>. Sinon, créez-le ici en quelques secondes : il vous servira à suivre votre commande.</p>
                         <form id="formCompte" action="{{ path('app_paiement_creer_compte') }}" method="post" novalidate data-jeton="{{ csrf_token('paiement_creer_compte') }}">
-                            <div class="resume-erreurs" role="alert" id="resumeErreurs" hidden tabindex="-1"><h2></h2><ul></ul></div>
+                            <div class="resume-erreurs" id="resumeErreurs" hidden tabindex="-1"><h2></h2><ul></ul></div>
                             <div class="grille-2">
                                 <div class="champ"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" required><p class="erreur-champ" id="e-prenom" hidden></p></div>
                                 <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" type="text" autocomplete="family-name" required><p class="erreur-champ" id="e-nom" hidden></p></div>
@@ -129,10 +129,10 @@
                     <p class="pay-secu">{{ i.icone('cadenas') }}Paiement sécurisé par carte bancaire (Stripe). Vos coordonnées bancaires ne passent jamais par ce site.</p>
                     <p>Vous allez être redirigé vers la page de paiement sécurisée. Le montant à payer est <strong id="aPayer">{{ total_final|number_format(2, ',', ' ') }} €</strong>, livraison et TVA incluses.</p>
                     <label class="case"><input type="checkbox" id="caseAllerg" required><span>J'ai vérifié les allergènes de mes articles (affichés dans le récapitulatif). <small>(obligatoire)</small></span></label>
-                    <div id="allergenes-warning" class="message message--alerte" role="alert" hidden>{{ i.icone('alerte') }}<div>Cochez cette case pour payer : vérifiez les allergènes de vos articles dans le récapitulatif.</div></div>
+                    <div id="allergenes-warning" class="message message--alerte" hidden>{{ i.icone('alerte') }}<div>Cochez cette case pour payer : vérifiez les allergènes de vos articles dans le récapitulatif.</div></div>
                     <p class="pay-actions"><button class="btn btn--ghost" type="button" data-suivant="2">Retour</button>
                         <button class="btn btn--primary" type="button" id="checkout-btn"{% if bloque %} disabled{% endif %}>{{ i.icone('cadenas') }}<span data-libelle-payer>Payer {{ total_final|number_format(2, ',', ' ') }} €</span></button></p>
-                    <div id="adresse-warning" class="message message--alerte" role="alert" hidden>{{ i.icone('alerte') }}<div>Veuillez sélectionner une adresse de livraison.</div></div>
+                    <div id="adresse-warning" class="message message--alerte" hidden>{{ i.icone('alerte') }}<div>Veuillez sélectionner une adresse de livraison.</div></div>
                 {% else %}
                     <p class="aide">Le paiement s'ouvre une fois votre compte créé.</p>
                 {% endif %}

@@ -10,6 +10,8 @@
   var connecte = pay.dataset.connecte === '1';
   var courante = parseInt(pay.dataset.depart, 10) || 1;
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Avertissement de la page : rôle « alert » seulement quand il est affiché (un message caché n'est jamais annoncé) */
+  function alerte(el, oui) { if (!el) { return; } el.hidden = !oui; if (oui) { el.setAttribute('role', 'alert'); } else { el.removeAttribute('role'); } }
   function message(t, type) { if (window.afficherBandeau) { window.afficherBandeau(t, type || 'error'); } }
 
   /* ---------- Étapes ---------- */
@@ -31,7 +33,7 @@
     var b = e.target.closest('[data-suivant]');
     if (b) {
       var cible = parseInt(b.dataset.suivant, 10);
-      if (cible === 3 && mode === 'livraison' && !adresseChoisie) { $('#adresse-warning').hidden = false; }
+      if (cible === 3 && mode === 'livraison' && !adresseChoisie) { alerte($('#adresse-warning'), true); }
       afficher(cible, true);
     }
     var m = e.target.closest('[data-montre-mdp]');
@@ -47,7 +49,7 @@
       $$('.erreur-champ', formCompte).forEach(function (p) { p.hidden = true; p.textContent = ''; });
       $$('input', formCompte).forEach(function (inp) { inp.removeAttribute('aria-invalid'); });
       var resume = $('#resumeErreurs'), cles = Object.keys(liste || {});
-      if (!cles.length) { resume.hidden = true; return; }
+      if (!cles.length) { alerte(resume, false); return; }
       var items = [];
       cles.forEach(function (k) {
         var texte = [].concat(liste[k]).join(' ');
@@ -57,7 +59,7 @@
       });
       $('h2', resume).textContent = items.length > 1 ? 'Il y a ' + items.length + ' problèmes à corriger' : 'Il y a un problème à corriger';
       $('ul', resume).innerHTML = items.join('');
-      resume.hidden = false; resume.focus();
+      alerte(resume, true); resume.focus();
     }
     formCompte.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -110,7 +112,7 @@
       $('#aPayer').textContent = LIB[mode].total;
       libelle().textContent = 'Payer ' + LIB[mode].total;
       btn.disabled = mode === 'livraison' && !possible;
-      $('#adresse-warning').hidden = true;
+      alerte($('#adresse-warning'), false);
     };
     $$('input[name="mode"]', pay).forEach(function (r) { r.addEventListener('change', majMode); });
     majMode();
@@ -122,7 +124,7 @@
       carte.classList.add('selected'); carte.setAttribute('aria-checked', 'true');
       adresseChoisie = carte.dataset.id;
       fetch(pay.dataset.choisir, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ adresse_id: parseInt(adresseChoisie, 10) }) });
-      $('#adresse-warning').hidden = true;
+      alerte($('#adresse-warning'), false);
     };
     $$('.adresse-card', pay).forEach(function (c) {
       c.addEventListener('click', function () { choisir(c); });
@@ -131,13 +133,13 @@
     choisir($('.adresse-card.selected', pay));
 
     var caseA = $('#caseAllerg');
-    if (caseA) { caseA.addEventListener('change', function () { if (caseA.checked) { $('#allergenes-warning').hidden = true; caseA.removeAttribute('aria-invalid'); } }); }
+    if (caseA) { caseA.addEventListener('change', function () { if (caseA.checked) { alerte($('#allergenes-warning'), false); caseA.removeAttribute('aria-invalid'); } }); }
 
     btn.addEventListener('click', function () {
-      if (mode === 'livraison' && !adresseChoisie) { $('#adresse-warning').hidden = false; afficher(2, true); return; }
+      if (mode === 'livraison' && !adresseChoisie) { alerte($('#adresse-warning'), true); afficher(2, true); return; }
       var allerg = $('#caseAllerg');
       if (allerg && !allerg.checked) {
-        var avert = $('#allergenes-warning'); avert.hidden = false;
+        alerte($('#allergenes-warning'), true);
         allerg.setAttribute('aria-invalid', 'true'); allerg.setAttribute('aria-describedby', 'allergenes-warning'); allerg.focus();
         return;
       }

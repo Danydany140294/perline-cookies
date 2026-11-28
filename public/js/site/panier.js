@@ -49,7 +49,7 @@
     return '<li class="mp-ligne cart-row" data-id="' + esc(l.id) + '" data-type="' + esc(l.type) + '" data-nom="' + esc(l.nom) + '">' + photo(l) +
       '<div class="mp-ligne__infos"><strong>' + esc(l.nom) + '</strong><span class="mp-pu">' + euros(l.prix_unitaire) + ' l\'unité</span>' +
       (compo ? '<span class="mp-pu">' + compo + '</span>' : '') +
-      '<p class="mp-msg" role="alert" hidden></p><div class="mp-ligne__actions">' +
+      '<p class="mp-msg" hidden></p><div class="mp-ligne__actions">' +
       (perso ? '<span class="mp-pu">Quantité : 1</span>' :
         '<div class="quantite" role="group" aria-label="Quantité de ' + esc(l.nom) + '"><button type="button" data-m="-1" aria-label="Diminuer la quantité de ' + esc(l.nom) + '"' + (l.quantite <= 1 ? ' disabled' : '') + '>' + ICONES.retrait + '</button><output>' + esc(l.quantite) + '</output><button type="button" data-m="1" aria-label="Augmenter la quantité de ' + esc(l.nom) + '">' + ICONES.plus + '</button></div>') +
       '<button class="mp-retirer" type="button" data-retirer>' + ICONES.corbeille + 'Retirer</button></div></div>' +
@@ -99,7 +99,7 @@
     return envoyer('/update-quantity', { id: id, type: type, change: delta }).then(function (r) {
       if (!r || !r.success) {
         var texte = (r && r.message) || 'Modification impossible pour le moment. Réessayez.';
-        zones.forEach(function (z) { var l = z.querySelector('.mp-ligne[data-id="' + String(id).replace(/"/g, '') + '"] .mp-msg'); if (l) { l.textContent = texte; l.hidden = false; } });
+        zones.forEach(function (z) { var l = z.querySelector('.mp-ligne[data-id="' + String(id).replace(/"/g, '') + '"] .mp-msg'); if (l) { l.textContent = texte; l.hidden = false; l.setAttribute('role', 'alert'); } });
         message(texte, 'error');
       }
       return window.perlineRafraichirPanier();
