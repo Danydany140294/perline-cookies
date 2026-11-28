@@ -34,7 +34,32 @@ class SiteExtension extends AbstractExtension
         return [
             new TwigFunction('catalogue_recherche', $this->catalogueRecherche(...)),
             new TwigFunction('lien_produit', $this->lienProduit(...)),
+            new TwigFunction('photo_url', $this->photoUrl(...)),
         ];
+    }
+
+    /**
+     * Adresse d'une seule variante WebP d'une photo (pour les listes construites en JavaScript) : la plus petite
+     * variante d'au moins $largeur pixels, sinon la plus grande, sinon la photo d'origine.
+     */
+    public function photoUrl(string $chemin, int $largeur = 480): string
+    {
+        $chemin = ltrim($chemin, '/');
+        $dossier = \dirname($chemin);
+        $variantes = $this->images->variantes($this->images->racinePublique() . '/' . $dossier, pathinfo($chemin, \PATHINFO_FILENAME))['webp'];
+        if ([] === $variantes) {
+            return $this->packages->getUrl($chemin);
+        }
+        ksort($variantes);
+        $choix = end($variantes);
+        foreach ($variantes as $l => $fichier) {
+            if ($l >= $largeur) {
+                $choix = $fichier;
+                break;
+            }
+        }
+
+        return $this->packages->getUrl($dossier . '/' . $choix);
     }
 
     /**
