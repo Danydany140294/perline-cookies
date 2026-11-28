@@ -35,7 +35,7 @@ async function enAttente(browser) {
 test.describe('administration', () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  async function connecter(page, email = 'admin@creaself.com', mdp = 'admin1234') {
+  async function connecter(page, email = 'admin@perline.test', mdp = process.env.E2E_ADMIN_MDP) {
     await page.goto('/login');
     await page.fill('input[name="email"]', email);
     await page.fill('input[name="password"]', mdp);

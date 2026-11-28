@@ -10,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => reinitialiser());
 
 const MDP = process.env.E2E_USER_MDP;
-async function connecter(page, email = 'admin@creaself.com', mdp = 'admin1234') {
+async function connecter(page, email = 'admin@perline.test', mdp = process.env.E2E_ADMIN_MDP) {
   await page.goto('/login');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', mdp);
@@ -83,7 +83,7 @@ test('client : e-mail en lecture seule pour l\'admin, modification tracée sans 
   expect(valeur(`SELECT nom FROM user WHERE id = ${id}`)).toBe('Nouveau');
   expect(valeur(`SELECT email FROM user WHERE id = ${id}`)).toBe('autre@perline.test');
   const trace = lignes("SELECT auteur, action, entite, avant, apres FROM journal_admin WHERE entite = 'User' ORDER BY id DESC LIMIT 1")[0];
-  expect(trace[0]).toBe('admin@creaself.com');
+  expect(trace[0]).toBe('admin@perline.test');
   expect(trace[1]).toBe('modification');
   expect(trace[3] + trace[4]).not.toContain('Nouveau'); // pas de donnée personnelle dans le journal
   expect(trace[4]).toContain('Nom');

@@ -48,7 +48,7 @@ class RestitutionStockServiceTest extends TestCase
 
     public function testRemetEnStockLaCompositionFigeeUneSeuleFois(): void
     {
-        $this->service()->restituer($this->commande, 'admin@creaself.com');
+        $this->service()->restituer($this->commande, 'admin@perline.test');
 
         $this->assertSame(15, $this->a->getStock());
         $this->assertSame(12, $this->b->getStock());
@@ -56,7 +56,7 @@ class RestitutionStockServiceTest extends TestCase
         $notes = array_filter($this->persistes, static fn ($o) => $o instanceof CommandeHistorique);
         $this->assertCount(1, $notes);
         $this->assertStringContainsString('5 × Cookie A', reset($notes)->getNote());
-        $this->assertSame('admin@creaself.com', reset($notes)->getAuteur());
+        $this->assertSame('admin@perline.test', reset($notes)->getAuteur());
     }
 
     public function testUneSecondeRemiseEnStockEstRefusee(): void

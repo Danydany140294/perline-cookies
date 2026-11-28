@@ -10,8 +10,8 @@ test.beforeEach(() => { reinitialiser(); });
 const XHR = { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' };
 async function connecterAdmin(page) {
   await page.goto('/login');
-  await page.fill('input[name="email"]', 'admin@creaself.com');
-  await page.fill('input[name="password"]', 'admin1234');
+  await page.fill('input[name="email"]', 'admin@perline.test');
+  await page.fill('input[name="password"]', process.env.E2E_ADMIN_MDP);
   await page.press('input[name="password"]', 'Enter');
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 });
 }

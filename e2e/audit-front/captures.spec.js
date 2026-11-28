@@ -205,7 +205,7 @@ async function parcoursAdmin(browser, format) {
   const options = { ...FORMATS[format], baseURL: BASE, locale: 'fr-FR', storageState: { cookies: [], origins: [] } };
   const ctx = await browser.newContext(options);
   const p = await ctx.newPage();
-  await connecter(p, 'admin@creaself.com', 'admin1234');
+  await connecter(p, 'admin@perline.test', process.env.E2E_ADMIN_MDP);
   const idCommande = valeur('SELECT id FROM commande ORDER BY id DESC LIMIT 1');
   const idUserSimple = valeur(`SELECT id FROM user WHERE email = '${process.env.E2E_USER_EMAIL}'`);
   const pages = [

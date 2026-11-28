@@ -15,7 +15,7 @@ const DOSSIER = path.join(RACINE, 'public', 'asset', 'images', 'produits');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
-async function connecter(page, email = 'admin@creaself.com', mdp = 'admin1234') {
+async function connecter(page, email = 'admin@perline.test', mdp = process.env.E2E_ADMIN_MDP) {
   await page.goto('/login');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', mdp);
@@ -140,7 +140,7 @@ test('export CSV : Excel français, payées par défaut, filtre de dates, ventes
   // Chaque export est tracé dans le journal
   const entrees = lignes("SELECT auteur, action, libelle FROM journal_admin WHERE action = 'export' ORDER BY id");
   expect(entrees.length).toBe(5);
-  expect(entrees[0]).toEqual(['admin@creaself.com', 'export', 'Export CSV des commandes']);
+  expect(entrees[0]).toEqual(['admin@perline.test', 'export', 'Export CSV des commandes']);
 
   // Sans jeton : refusé
   expect((await page.request.post('/admin/export/telecharger', { form: { type: 'commandes' } })).status()).toBe(403);

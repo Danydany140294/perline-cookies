@@ -17,7 +17,7 @@ async function connecter(page, email, mdp) {
   await page.press('input[name="password"]', 'Enter');
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 });
 }
-const connecterAdmin = (page) => connecter(page, 'admin@creaself.com', 'admin1234');
+const connecterAdmin = (page) => connecter(page, 'admin@perline.test', process.env.E2E_ADMIN_MDP);
 const journal = () => lignes('SELECT auteur, action, entite, entite_id, avant, apres FROM journal_admin ORDER BY id')
   .map(([auteur, action, entite, id, avant, apres]) => ({ auteur, action, entite, id: Number(id), avant: JSON.parse(avant), apres: JSON.parse(apres) }));
 
@@ -35,7 +35,7 @@ test('modifier prix, stock puis désactiver un cookie dans l\'administration : t
 
   let entrees = journal();
   expect(entrees).toHaveLength(1);
-  expect(entrees[0]).toMatchObject({ auteur: 'admin@creaself.com', action: 'modification', entite: 'Produit', id: 2 });
+  expect(entrees[0]).toMatchObject({ auteur: 'admin@perline.test', action: 'modification', entite: 'Produit', id: 2 });
   expect(entrees[0].apres).toMatchObject({ 'Prix': 5.2, 'Stock': 40 });
   expect(entrees[0].avant['Stock']).toBe(50);
 
@@ -78,7 +78,7 @@ test('gestionnaire : donné par l\'administrateur (tracé), accès aux commandes
   await enregistrer(page);
   expect(valeur(`SELECT roles FROM user WHERE id = ${idAutre}`)).toContain('ROLE_GESTIONNAIRE');
   const entree = journal().find((e) => e.action === 'roles');
-  expect(entree).toMatchObject({ auteur: 'admin@creaself.com', entite: 'User', id: Number(idAutre) });
+  expect(entree).toMatchObject({ auteur: 'admin@perline.test', entite: 'User', id: Number(idAutre) });
   expect(entree.apres['Rôles']).toContain('ROLE_GESTIONNAIRE');
   expect(valeur(`SELECT roles FROM user WHERE id = ${idAutre}`)).not.toContain('ROLE_ADMIN'); // ROLE_ADMIN : uniquement par app:promote-admin
 

@@ -77,7 +77,7 @@ test('audit front : captures complémentaires', async () => {
   // Administration mobile : menu
   await essayer('admin-mobile-menu', async () => {
     const c = await ctx(browser, mobile); const p = await c.newPage();
-    await p.goto('/login'); await p.fill('input[name="email"]', 'admin@creaself.com'); await p.fill('input[name="password"]', 'admin1234'); await p.press('input[name="password"]', 'Enter');
+    await p.goto('/login'); await p.fill('input[name="email"]', 'admin@perline.test'); await p.fill('input[name="password"]', process.env.E2E_ADMIN_MDP); await p.press('input[name="password"]', 'Enter');
     await p.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 20000 });
     await p.goto('/admin'); await pause(800);
     const boutons = await p.evaluate(() => [...document.querySelectorAll('header button, header a, .content-top button')].map((e) => `${e.tagName}#${e.id}.${e.className} ${e.getAttribute('aria-label') ?? ''}`.slice(0, 90)));

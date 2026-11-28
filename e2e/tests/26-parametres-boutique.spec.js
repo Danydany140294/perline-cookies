@@ -9,7 +9,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async () => { reinitialiser(); await viderEmails(); });
 
 const MDP = process.env.E2E_USER_MDP;
-async function connecter(page, email = 'admin@creaself.com', mdp = 'admin1234') {
+async function connecter(page, email = 'admin@perline.test', mdp = process.env.E2E_ADMIN_MDP) {
   await page.goto('/login');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', mdp);
@@ -65,7 +65,7 @@ test('l\'administrateur change l\'identité et la livraison : le site, les frais
 
   // Journal : qui, quoi, avant / après
   const [auteur, action, entite, avant, apres] = lignes("SELECT auteur, action, entite, avant, apres FROM journal_admin WHERE action = 'parametres' ORDER BY id DESC LIMIT 1")[0];
-  expect(auteur).toBe('admin@creaself.com');
+  expect(auteur).toBe('admin@perline.test');
   expect(entite).toBe('ParametresBoutique');
   expect(JSON.parse(avant)['Nom de la marque']).toBe('Perline Cookies');
   expect(JSON.parse(apres)['Nom de la marque']).toBe('Maison Test');

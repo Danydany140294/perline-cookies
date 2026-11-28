@@ -8,7 +8,7 @@ import { paiement, poster } from '../lib/stripe.js';
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => { reinitialiser(); });
 
-async function connecter(page, email = 'admin@creaself.com', mdp = 'admin1234') {
+async function connecter(page, email = 'admin@perline.test', mdp = process.env.E2E_ADMIN_MDP) {
   await page.goto('/login');
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', mdp);
