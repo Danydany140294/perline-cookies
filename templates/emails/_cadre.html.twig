@@ -38,12 +38,12 @@
             <td width="33%" height="6" bgcolor="#E2B646" style="background-color:#E2B646; font-size:0; line-height:0;">&nbsp;</td>
             <td width="33%" height="6" bgcolor="#C9D9A0" style="background-color:#C9D9A0; font-size:0; line-height:0;">&nbsp;</td></tr></table></td></tr>
         {# Corps #}
-        <tr><td class="pad" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF; text-align:center; padding:34px 40px 30px; font-family:Arial,Helvetica,sans-serif; font-size:16px; line-height:1.6; color:#3B2A24;">
+        <tr><td class="pad" align="center" bgcolor="#FFFFFF" style="background-color:#FFFFFF; text-align:center; padding:34px 40px 30px; font-family:Arial,Helvetica,sans-serif; font-size:16px; line-height:1.6; color:#5A1E3A;">
             {% block corps %}{% endblock %}
         </td></tr>
         {# Pied #}
-        <tr><td class="pad" align="center" bgcolor="#F2EAE0" style="background-color:#F2EAE0; border-radius:0 0 28px 28px; padding:22px 40px 26px; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.6; color:#5E473D;">
-            <strong style="color:#3B2A24;">{{ boutique.nom_marque }}</strong><br>
+        <tr><td class="pad" align="center" bgcolor="#F2EAE0" style="background-color:#F2EAE0; border-radius:0 0 28px 28px; padding:22px 40px 26px; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.6; color:#5A1E3A;">
+            <strong style="color:#5A1E3A;">{{ boutique.nom_marque }}</strong><br>
             {{ boutique.adresse_rue }}, {{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}<br>
             <a href="mailto:{{ boutique.email_contact }}" style="color:#8A1D45;">{{ boutique.email_contact }}</a>
             {% block pied_note %}{% endblock %}
