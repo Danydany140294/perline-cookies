@@ -1,26 +1,138 @@
-/* Panier : compteur de la barre (nombre d'articles, montant) lu sur /panier/api, ouverture de la fenêtre du panier.
-   window.perlineRafraichirPanier() : à appeler après chaque ajout, modification ou retrait. */
+/* Panier du site (aucune bibliothèque) :
+   - compteur et montant de la barre, lus sur /panier/api ;
+   - fenêtre du panier (#panierComplet) : lignes, quantités (sans toast), retrait (toast), totaux et livraison offerte
+     calculés par le serveur ; un refus (stock, box indisponible) est expliqué par un message persistant ;
+   - ajout au panier des formulaires [data-ajout] sans recharger la page (le formulaire marche aussi sans JavaScript).
+   API gardée pour les tests et les autres scripts : window.panierModal.open() / close() / updateQuantity(id, type, delta) /
+   removeItem(id, type), window.openModalPanier(), window.closeModalPanier(), window.perlineRafraichirPanier(). */
 (function () {
   'use strict';
-  var api = (window.PANIER_PATHS && window.PANIER_PATHS.apiBase ? window.PANIER_PATHS.apiBase : '/panier') + '/api';
-  window.perlineRafraichirPanier = function () {
-    return fetch(api, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (d && d.success && window.perlineCompteur) { window.perlineCompteur(d.nombre_articles || 0, d.total || 0); }
-        return d;
-      })
-      .catch(function () { return null; });
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var base = (window.PANIER_PATHS && window.PANIER_PATHS.apiBase) || '/panier';
+  var uploads = (window.PANIER_PATHS && window.PANIER_PATHS.uploadsBase) || '/uploads/';
+  var dlg = document.getElementById('panierComplet');
+  var ICONES = {
+    retrait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    corbeille: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>'
   };
+  function euros(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function message(texte, type) { if (window.afficherBandeau) { window.afficherBandeau(texte, type || 'error'); } }
+
+  function lire() {
+    return fetch(base + '/api', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); });
+  }
+  function envoyer(chemin, donnees) {
+    return fetch(base + chemin, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(donnees) })
+      .then(function (r) { return r.json().catch(function () { return { success: false }; }); });
+  }
+
+  /* ---------- Compteur de la barre ---------- */
+  function compteur(d) { if (d && d.success && window.perlineCompteur) { window.perlineCompteur(d.nombre_articles || 0, d.total || 0); } }
+  window.perlineRafraichirPanier = function () {
+    return lire().then(function (d) { compteur(d); if (dlg && dlg.open) { rendre(d); } return d; }).catch(function () { return null; });
+  };
+
+  /* ---------- Fenêtre du panier ---------- */
+  function photo(l) {
+    if (!l.image) { return '<span class="mp-photo-vide" aria-hidden="true"></span>'; }
+    var dossier = /^Box/.test(l.type || '') ? 'boxs/' : 'produits/';
+    // Seules les variantes sont publiques (jamais l'original) : la plus petite, en WebP
+    var variante = String(l.image).replace(/\.[a-z0-9]+$/i, '') + '-320.webp';
+    return '<img src="' + esc(uploads + dossier + variante) + '" alt="" width="72" height="72" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">';
+  }
+  function ligne(l) {
+    var perso = /Personnalis/.test(l.type || '');
+    var compo = (l.composition || []).map(function (c) { return esc(c.quantite + ' × ' + c.nom); }).join(', ');
+    return '<li class="mp-ligne" data-id="' + esc(l.id) + '" data-type="' + esc(l.type) + '" data-nom="' + esc(l.nom) + '">' + photo(l) +
+      '<div class="mp-ligne__infos"><strong>' + esc(l.nom) + '</strong><span class="mp-pu">' + euros(l.prix_unitaire) + ' l\'unité</span>' +
+      (compo ? '<span class="mp-pu">' + compo + '</span>' : '') +
+      '<p class="mp-msg" role="alert" hidden></p><div class="mp-ligne__actions">' +
+      (perso ? '<span class="mp-pu">Quantité : 1</span>' :
+        '<div class="quantite" role="group" aria-label="Quantité de ' + esc(l.nom) + '"><button type="button" data-m="-1" aria-label="Diminuer la quantité de ' + esc(l.nom) + '"' + (l.quantite <= 1 ? ' disabled' : '') + '>' + ICONES.retrait + '</button><output>' + esc(l.quantite) + '</output><button type="button" data-m="1" aria-label="Augmenter la quantité de ' + esc(l.nom) + '">' + ICONES.plus + '</button></div>') +
+      '<button class="mp-retirer" type="button" data-retirer>' + ICONES.corbeille + 'Retirer</button></div></div>' +
+      '<strong class="mp-total-ligne">' + euros(l.sous_total) + '</strong></li>';
+  }
+  function afficher(zone) {
+    ['#mpChargement', '#mpCorps', '#mpVide', '#mpErreur'].forEach(function (s) { var e = $(s, dlg); if (e) { e.hidden = s !== zone; } });
+  }
+  function rendre(d) {
+    if (!dlg) { return; }
+    if (!d || !d.success) { afficher('#mpErreur'); return; }
+    var lignes = d.items || [];
+    var nb = d.nombre_articles || 0;
+    $('#mpNb', dlg).textContent = nb ? '(' + nb + (nb > 1 ? ' articles' : ' article') + ')' : '';
+    if (!lignes.length) { afficher('#mpVide'); return; }
+    $('#mpLignes', dlg).innerHTML = lignes.map(ligne).join('');
+    var sous = Number(d.total) || 0, frais = Number(d.frais_livraison) || 0, seuil = Number(d.seuil_gratuite) || 0;
+    $('#mpSous', dlg).textContent = euros(sous);
+    $('#mpLivr', dlg).textContent = frais === 0 && sous > 0 ? 'Offerte' : 'dès ' + euros(frais);
+    $('#mpTotal', dlg).textContent = euros(d.total_ttc !== undefined ? d.total_ttc : sous + frais);
+    var bloc = $('[data-livraison-mp]', dlg);
+    if (seuil > 0) {
+      var atteinte = sous >= seuil;
+      bloc.hidden = false;
+      bloc.classList.toggle('is-atteinte', atteinte);
+      $('.livraison-offerte__texte', bloc).innerHTML = atteinte ? '<strong>Livraison offerte ✓</strong>' : '<span>Plus que <strong>' + euros(seuil - sous) + '</strong> pour la livraison offerte</span>';
+      $('.livraison-offerte__jauge', bloc).style.width = Math.min(100, Math.round(sous / seuil * 100)) + '%';
+      var piste = $('.livraison-offerte__piste', bloc); piste.setAttribute('aria-valuemax', seuil.toFixed(2)); piste.setAttribute('aria-valuenow', Math.min(sous, seuil).toFixed(2));
+    } else { bloc.hidden = true; }
+    var est = $('#deliveryEstimate', dlg);
+    est.textContent = d.livraison_estimee || ''; est.hidden = !d.livraison_estimee;
+    afficher('#mpCorps');
+  }
+  function ouvrir() {
+    if (!dlg) { window.location.href = base; return Promise.resolve(); }
+    if (!dlg.open) { dlg.showModal(); }
+    if (!$('#mpLignes', dlg).children.length) { afficher('#mpChargement'); }
+    return lire().then(function (d) { compteur(d); rendre(d); }).catch(function () { rendre(null); });
+  }
+  function fermer() { if (dlg && dlg.open) { dlg.close(); } }
+
+  function changer(id, type, delta) {
+    return envoyer('/update-quantity', { id: id, type: type, change: delta }).then(function (r) {
+      if (!r || !r.success) {
+        var texte = (r && r.message) || 'Modification impossible pour le moment. Réessayez.';
+        var l = dlg && dlg.querySelector('.mp-ligne[data-id="' + String(id).replace(/"/g, '') + '"] .mp-msg');
+        if (l) { l.textContent = texte; l.hidden = false; }
+        message(texte, 'error');
+      }
+      return window.perlineRafraichirPanier();
+    });
+  }
+  function retirer(id, type, nom) {
+    return envoyer('/remove', { id: id, type: type }).then(function (r) {
+      if (r && r.success) { if (window.perlineToast) { window.perlineToast('retrait', nom || 'Article', 'retiré du panier'); } }
+      else { message((r && r.message) || 'Suppression impossible pour le moment. Réessayez.', 'error'); }
+      return window.perlineRafraichirPanier();
+    });
+  }
+
+  if (dlg) {
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg || e.target.closest('[data-ferme-panier-complet]')) { fermer(); return; }
+      if (e.target.closest('[data-recharger-panier]')) { ouvrir(); return; }
+      var l = e.target.closest('.mp-ligne[data-id]'); if (!l) { return; }
+      var m = e.target.closest('[data-m]');
+      if (m && !m.disabled) { m.disabled = true; changer(l.dataset.id, l.dataset.type, parseInt(m.dataset.m, 10)); return; }
+      var r = e.target.closest('[data-retirer]');
+      if (r) { r.disabled = true; retirer(l.dataset.id, l.dataset.type, l.dataset.nom); }
+    });
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ouvre-panier]');
     if (!b) { return; }
     e.preventDefault();
-    if (typeof window.openModalPanier === 'function') { window.openModalPanier(); }
-    else { window.location.href = '/panier'; }
+    ouvrir();
   });
-  /* Ajout au panier (cartes, fiche produit, boxes) : formulaire classique, envoyé sans recharger la page quand le
-     JavaScript est là ; succès = toast « ajouté au panier », refus (stock…) = message persistant qui dit pourquoi. */
+
+  window.panierModal = { open: ouvrir, close: fermer, updateQuantity: changer, removeItem: retirer, refresh: window.perlineRafraichirPanier };
+  window.openModalPanier = ouvrir;
+  window.closeModalPanier = fermer;
+
+  /* ---------- Ajout au panier (cartes, fiche produit, boxes) ---------- */
   document.addEventListener('submit', function (e) {
     var f = e.target.closest('form[data-ajout]');
     if (!f) { return; }
@@ -37,11 +149,11 @@
           if (window.perlineToast) { window.perlineToast('ajout', q > 1 ? q + ' × ' + nom : nom, 'ajouté au panier'); }
           window.perlineRafraichirPanier();
           f.dispatchEvent(new CustomEvent('perline:ajoute', { bubbles: true }));
-        } else if (window.afficherBandeau) {
-          window.afficherBandeau((d && d.message) || 'Ajout impossible pour le moment. Réessayez.', 'error');
+        } else {
+          message((d && d.message) || 'Ajout impossible pour le moment. Réessayez.', 'error');
         }
       })
-      .catch(function () { if (window.afficherBandeau) { window.afficherBandeau('Connexion impossible. Vérifiez votre connexion et réessayez.', 'error'); } })
+      .catch(function () { message('Connexion impossible. Vérifiez votre connexion et réessayez.', 'error'); })
       .finally(function () { if (bouton) { bouton.disabled = false; bouton.removeAttribute('aria-busy'); } });
   });
 

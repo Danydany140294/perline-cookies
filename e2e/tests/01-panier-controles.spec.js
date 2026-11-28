@@ -15,15 +15,17 @@ test('page produits : au-delà du stock, un message lisible apparaît, le bouton
   executerSql(`UPDATE produit SET stock = 2 WHERE id = ${COOKIE.pistache}`);
   await page.goto('/produits');
 
-  const bouton = page.locator(`form[action$="/panier/ajouter-produit/${COOKIE.pistache}"] button[type="submit"]`);
+  // Le « + » de la carte dans la grille (le même cookie peut aussi être dans le carrousel « À la une »)
+  const bouton = page.locator(`#grille form[action$="/panier/ajouter-produit/${COOKIE.pistache}"] button[type="submit"]`);
   for (let i = 0; i < 3; i++) {
     await bouton.click();
     await expect(bouton).toBeEnabled();
     await page.waitForTimeout(400);
   }
 
-  await expect(page.locator('#toast-container')).toContainText('Stock insuffisant pour Cookie Pistache Cannelle');
-  await expect(bouton).toContainText('Ajouter au panier');
+  // Refus : message persistant (role="alert") qui dit pourquoi ; les toasts ne servent qu'aux ajouts réussis
+  await expect(bandeau(page).first()).toContainText('Stock insuffisant pour Cookie Pistache Cannelle');
+  await expect(bouton).toHaveAttribute('aria-label', 'Ajouter Cookie Pistache Cannelle au panier');
   expect(quantiteEnPanier(COOKIE.pistache)).toBe(2);
   expect(fenetres).toEqual([]);
 });

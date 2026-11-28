@@ -1,83 +1,39 @@
-{# templates/panier/_modal_panier.html.twig #}
+{% import 'component/_icones.html.twig' as i %}
+{# Fenêtre du panier (phase 5) : s'ouvre au-dessus de la page en cours ; sur mobile, feuille qui monte du bas.
+   Le contenu est lu sur /panier/api et rendu par js/site/panier.js : quantités modifiées sans toast, retrait avec toast,
+   totaux, frais et barre « livraison offerte » calculés par le serveur. #}
+<dialog class="modale-pleine feuille-feuille" id="panierComplet" aria-labelledby="titrePanierComplet">
+    <div class="mp-haut"><h2 id="titrePanierComplet">Votre panier <span class="mp-nb" id="mpNb"></span></h2><button class="icone-bouton" type="button" data-ferme-panier-complet aria-label="Fermer le panier">{{ i.icone('fermer') }}</button></div>
 
-{# Modal Panier #}
-<div id="modalPanier" class="cart-overlay" style="display: none;">
-    <div class="cart-modal-container glass-premium">
-        
-        <!-- Section Gauche : Articles -->
-        <section class="cart-items-panel">
-            <header class="panel-header">
-                <div class="title-group">
-                    <h2>
-                        <i class="fa-solid fa-basket-shopping"></i>
-                        Mon <span class="pink-text italic">Panier</span>
-                    </h2>
-                    <span class="items-count" id="itemsCount">● 0 Articles</span>
-                </div>
-                <a href="#" class="back-shop" onclick="closeModalPanier(); return false;">
-                    ← CONTINUER MES ACHATS
-                </a>
-            </header>
+    <div class="mp-corps" id="mpChargement" aria-busy="true">
+        <div>{% for k in 1..2 %}<div class="mp-ligne"><div class="squelette" style="width:72px;height:72px;border-radius:50%"></div><div style="flex:1"><div class="squelette" style="height:1.2rem;width:60%;margin-bottom:.5rem"></div><div class="squelette" style="height:1rem;width:30%"></div></div></div>{% endfor %}</div>
+        <div class="squelette" style="height:12rem"></div>
+    </div>
 
-            <div class="items-scroll-list" id="panierContent">
-                <div class="loading-panier">
-                    <i class="fas fa-spinner fa-spin"></i>
-                    <p>Chargement du panier...</p>
-                </div>
+    <div class="mp-corps" id="mpCorps" hidden>
+        <ul class="mp-lignes" id="mpLignes"></ul>
+        <aside class="mp-resume" aria-labelledby="titreResume">
+            <h3 id="titreResume">Résumé</h3>
+            <dl>
+                <div><dt>Sous-total</dt><dd id="mpSous">0,00 €</dd></div>
+                <div><dt>Livraison</dt><dd id="mpLivr">—</dd></div>
+                <div class="mp-total"><dt>Total estimé</dt><dd id="mpTotal">0,00 €</dd></div>
+            </dl>
+            <div class="livraison-offerte" data-livraison-mp hidden>
+                <div class="livraison-offerte__texte"></div>
+                <div class="livraison-offerte__piste" role="progressbar" aria-label="Progression vers la livraison offerte" aria-valuemin="0"><div class="livraison-offerte__jauge" style="width:0"></div></div>
             </div>
-        </section>
-
-        <!-- Section Droite : Résumé -->
-        <aside class="cart-summary-panel">
-            <button class="close-modal-btn" onclick="closeModalPanier()">✕</button>
-            
-            <h3>RÉSUMÉ</h3>
-            
-            <p class="delivery-estimate" id="deliveryEstimate" style="display: none; margin: 8px 16px; font-size: 0.85rem; opacity: 0.85;"></p>
-<div class="shipping-card glass" id="shippingProgress" style="display: none;">
-                <p>Livraison Gratuite <span class="remaining-cost" id="remainingCost">0,00 € restant</span></p>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
-                </div>
-                <span class="reward-tag" id="rewardTag">LIVRAISON OFFERTE</span>
-            </div>
-
-            <div class="bill-details" id="billDetails">
-                <div class="bill-line">
-                    <span>Sous-total</span>
-                    <span id="subtotalValue">0,00 €</span>
-                </div>
-                <div class="bill-line">
-                    <span>Livraison</span>
-                    <span id="shippingValue">0,00 €</span>
-                </div>
-            </div>
-
-            <div class="total-section">
-                <span class="total-label">TOTAL</span>
-                <span class="total-value" id="totalValue">0,00 €</span>
-            </div>
-
-            <a href="{{ path('app_panier_index') }}" class="checkout-btn-neon">
-                VOIR LE PANIER COMPLET
-                <span class="arrow">→</span>
-            </a>
-
-            <div class="payment-icons">
-                <span class="payment-note"><i class="fa-solid fa-lock" aria-hidden="true"></i> Paiement sécurisé par carte bancaire (Stripe)</span>
-            </div>
+            <p class="mp-aide" id="deliveryEstimate" hidden></p>
+            <p class="mp-aide">Les frais exacts et la date de livraison estimée sont confirmés avant le paiement.</p>
+            <a class="btn btn--primary mp-payer" href="{{ path('app_paiement') }}" id="mpPayer">Passer au paiement</a>
+            <button class="btn btn--ghost mp-continuer" type="button" data-ferme-panier-complet>Continuer mes achats</button>
+            <p class="mp-aide" style="text-align:center;margin-top:.6rem"><a href="{{ path('app_panier_index') }}">Voir le panier en pleine page</a></p>
         </aside>
     </div>
-</div>
 
-{# ========== JAVASCRIPT ========== #}
+    <div class="etat-vide" id="mpVide" hidden style="margin:1rem">{{ i.icone('panier') }}<h2>Votre panier est vide</h2><p>Ajoutez vos cookies préférés ou une box : ils apparaîtront ici.</p><p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap"><a class="btn btn--primary" href="{{ path('app_produits') }}">Voir les cookies</a><a class="btn btn--ghost" href="{{ path('app_box') }}">Voir les box</a></p></div>
+    <div class="etat-vide" id="mpErreur" hidden style="margin:1rem">{{ i.icone('erreur') }}<h2>Impossible d'afficher le panier</h2><p>Un problème est survenu pendant le chargement. Votre panier n'est pas touché.</p><p><button class="btn btn--primary" type="button" data-recharger-panier>Réessayer</button></p></div>
+</dialog>
 <script>
-    window.PANIER_PATHS = {
-    uploadsBase: '{{ asset('uploads/') }}',
-    imagesBase: '{{ asset('asset/images/') }}',
-    apiBase: '{{ path('app_panier_api') }}'.replace('/api', '')
-};
-    
-    console.log('🔧 Configuration PANIER_PATHS:', window.PANIER_PATHS);
+    window.PANIER_PATHS = { apiBase: '{{ path('app_panier_api')|replace({'/api': ''}) }}', uploadsBase: '{{ asset('uploads/') }}' };
 </script>
-<script src="{{ asset('js/modal_panier.js') }}"></script>
