@@ -11,7 +11,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => reinitialiser());
 
 const RACINE = path.resolve(process.cwd(), '..');
-const DOSSIER = path.join(RACINE, 'public', 'asset', 'images', 'produits');
+const DOSSIER = path.join(RACINE, 'public', 'uploads', 'produits');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
@@ -58,8 +58,8 @@ test('image : JPEG/PNG/WebP acceptés avec un nom aléatoire ; GIF, faux PNG et 
     expect(nouveaux()).toContain(image);
     // Variantes AVIF et WebP générées à l'envoi (jamais agrandies : l'image envoyée fait 1 px)
     expect(nouveaux().filter((f) => f !== image).sort()).toEqual([`${nom}-1.avif`, `${nom}-1.webp`]);
-    expect((await page.request.get(`/asset/images/produits/${image}`)).status()).toBe(200);
-    expect((await page.request.get(`/asset/images/produits/${nom}-1.webp`)).status()).toBe(200);
+    expect((await page.request.get(`/uploads/produits/${image}`)).status()).toBe(200);
+    expect((await page.request.get(`/uploads/produits/${nom}-1.webp`)).status()).toBe(200);
   } finally {
     for (const f of nouveaux()) rmSync(path.join(DOSSIER, f), { force: true }); // nettoyage : on ne laisse rien dans le dépôt
     executerSql(`UPDATE produit SET image = '${original}' WHERE id = ${COOKIE.noisette}`);

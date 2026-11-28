@@ -28,7 +28,7 @@
                         <div class="user-avatar-wrapper" style="cursor:pointer" onclick="document.getElementById('input-avatar').click()">
                             {% if app.user.avatar %}
                                 <div class="user-avatar" id="avatar-preview"
-                                     style="background-image: url('{{ asset('asset/images/home/' ~ app.user.avatar) }}');"></div>
+                                     style="background-image: url('{{ asset('uploads/avatars/' ~ app.user.avatar) }}');"></div>
                             {% else %}
                                 <div class="user-avatar user-avatar-initiales" id="avatar-preview">
                                     {{ app.user.initiales }}
@@ -106,7 +106,7 @@
                                         <div class="order-images">
                                             {% for ligne in derniereCommande.lignesCommande|slice(0, 2) %}
                                                 {% if ligne.produit %}
-                                                    {{ image('asset/images/produits/' ~ ligne.produit.image, ligne.produit.name, '260px', {class: 'order-img'}) }}
+                                                    {{ image('uploads/produits/' ~ ligne.produit.image, ligne.produit.name, '260px', {class: 'order-img'}) }}
                                                 {% endif %}
                                             {% endfor %}
                                             {% if derniereCommande.lignesCommande|length > 2 %}
@@ -190,7 +190,7 @@
                                 {% for produit in app.user.favoris %}
                                     <div class="product-card">
                                         <div class="product-image">
-                                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '260px', {}) }}
+                                            {{ image('uploads/produits/' ~ produit.image, produit.name, '260px', {}) }}
                                             <div class="product-overlay">
                                                 <button class="btn-add" onclick="window.location.href='{{ path('app_panier_ajouter_produit', {id: produit.id}) }}'">Ajouter vite !</button>
                                             </div>

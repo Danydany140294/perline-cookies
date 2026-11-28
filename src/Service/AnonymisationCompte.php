@@ -84,7 +84,7 @@ class AnonymisationCompte
         });
 
         if ($avatar !== null && $avatar !== 'avatar.jpg') {
-            (new Filesystem())->remove($this->racine . '/public/asset/images/home/' . basename($avatar));
+            (new Filesystem())->remove($this->racine . '/public/uploads/avatars/' . basename($avatar));
         }
     }
 }

@@ -88,8 +88,8 @@ class ProduitCrudController extends AbstractCrudController
             IntegerField::new('ordreMiseEnAvant', 'Ordre à la une')->hideOnIndex()->setRequired(false)
                 ->setHelp('Facultatif, de 0 à 999 : plus petit = plus tôt dans le carrousel. Vide = après ceux qui ont un ordre, par ordre alphabétique.'),
             ImageField::new('image', 'Image')
-                ->setBasePath('asset/images/produits')
-                ->setUploadDir('public/asset/images/produits')
+                ->setBasePath('uploads/produits')
+                ->setUploadDir('public/uploads/produits')
                 ->setUploadedFileNamePattern('[randomhash].[extension]') // nom ALÉATOIRE : jamais le nom du fichier envoyé
                 ->setFileConstraints(new Image(
                     maxSize: '2M',

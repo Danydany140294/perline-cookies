@@ -58,8 +58,8 @@ class BoxCrudController extends AbstractCrudController
             TextField::new('nom', 'Nom'),
             TextField::new('description', 'Description'),
             ImageField::new('image', 'Image')
-                ->setBasePath('asset/images/boxs')
-                ->setUploadDir('public/asset/images/boxs')
+                ->setBasePath('uploads/boxs')
+                ->setUploadDir('public/uploads/boxs')
                 ->setUploadedFileNamePattern('[randomhash].[extension]') // nom ALÉATOIRE : jamais le nom du fichier envoyé
                 ->setFileConstraints(new Image(
                     maxSize: '2M',

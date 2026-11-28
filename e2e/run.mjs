@@ -136,6 +136,10 @@ try {
   r = lire('php', ['bin/console', 'doctrine:fixtures:load', '--no-interaction'], { env: envCli });
   if (r.code !== 0) throw new Error('Fixtures en échec :\n' + r.sortie);
 
+  log('Photos des données de test (public/uploads ; déjà présentes = conservées)');
+  r = lire('php', ['bin/console', 'app:images:optimiser'], { env: envCli });
+  if (r.code !== 0) throw new Error('Photos en échec :\n' + r.sortie);
+
   log('Création de l\'utilisateur de test');
   r = lire('php', ['bin/console', 'security:hash-password', CONF.utilisateur.motDePasse, 'App\\Entity\\User', '--no-interaction'], { env: envCli });
   const hash = (r.sortie.match(/Password hash\s+(\$[^\s]+)/) ?? [])[1];

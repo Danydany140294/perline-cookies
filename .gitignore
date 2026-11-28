@@ -48,3 +48,7 @@ docs/front/veille/
 
 # Journaux des essais E2E d integration
 e2e-integration*.log
+
+###> fichiers envoyes depuis l administration et generes (sauvegardes, jamais dans Git) ###
+/public/uploads/
+###< fichiers envoyes ###

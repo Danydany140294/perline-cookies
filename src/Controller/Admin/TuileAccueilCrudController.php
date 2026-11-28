@@ -54,13 +54,13 @@ class TuileAccueilCrudController extends AbstractCrudController
             AssociationField::new('produit', 'Cookie (tuile « vedette » seulement)')->hideOnIndex()->setRequired(false)
                 ->setHelp('Vide = le premier cookie disponible en stock. Un cookie en rupture est remplacé automatiquement.'),
             FormField::addFieldset('Photo ou vidéo (facultatives)')->hideOnIndex(),
-            ImageField::new('image', 'Photo')->setBasePath('asset/images/accueil')->setUploadDir('public/asset/images/accueil')
+            ImageField::new('image', 'Photo')->setBasePath('uploads/accueil')->setUploadDir('public/uploads/accueil')
                 ->setUploadedFileNamePattern('[randomhash].[extension]')
                 ->setFileConstraints(new Image(maxSize: '4M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], mimeTypesMessage: 'Format d\'image non autorisé : JPEG, PNG ou WebP uniquement.'))
                 ->setFormTypeOption('allow_delete', true)->setRequired(false)
                 ->setHelp('JPEG, PNG ou WebP, 4 Mo maximum. Sert aussi d\'image fixe en attendant la vidéo.'),
             TextField::new('imageAlt', 'Texte alternatif de la photo')->hideOnIndex()->setRequired(false)->setHelp('Obligatoire dès qu\'une photo est envoyée.'),
-            ImageField::new('video', 'Vidéo')->setBasePath('asset/images/accueil')->setUploadDir('public/asset/images/accueil')
+            ImageField::new('video', 'Vidéo')->setBasePath('uploads/accueil')->setUploadDir('public/uploads/accueil')
                 ->setUploadedFileNamePattern('[randomhash].[extension]')
                 ->setFileConstraints(new File(maxSize: '1M', mimeTypes: ['video/mp4', 'video/webm'], mimeTypesMessage: 'Format de vidéo non autorisé : MP4 ou WebM.', maxSizeMessage: 'La vidéo ne doit pas dépasser 1 Mo.'))
                 ->setFormTypeOption('allow_delete', true)->setRequired(false)->hideOnIndex()

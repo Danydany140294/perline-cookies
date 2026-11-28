@@ -28,7 +28,7 @@
                     <div class="swiper-slide">
                         <div class="nc-slide-card">
                             <div class="nc-slide-image">
-                                {{ image('asset/images/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 420px, 80vw', {loading: loop.first ? 'eager' : 'lazy', fetchpriority: loop.first ? 'high' : null}) }}
+                                {{ image('uploads/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 420px, 80vw', {loading: loop.first ? 'eager' : 'lazy', fetchpriority: loop.first ? 'high' : null}) }}
                             </div>
                             <div class="nc-slide-content">
                                 <h3>{{ produit.name }}</h3>
@@ -105,7 +105,7 @@
                     
                     {# Image du produit #}
                     <div class="nc-product-image">
-                        {{ image('asset/images/produits/' ~ produit.image, produit.name, '(min-width: 1100px) 300px, 45vw', {}) }}
+                        {{ image('uploads/produits/' ~ produit.image, produit.name, '(min-width: 1100px) 300px, 45vw', {}) }}
                         
                         {# Badges de disponibilité #}
                         {% if produit.isRuptureStock() %}
