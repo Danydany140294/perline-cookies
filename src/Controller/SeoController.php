@@ -2,10 +2,13 @@
 
 namespace App\Controller;
 
+use App\Repository\ProduitRepository;
 use App\Service\IdentiteBoutique;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /** Fichiers de description du site pour les navigateurs et les moteurs de recherche (nom de la marque tiré des paramètres). */
 class SeoController extends AbstractController
@@ -28,6 +31,72 @@ class SeoController extends AbstractController
             ],
         ]);
         $reponse->headers->set('Content-Type', 'application/manifest+json');
+        $reponse->setPublic();
+        $reponse->setMaxAge(3600);
+
+        return $reponse;
+    }
+
+    /** Pages publiques à proposer aux moteurs de recherche (route => priorité) */
+    public const PAGES_SITEMAP = [
+        'app_home' => '1.0', 'app_produits' => '0.9', 'app_box' => '0.9', 'app_faq' => '0.5', 'app_contact' => '0.4',
+        'app_mentions_legales' => '0.1', 'app_cgv' => '0.1', 'app_politique_confidentialite' => '0.1', 'app_gestion_cookies' => '0.1',
+    ];
+
+    /** Zones jamais utiles aux moteurs de recherche (comptes, paiement, administration) */
+    public const ZONES_PRIVEES = ['/admin', '/compte', '/user', '/panier', '/paiement', '/login', '/register', '/reset-password', '/verification-email', '/webhook', '/sante', '/clear-commande-session'];
+
+    #[Route('/robots.txt', name: 'app_robots', methods: ['GET'])]
+    public function robots(IdentiteBoutique $boutique): Response
+    {
+        $lignes = ['User-agent: *'];
+        if ($boutique->modeDemo()) {
+            // Démonstration : la fausse boutique ne doit pas apparaître dans les résultats de recherche
+            $lignes[] = 'Disallow: /';
+        } else {
+            foreach (self::ZONES_PRIVEES as $zone) {
+                $lignes[] = 'Disallow: ' . $zone;
+            }
+            $lignes[] = '';
+            $lignes[] = 'Sitemap: ' . $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        }
+
+        $reponse = new Response(implode("
+", $lignes) . "
+", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        $reponse->setPublic();
+        $reponse->setMaxAge(3600);
+
+        return $reponse;
+    }
+
+    #[Route('/sitemap.xml', name: 'app_sitemap', methods: ['GET'])]
+    public function sitemap(ProduitRepository $produits): Response
+    {
+        // Date de dernière modification du catalogue (pour les pages qui l'affichent)
+        $catalogue = null;
+        foreach ($produits->findAffichables() as $produit) {
+            $date = $produit->getDateModification() ?? $produit->getDateCreation();
+            if ($date !== null && ($catalogue === null || $date > $catalogue)) {
+                $catalogue = $date;
+            }
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "
+" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "
+";
+        foreach (self::PAGES_SITEMAP as $route => $priorite) {
+            $xml .= '  <url><loc>' . htmlspecialchars($this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL), ENT_XML1) . '</loc>';
+            if ($catalogue !== null && in_array($route, ['app_home', 'app_produits', 'app_box'], true)) {
+                $xml .= '<lastmod>' . $catalogue->format('Y-m-d') . '</lastmod>';
+            }
+            $xml .= '<priority>' . $priorite . '</priority></url>' . "
+";
+        }
+        $xml .= '</urlset>' . "
+";
+
+        $reponse = new Response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
         $reponse->setPublic();
         $reponse->setMaxAge(3600);
 

@@ -212,6 +212,8 @@
 {% endif %} #}
 <div id="toast-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
 
+    {# Données produits pour les moteurs de recherche (schema.org) : prix et disponibilité réels, jamais d'avis #}
+    {{ donnees_structurees_catalogue(produits, 'app_produits') }}
 {% endblock %}
 
 {% block javascripts %}
