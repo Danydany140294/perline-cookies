@@ -357,3 +357,13 @@ a { color: var(--choco-fonce); }
 .hero-plein__texte { position: relative; z-index: 2; padding-block: 5rem 3rem; }
 .hero-plein h1 { font-size: clamp(2.6rem, 7vw, 5rem); color: #fff; }
 .hero-plein h1 em { color: var(--or-clair); font-weight: 500; }
+
+/* ---------- Messages de la page (messages flash) et messages flottants (afficherBandeau) ---------- */
+.messages-page { display: grid; gap: .6rem; margin-block: 1rem; }
+.message__texte { flex: 1; white-space: pre-line; }
+.message__fermer { flex: none; align-self: flex-start; width: 2.75rem; height: 2.75rem; margin: -.6rem -.6rem -.6rem 0; border: 0; border-radius: 50%; background: transparent; color: var(--brun); cursor: pointer; display: grid; place-items: center; }
+.message__fermer:hover { background: var(--creme-2); }
+.message__fermer svg { width: 1rem; height: 1rem; margin: 0; }
+.messages-flottants { position: fixed; z-index: 9100; top: calc(var(--entete, 0px) + 5.5rem); left: 50%; transform: translateX(-50%); width: min(36rem, calc(100% - 2rem)); display: grid; gap: .5rem; }
+.messages-flottants .message { box-shadow: var(--ombre-2); }
+dialog .messages-flottants { position: sticky; top: .5rem; transform: none; left: auto; margin: 0 auto .5rem; }

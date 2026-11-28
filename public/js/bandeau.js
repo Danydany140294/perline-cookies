@@ -1,32 +1,35 @@
 // ========================================
-// BANDEAU DE MESSAGE (même style que les messages flash de base.html.twig)
-// afficherBandeau('Stock insuffisant ...', 'error' | 'warning' | 'success')
-// Non bloquant, se ferme au clic ou après quelques secondes. Remplace alert().
+// MESSAGES PERSISTANTS (erreurs, avertissements, confirmations) : afficherBandeau(message, 'error' | 'warning' | 'success')
+// Même habillage que les messages de la page (.message) ; se ferme avec la croix ou après quelques secondes. Remplace alert().
+// Les toasts (window.perlineToast) sont réservés à l'ajout et au retrait du panier.
 // ========================================
 (function () {
-    var COULEURS = { success: 'bg-green-600', warning: 'bg-amber-500', error: 'bg-red-600' };
+    var TYPES = { success: 'succes', warning: 'alerte', error: 'erreur' };
+    var ICONES = {
+        succes: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        alerte: '<path d="M12 4 3 19.5h18z"/><path d="M12 10v4.5M12 17v.01"/>',
+        erreur: '<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'
+    };
 
     window.afficherBandeau = function (message, type, dureeMs) {
         if (!message) { return; }
-
-        var conteneur = document.getElementById('bandeau-messages');
+        var t = TYPES[type] || 'erreur';
+        var hote = document.querySelector('dialog[open]') || document.body;
+        var conteneur = hote.querySelector(':scope > .messages-flottants');
         if (!conteneur) {
             conteneur = document.createElement('div');
-            conteneur.id = 'bandeau-messages';
-            conteneur.className = 'fixed top-24 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 w-[90%] max-w-xl';
-            document.body.appendChild(conteneur);
+            conteneur.className = 'messages-flottants';
+            conteneur.id = hote === document.body ? 'bandeau-messages' : '';
+            hote.appendChild(conteneur);
         }
-
-        var bandeau = document.createElement('div');
-        bandeau.setAttribute('role', 'alert');
-        bandeau.title = 'Cliquer pour fermer';
-        bandeau.className = 'cursor-pointer rounded-lg px-4 py-3 text-white shadow-lg ' + (COULEURS[type] || COULEURS.error);
-        bandeau.style.whiteSpace = 'pre-line'; // plusieurs messages (un par ligne)
-        conteneur.style.zIndex = '10000';      // au-dessus des modales (z-index 9999)
-        bandeau.textContent = message;          // textContent : jamais de HTML injecté
-        bandeau.addEventListener('click', function () { bandeau.remove(); });
-        conteneur.appendChild(bandeau);
-
-        setTimeout(function () { bandeau.remove(); }, dureeMs || 8000);
+        var m = document.createElement('div');
+        m.className = 'message message--' + t;
+        m.setAttribute('role', t === 'succes' ? 'status' : 'alert');
+        m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[t] + '</svg>' +
+            '<div class="message__texte"></div><button type="button" class="message__fermer" aria-label="Fermer le message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+        m.querySelector('.message__texte').textContent = message; // textContent : jamais de HTML injecté
+        m.querySelector('.message__fermer').addEventListener('click', function () { m.remove(); });
+        conteneur.appendChild(m);
+        setTimeout(function () { m.remove(); }, dureeMs || 8000);
     };
 })();
