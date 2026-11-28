@@ -62,13 +62,24 @@ final class PaiementController extends AbstractController
 ): Response
     {
        if (!$this->getUser() instanceof User) {
-    $this->saveTargetPath(
-        $request->getSession(),
-        'main',
-        $this->generateUrl('app_panier_index')
-    );
-    $this->addFlash('warning', 'Veuillez vous connecter pour finaliser votre commande.');
-    return $this->redirectToRoute('app_login');
+    // Visiteur (phase 5) : la page de paiement s'ouvre sur l'étape « Mes informations » (créer son compte ici, ou se
+    // connecter) ; la suite (adresse, paiement) n'apparaît qu'une fois connecté. Panier vide : retour au panier.
+    if ($panierService->estVide()) {
+        $this->addFlash('warning', 'Votre panier est vide !');
+        return $this->redirectToRoute('app_panier_index');
+    }
+    // Après une connexion depuis cette page, retour au paiement (le panier de la session est repris)
+    $this->saveTargetPath($request->getSession(), 'main', $this->generateUrl('app_paiement'));
+
+    return $this->render('Page/paiement.html.twig', [
+        'show_success_modal' => false,
+        'anonyme' => true,
+        'modes_disponibles' => $this->fraisLivraisonService->modesDisponibles(),
+        'transporteur' => $this->fraisLivraisonService->transporteur(),
+        'retrait' => $this->retrait,
+        'livraison_estimee' => $this->delaisLivraison->phrase(new \DateTimeImmutable()),
+        'jours_expedition' => $this->delaisLivraison->joursExpeditionTexte(),
+    ]);
 }
     $user = $this->getUser();
     $panierService->migrerSessionVersBDD($user);
@@ -135,8 +146,16 @@ final class PaiementController extends AbstractController
             }
         }
 
+        // Nouvelle adresse saisie directement sur la page de paiement (retour au paiement après l'enregistrement)
+        $nouvelleAdresse = (new \App\Entity\Adresse())->setUser($user);
+        $formAdresse = $this->createForm(\App\Form\AdresseType::class, $nouvelleAdresse, [
+            'action' => $this->generateUrl('app_adresses_index', ['depuis' => 'paiement']),
+        ]);
+
         return $this->render('Page/paiement.html.twig', [
             'show_success_modal' => false,
+            'anonyme' => false,
+            'form_adresse' => $formAdresse->createView(),
             'panier' => $panierData,
             'frais_livraison' => $fraisLivraison,
             'total_final' => $totalFinal,

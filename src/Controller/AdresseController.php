@@ -155,11 +155,14 @@ class AdresseController extends AbstractController
         return $request->query->get('depuis') === 'compte';
     }
 
-    /** Retour après une action : la page des adresses, ou l'onglet « Mes Adresses » du tableau de bord. */
+    /** Retour après une action : la page des adresses, l'onglet « Mes Adresses » du tableau de bord, ou la page de paiement (?depuis=paiement). */
     private function retour(Request $request): Response
     {
         if ($this->depuisCompte($request)) {
             return $this->redirect($this->generateUrl('app_user_dashboard') . '#adresses');
+        }
+        if ($request->query->get('depuis') === 'paiement') {
+            return $this->redirectToRoute('app_paiement');
         }
 
         return $this->redirectToRoute('app_adresses_index');

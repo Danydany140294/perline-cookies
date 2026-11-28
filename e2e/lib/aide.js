@@ -72,6 +72,9 @@ export async function cliquerSurPayer(page, mode = 'retrait', { naviguer = true 
   await page.waitForLoadState('networkidle'); // l'adresse par défaut est enregistrée en session par un appel asynchrone
   const avant = nombreDeCommandes();
   const alertesAvant = await bandeau(page).count(); // un message déjà affiché (flash d'une action précédente) n'est pas un refus
+  // Étapes en accordéon (phase 5) : on passe à l'étape « Paiement » pour faire apparaître le bouton
+  const versPaiement = page.locator('.pay-etape[data-etape="2"] [data-suivant="3"]');
+  if (await versPaiement.isVisible()) await versPaiement.click();
   await page.click('#checkout-btn');
 
   // Attend soit la commande avec sa session Stripe, soit un bandeau de refus

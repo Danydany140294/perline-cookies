@@ -39,6 +39,19 @@ class PanierService
             : $this->getPanierSession();
     }
 
+    /** Vrai si le panier courant (compte ou session du visiteur) ne contient aucun article. */
+    public function estVide(): bool
+    {
+        $panier = $this->getPanier();
+        foreach (['produits', 'boxes', 'boxes_perso', 'lignes'] as $cle) {
+            if (!empty($panier[$cle])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function getPanierSession(): array
     {
         $session = $this->requestStack->getSession();
