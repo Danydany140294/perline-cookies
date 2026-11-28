@@ -21,30 +21,19 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        chocolat: "#9A6B58",
-                        or: "#CCA748",
-                        creme: "#FAF7F2",
-                    }
-                },
-            }
-        }
-    </script>
+    {# Tailwind CSS compilé dans le projet (npm run front) : voir tailwind.config.js #}
 
     {% block stylesheets %}
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
+        <link href="{{ asset('vendor/polices/material-symbols.css') }}" rel="stylesheet">
         <link rel="stylesheet" href="{{ asset('css/home.css') }}">
         <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
         {# <link rel="stylesheet" href="{{ asset('css/modal-box-perso.css') }}"> #}
         <link rel="stylesheet" href="{{ asset('css/modal_panier.css') }}">
         <link rel="stylesheet" href="{{ asset('css/perline-footer.css') }}">
     {% endblock %}
+    {# Après toutes les autres feuilles, comme l'ancien Tailwind en CDN (même ordre de priorité) #}
+    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
 </head>
 {% include 'component/_cookie_banner.html.twig' %}
 <body class="intro-active">

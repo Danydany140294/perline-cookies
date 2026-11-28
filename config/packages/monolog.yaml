@@ -55,8 +55,11 @@ when@prod:
                 type: console
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine"]
+            # Erreur grave (le site plante) : alerte par e-mail, une fois par heure au plus (AlerteErreursHandler)
+            alerte_erreurs:
+                type: service
+                id: App\Exploitation\AlerteErreursHandler
+            # Avertissements d'obsolescence : jamais en production (ils noient les vraies erreurs dans les journaux)
             deprecation:
-                type: stream
+                type: "null"
                 channels: [deprecation]
-                path: php://stderr
-                formatter: monolog.formatter.json

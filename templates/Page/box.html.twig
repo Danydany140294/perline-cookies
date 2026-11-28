@@ -7,9 +7,9 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/box.css') }}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/polices/playfair-inter.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/polices/material-symbols.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -38,7 +38,7 @@
     <div class="featured-box-inner">
 
         <div class="featured-box-image">
-            {{ image('asset/images/boxs/' ~ box_personnalisable.image, box_personnalisable.nom, '(min-width: 1024px) 560px, 100vw', {loading: 'eager', fetchpriority: 'high'}) }}
+            {{ image('uploads/boxs/' ~ box_personnalisable.image, box_personnalisable.nom, '(min-width: 1024px) 560px, 100vw', {loading: 'eager', fetchpriority: 'high'}) }}
 
             <span class="featured-badge">
                 <i class="fas fa-magic"></i>
@@ -154,7 +154,7 @@
             <article class="box-card">
 
                 <div class="box-image">
-                    {{ image('asset/images/boxs/' ~ box.image, box.nom, '(min-width: 1024px) 360px, 100vw', {}) }}
+                    {{ image('uploads/boxs/' ~ box.image, box.nom, '(min-width: 1024px) 360px, 100vw', {}) }}
 
                     {% if box.stockDisponible == 0 %}
                         <span class="stock-badge out-of-stock">Rupture</span>
@@ -331,7 +331,7 @@
                     <div class="cookie-card" data-produit-id="{{ produit.id }}">
 
                         <div class="cookie-image">
-                            {{ image('asset/images/produits/' ~ produit.image, produit.name, '200px', {loading: 'eager'}) }}
+                            {{ image('uploads/produits/' ~ produit.image, produit.name, '200px', {loading: 'eager'}) }}
                         </div>
 
                         <div class="cookie-info">
@@ -397,6 +397,8 @@
 
 <div id="toast-container"></div>
 
+    {# Données produits pour les moteurs de recherche (schema.org) : prix et disponibilité réels, jamais d'avis #}
+    {{ donnees_structurees_catalogue(boxes_fixes|merge(box_personnalisable ? [box_personnalisable] : []), 'app_box') }}
 {% endblock %}
 
 {% block javascripts %}

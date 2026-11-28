@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Demo;
+
+/**
+ * Données de DÉMONSTRATION (php bin/console app:demo:installer). Tout est fictif et se reconnaît comme tel :
+ * e-mails en @exemple.fr, rues « de l'Exemple », numéros de téléphone de la plage réservée à la fiction
+ * (06 39 98 xx xx), numéros de suivi commençant par « DEMO ». Les prix, stocks, ingrédients et poids sont
+ * plausibles mais inventés pour la démonstration : à remplacer par les vrais dans l'administration.
+ * Photos : sources-images/produits/<image> et sources-images/boxs/<image>.
+ */
+final class DonneesDemo
+{
+    public const MENTION = 'Information de démonstration.';
+
+    /** Nom => [image, prix TTC, stock, allergènes, poids (g), description, ingrédients] */
+    public const COOKIES = [
+        'Cookie Chocolat' => ['cookie-chocolat.jpg', 3.50, 60, ['gluten', 'oeufs', 'lait', 'soja'], 85,
+            'Le grand classique : pâte dorée au beurre et gros morceaux de chocolat noir fondant.',
+            'Farine de blé, beurre, sucre roux, chocolat noir 55 % (soja), œufs, sel de Guérande, levure.'],
+        'Cookie Double Chocolat' => ['cookie-double-chocolat.jpg', 3.90, 45, ['gluten', 'oeufs', 'lait', 'soja'], 90,
+            'Une pâte au cacao intense, parsemée de pépites de chocolat blanc.',
+            'Farine de blé, beurre, sucre, cacao, chocolat blanc (lait, soja), œufs, sel, levure.'],
+        'Cookie Cookies & Cream' => ['cookie-cookies-cream.jpg', 4.20, 40, ['gluten', 'oeufs', 'lait', 'soja'], 90,
+            'Des éclats de biscuit au cacao et du chocolat blanc dans une pâte moelleuse.',
+            'Farine de blé, beurre, sucre, biscuits au cacao (blé, soja), chocolat blanc (lait), œufs, sel.'],
+        'Cookie Pistache Cannelle' => ['cookie-pistache-cannelle.jpg', 4.10, 35, ['gluten', 'oeufs', 'lait', 'fruits_a_coque'], 85,
+            'Des éclats de pistache torréfiée et une touche de cannelle douce.',
+            'Farine de blé, beurre, sucre roux, pistaches, œufs, cannelle, sel, levure.'],
+        'Cookie Pêche Caramel' => ['cookie-peche-caramel.jpg', 4.20, 30, ['gluten', 'oeufs', 'lait'], 90,
+            'Des morceaux de pêche moelleux et un filet de caramel au beurre salé.',
+            'Farine de blé, beurre, sucre, pêches confites, caramel (crème, beurre), œufs, sel.'],
+        'Cookie Noisette Vanille' => ['cookie-noisette-vanille.jpg', 3.90, 50, ['gluten', 'oeufs', 'lait', 'fruits_a_coque'], 85,
+            'Noisettes torréfiées et vanille : simple, rond, réconfortant.',
+            'Farine de blé, beurre, sucre, noisettes, œufs, vanille, sel, levure.'],
+        'Cookie Macadamia Framboise' => ['cookie-macadamia-framboise.jpg', 4.30, 28, ['gluten', 'oeufs', 'lait', 'fruits_a_coque'], 90,
+            'Le croquant des noix de macadamia, l\'acidité de la framboise séchée.',
+            'Farine de blé, beurre, sucre, noix de macadamia, framboises séchées, chocolat blanc (lait), œufs, sel.'],
+        'Cookie Fruits Rouges' => ['cookie-fruits-rouges.jpg', 3.90, 38, ['gluten', 'oeufs', 'lait'], 85,
+            'Cranberries et framboises séchées pour une note acidulée.',
+            'Farine de blé, beurre, sucre, cranberries, framboises séchées, œufs, sel, levure.'],
+        'Cookie Caramel Salé' => ['cookie-caramel-sale.jpg', 4.20, 42, ['gluten', 'oeufs', 'lait'], 90,
+            'Un cœur de caramel au beurre salé et quelques cristaux de fleur de sel.',
+            'Farine de blé, beurre, sucre, caramel (crème, beurre), œufs, fleur de sel, levure.'],
+        'Cookie Beurre de Cacahuète' => ['cookie-beurre-cacahuete.jpg', 4.00, 33, ['gluten', 'oeufs', 'lait', 'arachides'], 90,
+            'Beurre de cacahuète crémeux et éclats de cacahuètes grillées.',
+            'Farine de blé, beurre de cacahuète, beurre, sucre roux, cacahuètes, œufs, sel.'],
+        'Cookie Citron Chocolat Blanc' => ['cookie-citron-chocolat-blanc.jpg', 4.10, 25, ['gluten', 'oeufs', 'lait', 'soja'], 85,
+            'Zeste de citron frais et chocolat blanc : vif et gourmand.',
+            'Farine de blé, beurre, sucre, chocolat blanc (lait, soja), zeste de citron, œufs, sel.'],
+        'Cookie Matcha' => ['cookie-matcha.jpg', 4.40, 20, ['gluten', 'oeufs', 'lait', 'soja'], 85,
+            'Thé vert matcha et pépites de chocolat blanc, pour une couleur et un goût uniques.',
+            'Farine de blé, beurre, sucre, thé matcha, chocolat blanc (lait, soja), œufs, sel.'],
+        'Cookie Avoine Raisins' => ['cookie-avoine-raisins.jpg', 3.70, 30, ['gluten', 'oeufs', 'lait'], 85,
+            'Flocons d\'avoine et raisins secs, la recette d\'antan.',
+            'Flocons d\'avoine, farine de blé, beurre, sucre roux, raisins secs, œufs, cannelle, sel.'],
+        'Cookie Spéculoos' => ['cookie-speculoos.jpg', 4.00, 36, ['gluten', 'oeufs', 'lait', 'soja'], 90,
+            'Des éclats de biscuit aux épices et une pâte au sucre roux.',
+            'Farine de blé, beurre, sucre roux, biscuits aux épices (blé, soja), œufs, épices, sel.'],
+        'Cookie Triple Chocolat' => ['cookie-triple-chocolat.jpg', 4.50, 32, ['gluten', 'oeufs', 'lait', 'soja'], 95,
+            'Chocolat noir, au lait et blanc : pour les vrais amateurs.',
+            'Farine de blé, beurre, sucre, chocolats noir, au lait et blanc (lait, soja), œufs, sel.'],
+    ];
+
+    /** Les cookies « à la une » (dans l'ordre) */
+    public const A_LA_UNE = ['Cookie Chocolat', 'Cookie Caramel Salé', 'Cookie Pistache Cannelle'];
+
+    /** Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]] */
+    public const BOXES = [
+        'Box Découverte' => ['box-decouverte.png', 19.90, 'Six cookies pour découvrir la gamme : les incontournables de l\'atelier.',
+            ['Cookie Chocolat' => 2, 'Cookie Noisette Vanille' => 1, 'Cookie Fruits Rouges' => 1, 'Cookie Caramel Salé' => 1, 'Cookie Avoine Raisins' => 1]],
+        'Box Gourmande' => ['box-gourmande.png', 24.90, 'Les recettes les plus généreuses, pour les grandes envies de chocolat et de caramel.',
+            ['Cookie Double Chocolat' => 2, 'Cookie Triple Chocolat' => 2, 'Cookie Caramel Salé' => 1, 'Cookie Cookies & Cream' => 1]],
+        'Box Prestige' => ['box-prestige.png', 34.90, 'Huit cookies d\'exception dans un coffret à offrir.',
+            ['Cookie Pistache Cannelle' => 2, 'Cookie Macadamia Framboise' => 2, 'Cookie Matcha' => 2, 'Cookie Citron Chocolat Blanc' => 2]],
+        'Box Surprise' => ['box-surprise.png', 22.90, 'La sélection du moment, choisie par l\'atelier.',
+            ['Cookie Spéculoos' => 2, 'Cookie Beurre de Cacahuète' => 2, 'Cookie Pêche Caramel' => 2]],
+    ];
+
+    /** Box personnalisable : prix par taille (6, 12, 24 cookies) */
+    public const BOX_PERSONNALISABLE = ['Box Personnalisable', 'box-personnalisable.png', [6 => 12.99, 12 => 19.99, 24 => 29.99],
+        'Composez votre box : 6, 12 ou 24 cookies, au choix parmi toute la gamme.'];
+
+    /** Clients fictifs : [prénom, nom, ville, code postal] (rue et téléphone sont générés) */
+    public const CLIENTS = [
+        ['Camille', 'Exemple', 'Montpellier', '34000'],
+        ['Léo', 'Démo', 'Lyon', '69003'],
+        ['Inès', 'Fictif', 'Nantes', '44000'],
+        ['Hugo', 'Modèle', 'Lille', '59000'],
+        ['Jade', 'Essai', 'Bordeaux', '33000'],
+        ['Nathan', 'Exemple', 'Strasbourg', '67000'],
+        ['Lina', 'Démo', 'Toulouse', '31000'],
+        ['Tom', 'Fictif', 'Rennes', '35000'],
+    ];
+
+    /**
+     * Commandes : [client (index), il y a N jours, mode (livraison|retrait), statut final, lignes].
+     * Lignes : ['cookie', nom, quantité] | ['box', nom, quantité] | ['perso', taille, [cookie => quantité]].
+     */
+    public const COMMANDES = [
+        [0, 21, 'livraison', 'livree', [['box', 'Box Découverte', 1], ['cookie', 'Cookie Chocolat', 4]]],
+        [1, 18, 'livraison', 'livree', [['perso', 12, ['Cookie Caramel Salé' => 4, 'Cookie Matcha' => 4, 'Cookie Spéculoos' => 4]]]],
+        [2, 15, 'retrait', 'retiree', [['box', 'Box Gourmande', 1]]],
+        [3, 12, 'livraison', 'remboursee', [['box', 'Box Prestige', 1]]],
+        [4, 9, 'livraison', 'expediee', [['cookie', 'Cookie Triple Chocolat', 6], ['cookie', 'Cookie Pêche Caramel', 3]]],
+        [5, 7, 'livraison', 'expediee', [['perso', 24, ['Cookie Chocolat' => 8, 'Cookie Double Chocolat' => 8, 'Cookie Cookies & Cream' => 8]]]],
+        [6, 5, 'retrait', 'prete_a_retirer', [['box', 'Box Surprise', 1], ['cookie', 'Cookie Citron Chocolat Blanc', 2]]],
+        [7, 4, 'livraison', 'en_preparation', [['box', 'Box Découverte', 2]]],
+        [0, 3, 'livraison', 'confirmee', [['perso', 6, ['Cookie Pistache Cannelle' => 3, 'Cookie Macadamia Framboise' => 3]]]],
+        [1, 2, 'retrait', 'confirmee', [['cookie', 'Cookie Avoine Raisins', 4], ['cookie', 'Cookie Beurre de Cacahuète', 4]]],
+        [2, 1, 'livraison', 'payee', [['box', 'Box Gourmande', 1], ['cookie', 'Cookie Matcha', 2]]],
+        [3, 1, 'livraison', 'annulee', [['cookie', 'Cookie Noisette Vanille', 6]]],
+        [4, 0, 'livraison', 'payee', [['perso', 12, ['Cookie Fruits Rouges' => 6, 'Cookie Caramel Salé' => 6]]]],
+    ];
+}

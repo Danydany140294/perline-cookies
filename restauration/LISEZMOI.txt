@@ -1,0 +1,2 @@
+Déposez ici l archive de sauvegarde (et le fichier de la clé privée) avant de lancer bin/restaurer.
+Ce dossier n est jamais envoyé dans Git.

@@ -10,15 +10,15 @@ test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => { reinitialiser(); executerSql('DELETE FROM produit_image'); });
 
 const PHOTO = path.resolve('..', 'public', 'asset', 'og-image.jpg'); // image du dépôt, utilisée seulement comme fichier d'essai
-const DOSSIER = path.resolve('..', 'public', 'asset', 'images', 'produits');
+const DOSSIER = path.resolve('..', 'public', 'uploads', 'produits');
 // Nettoyage : SEULS les fichiers apparus pendant l'essai sont supprimés (le dossier contient de vraies photos suivies par Git).
 let avant;
 test.beforeEach(() => { avant = new Set(fs.readdirSync(DOSSIER)); });
 test.afterEach(() => { for (const f of fs.readdirSync(DOSSIER)) { if (!avant.has(f)) { fs.rmSync(path.join(DOSSIER, f), { force: true }); } } });
 async function connecterAdmin(page) {
   await page.goto('/login');
-  await page.fill('input[name="email"]', 'admin@creaself.com');
-  await page.fill('input[name="password"]', 'admin1234');
+  await page.fill('input[name="email"]', 'admin@perline.test');
+  await page.fill('input[name="password"]', process.env.E2E_ADMIN_MDP);
   await page.press('input[name="password"]', 'Enter');
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 });
 }
@@ -46,7 +46,7 @@ test('l\'administration ajoute des photos (nom aléatoire, variantes générées
   const fichier = valeur('SELECT fichier FROM produit_image');
   expect(fichier).toMatch(/^[0-9a-f]{20,}\.jpg$/); // nom aléatoire, jamais le nom envoyé
   const base = fichier.replace(/\.jpg$/, '');
-  expect(fs.existsSync(path.resolve('..', 'public', 'asset', 'images', 'produits', `${base}-320.webp`))).toBe(true); // variantes générées
+  expect(fs.existsSync(path.resolve('..', 'public', 'uploads', 'produits', `${base}-320.webp`))).toBe(true); // variantes générées
   expect(valeur('SELECT texte_alternatif FROM produit_image')).toBe('Cookie Pistache Cannelle, vue de dessus');
 
   await ajouter(page, { alt: 'Cookie Pistache Cannelle, cœur fondant', ordre: '1', principale: true });
@@ -59,7 +59,7 @@ test('l\'administration ajoute des photos (nom aléatoire, variantes générées
 test('un texte alternatif vide est refusé', async ({ page }) => {
   await connecterAdmin(page);
   await page.goto('/admin/produit-image/new');
-  await page.evaluate((id) => { const s = document.querySelector('select[name$="[produit]"]'); s.value = String(id); s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelectorAll('form').forEach((f) => { f.noValidate = true; }); }, COOKIE.oreo);
+  await page.evaluate((id) => { const s = document.querySelector('select[name$="[produit]"]'); s.value = String(id); s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelectorAll('form').forEach((f) => { f.noValidate = true; }); }, COOKIE.cookiesCream);
   await page.locator('input[type="file"]').first().setInputFiles(PHOTO);
   await page.locator('.action-saveAndReturn').first().click();
   await expect(page.locator('body')).toContainText('texte alternatif est obligatoire');

@@ -8,7 +8,8 @@
 //  4. démarre l'application sur http://127.0.0.1:8001 (environnement « e2e », cache séparé) ;
 //  5. lance Playwright, puis arrête tout (sauf avec --keep).
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, mkdirSync, existsSync, openSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdirSync, existsSync, openSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,13 +20,25 @@ const GARDER = process.argv.includes('--keep');
 const REUTILISER = process.argv.includes('--reuse');
 const ARGS_PLAYWRIGHT = process.argv.slice(2).filter((a) => a !== '--keep' && a !== '--reuse');
 
+// Secrets des tests : tirés au hasard à chaque lancement (aucun mot de passe écrit dans Git).
+// Gardés dans e2e/.auth/ (ignoré par Git) pour que --reuse retrouve la base du lancement précédent.
+const FICHIER_SECRETS = path.join(ICI, '.auth', 'secrets-e2e.json');
+const hasard = (n = 18) => randomBytes(n).toString('hex');
+let SECRETS = REUTILISER && existsSync(FICHIER_SECRETS) ? JSON.parse(readFileSync(FICHIER_SECRETS, 'utf8')) : null;
+if (!SECRETS) {
+  SECRETS = { mysql: hasard(), webhook: `whsec_${hasard(24)}`, utilisateur: `E2e-${hasard()}-Aa1`, admin: `Adm-${hasard()}-Aa1`, clients: `Cli-${hasard()}-Aa1` };
+  mkdirSync(path.dirname(FICHIER_SECRETS), { recursive: true });
+  writeFileSync(FICHIER_SECRETS, JSON.stringify(SECRETS));
+}
+
 export const CONF = {
-  mysql: { conteneur: 'creaself-e2e-mysql', port: 3311, base: 'creaself_e2e', motDePasse: 'e2e' },
+  mysql: { conteneur: 'creaself-e2e-mysql', port: 3311, base: 'creaself_e2e', motDePasse: SECRETS.mysql },
   mailpit: { conteneur: 'creaself-e2e-mailpit', smtp: 1026, api: 8026 },
-  appPort: 8001,
-  appPort2: 8004, // second serveur sur LA MÊME base : sert à tester de vraies requêtes simultanées (verrous MySQL)
-  secretWebhook: 'whsec_e2e_secret_local_uniquement',
-  utilisateur: { email: 'e2e@perline.test', motDePasse: 'E2e-Perline-2026!' },
+  appPort: Number(process.env.E2E_PORT ?? 8001), // réglable si le port est déjà pris (E2E_PORT=8011 npm run e2e)
+  appPort2: Number(process.env.E2E_PORT2 ?? 8004), // second serveur sur LA MÊME base : sert à tester de vraies requêtes simultanées (verrous MySQL)
+  secretWebhook: SECRETS.webhook,
+  utilisateur: { email: 'e2e@perline.test', motDePasse: SECRETS.utilisateur },
+  admin: { email: 'admin@perline.test', motDePasse: SECRETS.admin },
 };
 
 const log = (m) => console.log(`\n▶ ${m}`);
@@ -56,11 +69,14 @@ rmSync(DOSSIER_FACTURES, { recursive: true, force: true });
 const envApp = {
   ...process.env,
   FACTURES_DIR: DOSSIER_FACTURES,
+  MESSENGER_TRANSPORT_DSN: 'sync://', // e-mails envoyés tout de suite (pas de worker pendant les tests)
   APP_ENV: 'e2e', LOGIN_LIMITE: '1000', COMPTE_PAIEMENT_LIMITE_IP: '1000', COMPTE_PAIEMENT_LIMITE_EMAIL: '1000',
   APP_DEBUG: process.env.E2E_DEBUG ?? '0', // E2E_DEBUG=1 pour voir le détail des erreurs 500
   DATABASE_URL,
   MAILER_DSN: `smtp://127.0.0.1:${CONF.mailpit.smtp}`,
   STRIPE_WEBHOOK_SECRET: CONF.secretWebhook,
+  FIXTURES_MDP_ADMIN: SECRETS.admin,       // mots de passe des comptes des fixtures (tirés au hasard, voir plus haut)
+  FIXTURES_MDP_CLIENTS: SECRETS.clients,
 };
 const envCli = { ...envApp, APP_ENV: 'dev', APP_DEBUG: '1' }; // migrations et fixtures : bundles de dev
 
@@ -123,6 +139,10 @@ try {
   r = lire('php', ['bin/console', 'doctrine:fixtures:load', '--no-interaction'], { env: envCli });
   if (r.code !== 0) throw new Error('Fixtures en échec :\n' + r.sortie);
 
+  log('Photos des données de test (public/uploads ; déjà présentes = conservées)');
+  r = lire('php', ['bin/console', 'app:images:optimiser'], { env: envCli });
+  if (r.code !== 0) throw new Error('Photos en échec :\n' + r.sortie);
+
   log('Création de l\'utilisateur de test');
   r = lire('php', ['bin/console', 'security:hash-password', CONF.utilisateur.motDePasse, 'App\\Entity\\User', '--no-interaction'], { env: envCli });
   const hash = (r.sortie.match(/Password hash\s+(\$[^\s]+)/) ?? [])[1];
@@ -171,6 +191,8 @@ try {
       E2E_USER_EMAIL: CONF.utilisateur.email,
       E2E_FACTURES_DIR: DOSSIER_FACTURES,
       E2E_USER_MDP: CONF.utilisateur.motDePasse,
+      E2E_ADMIN_EMAIL: CONF.admin.email,
+      E2E_ADMIN_MDP: CONF.admin.motDePasse,
       E2E_DATABASE_URL: DATABASE_URL,
       E2E_RACINE: RACINE,
     },

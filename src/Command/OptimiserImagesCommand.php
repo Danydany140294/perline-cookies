@@ -19,8 +19,8 @@ class OptimiserImagesCommand extends Command
      * ils ne sont jamais servis) ; seules les variantes légères sont publiées.
      */
     private const CIBLES = [
-        'produits' => ['asset/images/produits', ImagesResponsives::LARGEURS],
-        'boxs' => ['asset/images/boxs', ImagesResponsives::LARGEURS],
+        'produits' => ['uploads/produits', ImagesResponsives::LARGEURS],
+        'boxs' => ['uploads/boxs', ImagesResponsives::LARGEURS],
         'accueil' => ['asset/images', [640, 960, 1280, 1672]],
         'logo' => ['asset', [160, 320, 640]],
     ];

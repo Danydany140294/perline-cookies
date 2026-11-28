@@ -45,7 +45,7 @@ class RegistrationController extends AbstractController
                 $extension = strtolower(pathinfo($avatarFile->getClientOriginalName(), PATHINFO_EXTENSION));
                 $nouveauNom = uniqid('avatar_') . '.' . $extension;
                 $avatarFile->move(
-                    $this->getParameter('kernel.project_dir') . '/public/asset/images/home/',
+                    $this->getParameter('kernel.project_dir') . '/public/uploads/avatars/',
                     $nouveauNom
                 );
                 $user->setAvatar($nouveauNom);

@@ -98,8 +98,8 @@ test('téléchargement : le propriétaire reçoit le PDF, un autre compte ou un 
   const contexte = await browser.newContext({ baseURL: process.env.E2E_BASE_URL, storageState: { cookies: [], origins: [] } });
   const admin = await contexte.newPage();
   await admin.goto('/login');
-  await admin.fill('input[name="email"]', 'admin@creaself.com');
-  await admin.fill('input[name="password"]', 'admin1234');
+  await admin.fill('input[name="email"]', 'admin@perline.test');
+  await admin.fill('input[name="password"]', process.env.E2E_ADMIN_MDP);
   await admin.press('input[name="password"]', 'Enter');
   await admin.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
   expect((await admin.request.get(`/compte/factures/${idFacture}/telecharger`)).status()).toBe(404);

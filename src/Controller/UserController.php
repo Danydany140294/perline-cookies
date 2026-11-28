@@ -157,7 +157,7 @@ final class UserController extends AbstractController
         // Supprimer l'ancien avatar si ce n'est pas le défaut
         $ancienAvatar = $user->getAvatar();
         if ($ancienAvatar && $ancienAvatar !== 'avatar.jpg') {
-            $ancienChemin = $this->getParameter('kernel.project_dir') . '/public/asset/images/home/' . $ancienAvatar;
+            $ancienChemin = $this->getParameter('kernel.project_dir') . '/public/uploads/avatars/' . $ancienAvatar;
             if (file_exists($ancienChemin)) {
                 unlink($ancienChemin);
             }
@@ -165,7 +165,7 @@ final class UserController extends AbstractController
 
         // Générer un nom unique et déplacer le fichier
         $nouveauNom = uniqid('avatar_') . '.' . $extension;
-        $destination = $this->getParameter('kernel.project_dir') . '/public/asset/images/home/';
+        $destination = $this->getParameter('kernel.project_dir') . '/public/uploads/avatars/';
         $file->move($destination, $nouveauNom);
 
         // Sauvegarder en base
@@ -174,7 +174,7 @@ final class UserController extends AbstractController
 
         return new JsonResponse([
             'success' => true,
-            'avatarUrl' => '/asset/images/home/' . $nouveauNom
+            'avatarUrl' => '/uploads/avatars/' . $nouveauNom
         ]);
     }
 

@@ -81,8 +81,8 @@ test.describe('administration', () => {
 
   async function connecterAdmin(page) {
     await page.goto('/login');
-    await page.fill('input[name="email"]', 'admin@creaself.com');
-    await page.fill('input[name="password"]', 'admin1234');
+    await page.fill('input[name="email"]', 'admin@perline.test');
+    await page.fill('input[name="password"]', process.env.E2E_ADMIN_MDP);
     await page.press('input[name="password"]', 'Enter');
     await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
   }
@@ -111,7 +111,7 @@ test.describe('administration', () => {
     await page.selectOption('select[name="Commande[statut]"]', { label: 'Confirmée' }, { force: true });
     await enregistrer(page);
     expect(lireCommande(c.id).statut).toBe('confirmee');
-    expect(historique(c.id).at(-1)).toMatchObject({ ancien: 'payee', nouveau: 'confirmee', source: 'admin', auteur: 'admin@creaself.com' });
+    expect(historique(c.id).at(-1)).toMatchObject({ ancien: 'payee', nouveau: 'confirmee', source: 'admin', auteur: 'admin@perline.test' });
 
     // confirmee -> expediee : interdit (il faut passer par « En préparation »). Le formulaire ne propose plus que les statuts
     // atteignables : on vérifie qu'« Expédiée » n'est pas proposé, puis on force la valeur par une requête forgée.

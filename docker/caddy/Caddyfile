@@ -1,0 +1,29 @@
+# Serveur web de la boutique. DOMAINE (fichier .env) :
+#   - un vrai nom de domaine (ex. « perlinecookies.com, www.perlinecookies.com ») : certificat HTTPS
+#     obtenu et renouvelé automatiquement (Let's Encrypt), les ports 80 et 443 doivent être ouverts
+#     (aucune adresse e-mail à fournir : Caddy renouvelle seul les certificats) ;
+#   - « localhost » : certificat local (le navigateur avertit une fois) ; « http://localhost » : sans HTTPS.
+{$DOMAINE:localhost} {
+	root * /app/public
+	encode zstd gzip
+
+	# Fichiers et dossiers jamais servis
+	@interdits path /.env* /.git* /_labo/* /bundles/*.php
+	respond @interdits 404
+
+	# Images et polices : gardées 30 jours par le navigateur ; CSS et JS : 1 heure (mises à jour visibles vite)
+	@medias path *.avif *.webp *.png *.jpg *.jpeg *.gif *.svg *.ico *.woff2 *.woff *.mp4 *.webm
+	header @medias Cache-Control "public, max-age=2592000"
+	@code path *.css *.js
+	header @code Cache-Control "public, max-age=3600"
+
+	php_fastcgi app:9000 {
+		root /app/public
+	}
+	file_server
+
+	log {
+		output stdout
+		format json
+	}
+}

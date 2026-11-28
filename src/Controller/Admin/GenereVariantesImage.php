@@ -36,7 +36,7 @@ trait GenereVariantesImage
         if (!is_string($image) || $image === '') {
             return;
         }
-        $dossier = $this->imagesResponsives->racinePublique() . '/asset/images/' . $this->dossierImages();
+        $dossier = $this->imagesResponsives->racinePublique() . '/uploads/' . $this->dossierImages();
         $fichier = $dossier . '/' . basename($image);
         if (is_file($fichier)) {
             try {

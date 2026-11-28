@@ -9,7 +9,7 @@ use Twig\Markup;
 use Twig\TwigFunction;
 
 /**
- * {{ image('asset/images/produits/cookie-oreo.png', 'Cookie Oreo', '(min-width: 1024px) 300px, 80vw', {class: 'photo'}) }}
+ * {{ image('uploads/produits/cookie-chocolat.jpg', 'Cookie Chocolat', '(min-width: 1024px) 300px, 80vw', {class: 'photo'}) }}
  *
  * Produit <picture> (AVIF, WebP) avec srcset et dimensions réelles (pas de saut de mise en page), chargement différé par défaut.
  * Si aucune variante n'existe (image envoyée avant la mise en place, ou source ancienne), retombe sur l'image d'origine.

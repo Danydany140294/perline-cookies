@@ -50,8 +50,8 @@ class ProduitImageCrudController extends AbstractCrudController
             IdField::new('id')->hideOnForm(),
             AssociationField::new('produit', 'Cookie'),
             ImageField::new('fichier', 'Photo')
-                ->setBasePath('asset/images/produits')
-                ->setUploadDir('public/asset/images/produits')
+                ->setBasePath('uploads/produits')
+                ->setUploadDir('public/uploads/produits')
                 ->setUploadedFileNamePattern('[randomhash].[extension]')
                 ->setFileConstraints(new Image(
                     maxSize: '4M',

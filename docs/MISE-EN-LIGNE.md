@@ -1,5 +1,7 @@
 # Mise en ligne de la boutique : liste de contrôle (documentation uniquement)
 
+> **Installer, sauvegarder, restaurer, changer de serveur : voir `README.md`** (Docker, une commande par opération). La plupart des points ci-dessous sont vérifiés automatiquement par `docker compose exec app php bin/console app:verifier-production`.
+
 > Ce document **ne déploie rien**. Il décrit, dans l'ordre, ce qu'il faut préparer, configurer et vérifier. À jouer une fois pour une nouvelle mise en production, et à rejouer à chaque mise à jour importante. Pour installer la boutique chez un **nouveau client**, voir d'abord `docs/INSTALLATION-NOUVEAU-CLIENT.md`.
 
 ## 0. Avant toute chose
@@ -47,21 +49,11 @@ Tester une restauration au moins une fois avant la mise en ligne.
 
 ## 4. Tâches planifiées et messages
 
-| Tâche | Commande | Fréquence conseillée |
-|---|---|---|
-| Nettoyage des commandes « En attente » abandonnées (plus de 48 h ; jamais les autres statuts) | `php bin/console app:nettoyer-commandes-en-attente` | toutes les heures ou chaque nuit |
-| Nettoyage des paniers expirés (30 jours d'inactivité) | `php bin/console app:nettoyer-paniers` | chaque nuit |
-| Factures et avoirs manquants (filet de sécurité) | `php bin/console app:factures:emettre` | chaque nuit (idempotent) |
+**Depuis le chapitre « portabilité », tout est automatique dans Docker** (voir `README.md`) : rien à installer dans le cron du serveur.
 
-Exemple de cron (adapter les chemins) :
-
-```
-0 3 * * * cd /chemin/du/site && php bin/console app:nettoyer-commandes-en-attente --env=prod
-10 3 * * * cd /chemin/du/site && php bin/console app:nettoyer-paniers --env=prod
-20 3 * * * cd /chemin/du/site && php bin/console app:factures:emettre --env=prod
-```
-
-**Worker Messenger** : aujourd'hui, les e-mails partent en **synchrone** (`SendEmailMessage: sync` dans `config/packages/messenger.yaml`) : aucun worker permanent n'est nécessaire. Si un jour on passe les e-mails en asynchrone, il faudra un worker **permanent** supervisé (systemd ou supervisor) : `php bin/console messenger:consume async --time-limit=3600 --env=prod`, redémarré à chaque déploiement (`php bin/console messenger:stop-workers`), et un suivi des messages échoués (`messenger:failed:show`).
+- Le service `taches` lance les tâches planifiées, à l'heure de Paris (liste : `docker compose exec taches php bin/console debug:scheduler`, définie dans `src/Exploitation/PlanningTaches.php`) : nettoyage des commandes « En attente » de plus de 48 h (toutes les heures), des paniers inactifs (3 h 10), factures et avoirs manquants (3 h 20), **sauvegarde complète** (3 h 30), surveillance (toutes les 10 minutes). Une tâche qui échoue envoie une alerte par e-mail.
+- Le service `worker` envoie les e-mails aux clients (`SendEmailMessage: async`) : 3 nouveaux essais espacés en cas de panne du service d'envoi, puis file « failed » (`messenger:failed:show`, `messenger:failed:retry`) et alerte.
+- Les deux redémarrent seuls (`restart: unless-stopped`) et se relancent toutes les heures pour libérer la mémoire.
 
 ## 5. Webhook Stripe de production
 

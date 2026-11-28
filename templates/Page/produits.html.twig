@@ -6,8 +6,8 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="{{ asset('vendor/polices/material-symbols.css') }}">
+    <link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/produits.css') }}">
 {% endblock %}
 
@@ -28,7 +28,7 @@
                     <div class="swiper-slide">
                         <div class="nc-slide-card">
                             <div class="nc-slide-image">
-                                {{ image('asset/images/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 420px, 80vw', {loading: loop.first ? 'eager' : 'lazy', fetchpriority: loop.first ? 'high' : null}) }}
+                                {{ image('uploads/produits/' ~ produit.image, produit.name, '(min-width: 1024px) 420px, 80vw', {loading: loop.first ? 'eager' : 'lazy', fetchpriority: loop.first ? 'high' : null}) }}
                             </div>
                             <div class="nc-slide-content">
                                 <h3>{{ produit.name }}</h3>
@@ -105,7 +105,7 @@
                     
                     {# Image du produit #}
                     <div class="nc-product-image">
-                        {{ image('asset/images/produits/' ~ produit.image, produit.name, '(min-width: 1100px) 300px, 45vw', {}) }}
+                        {{ image('uploads/produits/' ~ produit.image, produit.name, '(min-width: 1100px) 300px, 45vw', {}) }}
                         
                         {# Badges de disponibilité #}
                         {% if produit.isRuptureStock() %}
@@ -212,13 +212,15 @@
 {% endif %} #}
 <div id="toast-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
 
+    {# Données produits pour les moteurs de recherche (schema.org) : prix et disponibilité réels, jamais d'avis #}
+    {{ donnees_structurees_catalogue(produits, 'app_produits') }}
 {% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     
     {# Swiper JS - OBLIGATOIRE AVANT produits.js #}
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}"></script>
     
     {# Script principal Perline - Contient TOUT : Swiper init, AJAX, animations #}
     <script src="{{ asset('js/produits.js') }}"></script>

@@ -1,6 +1,17 @@
 {
+  "private": true,
+  "description": "Outils du front (aucun n'est chargé depuis Internet par le site) : voir scripts/dependances-front.mjs",
+  "scripts": {
+    "front": "node scripts/dependances-front.mjs",
+    "polices": "node scripts/rapatrier-polices.mjs"
+  },
   "dependencies": {
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.6"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "6.5.1",
+    "swiper": "11.2.10",
+    "tailwindcss": "3.4.19"
   }
 }

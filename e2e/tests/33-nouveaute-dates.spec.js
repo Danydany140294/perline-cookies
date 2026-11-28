@@ -10,8 +10,8 @@ test.beforeEach(() => { reinitialiser(); });
 const XHR = { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' };
 async function connecterAdmin(page) {
   await page.goto('/login');
-  await page.fill('input[name="email"]', 'admin@creaself.com');
-  await page.fill('input[name="password"]', 'admin1234');
+  await page.fill('input[name="email"]', 'admin@perline.test');
+  await page.fill('input[name="password"]', process.env.E2E_ADMIN_MDP);
   await page.press('input[name="password"]', 'Enter');
   await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 });
 }
@@ -45,20 +45,20 @@ test('un produit hors de sa période est masqué et refusé au panier ; dans sa 
 
 test('l\'administration enregistre nouveauté, édition limitée et dates ; une fin avant le début est refusée', async ({ page }) => {
   await connecterAdmin(page);
-  await page.goto(`/admin/produit/${COOKIE.oreo}/edit`);
+  await page.goto(`/admin/produit/${COOKIE.cookiesCream}/edit`);
   await page.getByLabel('Disponible du').fill('2026-12-10');
   await page.getByLabel('Disponible jusqu\'au').fill('2026-12-01');
   await page.locator('.action-saveAndReturn').first().click();
   await expect(page.locator('body')).toContainText('ne peut pas précéder');
-  expect(valeur(`SELECT disponible_du FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('NULL');
+  expect(valeur(`SELECT disponible_du FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('NULL');
 
   await page.getByLabel('Disponible jusqu\'au').fill('2026-12-31');
   await page.getByLabel('Nouveauté jusqu\'au').fill('2026-12-24');
   await page.getByLabel('Édition limitée').check();
   await page.locator('.action-saveAndReturn').first().click();
   await page.waitForLoadState('networkidle');
-  expect(valeur(`SELECT disponible_du FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('2026-12-10');
-  expect(valeur(`SELECT disponible_jusqu_au FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('2026-12-31');
-  expect(valeur(`SELECT nouveaute_jusqu_au FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('2026-12-24');
-  expect(valeur(`SELECT edition_limitee FROM produit WHERE id = ${COOKIE.oreo}`)).toBe('1');
+  expect(valeur(`SELECT disponible_du FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('2026-12-10');
+  expect(valeur(`SELECT disponible_jusqu_au FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('2026-12-31');
+  expect(valeur(`SELECT nouveaute_jusqu_au FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('2026-12-24');
+  expect(valeur(`SELECT edition_limitee FROM produit WHERE id = ${COOKIE.cookiesCream}`)).toBe('1');
 });
