@@ -1,0 +1,110 @@
+/* Socle du site : toasts, compteur du panier, annonce fermable, bouton vedette, apparitions, vidéo (aucune bibliothèque). */
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+  var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ICONES = {
+    ajout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    retrait: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+    fermer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+
+  /* ---------- Toasts : région aria-live unique, sous les barres du haut ---------- */
+  function conteneur() {
+    var c = document.getElementById('toasts');
+    if (!c) {
+      c = document.createElement('div');
+      c.id = 'toasts'; c.className = 'toasts'; c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'polite');
+      document.body.appendChild(c);
+    }
+    // Une fenêtre modale ouverte occupe la « couche supérieure » du navigateur : le toast doit alors vivre dans cette fenêtre
+    var hote = document.querySelector('dialog[open]') || document.body;
+    if (c.parentNode !== hote) { hote.appendChild(c); }
+    var h = 0;
+    c.classList.toggle('toasts--modale', hote !== document.body);
+    if (hote !== document.body) {
+      // Dans une fenêtre : centré en haut de la fenêtre, SOUS son en-tête (la croix de fermeture n'est jamais cachée)
+      var tete = hote.querySelector('.mp-haut');
+      h = Math.round((tete || hote).getBoundingClientRect()[tete ? 'bottom' : 'top']) + (tete ? 0 : 12);
+    } else {
+      ['.entete', '.mobile-haut'].forEach(function (s) {
+        var b = document.querySelector(s);
+        if (b && b.offsetParent !== null) { var r = b.getBoundingClientRect(); h = Math.max(h, Math.round(r.bottom)); }
+      });
+    }
+    c.style.setProperty('--entete', Math.max(0, h) + 'px');
+    return c;
+  }
+  window.perlineToast = function (type, titre, detail) {
+    var c = conteneur();
+    var t = document.createElement('div');
+    t.className = 'toast toast--' + type;
+    t.innerHTML = '<span class="toast__icone">' + ICONES[type === 'retrait' ? 'retrait' : 'ajout'] + '</span>' +
+      '<span class="toast__texte"><strong></strong><span></span></span>' +
+      '<button class="toast__fermer" type="button" aria-label="Fermer la notification">' + ICONES.fermer + '</button>';
+    t.querySelector('strong').textContent = titre;
+    t.querySelector('.toast__texte span').textContent = detail ? ' ' + detail : '';
+    c.appendChild(t);
+    while (c.children.length > 3) { c.removeChild(c.firstChild); }
+    var minuteur;
+    function sortir() { t.classList.add('is-sortie'); setTimeout(function () { t.remove(); }, reduit ? 10 : 200); }
+    function armer() { minuteur = setTimeout(sortir, 4000); }
+    t.addEventListener('mouseenter', function () { clearTimeout(minuteur); });
+    t.addEventListener('mouseleave', armer);
+    t.addEventListener('focusin', function () { clearTimeout(minuteur); });
+    t.addEventListener('focusout', armer);
+    t.querySelector('.toast__fermer').addEventListener('click', sortir);
+    armer();
+  };
+
+  /* ---------- Compteur et montant du panier (appelé par le panier réel) ; barre « livraison offerte » ---------- */
+  var seuil = parseFloat(document.body.getAttribute('data-seuil') || '0');
+  function euros(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+  window.perlineCompteur = function (nombre, montant) {
+    nombre = Math.max(0, parseInt(nombre, 10) || 0); montant = Math.max(0, parseFloat(montant) || 0);
+    document.querySelectorAll('.js-compteur').forEach(function (e) {
+      var avant = e.textContent;
+      e.textContent = String(nombre);
+      e.hidden = nombre === 0;   // panier vide : aucune pastille
+      if (avant !== String(nombre) && !reduit && nombre > 0) { e.classList.remove('rebond'); void e.offsetWidth; e.classList.add('rebond'); }
+    });
+    document.querySelectorAll('[data-ouvre-panier]').forEach(function (e) { e.setAttribute('aria-label', nombre > 0 ? 'Voir le panier (' + nombre + (nombre > 1 ? ' articles' : ' article') + ')' : 'Voir le panier'); });
+    document.querySelectorAll('.js-montant').forEach(function (e) { e.textContent = euros(montant); });
+  };
+  window.perlineLivraison = function (zone, montant) {
+    if (!zone || !seuil) { return; }
+    var reste = seuil - montant, atteinte = reste <= 0;
+    zone.hidden = false;
+    zone.classList.toggle('is-atteinte', atteinte);
+    zone.querySelector('.livraison-offerte__texte').innerHTML = atteinte ? '<strong>Livraison offerte ✓</strong>' : '<span>Plus que <strong>' + euros(reste) + '</strong> pour la livraison offerte</span>';
+    zone.querySelector('.livraison-offerte__jauge').style.width = Math.min(100, Math.round(montant / seuil * 100)) + '%';
+  };
+
+  document.addEventListener('click', function (ev) {
+    var ba = ev.target.closest('[data-annonce-fermer]');
+    if (ba) { ba.closest('.annonce').remove(); }
+  });
+  /* ---------- Bouton vedette : sur écran tactile, un appui bref fait « respirer » les bulles 1,2 s ---------- */
+  document.querySelectorAll('.btn-vedette').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' || reduit) { return; }
+      b.classList.add('is-tap'); clearTimeout(b._t); b._t = setTimeout(function () { b.classList.remove('is-tap'); }, 1200);
+    });
+  });
+
+  /* ---------- Apparition douce (rien n'est caché sans JS ni avec « mouvement réduit ») ---------- */
+  if ('IntersectionObserver' in window && !reduit) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('est-visible'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.apparait').forEach(function (e) { io.observe(e); });
+  } else { document.querySelectorAll('.apparait').forEach(function (e) { e.classList.add('est-visible'); }); }
+
+  /* ---------- Vidéo : chargée seulement quand elle entre dans l'écran, jamais en « économie de données » ni en mouvement réduit ---------- */
+  var v = document.querySelector('video[data-src]');
+  if (v) {
+    var saveData = navigator.connection && navigator.connection.saveData;
+    var charge = function () { v.src = v.getAttribute('data-src'); v.play().catch(function () {}); };
+    if (!saveData && !reduit && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { charge(); o.disconnect(); } }, { rootMargin: '200px' }).observe(v);
+    } else { v.controls = true; }
+  }
+})();

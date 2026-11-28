@@ -66,6 +66,11 @@ class ParametresBoutiqueType extends AbstractType
                     $builder->add(self::nomChamp($cle), TextType::class, $options);
                     $this->listeEnTexte($builder, self::nomChamp($cle));
                     break;
+                case P::TYPE_URL:
+                    $options['constraints'][] = new Assert\Regex(pattern: '~^https://[^\s]+$~', message: 'Adresse complète commençant par https://.');
+                    $options['constraints'][] = new Assert\Length(max: 255, maxMessage: '255 caractères au maximum.');
+                    $builder->add(self::nomChamp($cle), TextType::class, $options);
+                    break;
                 case P::TYPE_NOMS:
                     $options['constraints'][] = new Assert\Count(min: 1, minMessage: 'Indiquez au moins un nom.');
                     $options['constraints'][] = new Assert\All([new Assert\Length(max: 50, maxMessage: '50 caractères au maximum par nom.')]);

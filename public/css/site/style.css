@@ -1,0 +1,374 @@
+/* ==========================================================================
+   STYLE « VIVANT ET DESIGNER » : couleurs (fonds de section poudrés), boutons (lumière qui suit la souris), cartes,
+   bandeau « Envie d'un assortiment ? » (grande carte), bento de l'accueil, effets.
+   Règles : contrastes AA, zones cliquables >= 44 px, focus visible, aucun mouvement si prefers-reduced-motion.
+   ========================================================================== */
+
+@property --spot  { syntax: "<number>";     inherits: false; initial-value: 0; }
+@property --fillp { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+/* ---------- Transitions entre pages (View Transitions, navigateurs compatibles) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: lb-vt-sortie .18s ease-in both; }
+  ::view-transition-new(root) { animation: lb-vt-entree .32s var(--ease) both; }
+}
+@keyframes lb-vt-sortie { to { opacity: 0; } }
+@keyframes lb-vt-entree { from { opacity: 0; translate: 0 8px; } }
+
+/* ==========================================================================
+   1. COULEURS
+   Jetons : --btn-bg/fg/fill (bouton principal), --ghost-*, --line (contours, focus), --titre, --mot (mot accentué),
+   --bande-N (fonds de section). Rose pur #FF6B8F : fonds et boutons, JAMAIS texte sur crème (le texte rose = framboise #C2255C, 5,3:1).
+   ========================================================================== */
+body {
+  --framboise: #C2255C;
+  --rose-pale: #FFE4EB; --caramel: #F4DDB8; --pistache: #E2EBCB; --noir-choco: #2A1710;
+  --focus: var(--brun);
+  --glow: 0; --fill: 0; --icon: 0; --magnet: 0; --press: .98;
+  --bande-1: transparent; --bande-2: transparent; --bande-3: transparent; --bande-4: transparent;
+}
+body { --btn-bg: #E2B646; --btn-fg: var(--brun); --btn-fill: #F2D17E; --ghost-bg: #FFF1CC; --ghost-fill: #F7DE9E; --line: var(--brun); --titre: var(--brun); --mot: var(--framboise);
+  --bande-1: var(--rose-pale); --bande-2: var(--creme); --bande-3: var(--caramel); --bande-4: var(--pistache); }
+
+/* Bandes de section (accueil) : alternance de fonds selon la variante */
+.bande-1 { background: var(--bande-1); } .bande-2 { background: var(--bande-2); } .bande-3 { background: var(--bande-3); } .bande-4 { background: var(--bande-4); }
+body .bande-1 .titre-section p,
+body .bande-4 .faq details { color: var(--brun); }
+:focus-visible { outline-color: var(--focus); }
+
+/* ==========================================================================
+   2. BOUTONS : 3 styles, tous les états. Les effets passent par des variables héritées :
+      --glow (lumière qui suit la souris), --fill (remplissage), --icon (icône qui glisse), --magnet (JS), --press (appui).
+   ========================================================================== */
+body { --glow: 1;  --fill: 0; --icon: 0; --magnet: 0; --press: .97; --r-btn: 999px; }
+
+/* Principal */
+
+/* Secondaire : contour (brun, 7:1 sur crème), remplissage au survol */
+:is(.btn--secondary:hover, .btn--secondary.is-hover) { background:
+    radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .55), transparent 65%), var(--btn-bg); }
+
+/* Discret */
+.btn--ghost:hover { background:
+    radial-gradient(150px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .7), transparent 65%), var(--ghost-fill); }
+
+/* Petit bouton « + » (cartes) */
+
+/* États communs */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+.ajout,
+.btn svg { transition: none !important; translate: none !important; scale: none !important; rotate: none !important; }
+}
+
+/* ==========================================================================
+   3. CARTES PRODUITS : trois couleurs distinctes (nom, prix, « + »)
+   ========================================================================== */
+body { --c-nom: var(--brun); --c-prix-bg: #E2EBCB;         --c-prix-fg: #2B3516; --plus-bg: #C2255C; --plus-fg: #FFFFFF; }
+.carte__photo { border-radius: 18px; }
+
+/* ==========================================================================
+   4. BANDEAU « Envie d'un assortiment ? » : 3 designs
+   ========================================================================== */
+.assort { position: relative; display: grid; align-items: center; gap: 1.2rem 2.4rem; border-radius: 34px; overflow: hidden; margin-block: 2.2rem; isolation: isolate; }
+.assort h3 { margin: 0 0 .3em; font-size: clamp(1.45rem, 3vw, 2.2rem); }
+.assort p { margin: 0 0 1.1rem; font-size: 1.05rem; }
+.assort__actions { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+.assort__prix { display: inline-flex; align-items: baseline; gap: .35em; font: 700 .95rem var(--police-texte); }
+/* Design 1 : photo de box */
+.assort--photo { grid-template-columns: 1.1fr .9fr; background: var(--rose-pale); padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.4rem, 4vw, 3.4rem); color: var(--brun); }
+.assort--photo .assort__photo { position: relative; justify-self: end; width: min(340px, 100%); aspect-ratio: 4/3; border-radius: 26px; overflow: hidden; rotate: 2.5deg; box-shadow: var(--ombre-2); transition: rotate .5s var(--ease), scale .5s var(--ease); }
+.assort--photo:hover .assort__photo { rotate: -1deg; scale: 1.03; }
+.assort__photo img { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+.assort__pastille { position: absolute; right: .7rem; bottom: .7rem; background: var(--brun); color: #FFF7EA; padding: .3em .9em; border-radius: 999px; font: 700 .9rem var(--police-texte); }
+body .assort--photo { background: var(--caramel); }
+/* Design 2 : fond coloré et motif gourmand (miettes et pépites dessinées en SVG léger) */
+.assort--motif { grid-template-columns: 1fr auto; background-color: #FF6B8F; color: var(--encre, var(--brun)); padding: clamp(1.5rem, 3vw, 2.6rem) clamp(1.4rem, 4vw, 3.4rem);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%233B2A24' fill-opacity='.14'%3E%3Ccircle cx='18' cy='22' r='5'/%3E%3Ccircle cx='72' cy='14' r='3.5'/%3E%3Ccircle cx='100' cy='58' r='5.5'/%3E%3Ccircle cx='44' cy='70' r='4'/%3E%3Ccircle cx='14' cy='104' r='3'/%3E%3Ccircle cx='84' cy='104' r='4.5'/%3E%3C/g%3E%3Cg fill='%23FFFFFF' fill-opacity='.22'%3E%3Ccircle cx='52' cy='34' r='6'/%3E%3Ccircle cx='108' cy='20' r='3'/%3E%3Ccircle cx='30' cy='56' r='2.5'/%3E%3Ccircle cx='64' cy='96' r='5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 120px 120px; }
+.assort--motif :is(h3, p, .assort__prix) { color: var(--brun); }
+.assort--motif .btn--primary { --btn-bg: var(--brun); --btn-fg: #FFF7EA; --btn-fill: #5E473D; }
+body .assort--motif { background-color: #E2B646; }
+/* Design 3 : grande carte avec les trois tailles */
+.assort--carte { grid-template-columns: 1fr; background: #fff; box-shadow: var(--ombre-2); padding: clamp(1.4rem, 3vw, 2.4rem); text-align: center; border: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .08); }
+.assort--carte::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: linear-gradient(90deg, #FF6B8F, #E2B646, #C9D9A0, #FF6B8F); z-index: 1; }
+.assort--carte .assort__tailles { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; margin: 0 0 1.3rem; padding: 0; list-style: none; }
+.assort--carte .assort__tailles li { min-width: 7.4rem; padding: .7rem 1rem; border-radius: 18px; background: var(--creme-2); font-weight: 600; }
+.assort--carte .assort__tailles li:nth-child(1) { background: var(--rose-pale); }
+.assort--carte .assort__tailles li:nth-child(2) { background: #FFF1CC; }
+.assort--carte .assort__tailles li:nth-child(3) { background: var(--pistache); }
+.assort--carte .assort__tailles b { display: block; font: 600 1.5rem var(--police-titre); }
+.assort--carte .assort__actions { justify-content: center; }
+/* Avant */
+.assort--avant { grid-template-columns: 1fr auto; background: var(--creme-2); padding: 1.1rem 1.6rem; border-radius: 999px; margin-block: 2rem; }
+.assort--avant h3 { font-size: 1.1rem; margin: 0; } .assort--avant p { margin: 0; }
+@media (max-width: 760px) {
+  .assort--photo,
+.assort--motif,
+.assort--avant { grid-template-columns: 1fr; }
+  .assort--photo .assort__photo { justify-self: center; order: -1; width: min(280px, 100%); }
+  .assort--avant { border-radius: 28px; }
+}
+
+/* ==========================================================================
+   5. MOSAÏQUE « BENTO » (héros de l'accueil)
+   ========================================================================== */
+.bento-section { padding: clamp(1rem, 3vw, 2rem) 0 clamp(1.5rem, 4vw, 3rem); }
+.bento { display: grid; gap: clamp(.6rem, 1.4vw, 1rem); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 15vw, 205px); }
+.bento { grid-template-areas: "titre titre vedette boxes" "titre titre vedette livraison" "artisan saveurs allerg allerg"; }
+.tuile { --t-bg: #fff; --t-fg: var(--brun); --t-sec: var(--brun-2); position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: .15rem;
+  padding: clamp(.9rem, 1.8vw, 1.5rem); border-radius: clamp(20px, 2.4vw, 32px); background: var(--t-bg); color: var(--t-fg); text-decoration: none;
+  box-shadow: var(--ombre-1); transition: translate .35s var(--ease), box-shadow .35s, rotate .35s var(--ease); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); will-change: transform; }
+.tuile:hover { translate: 0 -4px; box-shadow: 0 2px 4px rgb(var(--ombre-rgb, 59 42 36) / .1), 0 22px 44px -12px rgb(var(--ombre-rgb, 59 42 36) / .35); }
+.tuile:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tuile::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: radial-gradient(260px circle at var(--mx, 70%) var(--my, 20%), rgb(255 255 255 / .22), transparent 60%); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.tuile:hover::after { opacity: 1; }
+.tuile > * { position: relative; z-index: 2; }
+.tuile__etiquette { font: 700 .72rem/1 var(--police-texte); letter-spacing: .14em; text-transform: uppercase; color: var(--t-sec); margin-bottom: .35rem; }
+.tuile__titre { font: 600 clamp(1.1rem, 1.9vw, 1.55rem)/1.12 var(--police-titre); margin: 0; color: var(--t-fg); }
+.tuile__texte { margin: .25rem 0 0; font-size: clamp(.82rem, 1.1vw, .98rem); line-height: 1.35; color: var(--t-sec); }
+.tuile__chiffre { font: 600 clamp(2.4rem, 5vw, 4rem)/1 var(--police-titre); letter-spacing: -.02em; color: var(--t-fg); }
+.tuile__fleche { position: absolute !important; top: clamp(.8rem, 1.6vw, 1.2rem); right: clamp(.8rem, 1.6vw, 1.2rem); width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .85); color: var(--brun); transition: rotate .35s var(--ease), background-color .2s; }
+.tuile:hover .tuile__fleche { rotate: -45deg; background: #fff; }
+.tuile__fleche svg { width: 1.2rem; height: 1.2rem; }
+/* Photo de fond : voile dégradé garantissant le contraste AA du texte quelle que soit la photo (>= 72 % de noir sous le texte) */
+.tuile__fond { position: absolute; inset: 0; z-index: 0; }
+.tuile__fond picture,
+.tuile__fond img { display: block; width: 100%; height: 100%; }
+.tuile__fond img { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); transition: scale .8s var(--ease); }
+.tuile:hover .tuile__fond img { scale: 1.06; }
+.tuile--photo { --t-fg: #FFF7EA; --t-sec: #F3E5D6; }
+.tuile--photo::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: linear-gradient(to top, rgb(var(--sombre-rgb, 31 23 19) / .86) 0, rgb(var(--sombre-rgb, 31 23 19) / .74) 42%, rgb(var(--sombre-rgb, 31 23 19) / .1) 100%); }
+/* Rôles des tuiles */
+.tuile--titre { grid-area: titre; --t-bg: var(--noir-choco); --t-fg: #FFF7EA; --t-sec: #E9DCCB; justify-content: center; gap: .6rem; padding: clamp(1.3rem, 3vw, 2.8rem); }
+.tuile--titre h1 { margin: 0; font: 600 clamp(2.3rem, 5.2vw, 4.6rem)/1.02 var(--police-titre); letter-spacing: -.02em; color: #FFF7EA; }
+.tuile--titre h1 em { display: block; font-style: italic; font-weight: 500; color: #FF6B8F; }
+.tuile--titre .tuile__texte { font-size: clamp(1rem, 1.5vw, 1.25rem); max-width: 30ch; color: #E9DCCB; }
+.tuile--titre .btn { align-self: flex-start; margin-top: .7rem; --btn-bg: #FF6B8F; --btn-fg: var(--brun); --btn-fill: #FFA3B8; --line: #FFF7EA; --focus: #FFF7EA; }
+.tuile--titre .tuile__fond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgb(var(--sombre-rgb, 31 23 19) / .95) 0, rgb(var(--sombre-rgb, 31 23 19) / .86) 55%, rgb(var(--sombre-rgb, 31 23 19) / .6) 100%); }
+.tuile--titre::before { content: ""; position: absolute; z-index: 0; width: 60%; aspect-ratio: 1; right: -18%; top: -30%; border-radius: 50%; background: radial-gradient(circle, rgb(255 107 143 / .35), transparent 65%); filter: blur(10px); }
+.tuile--vedette { grid-area: vedette; --t-bg: var(--rose-pale); }
+.tuile--vedette.tuile--couleur { justify-content: flex-end; }
+.tuile--vedette .tuile__cookie { position: absolute !important; inset: 6% 6% 34% 6%; z-index: 1; }
+.tuile--vedette .tuile__cookie img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 16px 20px rgb(var(--ombre-rgb, 59 42 36) / .25)); transition: scale .6s var(--ease), rotate .6s var(--ease); }
+.tuile--vedette:hover .tuile__cookie img { scale: 1.08; rotate: -4deg; }
+.tuile__prixpastille { display: inline-block; margin-top: .3rem; padding: .1em .8em; border-radius: 999px; background: #FF6B8F; color: var(--encre, var(--brun)); font: 700 .95rem var(--police-texte); width: max-content; }
+.tuile--boxes { grid-area: boxes; --t-bg: var(--caramel); }
+.tuile--livraison { grid-area: livraison; --t-bg: #FFF1CC; }
+.tuile--artisan { grid-area: artisan; --t-bg: var(--pistache); }
+.tuile--saveurs { grid-area: saveurs; --t-bg: #fff; }
+.tuile--allerg { grid-area: allerg; --t-bg: var(--rose-pale); flex-direction: row; align-items: center; justify-content: flex-start; gap: 1rem; }
+.tuile--allerg .tuile__icone { flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: #FF6B8F; color: var(--encre, var(--brun)); display: grid; place-items: center; }
+.tuile--allerg .tuile__icone svg { width: 1.5rem; height: 1.5rem; }
+.tuile--allerg.tuile--photo .tuile__icone { background: #FF6B8F; }
+.tuile__icone-seule { width: 2.6rem; height: 2.6rem; border-radius: 50%; background: rgb(var(--ombre-rgb, 59 42 36) / .1); display: grid; place-items: center; margin-bottom: auto; }
+.tuile__icone-seule svg { width: 1.4rem; height: 1.4rem; }
+/* Le fond « couleur unie » suit la variante de couleur */
+body .tuile--boxes { --t-bg: #F4DDB8; }
+/* Apparition en cascade (sans toucher à la grande tuile : le LCP ne doit pas attendre) */
+@media (prefers-reduced-motion: no-preference) {
+  .bento .tuile:not(.tuile--titre) { animation: lb-cascade .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
+  @keyframes lb-cascade { from { opacity: 0; translate: 0 22px; scale: .96; } }
+}
+/* Mobile : mosaïque 2 colonnes, allégée */
+@media (max-width: 760px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 150px; }
+  .bento { grid-template-areas: "titre titre" "titre titre" "vedette vedette" "vedette vedette" "boxes livraison" "saveurs artisan" "allerg allerg"; }
+  .tuile--titre h1 { font-size: clamp(2rem, 10vw, 3rem); }
+  .tuile--allerg { grid-auto-rows: 90px; }
+  .bento .tuile--allerg { min-height: 0; }
+  .tuile__texte { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tuile--titre .tuile__texte { -webkit-line-clamp: 3; }
+}
+@media (max-width: 760px) { .bento { grid-template-rows: 150px 150px 170px 170px 150px 150px 96px; } }
+
+/* ==========================================================================
+   6. VIVANT : apparitions, compteur du panier animé, outils de comparaison
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .js-compteur.est-anime { animation: lb-pop .5s var(--ease); }
+  @keyframes lb-pop { 30% { scale: 1.45; } 60% { scale: .92; } }
+  [data-vivant="oui"] .titre-section h2 span { background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--btn-bg) 40%, transparent) 62%); background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .9s var(--ease) .25s; }
+  [data-vivant="oui"] .titre-section.est-visible h2 span { background-size: 100% 100%; }
+}
+.variantes { padding: 1.2rem; }
+.variantes__grille { display: flex; gap: 1.2rem; align-items: flex-start; flex-wrap: wrap; }
+.variantes__cadre { background: #1F1713; border-radius: 22px; padding: 10px; }
+.variantes__cadre h2 { color: #F5E9D8; font: 700 .85rem system-ui; margin: .2rem .2rem .6rem; }
+.variantes__cadre iframe { display: block; border: 0; background: #fff; border-radius: 12px; }
+.variantes__bureau { overflow: hidden; } .variantes__bureau iframe { width: 1440px; height: 1900px; transform: scale(var(--ech)); transform-origin: 0 0; }
+.variantes__mobile iframe { width: 390px; height: 800px; }
+.demo-boutons { padding: 2rem 0 4rem; }
+.demo-boutons h2 { margin-top: 2rem; }
+.demo-etats { display: grid; grid-template-columns: 9rem repeat(4, minmax(0, 1fr)); gap: .9rem 1rem; align-items: center; background: #fff; border-radius: 22px; padding: 1.4rem; box-shadow: var(--ombre-1); }
+.demo-etats > b { font: 700 .82rem system-ui; color: var(--brun-2); }
+.demo-etats .tete { font: 700 .82rem system-ui; color: var(--brun-2); text-transform: uppercase; letter-spacing: .08em; }
+.demo-sombre { background: var(--noir-choco); border-radius: 22px; padding: 1.4rem; margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; --line: #FFF7EA; --focus: #FFF7EA; --ghost-bg: rgba(255,255,255,.12); --ghost-fill: rgba(255,255,255,.22); }
+.demo-sombre .btn--ghost { color: #FFF7EA; }
+@media (max-width: 900px) { .demo-etats { grid-template-columns: 6rem repeat(4, minmax(0, 1fr)); font-size: .9rem; } .demo-etats .btn { padding-inline: .8em; font-size: .85rem; } }
+
+/* Tuiles : lien étiré (toute la tuile est cliquable) */
+.tuile__lien { color: inherit; text-decoration: none; }
+.tuile__lien::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.tuile__lien:focus-visible { outline: none; }
+.tuile:has(.tuile__lien:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tuile--titre .tuile__bouton { position: static; isolation: auto; }
+.tuile--titre .tuile__bouton::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
+.tuile--titre .tuile__bouton:focus-visible { outline: none; }
+.tuile--titre { --focus: #FFF7EA; }
+.tuile--titre:has(.tuile__bouton:focus-visible) { outline: 3px solid #FFF7EA; outline-offset: 3px; }
+
+/* Les tuiles gardent leur propre couleur de texte (plus forte que les titres du thème) */
+body .tuile .tuile__titre,
+body .tuile h1,
+body .tuile h2 { color: var(--t-fg); }
+body .tuile--titre h1 em { color: #FF6B8F; }
+
+/* Variante C : halos de couleur (rose et or) derrière le héros et dans les bandes sombres */
+
+/* ==========================================================================
+   7. COMPOSEUR DE BOX : même fonctionnement, apparence modernisée (polices, couleurs, boutons, états)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .case-box.est-pleine { animation: lb-case .4s var(--ease) both; }
+  @keyframes lb-case { from { scale: .4; opacity: 0; } 60% { scale: 1.1; } }
+}
+
+/* ==========================================================================
+   8. MOBILE ALLÉGÉ (accueil) : moins de blocs, le reste un clic plus loin
+   Retiré ou replié sur mobile : 3e cookie, photo de l'histoire, liste de la FAQ (remplacée par un lien), tuile « allergènes » réduite.
+   ========================================================================== */
+.faq-lien-mobile { display: none; text-align: center; }
+@media (max-width: 760px) {
+  #cookies .grille-cartes .carte:nth-child(n+3) { display: none; }
+  #histoire .histoire__image { display: none; }
+  #faq .faq { display: none; }
+  #faq .faq-lien-mobile { display: block; }
+  .section { padding-block: clamp(1.6rem, 6vw, 2.4rem); }
+  .titre-section { margin-bottom: 1.2rem; }
+  .titre-section p { font-size: 1rem; }
+}
+
+/* ==========================================================================
+   9. PIED DE PAGE ACTUEL (templates/component/footer.html.twig + css/perline-footer.css), retouches seulement :
+      police du site, contrastes AA (texte atténué 50 % -> 62 %), focus visible, icônes SVG. Apparence inchangée.
+   ========================================================================== */
+.perline-footer,
+.perline-footer .footer-col-title { font-family: var(--police-texte); }
+.perline-footer { --footer-cream-muted: rgba(245, 230, 211, 0.62); margin-top: 3rem; }
+.perline-footer a:focus-visible,
+.perline-footer button:focus-visible { outline: 3px solid #F5E6D3; outline-offset: 3px; border-radius: 4px; }
+.perline-footer .contact-icon { width: 15px; height: 15px; color: var(--footer-gold); flex: none; margin-top: 2px; font-size: 0 !important; }
+.perline-footer .footer-chevron { width: 20px; height: 20px; }
+.perline-footer .footer-socials[hidden] { display: none; }
+.perline-footer .footer-toggle { color: var(--footer-gold); }
+
+/* Bento B : bandeau de titre plus haut, titre sur une ligne */
+
+
+/* ==========================================================================
+   10. RETOUCHES DE LA NUIT (choix de Dany du 24 novembre au soir)
+   ========================================================================== */
+
+/* --- Fonds de la variante B « poudrés » : très pâles, presque poudrés ; la couleur en touche --- */
+body { --poudre-rose: #FCF0F2; --poudre-peche: #FBF1E6; --poudre-vert: #F0F4E8; }
+body { --bande-1: var(--poudre-rose); --bande-2: var(--creme); --bande-3: var(--poudre-peche); --bande-4: var(--poudre-vert); }
+/* La dernière section (vert) colle au pied de page : aucun espace entre le vert et le marron */
+body.page-accueil .perline-footer { margin-top: 0; }
+body.page-accueil main > .section:last-of-type,
+body.page-accueil #contenu > .section:last-of-type { margin-bottom: 0; }
+body.page-accueil #contenu { padding-bottom: 0; margin-bottom: 0; }
+
+/* --- Bandeau « Grande carte » : moins haut, fond blanc cassé chaud (crème léger), 3 pastilles resserrées --- */
+.assort--carte { background: #FFFAF1; padding: clamp(.9rem, 2vw, 1.3rem) clamp(1.1rem, 3vw, 2rem) clamp(1rem, 2vw, 1.4rem); margin-block: 1.4rem; border: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .07); box-shadow: 0 1px 2px rgb(var(--ombre-rgb, 59 42 36) / .06), 0 10px 26px -14px rgb(var(--ombre-rgb, 59 42 36) / .18); gap: .1rem; }
+.assort--carte::before { height: 5px; }
+.assort--carte h3 { margin: .35rem 0 .1rem; font-size: clamp(1.3rem, 2.6vw, 1.7rem); }
+.assort--carte p { margin: 0 0 .7rem; font-size: 1rem; line-height: 1.4; }
+.assort--carte .assort__tailles { gap: .5rem; margin: 0 0 .8rem; }
+.assort--carte .assort__tailles li { min-width: 6.6rem; padding: .45rem .8rem; border-radius: 16px; line-height: 1.25; font-size: .92rem; }
+.assort--carte .assort__tailles b { font-size: 1.3rem; display: inline; margin-right: .25em; }
+@media (max-width: 760px) { .assort--carte .assort__tailles li { min-width: 0; flex: 1 1 8rem; } }
+
+/* --- Cartes : combinaison 3 : prix pistache, « + » framboise (contrastes vérifiés par script) --- */
+
+/* --- Bento sur mobile : tuiles moins hautes, plus de contenu dès l'arrivée --- */
+@media (max-width: 760px) {
+  /* Proposition 1 : compact, 2 colonnes. Titre pleine largeur (160 px), vedette sur 2 lignes à gauche, quatre petites tuiles de 96 px. */
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 168px 100px 100px 100px 60px; gap: .5rem; grid-auto-rows: unset; }
+  .bento { grid-template-areas: "titre titre" "vedette boxes" "vedette livraison" "saveurs artisan" "allerg allerg"; }
+  .tuile { padding: .7rem .8rem; border-radius: 20px; }
+  .tuile--titre { padding: .9rem 1rem; gap: .35rem; }
+  .tuile--titre h1 { font-size: clamp(1.9rem, 9vw, 2.5rem); line-height: 1; }
+  .tuile--titre .tuile__texte { display: none; }
+  .tuile--titre .btn { margin-top: .35rem; --h: 2.75rem; padding: .5em 1.2em; font-size: .92rem; }
+  .tuile__titre { font-size: .98rem; }
+  .tuile__etiquette { font-size: .62rem; margin-bottom: .15rem; }
+  .tuile__texte { display: none; }
+  .tuile__icone-seule { display: none; }
+  .tuile__fleche { width: 2rem; height: 2rem; top: .5rem; right: .5rem; }
+  .tuile__chiffre { font-size: 2rem; }
+  .tuile--allerg { padding: .4rem .8rem; flex-direction: row; gap: .6rem; }
+  .tuile--allerg .tuile__etiquette { display: none; }
+  .tuile--allerg .tuile__icone { width: 2.2rem; height: 2.2rem; }
+  .tuile--allerg .tuile__titre { font-size: .92rem; }
+  /* Proposition 2 : vitrine. Titre (150 px), vedette en rectangle horizontal (110 px), quatre rectangles côte à côte 2 par ligne (84 px). */
+}
+
+/* --- Vidéo dans une tuile du bento : fond vidéo + image fixe en attendant, jamais animée en mouvement réduit --- */
+.tuile__fond video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+.tuile__fond--video picture { position: absolute; inset: 0; }
+.tuile__fond--video video { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.tuile__fond--video video.est-pret { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tuile__fond--video video { display: none; } }
+.tuile__etiquette-video { position: absolute !important; left: .8rem; top: .8rem; z-index: 4; background: rgb(var(--sombre-rgb, 31 23 19) / .78); color: #FFF7EA; font: 700 .68rem var(--police-texte); letter-spacing: .08em; text-transform: uppercase; padding: .2em .7em; border-radius: 999px; }
+
+.assort--carte .assort__tailles li { white-space: nowrap; }
+@media (max-width: 760px) { .assort--carte .assort__tailles li { flex: 1 1 9.2rem; } }
+
+/* Proposition 2 : tuile vedette lisible (étiquette et flèche masquées, texte en colonne) */
+
+/* ==========================================================================
+   11. COMPOSEUR EN FENÊTRE : plein écran sur mobile, aucun débordement (320 à 440 px), croix toujours visible
+   Cause du défaut signalé : des éléments (liste des saveurs, quantités) plus larges que l'écran, la fenêtre centrée débordait des deux côtés.
+   ========================================================================== */
+.composeur-dialog { box-sizing: border-box; overflow-x: hidden; overscroll-behavior: contain; }
+.composeur-dialog *,
+.composeur-dialog *::before,
+.composeur-dialog *::after { box-sizing: border-box; }
+.composeur-dialog__haut { position: sticky; top: 0; z-index: 40; background: var(--creme); margin: -1.2rem -1.2rem .7rem; padding: .7rem 1.2rem; border-bottom: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .1); }
+.composeur-dialog__haut h2 { font-size: clamp(1.25rem, 5vw, 1.6rem); min-width: 0; overflow-wrap: anywhere; }
+.composeur-dialog .composeur { max-width: 100%; }
+.composeur-dialog .composeur__corps > *,
+.composeur-dialog fieldset,
+.composeur-dialog .saveurs,
+.composeur-dialog .saveur,
+.composeur-dialog .saveur__nom,
+.composeur-dialog .composeur__tailles > * { min-width: 0; }
+.composeur-dialog .saveur__nom,
+.composeur-dialog .choix strong,
+.composeur-dialog .choix span { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .composeur-dialog { position: fixed; inset: 0; width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: none; margin: 0; border-radius: 0; padding: 0 1rem 1.2rem; }
+  .composeur-dialog__haut { margin: 0 -1rem .6rem; padding: .6rem 1rem; }
+  .composeur-dialog .composeur__apercu { top: 3.9rem; }
+  .composeur-dialog .composeur__tailles { grid-template-columns: 1fr; }
+  .composeur-dialog .choix { padding: .7rem .8rem; }
+  .composeur-dialog .saveur { gap: .5rem; padding: .4rem .5rem; }
+  .composeur-dialog .saveur img { width: 44px; height: 44px; }
+  .composeur-dialog .saveur__nom { font-size: .95rem; line-height: 1.2; }
+  .composeur-dialog .quantite output { min-width: 1.7rem; width: 1.7rem; }
+  .composeur-dialog .composeur__ajouter { min-height: 3rem; }
+}
+@media (max-width: 360px) {
+  .composeur-dialog .saveur img { display: none; }
+  .composeur-dialog .quantite button { width: 44px; }
+}
+@media (max-width: 860px) {
+  .composeur__corps { align-items: stretch; }
+  .composeur__apercu { width: 100%; }
+  .composeur__apercu .composeur__aide { display: none; }
+  .composeur__apercu .composeur__allerg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: .2rem 0 .4rem; }
+}
+
+/* Voile des tuiles à photo : au moins 72 % de noir sous TOUT le texte, même dans une petite tuile (garantit le contraste AA pour n'importe quelle photo, testé avec une photo blanche) */
+.tuile--photo::before { background: linear-gradient(to top, rgb(var(--sombre-rgb, 31 23 19) / .9) 0, rgb(var(--sombre-rgb, 31 23 19) / .8) 45%, rgb(var(--sombre-rgb, 31 23 19) / .74) 75%, rgb(var(--sombre-rgb, 31 23 19) / .3) 100%); }

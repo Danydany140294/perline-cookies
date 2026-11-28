@@ -1,0 +1,318 @@
+/* ==========================================================================
+   FINITIONS (chargé en dernier) : couleur sombre prune #5A1E3A, couleurs vives dans les éléments, carrousel « à la une »,
+   page des boxes, feuilles qui montent du bas (composeur, panier), paiement, espace client, pied de page fin.
+   Contraste AA partout.
+   ========================================================================== */
+
+/* ---------- 1. COULEUR SOMBRE DE BASE : la framboise noire (prune) #5A1E3A, à la place du chocolat #3B2A24 ----------
+   --brun        : texte foncé, titres, boutons sombres, pied de page, barre d'annonce (le nom de la variable est gardé : tout le labo l'utilise)
+   --brun-2      : texte secondaire (même teinte : la hiérarchie vient de la taille et du poids)
+   --encre       : texte posé sur un fond vif (rose, pêche, or) : plus foncé que --brun, jamais en grande surface
+   --noir-choco  : fond de la tuile titre du bento et des bandes sombres ; --sombre-rgb : voiles sur photos et fonds de fenêtres
+   Contrastes (calculés) : prune sur crème 11,7:1 ; crème sur prune 11,7:1 ; rose sur prune 4,6:1 ; or clair sur prune 9,9:1 ; framboise sur prune 2,2:1 (JAMAIS de texte framboise sur prune). */
+body { --brun: #5A1E3A; --brun-2: #5A1E3A; --encre: #3A1226; --choco: #8A3A5E; --choco-fonce: #5A1E3A; --noir-choco: #5A1E3A; --ombre-rgb: 90 30 58; --sombre-rgb: 58 18 38; }
+
+/* Éléments vifs de la marque */
+body {
+  --v-rose: #FF6B8F; --v-framboise: #C2255C; --v-peche: #FF9E6B; --v-or: #E2B646; --v-pistache: #9BC53D; --v-pistache-f: #4E7A1E;
+  --v-degrade: linear-gradient(100deg, #FF6B8F 0%, #FF9E6B 55%, #E2B646 100%);
+  --v-degrade-doux: linear-gradient(100deg, #FFD3DE 0%, #FFE2CF 55%, #FBEBB8 100%);
+}
+
+/* Pied de page : le fond suit le marron choisi */
+body .perline-footer { --footer-bg: var(--brun); --footer-bg-light: color-mix(in srgb, var(--brun) 84%, #fff); --footer-cream: #FFF7EA; --footer-cream-muted: #F6E9D6; --footer-gold: #FFD27A; --footer-border: rgb(255 247 234 / .22); }
+.entete,
+.barre-nav { --fond-sombre: var(--brun); }
+
+/* ---------- 2. COULEURS VIVES DANS LES ÉLÉMENTS ---------- */
+/* badges et pastilles */
+/* barres de progression */
+/* boutons secondaires et « + » des cartes */
+/* icônes des états vides */
+/* focus */
+
+/* En-têtes de fenêtres (panier, composeur, filtres) : bandeau dégradé vif, titre fort, croix claire */
+.mp-haut,
+.composeur-dialog__haut,
+.panneau-filtres__haut { background: var(--v-degrade); color: var(--encre); border-bottom: 0; }
+.mp-haut h2,
+.composeur-dialog__haut h2,
+.panneau-filtres__haut h2 { color: var(--encre); font-weight: 700; }
+.mp-haut .mp-nb { color: var(--encre); font-weight: 600; }
+.mp-haut .icone-bouton,
+.composeur-dialog__haut .icone-bouton,
+.panneau-filtres__haut .icone-bouton { border: 0; background: #fff; color: var(--v-framboise); width: 2.75rem; height: 2.75rem; border-radius: 50%; box-shadow: 0 2px 8px rgb(0 0 0 / .18); flex: none; display: grid; place-items: center; }
+.mp-haut .icone-bouton svg,
+.composeur-dialog__haut .icone-bouton svg { width: 1.3rem; height: 1.3rem; }
+
+/* ---------- 3. CARROUSEL « À LA UNE » (Swiper 14, page des cookies) : prune, rose, framboise, or ---------- */
+.vitrine { margin: 0 0 2.2rem; padding: 1.2rem 0 1rem; border-radius: 28px; background: var(--v-degrade-doux); position: relative; overflow: hidden; }
+.vitrine__haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.4rem .2rem; }
+.vitrine__haut h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--brun); }
+.vitrine__haut h2 em { font-style: italic; font-weight: 500; color: var(--v-framboise); }
+.vitrine__pause { min-height: 2.75rem; border: 0; border-radius: 999px; padding: 0 1.2rem; background: #fff; color: var(--v-framboise); box-shadow: inset 0 0 0 2px var(--v-framboise); font: 700 .88rem var(--police-texte); cursor: pointer; transition: background-color .2s, color .2s; }
+.vitrine__pause:hover { background: var(--v-framboise); color: #fff; }
+.vitrine-swiper { padding: 1.4rem 0 3rem; overflow: hidden; --swiper-theme-color: var(--v-framboise); --swiper-navigation-size: 18px; }
+.vitrine-swiper .swiper-slide { height: auto; display: flex; transition: scale .5s var(--ease), opacity .5s var(--ease); scale: .93; opacity: .78; }
+.vitrine-swiper .swiper-slide-active { scale: 1.06; opacity: 1; z-index: 2; }
+.vitrine__carte { width: 100%; }
+.vitrine-swiper .swiper-slide-active .vitrine__carte { box-shadow: 0 18px 38px -14px rgb(var(--ombre-rgb, 90 30 58) / .45); }
+/* Flèches : boutons ronds, style 1 (lumière qui suit la souris : variables --mx / --my posées par vivant.js sur les .btn ; ici un simple halo au survol) */
+.vitrine-swiper .swiper-button-prev,
+.vitrine-swiper .swiper-button-next { width: 2.9rem; height: 2.9rem; margin-top: -2.4rem; border-radius: 50%; background: var(--v-framboise); color: #fff; box-shadow: 0 8px 20px -8px rgb(194 37 92 / .75), inset 0 1px 0 rgb(255 255 255 / .4); transition: background-color .2s, scale .15s, box-shadow .25s; z-index: 10; }
+.vitrine-swiper .swiper-button-prev { left: .8rem; } .vitrine-swiper .swiper-button-next { right: .8rem; }
+.vitrine-swiper .swiper-button-prev:hover,
+.vitrine-swiper .swiper-button-next:hover { background: #A11D4C; box-shadow: 0 0 0 6px rgb(255 255 255 / .55), 0 10px 22px -8px rgb(194 37 92 / .8); }
+.vitrine-swiper .swiper-button-prev:active,
+.vitrine-swiper .swiper-button-next:active { scale: .94; }
+.vitrine-swiper .swiper-button-disabled { opacity: 1; background: #E6CBD3; color: #7A4B5A; box-shadow: none; pointer-events: none; }
+.vitrine-swiper :is(.swiper-button-prev, .swiper-button-next):focus-visible { outline: 3px solid var(--brun); outline-offset: 3px; }
+/* Pagination : pastilles rose, la courante en capsule framboise */
+.vitrine-swiper .swiper-pagination { bottom: .8rem; }
+.vitrine-swiper .swiper-pagination-bullet { width: .7rem; height: .7rem; background: var(--v-rose); opacity: .55; transition: width .3s var(--ease), background-color .2s, opacity .2s; }
+.vitrine-swiper .swiper-pagination-bullet-active { width: 1.9rem; border-radius: 99px; background: var(--v-framboise); opacity: 1; }
+.vitrine-swiper .swiper-pagination-bullet:focus-visible { outline: 3px solid var(--brun); outline-offset: 2px; }
+.vitrine__tag { position: absolute; z-index: 3; top: -.55rem; left: -.4rem; padding: .35em 1em; border-radius: 999px; font: 800 .8rem/1.2 var(--police-texte); letter-spacing: .02em; border: 3px solid #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .18); rotate: -4deg; }
+.vitrine__tag--vedette { background: var(--v-framboise); color: #fff; }
+.vitrine__tag--nouveaute { background: var(--v-pistache); color: #1F3A08; }
+.vitrine__tag--vente { background: var(--v-or); color: var(--encre); }
+.vitrine__note { margin: 0 1.4rem .2rem; }
+.swiper-notification { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 640px) { .vitrine { border-radius: 22px; } .vitrine__haut { padding-inline: 1rem; } .vitrine-swiper .swiper-button-prev,
+.vitrine-swiper .swiper-button-next { display: none; } }
+@media (hover: none) and (min-width: 641px) { .vitrine-swiper .swiper-button-prev,
+.vitrine-swiper .swiper-button-next { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .vitrine-swiper .swiper-slide { transition: none; scale: 1; opacity: 1; } .vitrine-swiper .swiper-slide-active { scale: 1; } }
+
+/* ---------- 4. PAGE DES BOXES ---------- */
+/* Ordinateur : cartes plus larges (2 par ligne, photo 16/10), comme l'ancienne version */
+@media (min-width: 1024px) {
+  .boxes-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  .box-carte { flex-direction: row; min-height: 21rem; }
+  .box-carte__photo { flex: 0 0 46%; aspect-ratio: auto; }
+  .box-carte__corps { padding: 1.6rem 1.7rem; }
+  .box-carte__corps h3 { font-size: 1.7rem; }
+  .box-carte__prix { font-size: 1.8rem; }
+}
+@media (min-width: 1500px) { .boxes-grille { gap: 2.4rem; } }
+/* Mobile : jamais de défilement horizontal */
+html,
+body { max-width: 100%; }
+body.page-box,
+body.page-panier,
+body.page-cookies { overflow-x: clip; }
+.box-carte,
+.boxes-grille > *,
+.box-carte__corps,
+.box-carte__compo { min-width: 0; }
+.box-carte__desc,
+.box-carte__corps h3,
+.box-carte__compo li span { overflow-wrap: anywhere; }
+@media (max-width: 639px) { .box-carte__bas { flex-wrap: wrap; } .boxes-grille { gap: 1.2rem; } }
+.box-carte__compo summary { color: var(--v-framboise); }
+
+/* ---------- 5. FEUILLES QUI MONTENT DU BAS (composeur et panier) ---------- */
+.poignee-feuille { display: none; }
+@keyframes feuille-monte { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes feuille-fond { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  .composeur-dialog,
+.modale-pleine.feuille-feuille,
+.modale-pleine {
+    position: fixed; inset: auto 0 0 0; width: 100%; max-width: 100%; margin: 0; height: auto;
+    max-height: min(92dvh, 44rem); border-radius: 28px 28px 0 0; padding-inline: 0; box-shadow: 0 -10px 40px rgb(0 0 0 / .25);
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .composeur-dialog[open],
+.modale-pleine[open] { animation: feuille-monte .32s var(--ease) both; }
+  .composeur-dialog[open]::backdrop,
+.modale-pleine[open]::backdrop { animation: feuille-fond .3s ease both; }
+  .poignee-feuille { display: block; position: sticky; top: 0; z-index: 60; height: 1.5rem; margin: 0; background: var(--v-rose); cursor: grab; touch-action: none; }
+  .poignee-feuille::before { content: ""; position: absolute; left: 50%; top: .55rem; width: 3rem; height: .3rem; margin-left: -1.5rem; border-radius: 99px; background: rgb(255 255 255 / .9); box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+  .composeur-dialog { padding: 0; }
+  .composeur-dialog > .composeur,
+.composeur-dialog > .composeur-dialog__haut { margin-inline: 0; }
+  .composeur-dialog > .composeur { padding: 0 1rem 1.2rem; }
+  .composeur-dialog__haut { top: 1.5rem; margin: 0 0 .6rem; padding: .55rem 1rem; }
+  .composeur-dialog .composeur__apercu { top: 4.9rem; }
+  .mp-haut { top: 1.5rem; padding: .6rem 1rem; }
+  .mp-corps { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .composeur-dialog[open],
+.modale-pleine[open],
+.composeur-dialog[open]::backdrop,
+.modale-pleine[open]::backdrop { animation: none; } }
+/* Composeur : couleurs vives */
+.composeur-dialog { background: var(--creme); }
+
+/* ---------- 6. PANIER ---------- */
+/* Ordinateur : plus large, plus aéré */
+@media (min-width: 761px) {
+  .modale-pleine { width: min(74rem, 94vw); border-radius: 32px; }
+  .mp-haut { padding: 1.5rem 2.2rem 1.2rem; }
+  .mp-haut h2 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
+  .mp-corps { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2.4rem; padding: 1.6rem 2.2rem 2.2rem; }
+  .mp-ligne { gap: 1.3rem; padding: 1.4rem 0; }
+  .mp-ligne > picture > img { width: 104px; height: 104px; border: 4px solid #fff; box-shadow: 0 4px 14px rgb(var(--ombre-rgb, 59 42 36) / .18); }
+  .mp-ligne__infos { gap: .5rem; }
+  .mp-ligne__infos > strong { font-size: 1.2rem; }
+  .mp-total-ligne { font-size: 1.25rem; }
+  .mp-resume { padding: 1.8rem; border-radius: 26px; }
+  .mp-resume dl > div { padding: .55rem 0; }
+}
+.mp-ligne { border-bottom-color: rgb(194 37 92 / .16); }
+
+/* ---------- 7. PAIEMENT ---------- */
+.pay-lignes li { gap: 1rem; padding: .9rem 0; align-items: center; }
+.pay-lignes li > picture > img { width: 96px; height: 96px; border: 4px solid #fff; box-shadow: 0 4px 14px rgb(var(--ombre-rgb, 59 42 36) / .18); }
+@media (max-width: 560px) { .pay-lignes li > picture > img { width: 76px; height: 76px; } }
+/* Icône « Retrait sur place » : à la taille des autres icônes */
+.carte-info > svg,
+.carte-info svg:first-child,
+#blocRetrait svg { width: 1.3rem; height: 1.3rem; flex: none; vertical-align: -.25em; color: var(--v-framboise); }
+#blocRetrait .carte-info { background: #FFF0F4; border-left: 5px solid var(--v-rose); }
+
+/* ---------- 8. ESPACE CLIENT ---------- */
+
+/* ---------- 9. PIED DE PAGE : fin, collé en bas ---------- */
+body.avec-barre { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body.avec-barre > main { flex: 1 0 auto; }
+body.avec-barre > .perline-footer { margin-top: auto; flex: none; }
+body.page-accueil .perline-footer { margin-top: auto; }
+body .perline-footer { margin-top: auto; }
+/* Ordinateur : 3 lignes (navigation, adresse et e-mail, mentions), logo à gauche, copyright en filet fin */
+html:not(.mode-mobile) .perline-footer .footer-inner { max-width: 1200px; padding: .9rem 1.5rem .5rem; display: grid; grid-template-columns: auto 1fr; column-gap: 2.2rem; row-gap: .1rem; align-items: center; }
+html:not(.mode-mobile) .perline-footer .footer-brand { grid-row: 1 / span 3; grid-column: 1; flex-direction: row; gap: .9rem; padding: 0; border: 0; }
+html:not(.mode-mobile) .perline-footer .footer-logo { height: 54px; }
+html:not(.mode-mobile) .perline-footer .footer-tagline { font-size: .9rem; }
+html:not(.mode-mobile) .perline-footer .footer-socials { margin: 0; }
+html:not(.mode-mobile) .perline-footer .footer-col { grid-column: 2; display: flex; align-items: baseline; gap: 1.1rem; min-width: 0; }
+html:not(.mode-mobile) .perline-footer .footer-col-title { width: 10rem; flex: none; margin: 0; padding: 0; border: 0; font-size: .68rem; cursor: default; pointer-events: none; }
+html:not(.mode-mobile) .perline-footer .footer-links { flex-direction: row; flex-wrap: wrap; gap: .1rem 1.3rem; max-height: none; padding: 0; overflow: visible; }
+html:not(.mode-mobile) .perline-footer .footer-links a,
+html:not(.mode-mobile) .perline-footer .footer-contact-list li { font-size: .85rem; line-height: 1.7; }
+html:not(.mode-mobile) .perline-footer .footer-contact-list li br { display: none; }
+html:not(.mode-mobile) .perline-footer .footer-contact-list li br + * { margin-left: 0; }
+html:not(.mode-mobile) .perline-footer .footer-links a:hover { padding-left: 0; text-decoration: underline; }
+html:not(.mode-mobile) .perline-footer .footer-chevron { display: none !important; }
+html:not(.mode-mobile) .perline-footer .footer-bottom-inner { padding: .35rem 1.5rem; }
+html:not(.mode-mobile) .perline-footer .footer-copyright { font-size: .75rem; }
+/* Textes plus lisibles que l'ancien (AA sur le marron choisi) */
+.perline-footer .footer-links a,
+.perline-footer .footer-contact-list li,
+.perline-footer .footer-contact-list a,
+.perline-footer .footer-copyright { color: var(--footer-cream-muted); }
+.perline-footer .footer-col-title { color: var(--footer-gold); }
+.perline-footer .footer-bottom { background: rgb(0 0 0 / .14); }
+/* Mobile : rubriques en accordéons, pied collé à la barre du bas (rien de masqué, aucun espace) */
+html.mode-mobile body.avec-barre { padding-bottom: 0; }
+html.mode-mobile .perline-footer { padding-bottom: calc(var(--h-barre-bas, 4.6rem) + env(safe-area-inset-bottom)); }
+html.mode-mobile .perline-footer .footer-inner { grid-template-columns: 1fr; gap: 0; padding: .9rem 1.1rem 0; }
+html.mode-mobile .perline-footer .footer-brand { grid-column: 1; flex-direction: row; justify-content: center; gap: .9rem; padding: 0 0 .7rem; margin: 0; border-bottom: 1px solid var(--footer-border); }
+html.mode-mobile .perline-footer .footer-logo { height: 46px; }
+html.mode-mobile .perline-footer .footer-col { border-bottom: 1px solid var(--footer-border); overflow: hidden; }
+html.mode-mobile .perline-footer .footer-col-title { cursor: pointer; margin: 0; padding: .65rem 0; border: 0; min-height: 44px; font-size: .78rem; }
+html.mode-mobile .perline-footer .footer-chevron { display: block !important; transition: transform .3s ease; }
+html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] .footer-chevron { transform: rotate(180deg); }
+html.mode-mobile .perline-footer .footer-links { max-height: 0; overflow: hidden; padding-bottom: 0; transition: max-height .3s ease, padding .3s ease; gap: .15rem; }
+html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] + .footer-links { max-height: 320px; padding-bottom: .7rem; }
+html.mode-mobile .perline-footer .footer-links a { display: inline-block; padding: .35rem 0; font-size: .92rem; }
+html.mode-mobile .perline-footer .footer-bottom-inner { padding: .5rem 1rem; }
+@media (prefers-reduced-motion: reduce) { html.mode-mobile .perline-footer .footer-links,
+.perline-footer .footer-chevron { transition: none; } }
+
+/* ---------- Corrections de largeur (320 à 440 px) et carrousel ---------- */
+@media (max-width: 760px) {
+  .mp-corps { grid-template-columns: minmax(0, 1fr); }
+  .mp-lignes,
+.mp-ligne,
+.mp-resume { min-width: 0; }
+  .mp-ligne { gap: .7rem; }
+  .mp-ligne > picture > img { width: 64px; height: 64px; }
+  .mp-ligne__infos > strong { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) { .mp-total-ligne { font-size: .95rem; } .mp-ligne__actions { gap: .3rem .6rem; } }
+
+/* ---------- Contrastes AA : texte posé sur un fond vif = « encre » ; titres des en-têtes de fenêtres ; or du pied de page ---------- */
+body .mp-haut h2,
+body .composeur-dialog__haut h2,
+body .panneau-filtres__haut h2 { color: var(--encre); }
+.btn-vedette { color: var(--encre, var(--brun)); }
+.btn-vedette__texte { color: var(--encre, var(--brun)); }
+body .perline-footer { --footer-gold: #FFE29A; }
+.tuile__prixpastille { color: var(--encre, var(--brun)); }
+@media (min-width: 761px) {
+  .composeur-dialog__haut { top: -1.2rem; padding: .8rem 1.4rem; }
+  .composeur-dialog .composeur__apercu { top: 5rem; }
+  .composeur-dialog .etapes { margin-top: .4rem; }
+}
+
+/* ---------- Logo sur le pied de page prune : léger halo crème derrière le logo (le logo n'est pas modifié) ---------- */
+.vitrine-swiper .swiper-navigation-icon { width: 1.1rem; height: 1.1rem; }
+
+/* ---------- Carrousel plus bas (26 novembre) : cartes moins hautes et marges réduites ; photos entières (carrées), textes inchangés en taille lisible ---------- */
+.vitrine { margin-bottom: 1.6rem; padding: .7rem 0 .2rem; }
+.vitrine__haut { padding-bottom: 0; }
+.vitrine__haut h2 { font-size: clamp(1.5rem, 2.4vw, 1.65rem); }
+.vitrine__pause { min-height: 2.75rem; padding: 0 1rem; }
+.vitrine-swiper { padding: 1.45rem 0 2.75rem; }
+.vitrine-swiper .vitrine__carte { padding: .45rem .45rem .6rem; }
+.vitrine-swiper .vitrine__carte h3 { font-size: 1.05rem; line-height: 1.2; margin: .45rem 0 .1rem; padding-inline: .3rem; }
+.vitrine-swiper .vitrine__carte .carte__prix { margin: 0 0 .15rem; }
+.vitrine-swiper .vitrine__carte .carte__bas { padding-top: .1rem; }
+.vitrine-swiper .vitrine__carte .ajout { width: 2.75rem; height: 2.75rem; }
+.vitrine-swiper .swiper-pagination { bottom: .55rem; }
+.vitrine__tag { font-size: .75rem; }
+.vitrine__note { margin: -1rem 0 1.4rem; }
+
+/* ---------- Barre du bas : jamais coupée (26 novembre) : cinq colonnes égales qui peuvent rétrécir, aucune page plus large que l'écran ---------- */
+html { overflow-x: clip; }
+html.mode-mobile .barre-bas { grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; width: 100%; max-width: 100%; }
+html.mode-mobile .barre-bas > * { min-width: 0; padding-inline: 0; }
+@media (max-width: 360px) { html.mode-mobile .barre-bas a,
+html.mode-mobile .barre-bas button { font-size: .68rem; } }
+
+/* ---------- Carrousel sur téléphone : carte à 70 % de l'écran, voisines visibles, photo basse mais entière, « + » à côté du prix ---------- */
+.vitrine,
+.vitrine-swiper { overflow: hidden; overflow: clip; }
+@media (max-width: 640px) {
+  .vitrine { padding: .45rem 0 0; margin-bottom: 1rem; }
+  .vitrine__haut { padding: 0 .8rem; }
+  .vitrine__haut h2 { font-size: 1.5rem; }
+  .vitrine-swiper { padding: .8rem 0 1.7rem; }
+  .vitrine-swiper .swiper-slide { width: 70vw; scale: .92; }
+  .vitrine-swiper .swiper-slide-active { scale: 1; }
+  .vitrine-swiper .vitrine__carte { padding: .4rem .4rem .45rem; }
+  .vitrine-swiper .vitrine__carte .carte__photo { aspect-ratio: 16 / 11; }   /* la photo carrée remplit le cadre (recadrage centré) : vérifié sur les 6 cookies, aucun n’est coupé */
+  .vitrine-swiper .vitrine__carte .carte__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .vitrine-swiper .vitrine__carte h3 { font-size: 1rem; margin: .35rem 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vitrine-swiper .vitrine__carte .carte__prix { align-self: flex-start; margin: .35rem 3.4rem 0 .15rem; min-height: 2.75rem; display: inline-flex; align-items: center; background: none; padding: 0 .2rem; font-size: 1.1rem; }
+  .vitrine-swiper .vitrine__carte .carte__bas { position: absolute; right: .55rem; bottom: .45rem; margin: 0; padding: 0; }
+  .vitrine-swiper .vitrine__carte .carte__lien { flex: 0 0 auto; }
+  .vitrine-swiper .swiper-pagination { bottom: .4rem; }
+  .vitrine__note { display: none; }
+}
+@media (max-width: 860px) { .grille-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grille-cartes .carte { min-width: 0; } .grille-cartes .carte h3 { overflow-wrap: anywhere; } }
+
+
+/* ---------- Espace client : « Dernière commande » en petite étiquette discrète ---------- */
+body .commande-carte--derniere .etiquette-mini { display: inline-block; margin: 0 0 .6rem; padding: .3em .75em; border-radius: 999px; background: #FFE4EB; color: #C2255C; font-size: .72rem; }
+
+/* ---------- Espace client, onglets : défilement évident (téléphone) ou grille 2 × 2 (variante à comparer) ---------- */
+.compte__defile { position: relative; min-width: 0; }
+.defile-fleche { display: none; }
+@media (min-width: 861px) { .compte__defile { position: sticky; top: 8rem; } .compte__defile .compte__onglets { position: static; } }
+@media (max-width: 860px) {
+  /* Largeur fixe de 40 % : deux onglets entiers et la moitié du suivant, à toutes les largeurs */
+  .compte__defile::before,
+.compte__defile::after { content: ""; position: absolute; top: 0; bottom: .45rem; width: 3.2rem; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+  .compte__defile::before { left: 0; background: linear-gradient(90deg, var(--creme) 15%, rgb(250 247 242 / 0)); }
+  .compte__defile::after { right: 0; background: linear-gradient(270deg, var(--creme) 15%, rgb(250 247 242 / 0)); }
+  .compte__defile.reste-avant::before,
+.compte__defile.reste-apres::after { opacity: 1; }
+  .defile-fleche span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #C2255C; color: #fff; box-shadow: 0 3px 10px rgb(0 0 0 / .2); }
+  .defile-fleche--avant { left: -.35rem; } .defile-fleche--apres { right: -.35rem; }
+  .compte .compte__onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; overflow: visible; position: static; padding: 0; }
+  .compte .compte__onglets > a { flex-direction: column; justify-content: center; gap: .25rem; text-align: center; white-space: normal; line-height: 1.2; font-size: .9rem; min-height: 4.4rem; padding: .5rem .4rem; margin: 0; }
+  .compte .compte__onglets > a.compte__quitter { grid-column: 1 / -1; flex-direction: row; min-height: 2.9rem; }
+}

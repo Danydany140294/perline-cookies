@@ -26,6 +26,7 @@ class ParametresBoutique implements ResetInterface
     public const TYPE_JOURS = 'jours'; // liste de jours 1 à 7
     public const TYPE_DATES = 'dates'; // liste de dates ou de plages AAAA-MM-JJ[/AAAA-MM-JJ]
     public const TYPE_URL_SUIVI = 'url_suivi';
+    public const TYPE_URL = 'url'; // adresse https complète, facultative
     public const TYPE_NOMS = 'noms'; // liste de noms séparés par des virgules
     public const TYPE_CHOIX = 'choix'; // une valeur parmi une liste fermée (clé 'choix' du champ)
 
@@ -73,6 +74,10 @@ class ParametresBoutique implements ResetInterface
         'boutique.email_expediteur' => ['groupe' => 'Contact', 'label' => 'E-mail d\'expédition des messages', 'type' => self::TYPE_EMAIL, 'requis' => true, 'aide' => 'Adresse « de la part de » (ex. noreply@votre-domaine) : doit être autorisée par votre service d\'envoi.'],
         'boutique.nom_expediteur' => ['groupe' => 'Contact', 'label' => 'Nom de l\'expéditeur des messages', 'type' => self::TYPE_TEXTE, 'requis' => true],
         'boutique.telephone' => ['groupe' => 'Contact', 'label' => 'Téléphone', 'type' => self::TYPE_TEXTE],
+
+        // Réseaux sociaux (menu mobile, pied de page) : vide = l'icône n'est pas affichée
+        'boutique.instagram_url' => ['groupe' => 'Réseaux sociaux', 'label' => 'Instagram : adresse du profil', 'type' => self::TYPE_URL, 'aide' => 'Adresse complète en https (ex. https://www.instagram.com/votre-compte). Vide = icône masquée.'],
+        'boutique.tiktok_url' => ['groupe' => 'Réseaux sociaux', 'label' => 'TikTok : adresse du profil', 'type' => self::TYPE_URL, 'aide' => 'Adresse complète en https (ex. https://www.tiktok.com/@votre-compte). Vide = icône masquée.'],
 
         // Retrait sur place
         'retrait.lieu' => ['groupe' => 'Retrait sur place', 'label' => 'Lieu de retrait', 'type' => self::TYPE_TEXTE, 'requis' => true],
