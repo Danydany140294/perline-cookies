@@ -198,3 +198,15 @@ Toutes sur `front/phase5`, une à une, testées.
 Tests : PHPUnit 568 tests OK, PHPStan sans erreur. Nouveaux tests E2E :
 - `40-connexion-au-paiement` (4 tests) ;
 - `41-admin-visuelle` (3 tests).
+
+**Correction trouvée par la suite complète** : dans un ordre précis de tests, la connexion depuis la page de paiement se
+faisait, puis le client se retrouvait déconnecté avec un panier vide.
+- Cause : une lecture du panier, partie avant la connexion avec l'ancienne session, revenait après elle et effaçait le cookie de la nouvelle session.
+- Correction : la connexion attend désormais la fin des lectures du panier en cours (`perlineSuivre` / `perlineAttendre` dans `socle.js`).
+
+**Suite E2E complète : 177 / 177** (24,7 min). Puis : interrupteurs de l'administration en sauge, et « TTC » à taille normale dans les chiffres clés.
+
+**Page avant / après** : `docs/front/phase5-avant-apres.html`.
+- 16 pages publiques, plus 6 pages de l'administration : tableau de bord, commandes, liste et fiche d'un cookie, boxes, paniers.
+- Chacune en clair et en sombre, sur ordinateur et sur mobile.
+- Les captures de l'administration sont faites sur la base jetable des tests (compte `admin@perline.test` des tests) : aucun compte n'a été créé dans votre base.
