@@ -159,3 +159,7 @@ td.field-money { white-space: nowrap; }
 #tableau-de-bord #stat-en-attente { color: var(--g-ventes); }
 #tableau-de-bord #stat-a-preparer { color: var(--g-paniers); }
 #tableau-de-bord .card-header { font-size: 1.05rem; }
+#tableau-de-bord .fs-2 small, #tableau-de-bord .fs-3 small { font-size: 1rem; font-weight: 700; color: var(--pa-doux) !important; }
+/* Interrupteurs (Actif, Mettre à la une) : sauge au lieu du bleu de Bootstrap */
+.form-switch .form-check-input:checked, .form-check-input:checked { background-color: var(--pa-accent-fort); border-color: var(--pa-accent-fort); }
+.form-check-input:focus { border-color: var(--pa-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--pa-accent) 30%, transparent); }
