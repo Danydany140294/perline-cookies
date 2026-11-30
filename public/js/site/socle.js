@@ -107,4 +107,13 @@
       new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { charge(); o.disconnect(); } }, { rootMargin: '200px' }).observe(v);
     } else { v.controls = true; }
   }
+
+  /* ---------- Bento : un clic n'importe où sur une tuile suit son lien unique (le lien étiré couvre déjà la tuile ;
+     ceci complète la tuile titre, dont le bouton garde ses effets) ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('.bento .tuile');
+    if (!t || e.target.closest('a, button')) { return; }
+    var lien = t.querySelector('a.tuile__lien, a.tuile__bouton');
+    if (lien) { lien.click(); }
+  });
 })();

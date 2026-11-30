@@ -409,3 +409,41 @@ button.avatar-grand.avec-photo { color: transparent; }
 
 /* Étapes du paiement sur petit téléphone : seul l'intitulé de l'étape en cours reste écrit (une seule ligne) */
 @media (max-width: 480px) { .etapes li:not([aria-current]) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+/* ==========================================================================
+   CORRECTIONS DU 30 NOVEMBRE (validation de la phase 5)
+   ========================================================================== */
+/* 1. Bento : toute la tuile est cliquable (un seul lien par tuile, étiré sur toute la surface) ; curseur « main » et
+   survol sur toute la tuile ; au clavier, le contour de focus entoure la tuile entière. */
+.bento .tuile { cursor: pointer; }
+.bento .tuile__titre, .bento .tuile > div, .bento .tuile__lien, .bento .tuile--titre .tuile__bouton { position: static; }
+.bento .tuile__lien::after, .bento .tuile--titre .tuile__bouton::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; }
+.bento .tuile__fleche, .bento .tuile__prixpastille, .bento .tuile__etiquette, .bento .tuile__chiffre, .bento .tuile__icone,
+.bento .tuile__icone-seule, .bento .tuile__cookie, .bento .tuile__texte, .bento .tuile__fond { pointer-events: none; }
+.bento .tuile--titre .tuile__bouton:focus-visible { outline: none; }
+.bento .tuile:has(.tuile__bouton:focus-visible) { outline: 3px solid var(--focus, var(--brun)); outline-offset: 3px; }
+/* 2. Pied de page aéré (reste compact) : plus d'espace entre les liens et entre les lignes ; 44 px de zone cliquable
+   sur mobile et tablette */
+html:not(.mode-mobile) .perline-footer .footer-inner { row-gap: .9rem; }
+html:not(.mode-mobile) .perline-footer .footer-links { gap: .45rem 2rem; }
+html:not(.mode-mobile) .perline-footer .footer-links a, html:not(.mode-mobile) .perline-footer .footer-contact-list li { line-height: 1.9; padding-block: .15rem; }
+html.mode-mobile .perline-footer .footer-col-title { min-height: 48px; }
+html.mode-mobile .perline-footer .footer-links { gap: .1rem; }
+html.mode-mobile .perline-footer .footer-links a { display: flex; align-items: center; min-height: 44px; padding: .2rem 0; }
+html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] + .footer-links { max-height: 420px; }
+/* 3. Cartes produits environ 15 % plus petites partout (grilles, liste filtrable, fiche, carrousel) ; texte lisible,
+   « + » toujours de 44 px */
+@media (min-width: 861px) {
+  .grille-cartes { max-width: 85%; margin-inline: auto; gap: 1.35rem; }
+  .cookies-liste .cookies-grille { max-width: none; }
+  .cookies-liste[data-grille="g3"] .cookies-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 85%; }
+}
+.carte { padding: .5rem .5rem .9rem; }
+.carte h3 { font-size: 1.07rem; margin: .7rem 0 .1rem; }
+.carte__prix { font-size: .92rem; margin-bottom: .4rem; }
+.carte__badge { font-size: .74rem; }
+.ajout { width: 2.75rem; height: 2.75rem; }
+.ajout svg { width: 1.1rem; height: 1.1rem; }
+@media (max-width: 520px) { .carte h3 { font-size: .95rem; } .grille-cartes { gap: .6rem; } }
+@media (max-width: 640px) { .vitrine-swiper .swiper-slide { width: 60vw; } }
+@media (min-width: 641px) { .vitrine-swiper .vitrine__carte { max-width: 85%; margin-inline: auto; } }
