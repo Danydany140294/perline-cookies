@@ -53,6 +53,7 @@ class ProduitCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id')->hideOnForm(),
+            \EasyCorp\Bundle\EasyAdminBundle\Field\Field::new('miniature', 'Photo')->setTemplatePath('admin/champ/miniature.html.twig')->hideOnForm()->setSortable(false),
             TextField::new('name', 'Nom'),
             TextareaField::new('description', 'Description')->hideOnIndex(),
             FormField::addFieldset('Fiche détaillée (facultative : vide = « information à venir » sur le site)')->hideOnIndex(),
@@ -101,7 +102,7 @@ class ProduitCrudController extends AbstractCrudController
                 ->setRequired($pageName === \EasyCorp\Bundle\EasyAdminBundle\Config\Crud::PAGE_NEW) // à la modification, on peut garder l'image actuelle
                 ->setHelp('JPEG, PNG ou WebP, 2 Mo maximum. Le fichier est renommé automatiquement.')
                 ->hideOnIndex(),
-            TextField::new('messageDisponibilite', 'Disponibilité')->onlyOnIndex(),
+            TextField::new('messageDisponibilite', 'Disponibilité')->onlyOnIndex()->setTemplatePath('admin/champ/disponibilite.html.twig'),
             BooleanField::new('isActive', 'Actif')
                 ->setHelp('Décoché : le cookie n\'apparaît plus sur le site et ne peut plus être commandé. Un cookie en rupture (stock à 0) est signalé automatiquement, sans toucher à ce réglage.'),
         ];

@@ -67,8 +67,9 @@
                     <td><a href="{{ path('admin_dashboard_commande_detail', {entityId: commande.id}) }}">{{ commande.numeroCommande }}</a></td>
                     <td>{{ commande.dateCommande|date('d/m/Y H:i') }}</td>
                     <td>{{ commande.user ? commande.user.nomComplet : '—' }}</td>
-                    <td>{{ commande.statutLabel }}</td>
-                    <td class="text-end">{{ m.euros(commande.totalTTC) }}</td>
+                    {% set ton = {'payee': 'success', 'livree': 'success', 'retiree': 'success', 'en_attente': 'warning', 'annulee': 'danger', 'a_verifier': 'danger', 'confirmee': 'info', 'prete_a_retirer': 'info', 'en_preparation': 'primary'}[commande.statut ? commande.statut.value : ''] ?? 'secondary' %}
+                    <td><span class="pa-statut pa-statut--{{ ton }}">{{ commande.statutLabel }}</span></td>
+                    <td class="text-end pa-prix">{{ m.euros(commande.totalTTC) }}</td>
                 </tr>
             {% else %}
                 <tr><td colspan="5" class="text-muted">Aucune commande.</td></tr>

@@ -119,37 +119,37 @@ class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linktoDashboard('Tableau de bord', 'fa fa-home');
-        yield MenuItem::linkToRoute('Administration mobile', 'fa fa-mobile-screen', 'admin_mobile');
+        // Chaque rubrique a sa couleur (titre et icônes) : classes « menu-g-… » mises en forme par css/admin/perline-admin.css
+        yield MenuItem::linktoDashboard('Tableau de bord', 'fa fa-home')->setCssClass('menu-g-pilotage');
+        yield MenuItem::linkToRoute('Administration mobile', 'fa fa-mobile-screen', 'admin_mobile')->setCssClass('menu-g-pilotage');
 
-        yield MenuItem::section('Gestion Utilisateurs')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class)
-            ->setController(UserCrudController::class)->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkToCrud('Journal des actions', 'fa fa-clipboard-list', JournalAdmin::class)
-            ->setController(JournalAdminCrudController::class)->setPermission('ROLE_ADMIN');
-
-        yield MenuItem::section('Catalogue');
-        yield MenuItem::linkToCrud('Cookies', 'fa fa-cookie', Produit::class)
-            ->setController(ProduitCrudController::class);
-        yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', FaqEntree::class);
-        yield MenuItem::linkToCrud('Photos des cookies', 'fa fa-images', ProduitImage::class);
-        yield MenuItem::linkToCrud('Accueil : tuiles', 'fa fa-table-cells-large', TuileAccueil::class);
-        yield MenuItem::linkToCrud('Boxes', 'fa fa-box', Box::class)
-            ->setController(BoxCrudController::class);
-
-        yield MenuItem::section('Ventes & Commandes');
+        yield MenuItem::section('Ventes & Commandes')->setCssClass('menu-g-ventes');
         yield MenuItem::linkToCrud('Commandes', 'fa fa-shopping-cart', Commande::class)
-            ->setController(CommandeCrudController::class);
-        yield MenuItem::linkToCrud('Lignes de Commande', 'fa fa-list', LigneCommande::class);
+            ->setController(CommandeCrudController::class)->setCssClass('menu-g-ventes');
+        yield MenuItem::linkToCrud('Lignes de Commande', 'fa fa-list', LigneCommande::class)->setCssClass('menu-g-ventes');
 
-        yield MenuItem::linkToRoute('Paramètres de la boutique', 'fa fa-gear', 'admin_parametres')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkToRoute('Exports CSV', 'fa fa-file-csv', 'admin_export')->setPermission('ROLE_ADMIN');
+        yield MenuItem::section('Catalogue')->setCssClass('menu-g-catalogue');
+        yield MenuItem::linkToCrud('Cookies', 'fa fa-cookie', Produit::class)
+            ->setController(ProduitCrudController::class)->setCssClass('menu-g-catalogue');
+        yield MenuItem::linkToCrud('Boxes', 'fa fa-box', Box::class)
+            ->setController(BoxCrudController::class)->setCssClass('menu-g-catalogue');
+        yield MenuItem::linkToCrud('Photos des cookies', 'fa fa-images', ProduitImage::class)->setCssClass('menu-g-catalogue');
+        yield MenuItem::linkToCrud('Accueil : tuiles', 'fa fa-table-cells-large', TuileAccueil::class)->setCssClass('menu-g-catalogue');
+        yield MenuItem::linkToCrud('FAQ', 'fa fa-circle-question', FaqEntree::class)->setCssClass('menu-g-catalogue');
 
-        yield MenuItem::section('Paniers')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkToCrud('Paniers Actifs', 'fa fa-shopping-basket', Panier::class)->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkToCrud('Lignes de Panier', 'fa fa-align-justify', LignePanier::class)->setPermission('ROLE_ADMIN');
+        yield MenuItem::section('Paniers')->setPermission('ROLE_ADMIN')->setCssClass('menu-g-paniers');
+        yield MenuItem::linkToCrud('Paniers Actifs', 'fa fa-shopping-basket', Panier::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-paniers');
+        yield MenuItem::linkToCrud('Lignes de Panier', 'fa fa-align-justify', LignePanier::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-paniers');
 
-        yield MenuItem::section('Navigation');
-        yield MenuItem::linkToRoute('Retour au site', 'fa fa-arrow-left', 'app_home');
+        yield MenuItem::section('Boutique et clients')->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+        yield MenuItem::linkToRoute('Paramètres de la boutique', 'fa fa-gear', 'admin_parametres')->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+        yield MenuItem::linkToRoute('Exports CSV', 'fa fa-file-csv', 'admin_export')->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+        yield MenuItem::linkToCrud('Utilisateurs', 'fa fa-users', User::class)
+            ->setController(UserCrudController::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+        yield MenuItem::linkToCrud('Journal des actions', 'fa fa-clipboard-list', JournalAdmin::class)
+            ->setController(JournalAdminCrudController::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+
+        yield MenuItem::section('Navigation')->setCssClass('menu-g-nav');
+        yield MenuItem::linkToRoute('Retour au site', 'fa fa-arrow-left', 'app_home')->setCssClass('menu-g-nav');
     }
 }

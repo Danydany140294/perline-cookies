@@ -1,0 +1,22 @@
+{# Administration (30 novembre) : miniature du cookie ou de la box (listes) et grande photo (fiches).
+   Fonctionne pour un cookie, une box, une ligne de commande, une ligne de panier, un panier (3 premières lignes).
+   Seules les variantes publiées sont utilisées (image() choisit la bonne taille). #}
+{% set o = entity.instance %}
+{% set grand = ea.crud.currentPage == 'detail' %}
+{% set taille = grand ? '320px' : '48px' %}
+{% macro photo(objet, taille, grand) %}
+    {% set produit = objet.produit is defined ? objet.produit : (objet.prix6 is defined ? null : objet) %}
+    {% set box = objet.box is defined ? objet.box : (objet.prix6 is defined ? objet : null) %}
+    {% if produit and produit.image|default(null) %}
+        {{ image('uploads/produits/' ~ (produit.photoPrincipale ?: produit.image), produit.name, taille, {class: grand ? 'pa-photo pa-photo--grande' : 'pa-photo'}) }}
+    {% elseif box and box.image|default(null) %}
+        {{ image('uploads/boxs/' ~ box.image, box.nom, taille, {class: grand ? 'pa-photo pa-photo--grande' : 'pa-photo'}) }}
+    {% else %}
+        <span class="pa-photo pa-photo--vide" aria-hidden="true"></span>
+    {% endif %}
+{% endmacro %}
+{% if o.lignesPanier is defined %}
+    <span class="pa-photos">{% for l in o.lignesPanier|slice(0, 3) %}{{ _self.photo(l, taille, grand) }}{% endfor %}{% if o.lignesPanier|length > 3 %}<span class="pa-plus">+{{ o.lignesPanier|length - 3 }}</span>{% endif %}</span>
+{% else %}
+    {{ _self.photo(o, taille, grand) }}
+{% endif %}

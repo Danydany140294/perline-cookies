@@ -1,0 +1,7 @@
+{# Administration (30 novembre) : disponibilité en pastille colorée, toujours avec son texte (jamais la couleur seule).
+   Vert : en stock ; orange : stock bas (« Plus que 8 ») ; rouge : rupture ; gris : désactivé ou hors période. #}
+{% set texte = field.formattedValue|striptags|trim %}
+{% set t = texte|lower %}
+{% set ton = 'rupture' in t ? 'rouge' : ('plus que' in t ? 'orange' : (('indisponible' in t or 'désactiv' in t or 'hors période' in t) ? 'gris' : 'vert')) %}
+{% set libelle = 'plus que' in t ? texte|replace({' en stock !': '', ' en stock': ''}) : texte %}
+<span class="pa-pastille pa-pastille--{{ ton }}">{{ libelle }}</span>
