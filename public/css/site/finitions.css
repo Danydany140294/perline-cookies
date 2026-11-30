@@ -447,3 +447,7 @@ html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] + .foot
 @media (max-width: 520px) { .carte h3 { font-size: .95rem; } .grille-cartes { gap: .6rem; } }
 @media (max-width: 640px) { .vitrine-swiper .swiper-slide { width: 60vw; } }
 @media (min-width: 641px) { .vitrine-swiper .vitrine__carte { max-width: 85%; margin-inline: auto; } }
+/* 5. Paiement : onglets « J'ai déjà un compte » / « Je crée mon compte » */
+.pay-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .3rem; border-radius: 999px; background: var(--creme-2); margin-bottom: 1rem; }
+.pay-onglets [role="tab"] { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--brun); font: 700 .95rem var(--police-texte); cursor: pointer; padding: 0 .8rem; }
+.pay-onglets [role="tab"][aria-selected="true"] { background: #fff; box-shadow: var(--ombre-1); }

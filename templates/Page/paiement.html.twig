@@ -49,11 +49,29 @@
                 <h2 id="t1"><span class="n">1</span>Mes informations</h2>
                 <div class="pay-etape__corps">
                     {% if connecte %}
-                        <p class="pastille-info">{{ i.icone('check') }}Connecté : {{ app.user.prenom }} {{ app.user.nom }}</p>
+                        <p class="pastille-info" id="connecte-en-tant-que">{{ i.icone('check') }}Connecté en tant que {{ app.user.prenom }} {{ app.user.nom }}</p>
                         <p class="aide">Commande au nom de {{ app.user.prenom }} {{ app.user.nom }}, confirmation envoyée à <strong>{{ app.user.email }}</strong>. <a href="{{ path('app_user_dashboard') }}#informations">Modifier mes informations</a></p>
                         <p class="pay-actions"><button class="btn btn--primary" type="button" data-suivant="2">Continuer vers la livraison</button></p>
                     {% else %}
-                        <p class="pay-intro">Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a>. Sinon, créez-le ici en quelques secondes : il vous servira à suivre votre commande.</p>
+                        {# Deux onglets : se connecter sans quitter la page (même formulaire et mêmes protections que la page de
+                           connexion : jeton, limite de tentatives, e-mail confirmé), ou créer son compte (lot 3) #}
+                        <div class="pay-onglets" role="tablist" aria-label="Mes informations">
+                            <button type="button" role="tab" id="onglet-connexion" aria-controls="panneau-connexion" aria-selected="true">J'ai déjà un compte</button>
+                            <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1">Je crée mon compte</button>
+                        </div>
+                        <div id="panneau-connexion" role="tabpanel" aria-labelledby="onglet-connexion">
+                            <form id="formConnexion" action="{{ path('app_login') }}" method="post" novalidate>
+                                <div class="message message--erreur" id="erreurConnexion" hidden tabindex="-1">{{ i.icone('erreur') }}<div><strong>Connexion impossible</strong><span data-texte></span>
+                                    <span data-confirmation hidden> <a href="{{ path('app_renvoyer_verification') }}">Renvoyer le lien de confirmation</a></span></div></div>
+                                <div class="champ"><label for="c-email">Adresse e-mail</label><input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+                                <div class="champ"><label for="c-mdp">Mot de passe</label><div class="mdp-ligne"><input id="c-mdp" name="password" type="password" autocomplete="current-password" required><button type="button" class="btn btn--ghost btn--sm" data-montre-mdp="c-mdp" aria-pressed="false" aria-controls="c-mdp">Afficher</button></div></div>
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                                <p class="aide"><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a></p>
+                                <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnConnexion">Me connecter et continuer</button></p>
+                            </form>
+                        </div>
+                        <div id="panneau-creation" role="tabpanel" aria-labelledby="onglet-creation" hidden>
+                        <p class="pay-intro">Créez votre compte en quelques secondes : il vous servira à suivre votre commande.</p>
                         <form id="formCompte" action="{{ path('app_paiement_creer_compte') }}" method="post" novalidate data-jeton="{{ csrf_token('paiement_creer_compte') }}">
                             <div class="resume-erreurs" id="resumeErreurs" hidden tabindex="-1"><h2></h2><ul></ul></div>
                             <div class="grille-2">
@@ -68,6 +86,7 @@
                             <p class="aide-compte">{{ i.icone('info') }}Vous pouvez payer tout de suite : nous vous envoyons ensuite un e-mail pour confirmer votre adresse.</p>
                             <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnCompte">Créer mon compte et continuer</button></p>
                         </form>
+                        </div>
                     {% endif %}
                 </div>
             </section>

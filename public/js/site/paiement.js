@@ -37,8 +37,50 @@
       afficher(cible, true);
     }
     var m = e.target.closest('[data-montre-mdp]');
-    if (m) { var i = $('#mot_de_passe'); var voir = i.type === 'password'; i.type = voir ? 'text' : 'password'; m.textContent = voir ? 'Masquer' : 'Afficher'; m.setAttribute('aria-pressed', String(voir)); }
+    if (m) { var i = document.getElementById(m.getAttribute('aria-controls') || 'mot_de_passe') || $('#mot_de_passe'); var voir = i.type === 'password'; i.type = voir ? 'text' : 'password'; m.textContent = voir ? 'Masquer' : 'Afficher'; m.setAttribute('aria-pressed', String(voir)); }
   });
+
+  /* ---------- Visiteur : onglets « J'ai déjà un compte » / « Je crée mon compte » (flèches du clavier) ---------- */
+  var onglets = $$('.pay-onglets [role="tab"]', pay);
+  function choisirOnglet(o, focus) {
+    onglets.forEach(function (x) { var on = x === o; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+    if (focus) { o.focus(); }
+  }
+  onglets.forEach(function (o, n) {
+    o.addEventListener('click', function () { choisirOnglet(o, false); });
+    o.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); choisirOnglet(onglets[(n + (e.key === 'ArrowRight' ? 1 : onglets.length - 1)) % onglets.length], true); } });
+  });
+
+  /* ---------- Visiteur : connexion sans quitter la page. Même formulaire que la page de connexion (jeton, limite de
+     tentatives, e-mail confirmé) : le serveur revient sur /paiement, connecté, panier repris ; un refus renvoie vers
+     la page de connexion, dont on lit le message. ---------- */
+  var formConnexion = $('#formConnexion');
+  if (formConnexion) {
+    var erreurCx = $('#erreurConnexion');
+    formConnexion.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btnCx = $('#btnConnexion'); btnCx.disabled = true; btnCx.setAttribute('aria-busy', 'true');
+      fetch(formConnexion.action, { method: 'POST', body: new FormData(formConnexion), credentials: 'same-origin' })
+        .then(function (r) {
+          var chemin = new URL(r.url, location.href).pathname;
+          if (r.ok && chemin === location.pathname) { location.reload(); return null; }
+          return r.text();
+        })
+        .then(function (html) {
+          if (html === null) { return; }
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var msg = doc.querySelector('.connexion .message--erreur');
+          var texte = msg ? msg.textContent.replace(/\s+/g, ' ').replace(/^\s*Connexion impossible\s*/, '').replace(/Vérifiez votre saisie.*$/, '').trim() : 'Adresse e-mail ou mot de passe incorrect.';
+          $('[data-texte]', erreurCx).textContent = ' ' + texte;
+          $('[data-confirmation]', erreurCx).hidden = !/confirm/i.test(texte);
+          alerte(erreurCx, true); erreurCx.focus();
+          btnCx.disabled = false; btnCx.removeAttribute('aria-busy');
+          // Le formulaire a besoin d'un nouveau jeton après une tentative : celui de la page de connexion renvoyée
+          var j = doc.querySelector('input[name="_csrf_token"]'); if (j) { formConnexion.elements._csrf_token.value = j.value; }
+        })
+        .catch(function () { $('[data-texte]', erreurCx).textContent = ' Connexion impossible pour le moment. Réessayez.'; alerte(erreurCx, true); btnCx.disabled = false; btnCx.removeAttribute('aria-busy'); });
+    });
+  }
 
   /* ---------- Visiteur : création du compte (POST /paiement/creer-compte), puis retour sur cette page, connecté ---------- */
   var formCompte = $('#formCompte');
