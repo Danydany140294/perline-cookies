@@ -1,0 +1,12 @@
+{# Paiement non abouti (30 novembre) : envoyé quand Stripe annonce que le paiement n'a pas été effectué (session expirée).
+   Aucun montant n'a été débité ; le panier peut être repris. #}
+{% extends 'emails/_cadre.html.twig' %}
+{% block sujet %}Votre paiement n'a pas abouti{% endblock %}
+{% block apercu %}Commande {{ commande.numeroCommande }} : aucun montant n'a été débité.{% endblock %}
+{% block corps %}
+<h1 class="titre" style="margin:0 0 20px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#5A1E3A; font-weight:normal;">Votre paiement <em style="color:#C2255C;">n'a pas abouti</em></h1>
+<p style="margin:0 0 14px;">Le paiement de votre commande <strong style="white-space:nowrap;">{{ commande.numeroCommande }}</strong> n'a pas été effectué : <strong>aucun montant n'a été débité</strong> et la commande a été annulée.</p>
+<p style="margin:0 0 14px;">Vos cookies vous attendent toujours : vous pouvez repasser commande quand vous le souhaitez.</p>
+{% include 'emails/_bouton.html.twig' with {lien: url('app_produits'), texte: 'Revenir à la boutique'} %}
+<p style="margin:22px 0 0; font-size:14px;">Une question ? Répondez simplement à cet e-mail.</p>
+{% endblock %}

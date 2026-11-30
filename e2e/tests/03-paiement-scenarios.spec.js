@@ -81,20 +81,25 @@ test('S4 expiration rejouée : « déjà traité », la commande reste annulée'
   expect(lireCommande(c.id).statut).toBe('annulee');
 });
 
-test('S5 webhook en retard : message d\'attente, puis paiement traité une seule fois (stock, e-mail)', async ({ page }) => {
+test('S5 webhook en retard : page de confirmation rassurante, panier vidé au retour, « paiement reçu » seulement après Stripe', async ({ page }) => {
   const c = await commandeEnAttente(page, 1);
 
-  // Aucun webhook reçu : la page de succès attend, puis prévient le client au lieu d'un faux « Félicitations »
+  // Aucun webhook reçu : jamais l'accueil ni un bandeau d'avertissement ; message positif, sans « paiement reçu »
   await page.goto(`/paiement/success-stripe?session_id=${c.session}`);
-  await expect(page.locator('[role="alert"]').first()).toContainText('en cours de confirmation');
+  await expect(page).toHaveURL(/success-stripe/);
+  await expect(page.locator('#titreConf')).toContainText('votre commande est bien enregistrée');
+  await expect(page.locator('#confirmation .message--succes')).toContainText('Un e-mail de confirmation vous attend');
+  await expect(page.locator('[data-bloc="paye"]')).toBeHidden();
+  await expect(page.locator('.message--alerte')).toHaveCount(0);
   expect(lireCommande(c.id).statut).toBe('en_attente');
   expect(stock(COOKIE.pistache)).toBe(50);
-  expect(quantiteEnPanier(COOKIE.pistache)).toBe(1);
+  expect(quantiteEnPanier(COOKIE.pistache)).toBe(0); // panier vidé dès le retour de Stripe
 
-  // Le webhook arrive enfin (et une seconde fois : rejeu)
+  // Le webhook arrive enfin (et une seconde fois : rejeu) ; la page se met à jour toute seule
   const evenement = paiement(c);
   expect((await poster(page.request, evenement)).corps.status).toBe('payee');
   expect((await poster(page.request, evenement)).corps.status).toBe('deja_traitee');
+  await expect(page.locator('[data-bloc="paye"]')).toBeVisible({ timeout: 15_000 });
 
   expect(lireCommande(c.id).statut).toBe('payee');
   expect(stock(COOKIE.pistache)).toBe(49);

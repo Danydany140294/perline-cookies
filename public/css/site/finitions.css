@@ -451,3 +451,6 @@ html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] + .foot
 .pay-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: .3rem; border-radius: 999px; background: var(--creme-2); margin-bottom: 1rem; }
 .pay-onglets [role="tab"] { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--brun); font: 700 .95rem var(--police-texte); cursor: pointer; padding: 0 .8rem; }
 .pay-onglets [role="tab"][aria-selected="true"] { background: #fff; box-shadow: var(--ombre-1); }
+/* 6. Confirmation de commande : « Paiement reçu » (seulement quand c'est vrai) */
+.paiement-recu { display: inline-flex; gap: .4rem; align-items: center; font-weight: 700; color: var(--succes); margin: 0 0 1rem; }
+.paiement-recu svg { width: 1.2rem; height: 1.2rem; }

@@ -12,12 +12,23 @@
 {% set a_confirmer = app.request.hasSession ? app.request.session.get('paiement_email_a_confirmer') : null %}
 <div class="conteneur">
     <section class="carte-info confirmation-commande" id="successModal" style="max-width:40rem;margin:2rem auto 3rem;text-align:center" aria-labelledby="titreConf">
-        <span class="confirmation-commande__icone" style="display:inline-grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--or-clair);margin-bottom:.8rem">{{ i.icone('check') }}</span>
-        <h1 id="titreConf" style="font-size:clamp(1.8rem,5vw,2.4rem);margin:.2rem 0 .6rem">Merci, <em>votre commande est validée</em></h1>
-        <p>Commande <strong id="orderNumberDisplay">{{ commande.numero }}</strong> d'un montant de <strong>{{ commande.total|number_format(2, ',', ' ') }} €</strong>.</p>
-        {% if commande.email %}
-        <div class="message message--succes" role="status" style="text-align:left;margin:1.2rem 0">{{ i.icone('info') }}<div><strong>Un e-mail de confirmation a été envoyé à <span style="overflow-wrap:anywhere">{{ commande.email }}</span></strong>Il contient le récapitulatif de votre commande. Pensez à vérifier vos courriers indésirables.</div></div>
-        {% endif %}
+        {# 30 novembre : toujours un message positif ; « Paiement reçu » seulement quand Stripe l'a confirmé (mise à jour automatique) #}
+        {% set etat = etat|default('payee') %}
+        <div id="confirmation" data-etat="{{ etat }}" data-url="{{ session_id|default('') ? path('app_paiement_etat', {session_id: session_id}) : '' }}">
+        <div data-bloc="ok"{% if etat == 'echec' %} hidden{% endif %}>
+            <span class="confirmation-commande__icone" style="display:inline-grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--or-clair);margin-bottom:.8rem">{{ i.icone('check') }}</span>
+            <h1 id="titreConf" style="font-size:clamp(1.8rem,5vw,2.4rem);margin:.2rem 0 .6rem">Merci, <em>votre commande est bien enregistrée !</em></h1>
+            <p>Commande <strong id="orderNumberDisplay">{{ commande.numero }}</strong> d'un montant de <strong>{{ commande.total|number_format(2, ',', ' ') }} €</strong>.</p>
+            {% if commande.email %}
+            <div class="message message--succes" role="status" style="text-align:left;margin:1.2rem 0">{{ i.icone('check') }}<div><strong>Un e-mail de confirmation vous attend dans quelques instants à <span style="overflow-wrap:anywhere">{{ commande.email }}</span>.</strong>Il contient le récapitulatif de votre commande. Pensez à regarder aussi dans vos courriers indésirables.</div></div>
+            {% endif %}
+            <p class="paiement-recu" data-bloc="paye" role="status"{% if etat != 'payee' %} hidden{% endif %}>{{ i.icone('check') }} Paiement reçu. Nous préparons votre commande.</p>
+        </div>
+        <div data-bloc="echec"{% if etat != 'echec' %} hidden{% endif %}>
+            <h1 style="font-size:clamp(1.6rem,4.5vw,2.1rem);margin:.2rem 0 .6rem">Le paiement <em>n'a pas abouti</em></h1>
+            <div class="message message--erreur" style="text-align:left;margin:1.2rem 0">{{ i.icone('erreur') }}<div><strong>Aucun montant n'a été débité.</strong>La commande {{ commande.numero }} a été annulée{% if commande.email %} et un e-mail vous a été envoyé à {{ commande.email }}{% endif %}. Vous pouvez repasser commande quand vous le souhaitez.</div></div>
+        </div>
+        </div>
         {% if a_confirmer %}
         <div class="message message--alerte" style="text-align:left;margin:0 0 1.2rem">{{ i.icone('info') }}<div><strong>Confirmez votre adresse pour vous reconnecter</strong>Votre compte est créé. Cliquez sur le lien du second e-mail, envoyé à {{ a_confirmer }}, pour pouvoir vous reconnecter plus tard et suivre votre commande.</div></div>
         {% endif %}
@@ -193,4 +204,4 @@
 {% endif %}
 {% endblock %}
 
-{% block javascripts %}{% if not (show_success_modal is defined and show_success_modal) %}<script src="{{ asset('js/site/paiement.js') }}" defer></script>{% endif %}{% endblock %}
+{% block javascripts %}{% if not (show_success_modal is defined and show_success_modal) %}<script src="{{ asset('js/site/paiement.js') }}" defer></script>{% else %}<script src="{{ asset('js/site/confirmation.js') }}" defer></script>{% endif %}{% endblock %}

@@ -45,7 +45,7 @@ class PaiementPageTest extends WebTestCase
         }
         // Pas de paiement possible avant d'être connecté ; lien de connexion proposé
         $this->assertSelectorNotExists('#checkout-btn');
-        $this->assertSelectorExists('.pay-intro a[href="/login"]');
+        $this->assertSelectorExists('form#formConnexion[action="/login"] input[name="_csrf_token"]'); // connexion sur la page (30 nov.)
         $this->assertStringNotContainsString('js.stripe.com', (string) $client->getResponse()->getContent());
     }
 }

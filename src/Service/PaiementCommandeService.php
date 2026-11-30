@@ -10,6 +10,7 @@ use App\Entity\Panier;
 use App\Enum\CommandeStatut;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -32,8 +33,32 @@ class PaiementCommandeService
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private StockCookiesService $stockCookies,
-        private ChangementStatutCommande $statuts
+        private ChangementStatutCommande $statuts,
+        private ?CacheItemPoolInterface $memoire = null,
     ) {
+    }
+
+    /**
+     * Retour de Stripe (30 novembre) : les articles de la commande quittent le panier DÈS le retour du client, sans
+     * attendre le webhook. Mémorisé 2 jours : le webhook ne les retire pas une seconde fois (un article ajouté entre-temps
+     * reste dans le panier).
+     */
+    public function retirerDuPanierAuRetour(Commande $commande): void
+    {
+        if ($this->panierDejaVide($commande)) {
+            return;
+        }
+        $this->retirerArticlesPayesDuPanier($commande);
+        $this->em->flush();
+        if (null !== $this->memoire && null !== $commande->getId()) {
+            $item = $this->memoire->getItem('panier_retire_commande_' . $commande->getId());
+            $this->memoire->save($item->set(true)->expiresAfter(172800));
+        }
+    }
+
+    private function panierDejaVide(Commande $commande): bool
+    {
+        return null !== $this->memoire && null !== $commande->getId() && $this->memoire->getItem('panier_retire_commande_' . $commande->getId())->isHit();
     }
 
     /**
@@ -160,7 +185,9 @@ class PaiementCommandeService
 
             // Panier : seuls les articles PAYÉS en sortent (ce qui a été ajouté depuis, par exemple dans un
             // autre onglet, reste dans le panier du client).
-            $this->retirerArticlesPayesDuPanier($commande);
+            if (!$this->panierDejaVide($commande)) { // déjà fait au retour de Stripe : jamais deux fois
+                $this->retirerArticlesPayesDuPanier($commande);
+            }
 
             $this->em->flush();
 

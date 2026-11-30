@@ -398,7 +398,8 @@ final class PaiementController extends AbstractController
     public function successStripe(
         Request $request,
         CommandeRepository $commandeRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        \App\Service\PaiementCommandeService $paiementCommandeService
     ): Response
     {
         $sessionId = $request->query->get('session_id');
@@ -411,9 +412,9 @@ final class PaiementController extends AbstractController
         $session = $this->container->get('request_stack')->getSession();
         $session->remove('panier');
 
-        // Attendre max 5 secondes que le webhook crée la commande
+        // Attendre au plus 2 secondes que le webhook confirme (la page se met ensuite à jour toute seule)
         $commande = null;
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 2; $i++) {
             $commande = $commandeRepo->findOneBy(['stripeSessionId' => $sessionId]);
             if ($commande) {
                 // La commande « En attente » existe dès la création du paiement : on attend
@@ -435,19 +436,21 @@ final class PaiementController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
-        // Webhook en retard : la commande est encore « En attente ». Pas de faux « Félicitations ».
-        if ($commande && $commande->getStatut() === CommandeStatut::EN_ATTENTE) {
-            $this->addFlash('warning', 'Votre paiement est en cours de confirmation. Vous recevrez un e-mail dès qu\'il sera validé.');
-            return $this->redirectToRoute('app_home');
-        }
-
         // ✅ Nettoyer l'adresse de session
         $session->remove('adresse_livraison_id');
 
-        // Phase 5 : page de confirmation de commande (maquette du labo), au lieu d'une fenêtre sur l'accueil
+        // 30 novembre : toujours la page de confirmation (jamais l'accueil avec un bandeau). Message positif ; « paiement
+        // reçu » n'apparaît que lorsque Stripe l'a vraiment confirmé (la page interroge l'état toute seule).
         if ($commande) {
+            // Les articles de la commande quittent le panier dès le retour (le webhook ne les retirera pas une 2e fois)
+            if ($commande->getStatut() === CommandeStatut::EN_ATTENTE) {
+                $paiementCommandeService->retirerDuPanierAuRetour($commande);
+            }
+
             return $this->render('Page/paiement.html.twig', [
                 'show_success_modal' => true,
+                'etat' => self::etatPaiement($commande->getStatut()),
+                'session_id' => $sessionId,
                 'commande' => [
                     'numero' => $commande->getNumeroCommande(),
                     'total' => $commande->getTotalTTC(),
@@ -458,6 +461,28 @@ final class PaiementController extends AbstractController
         }
 
         return $this->redirectToRoute('app_home');
+    }
+
+    /** État du paiement montré au client : payee (Stripe a confirmé), attente (pas encore), echec (paiement non abouti). */
+    public static function etatPaiement(?CommandeStatut $statut): string
+    {
+        return match ($statut) {
+            CommandeStatut::EN_ATTENTE, CommandeStatut::A_VERIFIER, null => 'attente',
+            CommandeStatut::ANNULEE => 'echec',
+            default => 'payee',
+        };
+    }
+
+    /** Mise à jour de la page de confirmation : état du paiement d'une commande du client connecté (jamais celle d'un autre). */
+    #[Route('/paiement/etat', name: 'app_paiement_etat', methods: ['GET'])]
+    public function etat(Request $request, CommandeRepository $commandeRepo): JsonResponse
+    {
+        $commande = $commandeRepo->findOneBy(['stripeSessionId' => (string) $request->query->get('session_id')]);
+        if ($commande === null || $commande->getUser() === null || $commande->getUser() !== $this->getUser()) {
+            return new JsonResponse(['etat' => 'inconnu'], 404);
+        }
+
+        return new JsonResponse(['etat' => self::etatPaiement($commande->getStatut())]);
     }
 
     #[Route('/clear-commande-session', name: 'app_clear_commande_session', methods: ['POST'])]
