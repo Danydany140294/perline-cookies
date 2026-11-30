@@ -1,28 +1,33 @@
+{# Questions fréquentes (phase 5) : entrées publiées dans l'administration (lot 8), groupées par rubrique, avec un index
+   des rubriques ; « La FAQ arrive bientôt » tant qu'aucune entrée n'est publiée (rien d'inventé). #}
 {% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
 {% block title %}Questions fréquentes - {{ boutique.nom_marque }}{% endblock %}
 {% block meta_description %}Livraison, conservation, allergènes, commandes : les réponses aux questions les plus posées sur {{ boutique.nom_marque }}.{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/faq.css') }}">
-{% endblock %}
+{% block page %}faq{% endblock %}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-<section class="faq-page" style="max-width: 52rem; margin: 3rem auto; padding: 0 1.2rem;">
-    <h1 style="text-align:center; font-size: 2.2rem; margin-bottom: .4rem;">Questions fréquentes</h1>
+<div class="conteneur faq-page">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">Questions fréquentes</li></ol></nav>
+    <header class="page-entete"><h1>Questions <em>fréquentes</em></h1><p>Livraison, conservation, allergènes, commandes, paiement et retours.</p></header>
     {% if rubriques is empty %}
-        <p style="text-align:center;" id="faq-vide">La FAQ arrive bientôt. En attendant, vous pouvez nous écrire depuis la page <a href="{{ path('app_contact') }}">Contactez-nous</a>.</p>
+        <div class="etat-vide">{{ i.icone('bulle') }}<p id="faq-vide">La FAQ arrive bientôt. En attendant, vous pouvez nous écrire depuis la page <a href="{{ path('app_contact') }}">Contactez-nous</a>.</p></div>
     {% else %}
-        {% for cle, entrees in rubriques %}
-            <h2 id="{{ cle }}" style="margin: 2rem 0 .8rem; font-size: 1.4rem;">{{ libelles[cle] }}</h2>
-            {% for entree in entrees %}
-                <details style="background:#fff; border-radius:14px; margin-bottom:.6rem; padding:.2rem 1rem; box-shadow:0 1px 4px rgba(0,0,0,.08);">
-                    <summary style="cursor:pointer; padding:.8rem 0; font-weight:600;">{{ entree.question }}</summary>
-                    <div style="padding:0 0 1rem; line-height:1.6;">{{ entree.reponse|faq_texte }}</div>
-                </details>
+    <div class="faq-page__corps">
+        <nav class="faq-page__index" aria-label="Rubriques">{% for cle, entrees in rubriques %}<a href="#{{ cle }}">{{ libelles[cle] }}</a>{% endfor %}</nav>
+        <div>
+            {% for cle, entrees in rubriques %}
+            <section id="{{ cle }}" class="faq-groupe" aria-labelledby="t-{{ cle }}"><h2 id="t-{{ cle }}">{{ libelles[cle] }}</h2>
+                <div class="faq">
+                    {% for entree in entrees %}<details><summary>{{ entree.question }}</summary><div>{{ entree.reponse|faq_texte }}</div></details>{% endfor %}
+                </div>
+            </section>
             {% endfor %}
-        {% endfor %}
+        </div>
+    </div>
     {% endif %}
-</section>
+    <div class="carte-info faq-contact"><strong>Vous n'avez pas trouvé votre réponse ?</strong><span>Écrivez-nous, nous répondons par e-mail ({{ boutique.horaires_service_client|lower }}).</span><a class="btn btn--primary btn--sm" href="{{ path('app_contact') }}">Contactez-nous</a></div>
+</div>
 {% endblock %}

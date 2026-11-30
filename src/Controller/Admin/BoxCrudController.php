@@ -55,6 +55,7 @@ class BoxCrudController extends AbstractCrudController
         // Le « stock » de la box n'est plus saisi : il se déduit des stocks de ses cookies.
         return [
             IdField::new('id')->hideOnForm(),
+            \EasyCorp\Bundle\EasyAdminBundle\Field\Field::new('miniature', 'Photo')->setTemplatePath('admin/champ/miniature.html.twig')->hideOnForm()->setSortable(false),
             TextField::new('nom', 'Nom'),
             TextField::new('description', 'Description'),
             ImageField::new('image', 'Image')
@@ -85,7 +86,7 @@ class BoxCrudController extends AbstractCrudController
                 ->setHelp('5,5 % par défaut. À faire valider par votre comptable.'),
             BooleanField::new('isActive', 'Active'),
             IntegerField::new('stockDisponible', 'Stock (calculé)')->onlyOnIndex(),
-            TextField::new('statutDisponibilite', 'Disponibilité')->onlyOnIndex(),
+            TextField::new('statutDisponibilite', 'Disponibilité')->onlyOnIndex()->setTemplatePath('admin/champ/disponibilite.html.twig'),
             CollectionField::new('compositions', 'Recette : cookies et quantités')
                 ->setEntryType(BoxProduitType::class)
                 ->setFormTypeOption('by_reference', false)

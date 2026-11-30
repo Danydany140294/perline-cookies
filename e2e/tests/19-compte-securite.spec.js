@@ -69,7 +69,7 @@ test('inscription : connexion refusée tant que l\'e-mail n\'est pas confirmé, 
 test('renvoi du lien : même réponse pour une adresse inconnue, aucun e-mail envoyé', async ({ page }) => {
   await page.goto('/verification-email/renvoyer');
   await page.fill('input[name="email"]', 'inconnu@perline.test');
-  await page.click('button[type="submit"]');
+  await page.click('main button[type="submit"]');
   await expect(page.locator('body')).toContainText('Si un compte non confirmé existe');
   expect((await emails()).length).toBe(0);
 });
@@ -122,7 +122,7 @@ test('changement de mot de passe depuis le compte : ancien mot de passe exigé, 
     await page.fill('[name="changer_mot_de_passe[motDePasseActuel]"]', actuel);
     await page.fill('[name="changer_mot_de_passe[nouveauMotDePasse][first]"]', nouveau);
     await page.fill('[name="changer_mot_de_passe[nouveauMotDePasse][second]"]', nouveau);
-    await page.click('button[type="submit"]');
+    await page.click('main button[type="submit"]');
   };
   const hash = () => valeur("SELECT password FROM user WHERE email = 'autre@perline.test'");
   const avant = hash();
@@ -152,13 +152,13 @@ test('changement d\'adresse e-mail : mot de passe exigé, ancienne adresse valab
 
   await page.fill('[name="changer_email[nouvelEmail]"]', 'nouveau2@perline.test');
   await page.fill('[name="changer_email[motDePasseActuel]"]', 'faux');
-  await page.click('button[type="submit"]');
+  await page.click('main button[type="submit"]');
   await expect(page.locator('body')).toContainText('mot de passe est incorrect');
   expect(valeur("SELECT COUNT(*) FROM user WHERE email = 'autre@perline.test'")).toBe('1');
 
   await page.fill('[name="changer_email[nouvelEmail]"]', 'nouveau2@perline.test');
   await page.fill('[name="changer_email[motDePasseActuel]"]', MDP);
-  await page.click('button[type="submit"]');
+  await page.click('main button[type="submit"]');
   await expect(page.locator('body')).toContainText('e-mail de confirmation vient d\'être envoyé');
   expect(valeur("SELECT email FROM user WHERE id = (SELECT id FROM (SELECT id FROM user WHERE email_en_attente = 'nouveau2@perline.test') t)")).toBe('autre@perline.test');
 
@@ -185,7 +185,7 @@ test('profil : validation côté serveur et jeton CSRF obligatoire', async ({ pa
   await connecter(page, 'autre@perline.test', MDP);
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
   await page.goto('/user/mon-compte');
-  const jeton = await page.evaluate(() => (document.documentElement.innerHTML.match(/'X-CSRF-TOKEN': '([^']+)'/) ?? [])[1]);
+  const jeton = await page.getAttribute('#compte', 'data-jeton'); // phase 5 : jeton porté par l'espace client
   expect(jeton).toBeTruthy();
   const publier = (donnees, entetes = {}) => page.request.post('/user/mon-compte/update-profil', { data: donnees, headers: { 'X-CSRF-TOKEN': jeton, ...entetes } });
 

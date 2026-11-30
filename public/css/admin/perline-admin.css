@@ -1,0 +1,165 @@
+/* ==========================================================================
+   ADMINISTRATION (phase 5) : identité propre, « sauge sur ardoise », distincte de la boutique (aucun chocolat, or ni rose).
+   Thème EasyAdmin poussé : seules ses variables sont remplacées (rien n'est cassé à la mise à jour d'EasyAdmin).
+   Clair / sombre : sélecteur d'EasyAdmin (menu de l'utilisateur), choix mémorisé, par défaut celui du système.
+   Contrastes AA vérifiés : texte #1B2433 sur #F4F6FA = 15:1 ; sauge #25665F sur blanc = 6,2:1 ; texte clair sur
+   sauge foncée = 6,2:1 ; en sombre, #E6EBF5 sur #0F1624 = 15:1, sauge #7ED3CC sur #172033 = 9,6:1.
+   ========================================================================== */
+:root {
+    --pa-fond: #F4F6FA; --pa-carte: #FFFFFF; --pa-carte-2: #EEF1F6; --pa-texte: #1B2433; --pa-doux: #566074; --pa-bord: #D8DFEA;
+    --pa-accent: #2F7F79; --pa-accent-fort: #25665F; --pa-accent-pale: #E3F1EF; --pa-accent-texte: #FFFFFF;
+
+    --body-bg: var(--pa-fond);
+    --content-bg: var(--pa-fond);
+    --sidebar-bg: var(--pa-carte);
+    --text-color: var(--pa-texte);
+    --text-muted: var(--pa-doux);
+    --color-primary: var(--pa-accent-fort);
+    --link-color: var(--pa-accent-fort);
+    --link-hover-color: var(--pa-accent);
+    --sidebar-menu-color: var(--pa-doux);
+    --sidebar-menu-icon-color: var(--pa-doux);
+    --sidebar-menu-header-color: var(--pa-doux);
+    --sidebar-menu-active-item-bg: var(--pa-accent-pale);
+    --sidebar-menu-active-item-color: var(--pa-accent-fort);
+    --sidebar-menu-badge-active-bg: var(--pa-accent-fort);
+    --form-control-bg: var(--pa-carte);
+    --button-focus-outline-color: var(--pa-texte);
+    --button-primary-bg: var(--pa-accent-fort);
+    --button-primary-hover-bg: #1E554F;
+    --button-primary-active-bg: #1A4A45;
+    --button-primary-color: var(--pa-accent-texte);
+    --button-primary-border-color: transparent;
+    --badge-boolean-true-bg: var(--pa-accent-fort);
+    --badge-primary-bg: var(--pa-accent-pale);
+    --badge-primary-color: var(--pa-accent-fort);
+    --bs-primary: var(--pa-accent-fort);
+    --bs-link-color-rgb: 37, 102, 95;
+}
+.ea-dark-scheme {
+    --pa-fond: #0F1624; --pa-carte: #172033; --pa-carte-2: #1D2940; --pa-texte: #E6EBF5; --pa-doux: #A2AEC4; --pa-bord: #2A3752;
+    --pa-accent: #5BC0B8; --pa-accent-fort: #7ED3CC; --pa-accent-pale: #1C3A3D; --pa-accent-texte: #0F1624;
+
+    --body-bg: var(--pa-fond);
+    --content-bg: var(--pa-fond);
+    --sidebar-bg: var(--pa-carte);
+    --text-color: var(--pa-texte);
+    --color-primary: var(--pa-accent-fort);
+    --link-color: var(--pa-accent-fort);
+    --sidebar-menu-active-item-bg: var(--pa-accent-pale);
+    --sidebar-menu-active-item-color: var(--pa-accent-fort);
+    --form-control-bg: var(--pa-carte-2);
+    --button-primary-bg: var(--pa-accent);
+    --button-primary-hover-bg: var(--pa-accent-fort);
+    --button-primary-active-bg: var(--pa-accent-fort);
+    --button-primary-color: var(--pa-accent-texte);
+    --button-focus-outline-color: var(--pa-texte);
+    --badge-boolean-true-bg: var(--pa-accent);
+    --badge-boolean-true-color: var(--pa-accent-texte);
+    --badge-primary-bg: var(--pa-accent-pale);
+    --badge-primary-color: var(--pa-accent-fort);
+    --bs-primary: var(--pa-accent);
+    --bs-link-color-rgb: 126, 211, 204;
+}
+
+/* Typographie : police système lisible (aucune police externe), titres plus marqués */
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.content-header-title .title, .content-title { font-weight: 800; letter-spacing: -.01em; }
+
+/* Cartes : fond, bord fin, coins arrondis, ombre légère (tableaux, formulaires, tableau de bord) */
+.content-panel, .card, .datagrid, .form-panel, .field-collection-item { border-radius: 14px; }
+.card { background: var(--pa-carte); border: 1px solid var(--pa-bord); box-shadow: 0 1px 2px rgba(27,36,51,.06), 0 6px 18px rgba(27,36,51,.06); }
+.ea-dark-scheme .card { box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+
+/* Marque : pastille sauge devant le titre du tableau de bord */
+.main-sidebar .logo, .sidebar .logo, .navbar-brand { font-weight: 800; }
+.main-sidebar .logo::before, .sidebar .logo::before { content: ""; display: inline-block; width: .75rem; height: .75rem; border-radius: 4px; margin-right: .5rem; background: var(--pa-accent); vertical-align: middle; }
+
+/* Focus toujours visible, cibles de 44 px au toucher */
+:focus-visible { outline: 3px solid var(--pa-texte); outline-offset: 2px; }
+@media (pointer: coarse) { .btn, .action-edit, .action-delete, .dropdown-item, .menu-item a { min-height: 44px; } }
+
+/* Statuts des commandes : couleur ET texte (jamais la couleur seule) ; badges arrondis */
+.badge { border-radius: 99px; font-weight: 700; }
+
+/* Tableau de bord maison (templates/admin/dashboard.html.twig) */
+#tableau-de-bord .card h2, #tableau-de-bord .card h3 { font-size: 1rem; font-weight: 800; }
+#tableau-de-bord .alerte-rupture, #tableau-de-bord .alerte { border-radius: 12px; }
+
+/* Mobile et tablette : le contenu respire, les tableaux défilent dans leur cadre */
+@media (max-width: 768px) {
+    .content-body .datagrid, .content-body table { display: block; overflow-x: auto; }
+    .content-header { flex-wrap: wrap; gap: .5rem; }
+}
+
+/* ==========================================================================
+   CORRECTIONS DU 30 NOVEMBRE : administration plus visuelle (comportement inchangé)
+   ========================================================================== */
+/* Une couleur par rubrique (titre de rubrique, icônes, page active) ; contrastes AA sur blanc et sur #172033 */
+:root { --g-pilotage: #25665F; --g-ventes: #B4471B; --g-catalogue: #7A4AB0; --g-paniers: #1F6FB2; --g-clients: #9A5B00; --g-nav: #566074; }
+.ea-dark-scheme { --g-pilotage: #7ED3CC; --g-ventes: #FF9A6B; --g-catalogue: #C3A2F0; --g-paniers: #86C1F5; --g-clients: #F2C46B; --g-nav: #A2AEC4; }
+.menu-g-pilotage { --g: var(--g-pilotage); } .menu-g-ventes { --g: var(--g-ventes); } .menu-g-catalogue { --g: var(--g-catalogue); }
+.menu-g-paniers { --g: var(--g-paniers); } .menu-g-clients { --g: var(--g-clients); } .menu-g-nav { --g: var(--g-nav); }
+.menu-header .menu-item-label[class*="menu-g-"] { color: var(--g); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: .74rem; }
+.menu-header { margin-top: .9rem; }
+a.menu-item-contents[class*="menu-g-"] { --sidebar-menu-icon-color: var(--g); }
+#main-menu .menu .menu-item.active:not(.expanded) a.menu-item-contents[class*="menu-g-"] .menu-icon { color: var(--g); }
+.menu-item.active > a.menu-item-contents[class*="menu-g-"] { box-shadow: inset 4px 0 0 var(--g); color: var(--pa-texte); }
+.menu-item.active > a.menu-item-contents[class*="menu-g-"] .menu-item-label { font-weight: 800; }
+.menu-item.active { border-radius: 10px; }
+
+/* Titres de page plus grands, soulignés d'un trait de couleur */
+.content-header-title .title { font-size: 1.75rem; line-height: 1.2; padding-bottom: .4rem; position: relative; }
+.content-header-title .title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.5rem; height: 4px; border-radius: 4px; background: var(--pa-accent); }
+
+/* Miniatures des cookies et des boxes (listes) ; grande photo dans les fiches */
+.pa-photo { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; border: 1px solid var(--pa-bord); background: var(--pa-carte-2); display: inline-block; vertical-align: middle; }
+.pa-photo--grande { width: 320px; height: 320px; max-width: 100%; border-radius: 16px; }
+.pa-photo--vide { background: repeating-linear-gradient(45deg, var(--pa-carte-2) 0 6px, var(--pa-carte) 6px 12px); }
+.pa-photos { display: inline-flex; align-items: center; }
+.pa-photos .pa-photo + .pa-photo { margin-left: -12px; box-shadow: -2px 0 0 var(--pa-carte); }
+.pa-photos .pa-photo--grande + .pa-photo--grande { margin-left: .5rem; box-shadow: none; }
+.pa-plus { margin-left: .35rem; font-weight: 800; color: var(--pa-doux); font-size: .85rem; }
+
+/* Pastilles colorées : disponibilité (toujours avec son texte) */
+.pa-pastille { display: inline-block; padding: .22rem .7rem; border-radius: 99px; font-weight: 700; font-size: .82rem; white-space: nowrap; border: 1px solid transparent; }
+.pa-pastille--vert { background: #E3F4E8; color: #1D6B36; border-color: #B9E2C5; }
+.pa-pastille--orange { background: #FFF1DE; color: #8A4B00; border-color: #F6D3A3; }
+.pa-pastille--rouge { background: #FDE6E6; color: #A11C1C; border-color: #F3BDBD; }
+.pa-pastille--gris { background: var(--pa-carte-2); color: var(--pa-doux); border-color: var(--pa-bord); }
+.ea-dark-scheme .pa-pastille--vert { background: #183A26; color: #9BE3B2; border-color: #2A5A3C; }
+.ea-dark-scheme .pa-pastille--orange { background: #3D2A10; color: #FFC77D; border-color: #6B4A1C; }
+.ea-dark-scheme .pa-pastille--rouge { background: #421A1E; color: #FFA3A3; border-color: #6E2A30; }
+
+/* Statuts des commandes : badges EasyAdmin aux couleurs franches (texte toujours présent) */
+:root {
+    --badge-success-bg: #E3F4E8; --badge-success-color: #1D6B36; --badge-warning-bg: #FFF1DE; --badge-warning-color: #8A4B00;
+    --badge-danger-bg: #FDE6E6; --badge-danger-color: #A11C1C; --badge-info-bg: #E2EEFB; --badge-info-color: #1B5A94;
+    --badge-secondary-bg: #ECEFF4; --badge-secondary-color: #485266;
+}
+.ea-dark-scheme {
+    --badge-success-bg: #183A26; --badge-success-color: #9BE3B2; --badge-warning-bg: #3D2A10; --badge-warning-color: #FFC77D;
+    --badge-danger-bg: #421A1E; --badge-danger-color: #FFA3A3; --badge-info-bg: #16304A; --badge-info-color: #9CCBF7;
+    --badge-secondary-bg: #222D42; --badge-secondary-color: #C2CBDB;
+}
+.badge { padding: .3em .75em; font-size: .8rem; }
+.pa-statut { display: inline-block; padding: .22rem .7rem; border-radius: 99px; font-weight: 700; font-size: .8rem; background: var(--badge-secondary-bg); color: var(--badge-secondary-color); }
+.pa-statut--success { background: var(--badge-success-bg); color: var(--badge-success-color); }
+.pa-statut--warning { background: var(--badge-warning-bg); color: var(--badge-warning-color); }
+.pa-statut--danger { background: var(--badge-danger-bg); color: var(--badge-danger-color); }
+.pa-statut--info, .pa-statut--primary { background: var(--badge-info-bg); color: var(--badge-info-color); }
+
+/* Prix plus visibles dans les listes et fiches */
+td.field-money, .field-money .field-value, .pa-prix { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--pa-texte); }
+td.field-money { white-space: nowrap; }
+
+/* Tableau de bord : chiffres clés plus grands, en couleur, avec un liseré */
+#tableau-de-bord .fs-2, #tableau-de-bord .fs-3 { font-size: 2.4rem !important; font-weight: 800; color: var(--pa-accent-fort); font-variant-numeric: tabular-nums; line-height: 1.1; }
+#tableau-de-bord .row .card { border-top: 4px solid var(--pa-accent); }
+#tableau-de-bord #stat-en-attente { color: var(--g-ventes); }
+#tableau-de-bord #stat-a-preparer { color: var(--g-paniers); }
+#tableau-de-bord .card-header { font-size: 1.05rem; }
+#tableau-de-bord .fs-2 small, #tableau-de-bord .fs-3 small { font-size: 1rem; font-weight: 700; color: var(--pa-doux) !important; }
+/* Interrupteurs (Actif, Mettre à la une) : sauge au lieu du bleu de Bootstrap */
+.form-switch .form-check-input:checked, .form-check-input:checked { background-color: var(--pa-accent-fort); border-color: var(--pa-accent-fort); }
+.form-check-input:focus { border-color: var(--pa-accent); box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--pa-accent) 30%, transparent); }

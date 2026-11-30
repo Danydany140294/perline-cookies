@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f7be7c405cb3ae103a3d275945d66058",
+    "content-hash": "314bbdd6c5f283fac62ff9e61a2ee62f",
     "packages": [
         {
             "name": "doctrine/collections",
@@ -8228,16 +8228,16 @@
         },
         {
             "name": "symfony/workflow",
-            "version": "v6.4.0",
+            "version": "v6.4.51",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/workflow.git",
-                "reference": "ba50c4efff43256711a4dc865b83122c3b4ef8a2"
+                "reference": "89ffc86203876ab7fa4565ea51be13a9fe34f74e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/workflow/zipball/ba50c4efff43256711a4dc865b83122c3b4ef8a2",
-                "reference": "ba50c4efff43256711a4dc865b83122c3b4ef8a2",
+                "url": "https://api.github.com/repos/symfony/workflow/zipball/89ffc86203876ab7fa4565ea51be13a9fe34f74e",
+                "reference": "89ffc86203876ab7fa4565ea51be13a9fe34f74e",
                 "shasum": ""
             },
             "require": {
@@ -8255,6 +8255,7 @@
                 "symfony/expression-language": "^5.4|^6.0|^7.0",
                 "symfony/http-kernel": "^6.4|^7.0",
                 "symfony/security-core": "^5.4|^6.0|^7.0",
+                "symfony/stopwatch": "^5.4|^6.0|^7.0",
                 "symfony/validator": "^5.4|^6.0|^7.0"
             },
             "type": "library",
@@ -8295,7 +8296,7 @@
                 "workflow"
             ],
             "support": {
-                "source": "https://github.com/symfony/workflow/tree/v6.4.0"
+                "source": "https://github.com/symfony/workflow/tree/v6.4.51"
             },
             "funding": [
                 {
@@ -8307,11 +8308,15 @@
                     "type": "github"
                 },
                 {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
                     "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
                     "type": "tidelift"
                 }
             ],
-            "time": "2023-10-27T10:31:04+00:00"
+            "time": "2026-11-06T15:57:29+00:00"
         },
         {
             "name": "symfony/yaml",

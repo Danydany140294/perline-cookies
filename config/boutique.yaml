@@ -48,6 +48,9 @@ parameters:
         adresse_ville: 'Exemple-Ville'
         adresse_pays: 'France'
         telephone: ''
+        # Réseaux sociaux : adresses complètes https des profils (vide = icône masquée ; aucune adresse par défaut)
+        instagram_url: ''
+        tiktok_url: ''
         site_web: 'perlinecookies.com'
         email_contact: 'contact@exemple.invalid'
         # Adresse qui reçoit les alertes de l'administration (commande payée, stock faible). Vide = e-mail de contact.

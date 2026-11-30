@@ -1,0 +1,27 @@
+{% import 'component/_icones.html.twig' as i %}
+{# Carte d'un cookie : photo carrée arrondie, nom, prix, « + » (ajout au panier, fonctionne aussi sans JavaScript).
+   Badges calculés sur les vraies données : indisponible, stock limité, nouveauté (dates saisies dans l'administration). #}
+<article class="carte" id="product-{{ produit.id }}" data-produit="{{ produit.id }}">
+    {% if produit.isRuptureStock() %}
+        <span class="badge badge--brun carte__badge badge-indisponible">Indisponible</span>
+    {% elseif produit.isNouveaute() %}
+        <span class="badge badge--rose carte__badge">Nouveauté</span>
+    {% elseif produit.isStockFaible() %}
+        <span class="badge badge--or carte__badge">Stock limité</span>
+    {% endif %}
+    <a class="carte__lien" href="{{ lien_produit(produit) }}" aria-label="{{ produit.name }}, {{ produit.prix|number_format(2, ',', ' ') }} €">
+        <div class="carte__photo">{{ image('uploads/produits/' ~ (produit.photoPrincipale ?: produit.image), produit.name, sizes|default('(min-width: 1024px) 340px, 45vw'), {}) }}</div>
+        <h3>{{ produit.name }}</h3>
+        <p class="carte__prix">{{ produit.prix|number_format(2, ',', ' ') }} €</p>
+    </a>
+    <div class="carte__bas">
+        {% if produit.isAchetable() %}
+            <form method="post" action="{{ path('app_panier_ajouter_produit', {id: produit.id}) }}" data-ajout data-nom="{{ produit.name }}">
+                <input type="hidden" name="quantite" value="1">
+                <button class="ajout" type="submit" aria-label="Ajouter {{ produit.name }} au panier">{{ i.icone('plus') }}</button>
+            </form>
+        {% else %}
+            <button class="ajout" type="button" disabled aria-label="{{ produit.name }} : indisponible">{{ i.icone('fermer') }}</button>
+        {% endif %}
+    </div>
+</article>

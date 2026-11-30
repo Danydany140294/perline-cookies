@@ -107,7 +107,7 @@ class TraitementEvenementStripeTest extends KernelTestCase
         $this->assertSame(PaiementCommandeService::DEJA_TRAITEE, $traitement->traiter($evenement));
         $this->assertSame(CommandeStatut::ANNULEE, $this->commande->getStatut());
         $this->assertSame(10, $this->produit->getStock());
-        $this->assertSame(0, $this->emailsEnvoyes);
+        $this->assertSame(1, $this->emailsEnvoyes); // 30 nov. : « paiement non abouti », une seule fois (pas au rejeu)
     }
 
     public function testEcartDeMontantRejoueResteAVerifier(): void

@@ -68,6 +68,8 @@ class PaiementCheckoutRefusTest extends TestCase
         $controleur = new PaiementController($frais ?? new FraisLivraisonService(), new ZoneLivraison(), new DelaisLivraison(), new \App\Service\CalculTva(), []);
         $controleur->setContainer($conteneur);
 
+        // Case « allergènes vérifiés » cochée, sauf si le test dit le contraire
+        $corps = (string) json_encode((array) json_decode($corps, true) + ['allergenes_verifies' => true]);
         $request = Request::create('/paiement/create-checkout-session', 'POST', [], [], [], [], $corps);
         $session = new Session(new MockArraySessionStorage());
         if ($adresseEnSession !== null) {
@@ -144,6 +146,15 @@ class PaiementCheckoutRefusTest extends TestCase
     private function cookie(string $nom, int $stock): Produit
     {
         return (new Produit())->setName($nom)->setPrix(3.0)->setStock($stock);
+    }
+
+    public function testSansLaCaseAllergenesLePaiementEstRefuse(): void
+    {
+        [$statut, $json] = $this->appeler('{"mode":"retrait","allergenes_verifies":false}', null);
+
+        $this->assertSame(400, $statut);
+        $this->assertTrue($json['allergenes']);
+        $this->assertStringContainsString('allergènes', $json['error']);
     }
 
     public function testStockInsuffisantEstBloqueAvecLeNomDuCookieSansCreerDeCommande(): void

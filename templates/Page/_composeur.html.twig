@@ -1,0 +1,51 @@
+{# Composeur de box personnalisable : tailles et prix lus en base, aperçu qui se remplit, allergènes calculés. Envoi : /panier/ajouter-box-personnalisable. #}
+{% import 'component/_icones.html.twig' as i %}
+{% set prix = {'6': bp.prix6, '12': bp.prix12, '24': bp.prix24} %}
+{% set taille = (bp.prix12 is not null) ? 12 : ((bp.prix6 is not null) ? 6 : 24) %}
+{% set cookies_compo = produits|filter(p => p.isAchetable()) %}
+<div class="composeur" id="composeur" data-taille="{{ taille }}" data-prix-base="{{ bp.prix12 }}" data-envoi="{{ path('app_panier_ajouter_box_personnalisable') }}">
+    <ol class="etapes" aria-label="Étapes de la composition">
+        <li aria-current="step" data-etape="1"><span class="n">1</span><span class="t">Taille</span></li>
+        <li data-etape="2"><span class="n">2</span><span class="t">Saveurs</span></li>
+        <li data-etape="3"><span class="n">3</span><span class="t">Ajout</span></li>
+    </ol>
+
+    <fieldset class="composeur__taille"><legend>1. Combien de cookies ?</legend>
+        <div class="composeur__tailles">
+            {% for t in [6, 12, 24] %}
+                {% set pt = prix[t ~ ''] %}
+                <label class="choix"><input type="radio" name="taille" value="{{ t }}" data-prix="{{ pt ?? '' }}"{% if taille == t %} checked{% endif %}{% if pt is null %} disabled{% endif %}><div><strong>{{ t }} cookies</strong><span>{{ pt is null ? 'Prix à venir' : '' }}</span></div>{% if pt is not null %}<span class="prix">{{ pt|number_format(2, ',', ' ') }} €</span>{% endif %}</label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <div class="composeur__corps">
+        <fieldset class="composeur__saveurs"><legend>2. Choisissez vos saveurs</legend>
+            <ul class="saveurs">
+                {% for p in cookies_compo %}
+                <li class="saveur" data-id="{{ p.id }}" data-nom="{{ p.name }}" data-stock="{{ p.stock }}" data-img="{{ photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 64) }}" data-allerg="{{ allergenes_produit(p).liste|join('|') }}" data-connus="{{ allergenes_produit(p).connus ? 1 : 0 }}">
+                    {{ image('uploads/produits/' ~ (p.photoPrincipale ?: p.image), '', '64px', {}) }}
+                    <span class="saveur__nom">{{ p.name }}{% if p.isStockFaible() %} <em>Stock limité</em>{% endif %}<em class="saveur__msg" data-msg aria-live="polite" hidden></em></span>
+                    <div class="quantite" role="group" aria-label="Quantité de {{ p.name }}">
+                        <button type="button" data-m="-1" aria-label="Retirer un {{ p.name }}" disabled>{{ i.icone('retrait') }}</button>
+                        <output aria-live="off">0</output>
+                        <button type="button" data-m="1" aria-label="Ajouter un {{ p.name }}">{{ i.icone('plus') }}</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </fieldset>
+
+        <aside class="composeur__apercu" aria-labelledby="titreApercu">
+            <h3 id="titreApercu">Votre box</h3>
+            <div class="boite" id="boite" role="img" aria-label="Aperçu de la box : 0 cookie sur {{ taille }}"></div>
+            <p class="composeur__compte" id="compteBox" role="status" aria-live="polite"></p>
+            <div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="{{ taille }}" aria-valuenow="0" aria-label="Cookies choisis" id="progBox"><i style="width:0"></i></div>
+            <p class="composeur__allerg" id="allergBox"><b>Allergènes :</b> choisissez des saveurs.</p>
+            <p class="composeur__prix">Prix : <strong id="prixBox">{{ prix[taille ~ ''] is null ? 'Prix à venir' : prix[taille ~ '']|number_format(2, ',', ' ') ~ ' €' }}</strong></p>
+            <button class="btn btn--primary composeur__ajouter" type="button" id="ajouterBox" disabled >{{ i.icone('panier') }}Ajouter la box au panier</button>
+            <p class="composeur__aide" id="aideBox">Il manque {{ taille }} cookies pour compléter votre box.</p>
+            <button class="lien-effacer" type="button" id="viderBox">Recommencer</button>
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+{# Contenu commun des pages d'erreur (404, 403, 500) : code en grand, phrase simple, actions. Aucune information technique. #}
+<div class="conteneur erreur-page">
+    <div class="erreur-page__carte">
+        <p class="erreur-page__code" aria-hidden="true">{{ code }}</p>
+        <h1>{{ titre|raw }}</h1>
+        <p>{{ texte }}</p>
+        <p class="erreur-page__actions"><a class="btn btn--primary" href="{{ path('app_home') }}">Retour à l'accueil</a><a class="btn btn--secondary" href="{{ path('app_produits') }}">Voir les cookies</a><a class="btn btn--ghost" href="{{ path('app_contact') }}">Contactez-nous</a></p>
+    </div>
+</div>

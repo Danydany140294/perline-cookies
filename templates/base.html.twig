@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <title>{% block title %}{{ boutique.nom_marque }}{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{{ boutique.description }}{% endblock %}">
     {% block meta_robots %}{% endblock %}
@@ -21,53 +21,57 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    {# Tailwind CSS compilé dans le projet (npm run front) : voir tailwind.config.js #}
+    {# Polices hébergées sur le site (aucun appel à un service extérieur) #}
+    <link rel="preload" href="{{ asset('fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-    {% block stylesheets %}
-        <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-        <link href="{{ asset('vendor/polices/material-symbols.css') }}" rel="stylesheet">
-        <link rel="stylesheet" href="{{ asset('css/home.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
-        {# <link rel="stylesheet" href="{{ asset('css/modal-box-perso.css') }}"> #}
-        <link rel="stylesheet" href="{{ asset('css/modal_panier.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/perline-footer.css') }}">
-    {% endblock %}
-    {# Après toutes les autres feuilles, comme l'ancien Tailwind en CDN (même ordre de priorité) #}
-    <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}">
+    {# Feuilles propres à une page (bibliothèque hébergée, ex. Swiper), chargées avant le style du site #}
+    {% block stylesheets %}{% endblock %}
+
+    {# Style du site (CSS maison, sans Tailwind) : l'ordre compte #}
+    <link rel="stylesheet" href="{{ asset('css/site/base.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/nav.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/pages.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/perline-footer.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/style.css') }}">
+    {% block styles_page %}{% endblock %}
+    <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
 </head>
-{% include 'component/_cookie_banner.html.twig' %}
-<body class="intro-active">
-{% if boutique.mode_demo %}<div class="bandeau-demo" role="note">Version de démonstration : aucune commande réelle n'est traitée.</div>{% endif %}
+{% set page = block('page') is defined ? block('page')|trim : '' %}
+<body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="860"{% block attributs_corps %}{% endblock %}>
+    {% include 'component/_navbar.html.twig' with {page: page} %}
     {% include 'component/_modal_panier.html.twig' %}
-    {% include 'component/navbar.html.twig' %}
-    
 
-    {# Messages flash (succès, avertissement, erreur) affichés sur toutes les pages #}
-    {% set flash_messages = app.flashes %}
-    {% if flash_messages|length > 0 %}
-        <div class="fixed top-24 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 w-[90%] max-w-xl">
-            {% for type, messages in flash_messages %}
-                {% for message in messages %}
-                    <div role="alert" onclick="this.remove()" title="Cliquer pour fermer"
-                         class="cursor-pointer rounded-lg px-4 py-3 text-white shadow-lg
-                         {{ type == 'success' ? 'bg-green-600' : (type == 'warning' ? 'bg-amber-500' : 'bg-red-600') }}">
-                        {{ message }}
-                    </div>
+    <main id="contenu">
+        {# Messages flash (succès, avertissement, erreur) : messages persistants en haut de la page.
+           Seulement ces types : les messages propres à une page (« reset_link » réservé au développement, « demo »,
+           « reset_password_error ») restent affichés par leur page, avec leurs propres garde-fous. #}
+        {% set flash_messages = app.flashes(['success', 'warning', 'error', 'danger']) %}
+        {% if flash_messages|filter(m => m|length > 0)|length > 0 %}
+            {% import 'component/_icones.html.twig' as i %}
+            <div class="conteneur messages-page">
+                {% for type, messages in flash_messages %}
+                    {% set t = type == 'success' ? 'succes' : (type == 'warning' ? 'alerte' : 'erreur') %}
+                    {% for message in messages %}
+                        <div class="message message--{{ t }}" role="{{ t == 'succes' ? 'status' : 'alert' }}">{{ i.icone(t == 'succes' ? 'check' : t) }}<div class="message__texte">{{ message }}</div></div>
+                    {% endfor %}
                 {% endfor %}
-            {% endfor %}
-        </div>
-    {% endif %}
+            </div>
+        {% endif %}
 
-    <main>
-        {% block body %}
-        
-        {% endblock %}
+        {% block body %}{% endblock %}
     </main>
 
-    <script src="{{ asset('js/bandeau.js') }}"></script>
-    {% block javascripts %}
-    {% endblock %}
     {% include 'component/footer.html.twig' %}
-    <script src="{{ asset('js/perline-footer.js') }}"></script>
+    {% include 'component/_cookie_banner.html.twig' %}
+
+    <script src="{{ asset('js/bandeau.js') }}"></script>
+    <script src="{{ asset('js/site/socle.js') }}" defer></script>
+    <script src="{{ asset('js/site/nav.js') }}" defer></script>
+    <script src="{{ asset('js/site/vivant.js') }}" defer></script>
+    <script src="{{ asset('js/site/feuilles.js') }}" defer></script>
+    <script src="{{ asset('js/site/panier.js') }}" defer></script>
+    <script src="{{ asset('js/perline-footer.js') }}" defer></script>
+    {% block javascripts %}{% endblock %}
 </body>
 </html>

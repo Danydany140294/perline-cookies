@@ -48,7 +48,11 @@ class TraitementEvenementStripe
                 return self::SESSION_EXPIREE_SANS_REFERENCE;
             }
 
-            [$resultat] = $this->paiementCommandeService->annulerSessionExpiree((int) $reference, (string) $session->id, $source);
+            [$resultat, $commandeAnnulee] = $this->paiementCommandeService->annulerSessionExpiree((int) $reference, (string) $session->id, $source);
+            // Échec réel du paiement : le client est prévenu par e-mail (aucun montant débité)
+            if ($resultat === PaiementCommandeService::ANNULEE && $commandeAnnulee?->getUser()?->getEmail()) {
+                $this->envoyerPaiementNonAbouti($commandeAnnulee);
+            }
 
             return $resultat;
         }
@@ -152,6 +156,22 @@ class TraitementEvenementStripe
                 'numero' => $commande->getNumeroCommande(),
                 'erreur' => $e->getMessage(),
             ]);
+        }
+    }
+
+    /** Paiement non abouti (session Stripe expirée) : e-mail rassurant, aucun montant débité. Un échec d'envoi est seulement journalisé. */
+    private function envoyerPaiementNonAbouti(Commande $commande): void
+    {
+        try {
+            $this->mailer->send(
+                (new Email())
+                    ->from($this->boutique->expediteur())
+                    ->to($commande->getUser()->getEmail())
+                    ->subject('Votre paiement n\'a pas abouti (commande ' . $commande->getNumeroCommande() . ')')
+                    ->html($this->twig->render('emails/paiement_non_abouti.html.twig', ['commande' => $commande]))
+            );
+        } catch (\Throwable $e) {
+            $this->logger->error('Échec de l\'envoi de l\'e-mail « paiement non abouti ».', ['numero' => $commande->getNumeroCommande(), 'erreur' => $e->getMessage()]);
         }
     }
 

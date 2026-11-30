@@ -1,360 +1,207 @@
 {% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
-{% block title %}
-    {% if show_success_modal is defined and show_success_modal %}
-        Paiement réussi - {{ boutique.nom_marque }}
-    {% else %}
-        Paiement - {{ boutique.nom_marque }}
-    {% endif %}
-{% endblock %}
-
+{% block title %}{% if show_success_modal is defined and show_success_modal %}Paiement réussi - {{ boutique.nom_marque }}{% else %}Paiement - {{ boutique.nom_marque }}{% endif %}{% endblock %}
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-
-{% block stylesheets %}
-    {{ parent() }}
-    <link href="{{ asset('vendor/polices/material-symbols-variable.css') }}" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/paiement.css') }}">
-{% endblock %}
+{% block page %}paiement{% endblock %}
+{% block stylesheets %}{% endblock %}
 
 {% block body %}
-
-{# ========================================
-   MODAL DE SUCCÈS
-   ======================================== #}
 {% if show_success_modal is defined and show_success_modal %}
-    <div class="modal-overlay" id="successModal" style="display: flex;">
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-        <div class="confetti"></div>
-
-        <div class="modal-container">
-            <div class="success-icon-wrapper">
-                <div class="success-icon">
-                    <i class="fas fa-check"></i>
-                </div>
-            </div>
-            <div class="modal-content">
-                <h2>Merci <span>beaucoup</span> !</h2>
-                <div class="order-number">
-                    <span class="order-number-label">Votre commande</span>
-                    <span class="order-number-value" id="orderNumberDisplay">
-                        {{ commande.numero }}
-                    </span>
-                </div>
-                <p class="confirmation-message">
-                    <i class="fas fa-circle-check"></i>
-                    Votre commande d'un montant de <strong>{{ commande.total|number_format(2, ',', ' ') }} €</strong> a été validée avec succès
-                </p>
-                {% if commande.email %}
-                <div class="email-notice">
-                    <p>
-                        <i class="fas fa-envelope"></i>
-                        Un email de confirmation vous a été envoyé à <strong>{{ commande.email }}</strong>
-                    </p>
-                </div>
-                {% endif %}
-                <div class="modal-actions">
-                    <a href="{{ path('app_home') }}" class="nc-btn nc-btn-primary">
-                        <i class="fas fa-home"></i>
-                        Retour à l'accueil
-                    </a>
-                    <a href="{{ path('app_produits') }}" class="nc-btn nc-btn-secondary">
-                        <i class="fas fa-cookie-bite"></i>
-                        Continuer mes achats
-                    </a>
-                </div>
-            </div>
+{# ===================== CONFIRMATION DE COMMANDE ===================== #}
+{% set a_confirmer = app.request.hasSession ? app.request.session.get('paiement_email_a_confirmer') : null %}
+<div class="conteneur">
+    <section class="carte-info confirmation-commande" id="successModal" style="max-width:40rem;margin:2rem auto 3rem;text-align:center" aria-labelledby="titreConf">
+        {# 30 novembre : toujours un message positif ; « Paiement reçu » seulement quand Stripe l'a confirmé (mise à jour automatique) #}
+        {% set etat = etat|default('payee') %}
+        <div id="confirmation" data-etat="{{ etat }}" data-url="{{ session_id|default('') ? path('app_paiement_etat', {session_id: session_id}) : '' }}">
+        <div data-bloc="ok"{% if etat == 'echec' %} hidden{% endif %}>
+            <span class="confirmation-commande__icone" style="display:inline-grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:50%;background:var(--or-clair);margin-bottom:.8rem">{{ i.icone('check') }}</span>
+            <h1 id="titreConf" style="font-size:clamp(1.8rem,5vw,2.4rem);margin:.2rem 0 .6rem">Merci, <em>votre commande est bien enregistrée !</em></h1>
+            <p>Commande <strong id="orderNumberDisplay">{{ commande.numero }}</strong> d'un montant de <strong>{{ commande.total|number_format(2, ',', ' ') }} €</strong>.</p>
+            {% if commande.email %}
+            <div class="message message--succes" role="status" style="text-align:left;margin:1.2rem 0">{{ i.icone('check') }}<div><strong>Un e-mail de confirmation vous attend dans quelques instants à <span style="overflow-wrap:anywhere">{{ commande.email }}</span>.</strong>Il contient le récapitulatif de votre commande. Pensez à regarder aussi dans vos courriers indésirables.</div></div>
+            {% endif %}
+            <p class="paiement-recu" data-bloc="paye" role="status"{% if etat != 'payee' %} hidden{% endif %}>{{ i.icone('check') }} Paiement reçu. Nous préparons votre commande.</p>
         </div>
-    </div>
-
+        <div data-bloc="echec"{% if etat != 'echec' %} hidden{% endif %}>
+            <h1 style="font-size:clamp(1.6rem,4.5vw,2.1rem);margin:.2rem 0 .6rem">Le paiement <em>n'a pas abouti</em></h1>
+            <div class="message message--erreur" style="text-align:left;margin:1.2rem 0">{{ i.icone('erreur') }}<div><strong>Aucun montant n'a été débité.</strong>La commande {{ commande.numero }} a été annulée{% if commande.email %} et un e-mail vous a été envoyé à {{ commande.email }}{% endif %}. Vous pouvez repasser commande quand vous le souhaitez.</div></div>
+        </div>
+        </div>
+        {% if a_confirmer %}
+        <div class="message message--alerte" style="text-align:left;margin:0 0 1.2rem">{{ i.icone('info') }}<div><strong>Confirmez votre adresse pour vous reconnecter</strong>Votre compte est créé. Cliquez sur le lien du second e-mail, envoyé à {{ a_confirmer }}, pour pouvoir vous reconnecter plus tard et suivre votre commande.</div></div>
+        {% endif %}
+        <p style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap"><a class="btn btn--primary" href="{{ path('app_produits') }}">Retour à la boutique</a><a class="btn btn--ghost" href="{{ path('app_home') }}">Accueil</a></p>
+    </section>
+</div>
 {% else %}
+{# ===================== PAGE DE PAIEMENT ===================== #}
+{% set connecte = not anonyme %}
+{% set seuil = livraison.seuil_gratuite_centimes / 100 %}
+<div class="conteneur">
+    <header class="page-entete" style="padding-bottom:.6rem"><h1>Finaliser <em>ma commande</em></h1></header>
+    <ol class="etapes" aria-label="Étapes de la commande">
+        <li class="fait"><span class="n">{{ i.icone('check') }}</span><span class="t">Panier</span></li>
+        <li data-e="1" aria-current="step"><span class="n">1</span><span class="t">Mes informations</span></li>
+        <li data-e="2"><span class="n">2</span><span class="t">Livraison</span></li>
+        <li data-e="3"><span class="n">3</span><span class="t">Paiement</span></li>
+    </ol>
 
-{# ========================================
-   PAGE DE PAIEMENT NORMALE
-   ======================================== #}
+    {% set bloque = connecte and (modes_disponibles is empty or (mode_defaut == 'livraison' and (adresses is empty or not livraison_possible))) %}
+    <div class="pay" id="pay" data-parcours="accordeon" data-depart="{{ connecte ? 2 : 1 }}" data-connecte="{{ connecte ? 1 : 0 }}"
+        {% if connecte %}data-choisir="{{ path('app_paiement_choisir_adresse') }}" data-session="{{ path('app_paiement_create_session') }}" data-stripe="{{ stripe_public_key }}" data-mode="{{ mode_defaut ?? '' }}" data-livraison-possible="{{ (adresses is not empty and livraison_possible) ? 1 : 0 }}"
+        data-libelles="{{ {livraison: {frais: (frais_livraison == 0 ? 'Offerte' : frais_livraison|number_format(2, ',', ' ') ~ ' €'), total: total_final|number_format(2, ',', ' ') ~ ' €', estimation: livraison_estimee, label: 'Livraison (' ~ transporteur ~ ')'}, retrait: {frais: 'Gratuit (retrait)', total: total_retrait|number_format(2, ',', ' ') ~ ' €', estimation: retrait.message, label: 'Retrait sur place'}}|json_encode }}"{% endif %}>
+        <div class="pay__formulaire">
+            {% if connecte %}<p class="pay-total-mobile"><span>Total à payer <a href="#titreRecap">(détail)</a></span><strong id="rTotalM">{{ total_final|number_format(2, ',', ' ') }} €</strong></p>{% endif %}
 
-<div class="paiement-experience">
-    <div class="paiement-container">
-
-        <header class="paiement-header">
-            <h1>Finaliser ma <span class="pink-text italic">Commande</span></h1>
-        </header>
-
-        <div class="paiement-layout">
-
-            {# ===== MODE : LIVRAISON OU RETRAIT ===== #}
-            <div class="paiement-card">
-                <div class="paiement-card-header">
-                    <span class="material-symbols-outlined">local_shipping</span>
-                    <h5>Mode de réception</h5>
-                </div>
-                <div class="paiement-card-body">
-                    {% if modes_disponibles is empty %}
-                        <div class="paiement-alert">Aucun mode de réception n'est proposé pour le moment. Merci de revenir plus tard.</div>
-                    {% endif %}
-                    {% if 'livraison' in modes_disponibles %}
-                    <label class="mode-option">
-                        <input type="radio" name="mode" value="livraison" {{ mode_defaut == 'livraison' ? 'checked' : '' }}>
-                        <span><strong>Livraison à domicile ({{ transporteur }}, avec suivi)</strong>
-                            <small>{{ frais_livraison == 0 ? 'Offerte 🎉' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}
-                                · offerte dès {{ (livraison.seuil_gratuite_centimes / 100)|number_format(0, ',', ' ') }} € d'articles
-                                · France continentale (hors Corse)</small>
-                            <small class="mode-estimation"><strong>{{ livraison_estimee }}</strong><br>
-                                Expédition le {{ jours_expedition }} (produits frais : le colis ne passe pas le week-end en entrepôt).</small></span>
-                    </label>
-                    {% endif %}
-                    {% if 'retrait' in modes_disponibles %}
-                    <label class="mode-option">
-                        <input type="radio" name="mode" value="retrait" {{ mode_defaut == 'retrait' ? 'checked' : '' }}>
-                        <span><strong>Retrait sur place</strong> <small>Gratuit</small></span>
-                    </label>
-                    {% endif %}
-                    <div id="bloc-retrait" class="paiement-alert" style="display:none; margin-top:12px;">
-                        <strong>{{ retrait.lieu }}</strong><br>
-                        {{ retrait.adresse }}<br>
-                        {{ retrait.horaires }}<br>
-                        <em>{{ retrait.message }}</em>
-                    </div>
-                </div>
-            </div>
-
-            {# ===== ADRESSE DE LIVRAISON ===== #}
-            <div class="paiement-card" id="bloc-adresse">
-                <div class="paiement-card-header">
-                    <span class="material-symbols-outlined">location_on</span>
-                    <h5>Adresse de livraison</h5>
-                </div>
-                <div class="paiement-card-body">
-                    {% if adresses is empty %}
-                        <div class="paiement-alert">
-                            Vous n'avez pas encore d'adresse enregistrée.
-                            <a href="{{ path('app_user_dashboard') }}#adresses">Ajouter une adresse</a>
-                        </div>
+            {# ===== Étape 1 : Mes informations ===== #}
+            <section class="pay-etape" data-etape="1" aria-labelledby="t1">
+                <h2 id="t1"><span class="n">1</span>Mes informations</h2>
+                <div class="pay-etape__corps">
+                    {% if connecte %}
+                        <p class="pastille-info" id="connecte-en-tant-que">{{ i.icone('check') }}Connecté en tant que {{ app.user.prenom }} {{ app.user.nom }}</p>
+                        <p class="aide">Commande au nom de {{ app.user.prenom }} {{ app.user.nom }}, confirmation envoyée à <strong>{{ app.user.email }}</strong>. <a href="{{ path('app_user_dashboard') }}#informations">Modifier mes informations</a></p>
+                        <p class="pay-actions"><button class="btn btn--primary" type="button" data-suivant="2">Continuer vers la livraison</button></p>
                     {% else %}
-                        <div class="adresses-grid" id="adresses-container">
+                        {# Deux onglets : se connecter sans quitter la page (même formulaire et mêmes protections que la page de
+                           connexion : jeton, limite de tentatives, e-mail confirmé), ou créer son compte (lot 3) #}
+                        <div class="pay-onglets" role="tablist" aria-label="Mes informations">
+                            <button type="button" role="tab" id="onglet-connexion" aria-controls="panneau-connexion" aria-selected="true">J'ai déjà un compte</button>
+                            <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1">Je crée mon compte</button>
+                        </div>
+                        <div id="panneau-connexion" role="tabpanel" aria-labelledby="onglet-connexion">
+                            <form id="formConnexion" action="{{ path('app_login') }}" method="post" novalidate>
+                                <div class="message message--erreur" id="erreurConnexion" hidden tabindex="-1">{{ i.icone('erreur') }}<div><strong>Connexion impossible</strong><span data-texte></span>
+                                    <span data-confirmation hidden> <a href="{{ path('app_renvoyer_verification') }}">Renvoyer le lien de confirmation</a></span></div></div>
+                                <div class="champ"><label for="c-email">Adresse e-mail</label><input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
+                                <div class="champ"><label for="c-mdp">Mot de passe</label><div class="mdp-ligne"><input id="c-mdp" name="password" type="password" autocomplete="current-password" required><button type="button" class="btn btn--ghost btn--sm" data-montre-mdp="c-mdp" aria-pressed="false" aria-controls="c-mdp">Afficher</button></div></div>
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                                <p class="aide"><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a></p>
+                                <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnConnexion">Me connecter et continuer</button></p>
+                            </form>
+                        </div>
+                        <div id="panneau-creation" role="tabpanel" aria-labelledby="onglet-creation" hidden>
+                        <p class="pay-intro">Créez votre compte en quelques secondes : il vous servira à suivre votre commande.</p>
+                        <form id="formCompte" action="{{ path('app_paiement_creer_compte') }}" method="post" novalidate data-jeton="{{ csrf_token('paiement_creer_compte') }}">
+                            <div class="resume-erreurs" id="resumeErreurs" hidden tabindex="-1"><h2></h2><ul></ul></div>
+                            <div class="grille-2">
+                                <div class="champ"><label for="prenom">Prénom</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" required><p class="erreur-champ" id="e-prenom" hidden></p></div>
+                                <div class="champ"><label for="nom">Nom</label><input id="nom" name="nom" type="text" autocomplete="family-name" required><p class="erreur-champ" id="e-nom" hidden></p></div>
+                            </div>
+                            <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="email" inputmode="email" required><p class="erreur-champ" id="e-email" hidden></p></div>
+                            <div class="champ"><label for="mot_de_passe">Mot de passe</label><div class="mdp-ligne"><input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="new-password" required aria-describedby="aide-mdp"><button type="button" class="btn btn--ghost btn--sm" data-montre-mdp aria-pressed="false" aria-controls="mot_de_passe">Afficher</button></div>
+                                <p class="aide" id="aide-mdp">8 caractères au moins, avec une majuscule, une minuscule et un chiffre.</p><p class="erreur-champ" id="e-mot_de_passe" hidden></p></div>
+                            <div class="champ"><label for="telephone">Téléphone <small>(facultatif)</small></label><input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel"><p class="erreur-champ" id="e-telephone" hidden></p></div>
+                            <label class="case"><input type="checkbox" id="cgv" required><span>J'ai lu et j'accepte les <a href="{{ path('app_cgv') }}" target="_blank">conditions générales de vente</a> et la <a href="{{ path('app_politique_confidentialite') }}" target="_blank">politique de confidentialité</a>.</span></label>
+                            <p class="aide-compte">{{ i.icone('info') }}Vous pouvez payer tout de suite : nous vous envoyons ensuite un e-mail pour confirmer votre adresse.</p>
+                            <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnCompte">Créer mon compte et continuer</button></p>
+                        </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            {# ===== Étape 2 : Livraison ou retrait ===== #}
+            <section class="pay-etape" data-etape="2" aria-labelledby="t2">
+                <h2 id="t2"><span class="n">2</span>Livraison ou retrait</h2>
+                <div class="pay-etape__corps">
+                {% if not connecte %}
+                    <p class="aide">Créez votre compte (ou connectez-vous) pour choisir la livraison ou le retrait.</p>
+                {% else %}
+                    {% if modes_disponibles is empty %}
+                        <div class="message message--alerte" role="alert">{{ i.icone('alerte') }}<div>Aucun mode de réception n'est proposé pour le moment. Merci de revenir plus tard.</div></div>
+                    {% endif %}
+                    <fieldset class="champ" style="border:0;padding:0"><legend class="sr-only">Mode de réception</legend>
+                        {% if 'livraison' in modes_disponibles %}<label class="choix"><input type="radio" name="mode" value="livraison"{{ mode_defaut == 'livraison' ? ' checked' : '' }}><div><strong>Livraison à domicile ({{ transporteur }}, avec suivi)</strong>
+                            <span>{{ frais_livraison == 0 ? 'Offerte' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }} · offerte dès {{ seuil|number_format(0, ',', ' ') }} € d'articles · France continentale (hors Corse)</span>
+                            <span class="mode-estimation"><strong>{{ livraison_estimee }}</strong><br>Expédition le {{ jours_expedition }} (produits frais : le colis ne passe pas le week-end en entrepôt).</span></div></label>{% endif %}
+                        {% if 'retrait' in modes_disponibles %}<label class="choix"><input type="radio" name="mode" value="retrait"{{ mode_defaut == 'retrait' ? ' checked' : '' }}><div><strong>Retrait sur place : {{ retrait.lieu }}</strong><span>Gratuit · {{ retrait.horaires }}</span></div></label>{% endif %}
+                    </fieldset>
+
+                    <div id="bloc-adresse">
+                        <h3 class="pay-sous-titre">Adresse de livraison</h3>
+                        {% if adresses is not empty %}
+                        <div class="adresses-grid" id="adresses-container" role="radiogroup" aria-label="Adresse de livraison">
                             {% for adresse in adresses %}
                             {% set horsZone = adresses_non_desservies[adresse.id] is defined %}
-                            <div class="adresse-card {{ adresse.parDefaut and not horsZone ? 'selected' : '' }} {{ horsZone ? 'hors-zone' : '' }}"
-                                 data-id="{{ adresse.id }}"
-                                 {% if horsZone %}aria-disabled="true"{% else %}onclick="selectAdresse(this, {{ adresse.id }})"{% endif %}>
-                                <div class="adresse-card-top">
-                                    <strong>{{ adresse.nom }}</strong>
-                                    {% if adresse.parDefaut %}
-                                        <span class="badge-default">Par défaut</span>
-                                    {% endif %}
-                                </div>
-                                <p class="adresse-detail">
-                                    {{ adresse.rue }}<br>
-                                    {% if adresse.complement %}{{ adresse.complement }}<br>{% endif %}
-                                    {{ adresse.codePostal }} {{ adresse.ville }}<br>
-                                    {{ adresse.pays }}
-                                </p>
-                                {% if horsZone %}
-                                    <p class="adresse-hors-zone" role="alert">⚠️ {{ adresses_non_desservies[adresse.id] }}</p>
-                                {% endif %}
+                            <div class="adresse-card choix{{ adresse.parDefaut and not horsZone ? ' selected' : '' }}{{ horsZone ? ' hors-zone' : '' }}" data-id="{{ adresse.id }}" role="radio" tabindex="{{ horsZone ? -1 : 0 }}" aria-checked="{{ adresse.parDefaut and not horsZone ? 'true' : 'false' }}"{% if horsZone %} aria-disabled="true"{% endif %}>
+                                <div><strong>{{ adresse.nom }}</strong>{% if adresse.parDefaut %} <span class="badge badge--creme">Par défaut</span>{% endif %}
+                                <span class="adresse-detail">{{ adresse.rue }}<br>{% if adresse.complement %}{{ adresse.complement }}<br>{% endif %}{{ adresse.codePostal }} {{ adresse.ville }}<br>{{ adresse.pays }}</span>
+                                {% if horsZone %}<span class="adresse-hors-zone" role="alert">{{ adresses_non_desservies[adresse.id] }}</span>{% endif %}</div>
                             </div>
                             {% endfor %}
                         </div>
                         {% if not livraison_possible %}
-                            <div class="paiement-alert" role="alert">
-                                Aucune de vos adresses n'est desservie. Ajoutez une adresse en France continentale (hors Corse) ou choisissez le retrait sur place.
-                            </div>
+                            <div class="message message--alerte" role="alert">{{ i.icone('alerte') }}<div>Aucune de vos adresses n'est desservie. Ajoutez une adresse en France continentale (hors Corse) ou choisissez le retrait sur place.</div></div>
                         {% endif %}
-                        <a href="{{ path('app_user_dashboard') }}#adresses" class="btn-add-adresse">
-                            + Ajouter une adresse
-                        </a>
-                    {% endif %}
+                        {% endif %}
+                        <details class="pay-nouvelle-adresse"{% if adresses is empty %} open{% endif %}>
+                            <summary>{{ adresses is empty ? 'Ajouter mon adresse de livraison' : 'Ajouter une autre adresse' }}</summary>
+                            {{ form_start(form_adresse, {attr: {class: 'pay-form-adresse', novalidate: 'novalidate'}}) }}
+                                {{ form_widget(form_adresse) }}
+                                <p class="aide">Pays : France (continentale, hors Corse).</p>
+                                <p class="pay-actions"><button class="btn btn--secondary" type="submit">Enregistrer l'adresse</button></p>
+                            {{ form_end(form_adresse) }}
+                        </details>
+                    </div>
+                    <div id="bloc-retrait" hidden><p class="carte-info" style="margin:1rem 0">{{ i.icone('epingle') }} <strong>{{ retrait.lieu }}</strong><br>{{ retrait.adresse }}<br>{{ retrait.horaires }}<br><span class="aide">{{ retrait.message }}</span></p></div>
+                    <p class="pay-actions"><button class="btn btn--ghost" type="button" data-suivant="1">Retour</button><button class="btn btn--primary" type="button" data-suivant="3">Continuer vers le paiement</button></p>
+                {% endif %}
                 </div>
-            </div>
+            </section>
 
-            {# ===== RÉCAPITULATIF ===== #}
-            <div class="paiement-card">
-                <div class="paiement-card-header">
-                    <span class="material-symbols-outlined">shopping_cart</span>
-                    <h5>Récapitulatif</h5>
+            {# ===== Étape 3 : Paiement (Stripe) ===== #}
+            <section class="pay-etape" data-etape="3" aria-labelledby="t3">
+                <h2 id="t3"><span class="n">3</span>Paiement</h2>
+                <div class="pay-etape__corps">
+                {% if connecte %}
+                    <p class="pay-secu">{{ i.icone('cadenas') }}Paiement sécurisé par carte bancaire (Stripe). Vos coordonnées bancaires ne passent jamais par ce site.</p>
+                    <p>Vous allez être redirigé vers la page de paiement sécurisée. Le montant à payer est <strong id="aPayer">{{ total_final|number_format(2, ',', ' ') }} €</strong>, livraison et TVA incluses.</p>
+                    <label class="case"><input type="checkbox" id="caseAllerg" required><span>J'ai vérifié les allergènes de mes articles (affichés dans le récapitulatif). <small>(obligatoire)</small></span></label>
+                    <div id="allergenes-warning" class="message message--alerte" hidden>{{ i.icone('alerte') }}<div>Cochez cette case pour payer : vérifiez les allergènes de vos articles dans le récapitulatif.</div></div>
+                    <p class="pay-actions"><button class="btn btn--ghost" type="button" data-suivant="2">Retour</button>
+                        <button class="btn btn--primary" type="button" id="checkout-btn"{% if bloque %} disabled{% endif %}>{{ i.icone('cadenas') }}<span data-libelle-payer>Payer {{ total_final|number_format(2, ',', ' ') }} €</span></button></p>
+                    <div id="adresse-warning" class="message message--alerte" hidden>{{ i.icone('alerte') }}<div>Veuillez sélectionner une adresse de livraison.</div></div>
+                {% else %}
+                    <p class="aide">Le paiement s'ouvre une fois votre compte créé.</p>
+                {% endif %}
                 </div>
-                <div class="paiement-card-body">
-                    <div class="recap-line">
-                        <span>Sous-total</span>
-                        <span>{{ panier.total|number_format(2, ',', ' ') }} €</span>
-                    </div>
-                    <div class="recap-line">
-                        <span id="recap-frais-label">Livraison ({{ transporteur }})</span>
-                        <span id="recap-frais">{{ frais_livraison == 0 ? 'Offerts 🎉' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}</span>
-                    </div>
-                    <div class="recap-allergenes" id="recap-allergenes">
-                        <h6>Allergènes de votre commande</h6>
-                        {% for ligne in panier.lignes %}
-                            <div class="recap-allergenes-ligne"><em>{{ ligne.nomArticle }}</em>{% include 'component/_allergenes.html.twig' with {info: allergenes_ligne(ligne)} only %}</div>
-                        {% endfor %}
-                    </div>
-                    <p class="recap-estimation" id="recap-estimation">🚚 {{ livraison_estimee }}</p>
-                    {% if reste_gratuite > 0 and 'livraison' in modes_disponibles %}
-                        <p class="recap-astuce" id="recap-astuce">Plus que {{ reste_gratuite|number_format(2, ',', ' ') }} € pour la livraison offerte.</p>
-                    {% endif %}
-                    <div class="recap-line recap-total">
-                        <span>Total</span>
-                        <span class="total-amount" id="recap-total">{{ total_final|number_format(2, ',', ' ') }} €</span>
-                    </div>
-                </div>
-            </div>
-
-            {# ===== BOUTON PAYER ===== #}
-            {% set bloque = modes_disponibles is empty or (mode_defaut == 'livraison' and (adresses is empty or not livraison_possible)) %}
-            <button id="checkout-btn" class="btn-payer {% if bloque %}btn-payer-disabled{% endif %}"
-                    {% if bloque %}disabled{% endif %}>
-                💳 Payer {{ total_final|number_format(2, ',', ' ') }} €
-                <span class="btn-sparkle">✨</span>
-            </button>
-
-            <div id="adresse-warning" class="paiement-warning hidden">
-                Veuillez sélectionner une adresse de livraison.
-            </div>
-
+            </section>
         </div>
+
+        {# ===== Récapitulatif ===== #}
+        <aside class="pay__resume" aria-labelledby="titreRecap">
+            <h2 id="titreRecap">Votre commande</h2>
+            {% if connecte %}
+            <ul class="pay-lignes" id="recap-allergenes">
+                {% for ligne in panier.lignes %}{% set al = allergenes_ligne(ligne) %}
+                <li>{% if ligne.produit and ligne.produit.image %}{{ image('uploads/produits/' ~ (ligne.produit.photoPrincipale ?: ligne.produit.image), '', '56px', {}) }}{% elseif ligne.box and ligne.box.image %}{{ image('uploads/boxs/' ~ ligne.box.image, '', '56px', {}) }}{% endif %}
+                    <div><strong>{{ ligne.quantite }} × {{ ligne.nomArticle }}</strong>
+                    <span class="pay-allerg">Allergènes : {% include 'component/_allergenes.html.twig' with {info: al} only %}</span></div><span class="pay-prix">{{ ligne.sousTotal|number_format(2, ',', ' ') }} €</span></li>
+                {% endfor %}
+            </ul>
+            <dl class="pay-totaux">
+                <div><dt>Sous-total</dt><dd>{{ panier.total|number_format(2, ',', ' ') }} €</dd></div>
+                <div><dt id="recap-frais-label">Livraison ({{ transporteur }})</dt><dd id="recap-frais">{{ frais_livraison == 0 ? 'Offerte' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}</dd></div>
+                <div class="mp-total"><dt>Total à payer <span class="aide">(TVA incluse)</span></dt><dd id="recap-total">{{ total_final|number_format(2, ',', ' ') }} €</dd></div>
+            </dl>
+            <p class="recap-estimation" id="recap-estimation">{{ livraison_estimee }}</p>
+            {% if seuil > 0 and 'livraison' in modes_disponibles %}
+            <div class="livraison-offerte{{ reste_gratuite <= 0 ? ' is-atteinte' : '' }}" id="recap-livraison-offerte">
+                <div class="livraison-offerte__texte">{% if reste_gratuite <= 0 %}<strong>Livraison offerte ✓</strong>{% else %}<span id="recap-astuce">Plus que <strong>{{ reste_gratuite|number_format(2, ',', ' ') }} €</strong> pour la livraison offerte.</span>{% endif %}</div>
+                <div class="livraison-offerte__piste" role="progressbar" aria-label="Progression vers la livraison offerte" aria-valuemin="0" aria-valuemax="{{ seuil }}" aria-valuenow="{{ min(panier.total, seuil) }}"><div class="livraison-offerte__jauge" style="width:{{ min(100, (panier.total / seuil * 100)|round) }}%"></div></div>
+            </div>
+            {% endif %}
+            {% else %}
+            <div id="recapVisiteur" data-api="{{ path('app_panier_api') }}"><p class="aide">Chargement de votre panier…</p></div>
+            {% endif %}
+            <p class="aide" style="margin:.8rem 0 0"><a href="{{ path('app_panier_index') }}">Modifier mon panier</a></p>
+        </aside>
     </div>
 </div>
-
-<style>
-    .mode-option { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
-    .mode-option small { display: block; color: #6c757d; }
-    .adresse-card {
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    .adresse-card:hover {
-        border-color: #198754 !important;
-        background: #f8fff9;
-    }
-    .adresse-card.hors-zone {
-        cursor: not-allowed;
-        opacity: 0.75;
-        border-color: #dc3545 !important;
-        background: #fff5f5 !important;
-    }
-    .adresse-hors-zone { color: #b02a37; font-size: 0.85rem; margin: 8px 0 0; font-weight: 600; }
-    .mode-estimation { display: block; color: #198754 !important; margin-top: 4px; }
-    .recap-estimation { font-weight: 600; margin: 6px 0; }
-    .recap-astuce { color: #6c757d; font-size: 0.85rem; margin: 4px 0 10px; }
-    .adresse-card.selected {
-        border-color: #198754 !important;
-        background: #f0fff4;
-    }
-</style>
-
-<script src="https://js.stripe.com/v3/"></script>
-<script>
-    let selectedAdresseId = null;
-    let mode = '{{ mode_defaut ?? '' }}';
-    const LIVRAISON_POSSIBLE = {{ (adresses is not empty and livraison_possible) ? 'true' : 'false' }};
-
-    const LIBELLES = {
-        livraison: { frais: {{ (frais_livraison == 0 ? 'Offerts 🎉' : frais_livraison|number_format(2, ',', ' ') ~ ' €')|json_encode|raw }},
-                     total: {{ (total_final|number_format(2, ',', ' ') ~ ' €')|json_encode|raw }} },
-        retrait:   { frais: 'Gratuit (retrait)',
-                     total: {{ (total_retrait|number_format(2, ',', ' ') ~ ' €')|json_encode|raw }} }
-    };
-
-    // Bascule livraison / retrait : adresse requise seulement en livraison, total mis à jour
-    function majMode() {
-        const choisi = document.querySelector('input[name="mode"]:checked');
-        if (!choisi) { return; } // aucun mode proposé : le bouton reste bloqué
-        mode = choisi.value;
-        const btn = document.getElementById('checkout-btn');
-        document.getElementById('bloc-adresse').style.display = mode === 'livraison' ? '' : 'none';
-        document.getElementById('bloc-retrait').style.display = mode === 'retrait' ? '' : 'none';
-        document.getElementById('recap-frais').textContent = LIBELLES[mode].frais;
-        document.getElementById('recap-frais-label').textContent = mode === 'retrait' ? 'Retrait sur place' : 'Livraison ({{ transporteur }})';
-        const estimation = document.getElementById('recap-estimation');
-        if (estimation) { estimation.textContent = mode === 'retrait' ? '🛍️ {{ retrait.message|e('js') }}' : '🚚 {{ livraison_estimee|e('js') }}'; }
-        const astuce = document.getElementById('recap-astuce');
-        if (astuce) { astuce.style.display = mode === 'livraison' ? '' : 'none'; }
-        document.getElementById('recap-total').textContent = LIBELLES[mode].total;
-        const bloque = mode === 'livraison' && !LIVRAISON_POSSIBLE;
-        btn.disabled = bloque;
-        btn.classList.toggle('btn-payer-disabled', bloque);
-        btn.firstChild.textContent = '💳 Payer ' + LIBELLES[mode].total + ' ';
-        document.getElementById('adresse-warning').classList.add('d-none');
-    }
-    document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', majMode));
-    majMode(); // état initial cohérent avec les modes proposés et les adresses desservies
-
-    // ✅ Pré-sélectionner l'adresse par défaut
-    {% for adresse in adresses %}
-        {% if adresse.parDefaut and adresses_non_desservies[adresse.id] is not defined %}
-            selectedAdresseId = {{ adresse.id }};
-            saveAdresse({{ adresse.id }});
-        {% endif %}
-    {% endfor %}
-
-    function selectAdresse(el, id) {
-        document.querySelectorAll('.adresse-card').forEach(c => c.classList.remove('selected'));
-        el.classList.add('selected');
-        selectedAdresseId = id;
-        saveAdresse(id);
-        document.getElementById('adresse-warning').classList.add('d-none');
-    }
-
-    function saveAdresse(id) {
-        fetch('{{ path('app_paiement_choisir_adresse') }}', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ adresse_id: id })
-        });
-    }
-
-    // Remet le bouton « Payer » dans son état normal (après une erreur)
-    function reactiverBouton(btn) {
-        btn.disabled = false;
-        btn.classList.remove('btn-payer-disabled');
-        btn.innerHTML = '💳 Payer ' + LIBELLES[mode].total + ' <span class="btn-sparkle">✨</span>';
-    }
-
-    document.getElementById('checkout-btn').addEventListener('click', () => {
-        if (mode === 'livraison' && !selectedAdresseId) {
-            document.getElementById('adresse-warning').classList.remove('d-none');
-            return;
-        }
-
-        const btn = document.getElementById('checkout-btn');
-        btn.disabled = true;
-        btn.textContent = '⏳ Redirection en cours...';
-
-        fetch('{{ path('app_paiement_create_session') }}', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode: mode })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.redirect) {
-                window.location.href = data.redirect; // session expirée : reconnexion puis retour au panier
-                return;
-            }
-            if (data.sessionId) {
-                const stripe = Stripe('{{ stripe_public_key }}');
-                stripe.redirectToCheckout({ sessionId: data.sessionId });
-            } else {
-                // Message intégré à la page (non bloquant), bouton réactivé aussitôt
-                afficherBandeau(data.error || 'Erreur lors du paiement', data.stock_insuffisant ? 'warning' : 'error');
-                reactiverBouton(btn);
-            }
-        })
-        .catch(() => {
-            afficherBandeau('Erreur réseau : merci de réessayer.', 'error');
-            reactiverBouton(btn);
-        });
-    });
-</script>
-
+{% if connecte %}<script src="https://js.stripe.com/v3/"></script>{% endif %}
 {% endif %}
-
 {% endblock %}
 
-
+{% block javascripts %}{% if not (show_success_modal is defined and show_success_modal) %}<script src="{{ asset('js/site/paiement.js') }}" defer></script>{% else %}<script src="{{ asset('js/site/confirmation.js') }}" defer></script>{% endif %}{% endblock %}

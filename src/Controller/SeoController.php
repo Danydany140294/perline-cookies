@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\ProduitRepository;
 use App\Service\IdentiteBoutique;
+use App\Twig\SiteExtension;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -87,6 +88,12 @@ class SeoController extends AbstractController
                 $xml .= '<lastmod>' . $catalogue->format('Y-m-d') . '</lastmod>';
             }
             $xml .= '<priority>' . $priorite . '</priority></url>' . "\n";
+        }
+        // Fiche de chaque cookie affiché au catalogue
+        foreach ($produits->findAffichables() as $produit) {
+            $url = $this->generateUrl('app_produit', ['id' => $produit->getId(), 'slug' => SiteExtension::slug((string) $produit->getName())], UrlGeneratorInterface::ABSOLUTE_URL);
+            $date = $produit->getDateModification() ?? $produit->getDateCreation();
+            $xml .= '  <url><loc>' . htmlspecialchars($url, ENT_XML1) . '</loc>' . ($date !== null ? '<lastmod>' . $date->format('Y-m-d') . '</lastmod>' : '') . '<priority>0.7</priority></url>' . "\n";
         }
         $xml .= '</urlset>' . "\n";
 

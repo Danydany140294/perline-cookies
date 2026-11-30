@@ -38,6 +38,7 @@ class LigneCommandeCrudController extends AbstractCrudController
     {
         return [
             IdField::new('id'),
+            \EasyCorp\Bundle\EasyAdminBundle\Field\Field::new('miniature', 'Photo')->setTemplatePath('admin/champ/miniature.html.twig')->hideOnForm()->setSortable(false),
             AssociationField::new('commande', 'Commande'),
             AssociationField::new('produit', 'Produit'),
             AssociationField::new('box', 'Box'),

@@ -38,8 +38,10 @@ test('un cookie en rupture reste affiché avec « Indisponible » et achat désa
   await expect(carte.locator('button[type="submit"]')).toHaveCount(0);
   await expect(page.locator(`#product-${COOKIE.peche}`)).toHaveCount(0); // désactivé : jamais affiché
 
+  // Phase 5 : l'accueil montre 3 cookies, ceux « à la une » puis ceux en vente ; un cookie épuisé passe après eux
   await page.goto('/');
-  await expect(page.locator('.badge-indisponible')).toHaveCount(1);
+  await expect(page.locator('#cookies .carte')).toHaveCount(3);
+  await expect(page.locator(`#cookies #product-${COOKIE.pistache}`)).toHaveCount(0);
 
   // Box dont un cookie est en rupture : affichée, indisponible
   await page.goto('/box');

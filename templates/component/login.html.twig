@@ -1,100 +1,33 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connexion - {{ boutique.nom_marque }}</title>
-    {% include 'component/_head_icones.html.twig' %}
-    <meta name="robots" content="noindex">
+{# Connexion (phase 5) : carte centrée, dans la barre et le pied du site. Mêmes champs qu'avant (email, password, jeton). #}
+{% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
 
-    <link rel="stylesheet" href="{{ asset('css/login.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}">
-</head>
-<body>
+{% block title %}Connexion - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block page %}connexion{% endblock %}
+{% block stylesheets %}{% endblock %}
 
-    <a href="{{ path('app_home') }}" class="back-btn">Retour</a>
-
-    <div class="container">
-        <div class="form">
-
-            <div class="logo">
-                <a href="{{ path('app_home') }}">
-                    {{ image('asset/perline.png', boutique.nom_marque, '150px', {style: 'max-width:150px; height:auto; border-radius:10px;'}) }}
-                </a>
-            </div>
-
-            <form method="post" action="{{ path('app_login') }}">
-
-                {% for type, messages in app.flashes %}{% for message in messages %}
-                    <div class="alert"{% if type == 'success' %} style="background:#e6f4ea;color:#1e6b34;border-color:#b7dfc3"{% endif %}>{{ message }}</div>
-                {% endfor %}{% endfor %}
-
-                {% if error %}
-                    <div class="alert">
-                        {% if 'Trop de tentatives' in error.message %}
-                            {{ error.message }}
-                        {% else %}
-                            {{ error.messageKey|trans(error.messageData, 'security') }}
-                        {% endif %}
-                    </div>
-                {% endif %}
-
-               
-
-                <!-- EMAIL -->
-                <div class="inputBox">
-                    <input
-                        type="email"
-                        name="email"
-                        value="{{ last_username }}"
-                        placeholder=" "
-                        autocomplete="email"
-                        required
-                    >
-                    <span>Email</span>
-                </div>
-
-                <!-- PASSWORD -->
-                <div class="inputBox" style="position:relative;">
-                    <input
-                        type="password"
-                        name="password"
-                        id="password"
-                        placeholder=" "
-                        autocomplete="current-password"
-                        required
-                        style="padding-right:45px;"
-                    >
-
-                    <span>Mot de passe</span>
-
-                    <i
-                        class="fas fa-eye"
-                        id="togglePassword"
-                        onclick="togglePass()"
-                        style="position:absolute; right:15px; top:17px; cursor:pointer; color:#666; font-size:1.1em; z-index:999;"
-                    ></i>
-                </div>
-
-                <input
-                    type="hidden"
-                    name="_csrf_token"
-                    value="{{ csrf_token('authenticate') }}"
-                >
-
-                <button type="submit" class="enter">CONNEXION</button>
-
-                <div class="links">
-                    <a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a>
-                    <a href="{{ path('app_renvoyer_verification') }}">Lien de confirmation non reçu ?</a>
-                    <a href="{{ path('app_register') }}">Créer ton compte </a>
-                </div>
-
-            </form>
-        </div>
+{% block body %}
+<div class="connexion connexion--carte">
+    <div class="connexion__zone">
+    <div class="connexion__carte carte-info">
+        <h1>Connexion</h1><p class="connexion__intro">Retrouvez vos commandes et commandez plus vite.</p>
+        {% if error %}
+            <div class="message message--erreur" role="alert">{{ i.icone('erreur') }}<div><strong>Connexion impossible</strong>
+                {% if 'Trop de tentatives' in error.message %}{{ error.message }}{% else %}{{ error.messageKey|trans(error.messageData, 'security') }}{% endif %}
+                Vérifiez votre saisie ou <a href="{{ path('app_forgot_password_request') }}">réinitialisez votre mot de passe</a>.</div></div>
+        {% endif %}
+        <form method="post" action="{{ path('app_login') }}" novalidate>
+            <div class="champ{{ error ? ' est-erreur' : '' }}"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" value="{{ last_username }}" autocomplete="email" inputmode="email" required autofocus></div>
+            <div class="champ"><label for="password">Mot de passe</label><div class="mdp-ligne"><input id="password" name="password" type="password" autocomplete="current-password" required><button class="btn btn--ghost btn--sm" type="button" data-montre-mdp aria-pressed="false" aria-controls="password">Afficher</button></div></div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <p class="connexion__oubli"><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a> · <a href="{{ path('app_renvoyer_verification') }}">Lien de confirmation non reçu ?</a></p>
+            <button class="btn btn--primary connexion__envoi" type="submit">Se connecter</button>
+        </form>
+        <p class="connexion__bas">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
     </div>
+    </div>
+</div>
+{% endblock %}
 
-    <script src="{{ asset('js/login.js') }}"></script>
-
-</body>
-</html>
+{% block javascripts %}<script src="{{ asset('js/site/formulaires.js') }}" defer></script>{% endblock %}

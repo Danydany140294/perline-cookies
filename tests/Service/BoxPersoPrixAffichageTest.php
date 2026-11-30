@@ -30,8 +30,11 @@ class BoxPersoPrixAffichageTest extends TestCase
 
     public function testLaPageDesCookiesAnnonceLePrixDeLaBoxDe12Cookies(): void
     {
-        $source = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/Page/produits.html.twig');
+        // Phase 5 : la bannière « Envie d'un assortiment ? » (pages des cookies et accueil) est un composant commun
+        $page = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/Page/produits.html.twig');
+        $this->assertStringContainsString('component/_assortiment.html.twig', $page);
+        $source = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/component/_assortiment.html.twig');
 
-        $this->assertStringContainsString('box_personnalisable.prixMinimum', $source, 'La pastille et la bannière annoncent « dès » le prix le plus bas des tailles.');
+        $this->assertStringContainsString('bp.prixMinimum', $source, 'La bannière annonce « dès » le prix le plus bas des tailles.');
     }
 }

@@ -27,7 +27,7 @@ class ContactControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/contact');
         $this->assertResponseIsSuccessful();
 
-        $form = $crawler->selectButton("ENVOYER L'ÉTINCELLE")->form();
+        $form = $crawler->selectButton("Envoyer le message")->form();
         $form->setValues(['contact' => $valeurs + [
             'nom' => 'Camille Martin',
             'email' => 'camille@example.com',
@@ -120,7 +120,8 @@ class ContactControllerTest extends WebTestCase
 
     public function testPageContactNaPlusLeFauxEnvoiJavaScript(): void
     {
-        $js = file_get_contents(dirname(__DIR__, 2) . '/public/js/contact.js');
+        // Phase 5 : le script de la page est dans le gabarit (vrai envoi Symfony, aucun envoi simulé)
+        $js = file_get_contents(dirname(__DIR__, 2) . '/templates/Page/contact.html.twig');
 
         $this->assertStringNotContainsString('preventDefault', $js);
         $this->assertStringNotContainsString('MESSAGE ENVOYÉ', $js);
@@ -138,7 +139,7 @@ class ContactControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(429);
         $this->assertSelectorTextContains('body', 'Trop de messages');
-        $this->assertSelectorNotExists('.field-error');
+        $this->assertSelectorNotExists('.erreur-champ');
         $this->assertInputValueSame('contact[nom]', 'Léa Dupont');
         $this->assertInputValueSame('contact[email]', 'camille@example.com');
         $this->assertSelectorTextContains('textarea', 'Ma question, bien longue.');
@@ -155,6 +156,6 @@ class ContactControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(429);
         $this->assertSelectorTextContains('body', 'Trop de messages');
-        $this->assertSelectorNotExists('.field-error', 'Seul le bandeau est affiché, pas « Merci d\'indiquer votre nom… »');
+        $this->assertSelectorNotExists('.erreur-champ', 'Seul le bandeau est affiché, pas « Merci d\'indiquer votre nom… »');
     }
 }

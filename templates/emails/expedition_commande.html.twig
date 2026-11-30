@@ -2,7 +2,7 @@
 {% block sujet %}Votre commande est expédiée{% endblock %}
 {% block apercu %}Commande {{ commande.numeroCommande }} : elle est en route.{% endblock %}
 {% block corps %}
-<h1 class="titre" style="margin:0 0 20px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#4A2C21; font-weight:normal;">Votre commande est <em style="color:#C2255C;">expédiée</em> !</h1>
+<h1 class="titre" style="margin:0 0 20px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#5A1E3A; font-weight:normal;">Votre commande est <em style="color:#C2255C;">expédiée</em> !</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFF1CC" style="background-color:#FFF1CC; border-radius:16px;"><tr><td align="center" style="text-align:center; padding:18px 20px; font-size:15px;">
     <strong>Commande :</strong> <span style="white-space:nowrap;">{{ commande.numeroCommande }}</span><br>
     <strong>Transporteur :</strong> {{ commande.transporteur ?: livraison.transporteur }}<br>
@@ -14,5 +14,5 @@
 {% set adresse = commande.adresseLivraisonFigee %}
 {% if adresse %}<p style="margin:0 0 14px;"><strong>Adresse de livraison :</strong><br>{% if adresse.destinataire %}{{ adresse.destinataire }}<br>{% endif %}{{ adresse.rue }}<br>{% if adresse.complement %}{{ adresse.complement }}<br>{% endif %}{{ adresse.codePostal }} {{ adresse.ville }}</p>{% endif %}
 <p style="margin:0; padding:14px 18px; background-color:#E2EBCB; border-radius:14px; font-size:15px;">Produits frais : pensez à les récupérer dès réception.</p>
-<p style="margin:26px 0 0; text-align:center; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:17px; color:#4A2C21;">Merci de votre confiance 🍪</p>
+<p style="margin:26px 0 0; text-align:center; font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:17px; color:#5A1E3A;">Merci de votre confiance 🍪</p>
 {% endblock %}

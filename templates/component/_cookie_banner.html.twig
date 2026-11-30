@@ -1,27 +1,15 @@
-{% if true %}
-<div id="cookie-banner" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50 px-6 py-4" style="display:none;">
-    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-gray-700 text-sm leading-relaxed">
-            🍪 Ce site n'utilise que des cookies techniques nécessaires à son fonctionnement (session, panier) : aucun suivi, aucune publicité.
-            <a href="{{ path('app_gestion_cookies') }}" class="text-chocolat underline">En savoir plus</a>
-        </p>
-        <div class="flex gap-3 shrink-0">
-            <button onclick="acceptCookies()" class="bg-chocolat text-white px-5 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition" id="cookie-ok">
-                J'ai compris
-            </button>
-        </div>
-    </div>
+{# Bandeau d'information sur les cookies (cookies techniques seulement : aucun consentement à recueillir) #}
+<div id="cookie-banner" class="bandeau-cookies" role="region" aria-label="Information sur les cookies" hidden>
+    <p>Ce site n'utilise que des cookies techniques nécessaires à son fonctionnement (session, panier) : aucun suivi, aucune publicité. <a href="{{ path('app_gestion_cookies') }}">En savoir plus</a></p>
+    <button class="btn btn--primary" type="button" id="cookie-ok">J'ai compris</button>
 </div>
-
 <script>
-if (!localStorage.getItem('cookies_choice')) {
-    document.getElementById('cookie-banner').style.display = 'block';
-}
-
-function acceptCookies() {
-    localStorage.setItem('cookies_choice', 'compris');
-    document.getElementById('cookie-banner').remove();
-}
-
+(function () {
+    var b = document.getElementById('cookie-banner');
+    try { if (!localStorage.getItem('cookies_choice')) { b.hidden = false; } } catch (e) { b.hidden = false; }
+    document.getElementById('cookie-ok').addEventListener('click', function () {
+        try { localStorage.setItem('cookies_choice', 'compris'); } catch (e) { /* stockage indisponible */ }
+        b.remove();
+    });
+})();
 </script>
-{% endif %}

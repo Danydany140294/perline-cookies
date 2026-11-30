@@ -2,9 +2,9 @@
 {% block sujet %}{{ titre }}{% endblock %}
 {% block apercu %}Un clic pour confirmer votre adresse et vous connecter.{% endblock %}
 {% block corps %}
-<h1 class="titre" style="margin:0 0 16px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#4A2C21; font-weight:normal;">{{ titre }}</h1>
+<h1 class="titre" style="margin:0 0 16px; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; color:#5A1E3A; font-weight:normal;">{{ titre }}</h1>
 <p style="margin:0; text-align:center;">{{ texte }}</p>
 {% include 'emails/_bouton.html.twig' with {lien: lien, texte: 'Confirmer mon adresse'} %}
-<p style="margin:0 0 10px; font-size:13px; color:#5E473D;">Ce lien est valable 24 heures. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br><a href="{{ lien }}" style="color:#8A1D45; word-break:break-all;">{{ lien }}</a></p>
-<p style="margin:0; font-size:13px; color:#5E473D;">Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message.</p>
+<p style="margin:0 0 10px; font-size:13px; color:#5A1E3A;">Ce lien est valable 24 heures. Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br><a href="{{ lien }}" style="color:#8A1D45; word-break:break-all;">{{ lien }}</a></p>
+<p style="margin:0; font-size:13px; color:#5A1E3A;">Si vous n'êtes pas à l'origine de cette demande, ignorez simplement ce message.</p>
 {% endblock %}
