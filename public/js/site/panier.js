@@ -21,7 +21,9 @@
   function message(texte, type) { if (window.afficherBandeau) { window.afficherBandeau(texte, type || 'error'); } }
 
   function lire() {
-    return fetch(base + '/api', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+    var lecture = fetch(base + '/api', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+    if (window.perlineSuivre) { window.perlineSuivre(lecture); }
+    return lecture
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); });
   }
   function envoyer(chemin, donnees) {

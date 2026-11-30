@@ -60,7 +60,9 @@
     formConnexion.addEventListener('submit', function (e) {
       e.preventDefault();
       var btnCx = $('#btnConnexion'); btnCx.disabled = true; btnCx.setAttribute('aria-busy', 'true');
-      fetch(formConnexion.action, { method: 'POST', body: new FormData(formConnexion), credentials: 'same-origin' })
+      var donneesCx = new FormData(formConnexion);
+      (window.perlineAttendre ? window.perlineAttendre() : Promise.resolve())
+        .then(function () { return fetch(formConnexion.action, { method: 'POST', body: donneesCx, credentials: 'same-origin' }); })
         .then(function (r) {
           var chemin = new URL(r.url, location.href).pathname;
           if (r.ok && chemin === location.pathname) { location.reload(); return null; }
@@ -121,7 +123,9 @@
     /* Récapitulatif du visiteur : lu sur /panier/api */
     var recap = $('#recapVisiteur');
     if (recap) {
-      fetch(recap.dataset.api, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (p) {
+      var lectureRecap = fetch(recap.dataset.api, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+      if (window.perlineSuivre) { window.perlineSuivre(lectureRecap); }
+      lectureRecap.then(function (r) { return r.json(); }).then(function (p) {
         var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
         var eur = function (n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; };
         recap.innerHTML = '<ul class="pay-lignes">' + (p.items || []).map(function (l) { return '<li><div><strong>' + esc(l.quantite) + ' × ' + esc(l.nom) + '</strong></div><span class="pay-prix">' + eur(l.sous_total) + '</span></li>'; }).join('') + '</ul>' +

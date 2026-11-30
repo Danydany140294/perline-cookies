@@ -3,7 +3,7 @@
 // Les deux sites lisent la même base de développement : seules les pages changent. Captures dans docs/front/captures/phase5
 // (hors Git), page : docs/front/phase5-avant-apres.html.
 import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +31,19 @@ const PAGES = [
   ['erreur404', 'Page 404', '/_error/404', '/_error/404', false],
   ['erreur500', 'Page 500', '/_error/500', '/_error/500', false],
 ];
+// Administration (30 novembre) : clair et sombre, ordinateur et mobile. Il faut un compte administrateur : on utilise
+// UNIQUEMENT l'environnement jetable des tests E2E (base 3311, admin@perline.test), jamais la base de développement.
+// ADMIN_AVANT / ADMIN_APRES : adresses des deux serveurs branchés sur la base E2E ; ADMIN_MDP : mot de passe de admin@perline.test.
+// SEULEMENT_ADMIN=1 : ne refait pas les captures des pages publiques.
+const ADMIN = [
+  ['admin-tableau', 'Administration : tableau de bord', '/admin'],
+  ['admin-commandes', 'Administration : commandes', '/admin/commande'],
+  ['admin-cookies', 'Administration : liste des cookies', '/admin/produit'],
+  ['admin-fiche', 'Administration : fiche d’un cookie', '/admin/produit/2'],
+  ['admin-boxes', 'Administration : boxes', '/admin/box'],
+  ['admin-paniers', 'Administration : paniers', '/admin/panier'],
+];
+const VUES_ADMIN = ['bureau-clair', 'bureau-sombre', 'mobile-clair', 'mobile-sombre'];
 const VUES = { bureau: { viewport: { width: 1366, height: 900 } }, mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };
 
 async function capturer(browser, base, cote, [cle, , avant, apres, panier], vue) {
@@ -53,16 +66,41 @@ async function capturer(browser, base, cote, [cle, , avant, apres, panier], vue)
   await contexte.close();
 }
 
+async function capturerAdmin(browser, base, cote, [cle, , adresse], vueAdmin) {
+  const [vue, theme] = vueAdmin.split('-');
+  const contexte = await browser.newContext({ ...VUES[vue], locale: 'fr-FR', reducedMotion: 'reduce', colorScheme: theme === 'sombre' ? 'dark' : 'light' });
+  const page = await contexte.newPage();
+  await page.goto(base + '/login');
+  await page.fill('input[name="email"]', 'admin@perline.test');
+  await page.fill('input[name="password"]', process.env.ADMIN_MDP ?? '');
+  await page.press('input[name="password"]', 'Enter');
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 15_000 }).catch(() => {});
+  await page.goto(base + adresse, { waitUntil: 'networkidle' }).catch(() => {});
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(SORTIE, cote, `${cle}-${vueAdmin}.png`), fullPage: true });
+  await contexte.close();
+}
+
 mkdirSync(path.join(SORTIE, 'avant'), { recursive: true });
 mkdirSync(path.join(SORTIE, 'apres'), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
-for (const p of PAGES) {
+for (const p of process.env.SEULEMENT_ADMIN ? [] : PAGES) {
   for (const vue of Object.keys(VUES)) {
     for (const [cote, base] of [['avant', AVANT], ['apres', APRES]]) {
       await capturer(browser, base, cote, p, vue);
     }
   }
   console.log('capturé :', p[1]);
+}
+if (process.env.ADMIN_APRES) {
+  for (const p of ADMIN) {
+    for (const vue of VUES_ADMIN) {
+      for (const [cote, base] of [['avant', process.env.ADMIN_AVANT], ['apres', process.env.ADMIN_APRES]]) {
+        if (base) { await capturerAdmin(browser, base, cote, p, vue); }
+      }
+    }
+    console.log('capturé :', p[1]);
+  }
 }
 await browser.close();
 
@@ -73,6 +111,11 @@ ${Object.keys(VUES).map((vue) => `<div class="vue vue--${vue}"><h3>${vue === 'bu
 <div class="cote"><figure><figcaption>Avant (main)</figcaption><img loading="lazy" src="captures/phase5/avant/${cle}-${vue}.png" alt="Avant : ${lib}, ${vue}"></figure>
 <figure><figcaption>Après (phase 5)</figcaption><img loading="lazy" src="captures/phase5/apres/${cle}-${vue}.png" alt="Après : ${lib}, ${vue}"></figure></div>
 <details><summary>Curseur glissant</summary><div class="curseur" style="--p:50%"><img src="captures/phase5/avant/${cle}-${vue}.png" alt=""><img class="haut" src="captures/phase5/apres/${cle}-${vue}.png" alt=""><input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après : ${lib}"></div></details></div>`).join('')}
+</section>`).join('') + ADMIN.filter(([cle]) => existsSync(path.join(SORTIE, 'apres', `${cle}-bureau-clair.png`))).map(([cle, lib, adr]) => `
+<section id="${cle}"><h2>${lib}</h2><p class="adr">Adresse : <code>${adr}</code> · données de démonstration des tests (base jetable)</p>
+${VUES_ADMIN.map((vue) => `<div class="vue vue--${vue.split('-')[0]}"><h3>${vue.startsWith('bureau') ? 'Ordinateur' : 'Mobile'}, mode ${vue.endsWith('clair') ? 'clair' : 'sombre'}</h3>
+<div class="cote"><figure><figcaption>Avant (main)</figcaption><img loading="lazy" src="captures/phase5/avant/${cle}-${vue}.png" alt="Avant : ${lib}, ${vue}"></figure>
+<figure><figcaption>Après (phase 5)</figcaption><img loading="lazy" src="captures/phase5/apres/${cle}-${vue}.png" alt="Après : ${lib}, ${vue}"></figure></div></div>`).join('')}
 </section>`).join('');
 writeFileSync(path.join(RACINE, 'docs', 'front', 'phase5-avant-apres.html'), `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 5 : avant / après</title>
@@ -88,7 +131,7 @@ figcaption{font-weight:700;margin-bottom:.4rem}img{max-width:100%;display:block;
 .curseur input{position:absolute;left:0;right:0;bottom:.5rem;width:100%}
 </style></head><body>
 <header><strong>Phase 5 : avant (main) / après (front/phase5)</strong> — mêmes données (base de développement). Ordinateur 1366 px, mobile 390 px.
-<nav>${PAGES.map(([c, l]) => `<a href="#${c}">${l}</a>`).join('')}</nav></header>
+<nav>${[...PAGES, ...ADMIN].map(([c, l]) => `<a href="#${c}">${l}</a>`).join('')}</nav></header>
 <main>${lignes}</main>
 <script>document.querySelectorAll('.curseur input').forEach(function(i){i.addEventListener('input',function(){i.parentNode.style.setProperty('--p',i.value+'%');});});</script>
 </body></html>`);

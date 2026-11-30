@@ -139,3 +139,62 @@ L'ancien `main` tourne sur http://127.0.0.1:8022 (pour comparer).
 Rien n'est fusionné ni poussé. Après votre « validé » : `git checkout main ; git merge --no-ff front/phase5`, tag
 conseillé `v2.0-phase5`, puis dans votre dossier de travail : `composer install`, `npm ci`, `php bin/console cache:clear`.
 Retour en arrière possible à tout moment : la branche `main` (v1.19-securite) n'est pas touchée.
+
+---
+
+## 4. Corrections du 30 novembre (après votre validation de la phase 5)
+
+Toutes sur `front/phase5`, une à une, testées.
+
+1. **Bento** : toute la tuile est cliquable (lien étiré sur la tuile, et secours en JavaScript).
+2. **Pied de page** : liens plus espacés ; sur mobile, chaque lien fait 44 px de haut ; le pied reste compact.
+3. **Cartes produits** environ 15 % plus petites partout ; textes lisibles, bouton « ajouter » de 44 px.
+4. **Boxes à 12 cookies** :
+   - les 5 boxes toutes faites (Découverte, Gourmande, Prestige, Surprise, Dessert) contiennent exactement 12 cookies ;
+   - compositions choisies d'après la photo et le thème de chaque box ;
+   - le badge « 12 cookies » est calculé à partir de la composition ;
+   - le texte de la Surprise annonce 12 cookies ;
+   - le stock et les allergènes suivent la composition ; les prix ne changent pas ; la photo de la Surprise ne change pas.
+   - **Démonstration** : `src/Demo/DonneesDemo.php`.
+   - **Votre base locale** :
+     - « Cookie Oreo » s'appelle maintenant « Cookie Cookies & Cream » ;
+     - la Box Dessert a été créée (21,90 €, photo `box-dessert.jpg`) ;
+     - les compositions et les textes sont mis à jour.
+     - Sauvegarde faite avant : `_CreaSelf_phase5/var/sauvegarde-locale/avant-boxes-12-*.sql`.
+   - Les **données des tests automatiques** (fixtures) gardent leurs anciennes boxes, pour que les tests restent comparables. Ce n'est pas visible sur le site.
+5. **Paiement, étape « Mes informations »** : on se connecte sans quitter la page.
+   - Deux onglets : « J'ai déjà un compte » (par défaut) et « Je crée mon compte ».
+   - Mêmes protections que la page de connexion : jeton anti-falsification, limite d'essais, compte à confirmer.
+   - Après connexion :
+     - le panier est conservé ;
+     - l'étape 1 se ferme avec « Connecté en tant que… » ;
+     - l'étape 2 s'ouvre avec vos adresses.
+   - Tests : connexion réussie, mauvais mot de passe, compte non confirmé, panier conservé.
+6. **Après le paiement : toujours la page de confirmation.**
+   - Message : « Merci, votre commande est bien enregistrée ! Un e-mail de confirmation vous attend dans quelques instants à … ».
+   - Le panier est vidé dès le retour de Stripe.
+   - La page se met à jour toute seule : « Paiement reçu » n'apparaît qu'une fois Stripe confirmé.
+   - En cas d'échec réel : un message clair, et l'e-mail « paiement non abouti ».
+7. **Webhook sur 8021** : le nouveau secret est dans `_CreaSelf_phase5/.env.local` (hors Git) et le cache est vidé.
+   - Événements rejoués : `evt_1Uhb0tCTYtybf7yU6FcKkaTv` et `evt_1UhaxdCTYtybf7yUxwydMNZW`.
+   - **PER-20261130-DQPKCG** et **PER-20261130-RATVY9** sont maintenant « Payée » ; les e-mails sont dans Mailpit.
+8. **Administration plus visuelle** (même fonctionnement, même fond) :
+   - palette « sauge sur ardoise », mode sombre bleu nuit (#0F1624) identique à la maquette ;
+   - chaque rubrique du menu a sa couleur (titre et icônes) : Ventes orange brique, Catalogue violet, Paniers bleu, Boutique et clients ambre ;
+   - la page active est marquée par un fond et une barre de couleur à gauche ;
+   - titres de page plus grands, soulignés d'un trait sauge ;
+   - une miniature dans les listes des cookies, des boxes, des lignes de commande, des paniers (3 photos et « +N ») et des lignes de panier ;
+   - une grande photo dans les fiches ;
+   - pastilles colorées, toujours avec leur texte :
+     - disponibilité : « En stock » vert, « Plus que 8 » orange, « Rupture » rouge ;
+     - statuts de commande, aussi dans « Dernières commandes » du tableau de bord ;
+   - prix en gras ; chiffres clés du tableau de bord plus grands et en couleur ;
+   - « Paniers » et « Lignes de panier » ont enfin des colonnes utiles : client, articles, total, dates.
+
+**Anciennes pages `/user` supprimées** (liste, création, fiche, modification, suppression). Elles affichaient l'empreinte des mots de passe. L'administration (rubrique Utilisateurs) les remplace.
+- Votre espace client (`/user/mon-compte`) ne change pas.
+- Un test vérifie qu'aucune route et aucun lien n'y mènent plus.
+
+Tests : PHPUnit 568 tests OK, PHPStan sans erreur. Nouveaux tests E2E :
+- `40-connexion-au-paiement` (4 tests) ;
+- `41-admin-visuelle` (3 tests).

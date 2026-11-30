@@ -2,6 +2,21 @@
 (function () {
   'use strict';
   document.documentElement.classList.add('js');
+
+  /* ---------- Lectures du panier en cours (30 novembre) ----------
+     Une lecture partie AVANT une connexion porte l'ancienne session : si sa réponse arrive APRÈS la connexion, elle efface
+     le cookie de la nouvelle session (le client se retrouve déconnecté, panier vide). La connexion depuis la page de
+     paiement attend donc la fin de ces lectures : perlineSuivre(promesse) les enregistre, perlineAttendre() les attend. */
+  var enCours = [];
+  window.perlineSuivre = function (p) {
+    enCours.push(p);
+    var fin = function () { enCours = enCours.filter(function (x) { return x !== p; }); };
+    p.then(fin, fin);
+    return p;
+  };
+  window.perlineAttendre = function () {
+    return Promise.all(enCours.map(function (p) { return p.then(function () {}, function () {}); }));
+  };
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ICONES = {
     ajout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
