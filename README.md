@@ -105,3 +105,8 @@ Documentation : `docs/MISE-EN-LIGNE.md`, `docs/MISE-A-JOUR-PRODUCTION.md`, `docs
 
 Développement local : `symfony serve` (ou `php -S 127.0.0.1:8000 -t public`) avec les outils `docker compose -f compose.yaml -f compose.dev.yaml up -d` (MySQL, Mailpit, phpMyAdmin) ;
 bibliothèques du front : `npm ci && npm run front` (copie Swiper dans `public/vendor/`).
+
+## Licence
+
+© 2026 Dany Dauberton. Tous droits réservés. Ce code est publié pour être consulté, pas réutilisé : aucune
+copie, modification ni exploitation sans accord écrit de l'auteur (voir [`LICENSE`](LICENSE)).

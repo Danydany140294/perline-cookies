@@ -33,7 +33,7 @@ Ne jamais fixer `LOGIN_LIMITE`, ne jamais laisser `BOUTIQUE_MODE_DEMO=1`, ne jam
 
 1. **Sauvegarder avant** : `mysqldump --single-transaction --routines <base> > sauvegarde-AAAA-MM-JJ.sql` (et conserver la sauvegarde hors du serveur).
 2. Lister : `php bin/console doctrine:migrations:list`, puis lire les migrations en attente.
-3. Jouer : `php bin/console doctrine:migrations:migrate --no-interaction`. **Jamais sans sauvegarde préalable, jamais sans avoir lu la liste.** Les migrations qui suppriment des données (colonnes inutilisées) se jouent à part, après validation (voir `docs/colonnes-inutilisees.md`).
+3. Jouer : `php bin/console doctrine:migrations:migrate --no-interaction`. **Jamais sans sauvegarde préalable, jamais sans avoir lu la liste.** La migration qui supprime les colonnes inutilisées (`Version20261117230000`) fait partie de la liste : la sauvegarde préalable suffit (voir `docs/colonnes-inutilisees.md`).
 4. Vérifier : `php bin/console doctrine:schema:validate`.
 
 ## 3. Sauvegardes (à planifier)
