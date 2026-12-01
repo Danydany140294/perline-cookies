@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="fr">
+{% set theme = theme_site() %}
+<html lang="fr" data-theme="{{ theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -36,6 +37,8 @@
     <link rel="stylesheet" href="{{ asset('css/site/style.css') }}">
     {% block styles_page %}{% endblock %}
     <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
+    {# Thème du site (Paramètres de la boutique → Apparence) : chargé en dernier ; « perline » est le thème de base, sans fichier #}
+    {% if theme != 'perline' %}<link rel="stylesheet" href="{{ asset('css/site/themes/' ~ theme ~ '.css') }}">{% endif %}
 </head>
 {% set page = block('page') is defined ? block('page')|trim : '' %}
 <body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="860"{% block attributs_corps %}{% endblock %}>

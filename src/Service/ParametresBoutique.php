@@ -32,6 +32,8 @@ class ParametresBoutique implements ResetInterface
 
     /** Dispositions et niveaux de photos de la page d'accueil (lot 10). Valeur => libellé. */
     public const ACCUEIL_DISPOSITIONS = ['a' => 'Disposition A : titre à gauche, cookie vedette au centre', 'b' => 'Disposition B : titre en bandeau, vedette à gauche'];
+    /** Thèmes du site (couleurs et polices) : valeur => libellé ; fichier public/css/site/themes/<valeur>.css (sauf « perline », le thème de base). */
+    public const THEMES = ['perline' => 'Perline : chocolat, or et rose', 'pistache' => 'Pistache : vert forêt, pistache et crème'];
     public const ACCUEIL_PHOTOS = ['mixte' => '3 tuiles avec photo, les autres en couleur', 'photos' => 'Toutes les tuiles en photo', 'couleurs' => 'Aucune photo'];
 
     /**
@@ -105,6 +107,7 @@ class ParametresBoutique implements ResetInterface
         'boutique.fonctions.points_fidelite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Points de fidélité', 'type' => self::TYPE_BOOLEEN],
 
         // Mode démo
+        'boutique.theme' => ['groupe' => 'Apparence', 'label' => 'Thème du site (couleurs et polices)', 'type' => self::TYPE_CHOIX, 'choix' => self::THEMES, 'requis' => true, 'aide' => 'Change les couleurs et les polices de tout le site, d\'un seul réglage. Aucune donnée n\'est touchée. Créer un thème : voir le guide de la marque blanche.'],
         'boutique.accueil.disposition' => ['groupe' => 'Page d\'accueil', 'label' => 'Disposition de la mosaïque du haut de page', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_DISPOSITIONS, 'requis' => true, 'aide' => 'Réglage de présentation : aucune donnée n\'est touchée.'],
         'boutique.accueil.photos' => ['groupe' => 'Page d\'accueil', 'label' => 'Photos dans les tuiles', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_PHOTOS, 'requis' => true, 'aide' => 'Avec « toutes les tuiles en photo », prévoyez des photos soignées (voir le guide de prise de vue).'],
         'boutique.mode_demo' => ['groupe' => 'Mode démonstration', 'label' => 'Mode démo (bandeau et filigrane « sans valeur fiscale » sur les factures)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'À DÉCOCHER pour une boutique réelle (avec BOUTIQUE_MODE_DEMO=0 sur le serveur).'],
@@ -153,6 +156,14 @@ class ParametresBoutique implements ResetInterface
             'disposition' => \array_key_exists($disposition, self::ACCUEIL_DISPOSITIONS) ? $disposition : 'a',
             'photos' => \array_key_exists($photos, self::ACCUEIL_PHOTOS) ? $photos : 'mixte',
         ];
+    }
+
+    /** Thème du site, toujours valide : une valeur inconnue retombe sur « perline » (le thème de base). */
+    public function theme(): string
+    {
+        $theme = (string) ($this->valeursEffectives()['boutique.theme'] ?? 'perline');
+
+        return \array_key_exists($theme, self::THEMES) ? $theme : 'perline';
     }
 
     /** @return array<string, mixed> */
