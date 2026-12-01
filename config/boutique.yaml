@@ -29,6 +29,9 @@ parameters:
             disposition: 'a'
             photos: 'mixte'
 
+        # Thème du site (couleurs et polices) : perline (de base) ou pistache ; modifiable dans les Paramètres de la boutique
+        theme: 'perline'
+
         fonctions:
             favoris: '%env(bool:BOUTIQUE_FONCTION_FAVORIS)%'
             avis: '%env(bool:BOUTIQUE_FONCTION_AVIS)%'

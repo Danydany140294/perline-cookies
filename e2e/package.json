@@ -6,7 +6,9 @@
   "scripts": {
     "e2e": "node run.mjs",
     "e2e:keep": "node run.mjs --keep",
-    "test": "playwright test"
+    "test": "playwright test",
+    "visuel": "node run.mjs tests/50-visuel.spec.js",
+    "visuel:maj": "node run.mjs tests/50-visuel.spec.js --update-snapshots"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0"

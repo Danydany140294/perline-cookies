@@ -61,3 +61,11 @@ personnalisable 12,99 / 19,99 / 29,99).
 - `run.mjs` : orchestrateur (conteneurs, migrations, fixtures, serveur, Playwright).
 - `lib/` : accès base (`db.js`), état de départ (`etat.js`), faux événements Stripe signés (`stripe.js`), aides (`aide.js`).
 - `tests/` : les scénarios.
+
+## Tests visuels
+
+`npm run visuel` compare 9 pages principales (accueil, cookies, fiche, boxes, panier, paiement, connexion, compte,
+administration), sur ordinateur et sur mobile, aux images de référence de `tests/50-visuel.spec.js-snapshots/` (dans Git).
+Un écart de plus de 2 % des pixels fait échouer le test ; l'image obtenue et la différence sont dans `test-results/`.
+Après un changement d'apparence **voulu** : `npm run visuel:maj`, puis regarder les nouvelles images avant de les enregistrer.
+Les références sont propres à Windows (suffixe `-win32`) : les polices s'affichent un peu différemment ailleurs.

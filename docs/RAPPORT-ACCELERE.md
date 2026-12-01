@@ -210,3 +210,87 @@ faisait, puis le client se retrouvait déconnecté avec un panier vide.
 - 16 pages publiques, plus 6 pages de l'administration : tableau de bord, commandes, liste et fiche d'un cookie, boxes, paniers.
 - Chacune en clair et en sombre, sur ordinateur et sur mobile.
 - Les captures de l'administration sont faites sur la base jetable des tests (compte `admin@perline.test` des tests) : aucun compte n'a été créé dans votre base.
+
+---
+
+## 5. Fusion de la phase 5 : faite
+
+- `main` = `a49623e` (fusion `--no-ff` de `front/phase5`).
+  - Tag avant : `sauvegarde-main-avant-phase5`.
+  - Tag après : `v2.0-phase5`.
+  - Rien n'est poussé.
+- Votre dossier `C:\Users\Dany1\_CreaSelf` (port 8000) est sur `main` :
+  - dépendances installées ;
+  - base à jour (aucune migration en attente) ;
+  - toutes les pages et les 146 images, styles et scripts répondent ;
+  - les photos sont en place.
+- Le dossier `_CreaSelf_main` a servi à garder l'ancien site (8022) pour les comparaisons.
+
+## 6. Finitions (branche `chapitre/finitions`)
+
+1. **Second thème « Pistache »** (vert forêt, pistache et crème, polices du système), activé par un seul réglage : Paramètres de la boutique → Apparence → « Thème du site ».
+   - Fichier : `public/css/site/themes/pistache.css`, commenté pour servir de modèle à un nouveau thème.
+   - Une valeur inconnue retombe sur « perline ».
+   - Captures des deux thèmes : `C:\Users\Dany1\Documents\Perline-portfolio\themes\`.
+2. **Tests visuels** : `cd e2e ; npm run visuel`.
+   - 9 pages (accueil, cookies, fiche, boxes, panier, paiement, connexion, compte, administration) × ordinateur et mobile = 18 comparaisons.
+   - Images de référence dans Git, stables sur deux passages.
+3. **iPhone (Safari)** : `docs/IPHONE-SAFARI.md`, avec la commande pour ouvrir le site du PC sur le téléphone (même Wi-Fi) et la liste à cocher.
+4. **Captures finales pour le portfolio** : `C:\Users\Dany1\Documents\Perline-portfolio\index.html`.
+   - Avant / après : accueil, cookies, fiche, boxes, panier, paiement, compte, administration (clair et sombre).
+   - Plus les deux thèmes.
+5. **Grand ménage** (tag de sauvegarde `sauvegarde-avant-menage` posé avant). Les fichiers repartent avec `git checkout sauvegarde-avant-menage -- <chemin>`.
+
+   Supprimé du dépôt (40 fichiers) :
+   - `docs/front/` en entier (documents de travail de la refonte, pages avant/après) ;
+   - `e2e/audit-front/` et `e2e/outils-front/` (captures, veille et outils du labo) ;
+   - anciens documents : `docs/procedure-fusion-v1.1.md`, `docs/RAPPORT-PORTABILITE.md`, `docs/migrations-base-vierge.txt` ;
+   - `scripts/comparer-versions.ps1` (comparaison avec `_CreaSelf_main`) et le journal `e2e-04.log` ;
+   - images jamais utilisées : `CookieGif.mp4`, `facebook.svg`, `google.svg`, `hero.svg`, `asset/images/home/*`, `asset/images/quisommesnous/*` ;
+   - la commande `app:test-email` (envoyait à test@example.com ; remplacée par `mailer:test`) ;
+   - les dépendances npm `bootstrap` et `@popperjs/core`, plus utilisées par le site.
+
+   Le labo (routes, contrôleurs, gabarits) n'était déjà plus dans `main`. Le dossier `public/_labo/` (non suivi par Git) de votre dossier `_CreaSelf` est supprimé.
+
+   Gardé :
+   - tout ce qui fait tourner le site, migrations, `sources-images/`, `README.md`, `.env.example`, Docker, tests et CI ;
+   - `docs/` : `MISE-EN-LIGNE`, `MISE-A-JOUR-PRODUCTION`, `INSTALLATION-NOUVEAU-CLIENT` (mis à jour : le guide PDF est hors de Git, le dépôt garde sa liste), `regles-metier`, `securite`, `colonnes-inutilisees` (décision en attente), `grille-tests-paiement`, `IPHONE-SAFARI`, ce rapport ;
+   - `perline-email-480.png` (un test vérifie sa présence).
+
+   Dossiers en double : voir la section 7.
+6. **Guide de la marque blanche** : `C:\Users\Dany1\Documents\Guides-Perline\Perline - Guide marque blanche.pdf` (20 pages). Le guide :
+   - a un sommaire, 13 chapitres, des étapes numérotées, des captures, des encadrés « Attention » et un lexique ;
+   - a sa source modifiable dans `source\guide-marque-blanche.html` (images dans `source\images\`) ;
+   - se régénère avec `node "C:\Users\Dany1\Documents\Guides-Perline\source\generer-pdf.mjs"`.
+7. **README vitrine** pour GitHub : présentation, captures (`docs/vitrine/`), fonctionnalités, technologies, lancement Docker en une commande, tests.
+
+**Stripe en local** : votre site du port 8000 avait encore l'ancien secret de webhook (celui qui faisait refuser les paiements sur 8021). Je lui ai mis le nouveau. Votre ancien fichier est sauvegardé dans `_CreaSelf\var\env.local.avant-finitions.bak`.
+
+## 7. Questions et décisions qui vous reviennent
+
+1. **Licence** : le fichier `LICENSE` est celui du squelette Symfony (« Copyright (c) Fabien Potencier »). Il ne correspond pas à votre projet. Avant de publier sur GitHub, choisir une licence (par exemple « tous droits réservés » pour un portfolio, ou MIT) ; je n'y ai pas touché.
+2. **Ce rapport** (`docs/RAPPORT-ACCELERE.md`) est dans le dépôt : le garder, ou le retirer avant la publication sur GitHub ?
+3. **Dossier `_CreaSelf_integration`** : pas supprimé, votre serveur du port 8001 tourne dedans (je ne peux pas l'arrêter). Pour finir :
+   - fermer ce serveur ;
+   - puis, dans `C:\Users\Dany1\_CreaSelf` : `git worktree remove ..\_CreaSelf_integration`.
+4. **Colonnes inutilisées** (`box.stock`, `produit.disponible`) : migration toujours préparée, non jouée (`docs/colonnes-inutilisees.md`).
+5. **Données des tests automatiques** : les boxes de test gardent leurs anciennes compositions (5 ou 6 cookies). Seules la démonstration et votre base locale sont à 12. À aligner plus tard si vous le souhaitez (il faudrait revoir les attentes de quelques tests).
+6. **Lancement Docker en une commande** (README) : il reprend les étapes testées au chapitre portabilité, mais je ne l'ai pas relancé ici (il occuperait les ports 80 et 443 de votre PC).
+
+## 8. Mise en ligne : étapes à faire ensemble
+
+1. Créer **votre** compte administrateur : inscription sur le site, confirmation de l'e-mail, puis `php bin/console app:promote-admin <votre e-mail>`.
+2. Supprimer le compte **`admin@creaself.com`**, après avoir vérifié que votre compte fonctionne.
+3. **Nouveau mot de passe de la base de données** (MySQL) : `openssl rand -hex 32`, dans `.env` du serveur, et changement dans MySQL.
+4. **Nouvelle clé Stripe** : révoquer l'ancienne clé secrète dans le tableau de bord Stripe, en créer une, la mettre dans `.env` ; nouveau secret de webhook pour le serveur.
+5. **Passage au nouveau serveur** : guide « Perline - Changer de serveur.pdf » (sauvegarde de l'ancien, restauration, bascule du domaine, arrêt de l'ancien).
+6. **Envoi sur GitHub** (`git push`, avec les tags), une fois la licence choisie et la question du rapport tranchée.
+
+## 9. Tests finaux et fusion des finitions
+
+- PHPUnit 571 tests OK ; PHPStan sans erreur.
+- Suite E2E complète : **195 / 195**, dont les 18 tests visuels (24,6 min).
+- `chapitre/finitions` fusionnée dans `main`.
+  - Tag avant : `sauvegarde-main-avant-finitions`.
+  - Tag après : `v2.1-finitions`.
+  - Rien n'est poussé.

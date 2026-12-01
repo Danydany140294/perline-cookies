@@ -5,6 +5,7 @@ namespace App\Twig;
 use App\Entity\Produit;
 use App\Repository\ProduitRepository;
 use App\Service\ImagesResponsives;
+use App\Service\ParametresBoutique;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -26,6 +27,7 @@ class SiteExtension extends AbstractExtension
         private readonly ImagesResponsives $images,
         private readonly Packages $packages,
         private readonly UrlGeneratorInterface $urls,
+        private readonly ParametresBoutique $parametres,
     ) {
     }
 
@@ -35,6 +37,8 @@ class SiteExtension extends AbstractExtension
             new TwigFunction('catalogue_recherche', $this->catalogueRecherche(...)),
             new TwigFunction('lien_produit', $this->lienProduit(...)),
             new TwigFunction('photo_url', $this->photoUrl(...)),
+            // Thème du site (couleurs et polices), réglé dans les Paramètres de la boutique ; toujours une valeur connue
+            new TwigFunction('theme_site', fn (): string => $this->parametres->theme()),
         ];
     }
 

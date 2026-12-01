@@ -1,0 +1,80 @@
+/* ==========================================================================
+   THÈME « PISTACHE » (démonstration de la marque blanche) : vert forêt, pistache et crème, polices du système.
+   Choisi dans l'administration : Paramètres de la boutique → Apparence → « Thème du site ».
+   Chargé après toutes les autres feuilles, seulement quand ce thème est choisi (<html data-theme="pistache">).
+
+   Pour créer le thème d'une nouvelle marque : copier ce fichier (themes/MA-MARQUE.css), changer les valeurs
+   ci-dessous, puis ajouter le thème à ParametresBoutique::THEMES. Chaque jeton est commenté.
+   Contrastes AA vérifiés : forêt #1F3A2E sur crème #F7F8F0 = 11,5:1 ; crème sur forêt = 11,5:1 ;
+   vert texte #2F6B3A sur crème = 6,0:1 ; forêt sur pistache #B5D77A = 7,6:1 ; blanc sur #2F6B3A = 6,4:1.
+   ========================================================================== */
+
+/* ---------- 1. Polices : celles du système (aucun fichier à télécharger) ----------
+   Pour une police à vous : déposer le .woff2 dans public/fonts/, puis par exemple :
+   @font-face { font-family: "Ma Police"; src: url("../../../fonts/ma-police.woff2") format("woff2"); font-weight: 100 900; font-display: swap; } */
+html[data-theme="pistache"] {
+  --police-titre: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --police-texte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --police-signature: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+/* ---------- 2. Couleurs (la spécificité html[data-theme] body:not(._) passe devant celle des feuilles du site) ---------- */
+html[data-theme="pistache"] body,
+html[data-theme="pistache"] body:not(._) {
+  /* fonds */
+  --creme: #F7F8F0;            /* fond de page */
+  --creme-2: #ECF1E0;          /* cartes, sections alternées */
+  --blanc: #FFFFFF;
+  /* texte et éléments sombres (en-tête, pied de page, boutons sombres) */
+  --brun: #1F3A2E;             /* vert forêt : texte, titres, pied de page */
+  --brun-2: #3E5A4B;           /* texte secondaire */
+  --encre: #142820;            /* texte posé sur un fond vif */
+  --noir-choco: #1F3A2E;       /* tuile titre de l'accueil, bandes sombres */
+  --ombre-rgb: 31 58 46; --sombre-rgb: 20 40 32;
+  /* accents */
+  --choco: #2F6B3A;            /* bordures, accents */
+  --choco-fonce: #24552E;
+  --framboise: #2F6B3A;        /* texte accentué sur fond clair (6,0:1) */
+  --rose: #B5D77A;             /* accent vif : pastilles, fonds de boutons */
+  --rose-doux: #D6E9B4;
+  --or: #D9B44A; --or-clair: #F1E3B0;
+  --rose-pale: #EAF3DA; --caramel: #F3EBD2; --pistache: #DDEBC4;
+  /* boutons */
+  --btn-bg: #B5D77A; --btn-fg: #1F3A2E; --btn-fill: #C9E39A;
+  --ghost-bg: #EAF3DA; --ghost-fill: #DDEBC4;
+  --line: #1F3A2E; --titre: #1F3A2E; --mot: #2F6B3A; --focus: #1F3A2E;
+  /* cartes produits : nom, prix, bouton « + » */
+  --c-nom: #1F3A2E; --c-prix-bg: #F3EBD2; --c-prix-fg: #4A3B12; --plus-bg: #2F6B3A; --plus-fg: #FFFFFF;
+  /* éléments vifs */
+  --v-rose: #B5D77A; --v-framboise: #2F6B3A; --v-peche: #E8C872; --v-or: #D9B44A; --v-pistache: #9BC53D; --v-pistache-f: #4E7A1E;
+  --v-degrade: linear-gradient(100deg, #B5D77A 0%, #DDE9A0 55%, #E8C872 100%);
+  --v-degrade-doux: linear-gradient(100deg, #E6F1D2 0%, #F0F3D8 55%, #F6EBC8 100%);
+  --b1: #D9B44A; --b2: #B5D77A; --b3: #E6F1D2; --b4: #C9E39A; --b5: #F1E3B0; --b6: #9BC53D;
+  /* bandes de section de l'accueil */
+  --bande-1: #EAF3DA; --bande-2: #F7F8F0; --bande-3: #F3EBD2; --bande-4: #DDEBC4;
+}
+html[data-theme="pistache"] body:not(._) .perline-footer { --footer-bg: #1F3A2E; --footer-bg-light: #2B4A3C; --footer-cream: #F7F8F0; --footer-cream-muted: #DCE6D3; --footer-gold: #E8C872; --footer-border: rgb(247 248 240 / .22); }
+
+/* ---------- 3. Les quelques couleurs écrites en dur dans les feuilles du site ---------- */
+html[data-theme="pistache"] .tuile--titre h1 em,
+html[data-theme="pistache"] body:not(._) .tuile--titre h1 em { color: #B5D77A; }
+html[data-theme="pistache"] .tuile--titre .btn { --btn-bg: #B5D77A; --btn-fg: #1F3A2E; --btn-fill: #C9E39A; }
+html[data-theme="pistache"] .tuile__prixpastille,
+html[data-theme="pistache"] .tuile--allerg .tuile__icone,
+html[data-theme="pistache"] .tuile--allerg.tuile--photo .tuile__icone { background: #B5D77A; color: #1F3A2E; }
+html[data-theme="pistache"] .assort--motif,
+html[data-theme="pistache"] body:not(._) .assort--motif { background-color: #B5D77A; }
+html[data-theme="pistache"] .assort--carte::before { background: linear-gradient(90deg, #B5D77A, #D9B44A, #9BC53D, #B5D77A); }
+html[data-theme="pistache"] body .commande-carte--derniere .etiquette-mini { background: #EAF3DA; color: #2F6B3A; }
+html[data-theme="pistache"] .defile-fleche span { background: #2F6B3A; }
+html[data-theme="pistache"] .faq-page .faq details a { color: #2F6B3A; }
+html[data-theme="pistache"] .signature { font-style: italic; font-weight: 600; }
+html[data-theme="pistache"] .bandeau-demo { background: #142820; color: #F7F8F0; }
+html[data-theme="pistache"] .tuile--titre::before { background: radial-gradient(circle, rgb(181 215 122 / .30), transparent 65%); }
+/* Bouton vedette (« Composez votre box ») : ses couleurs sont posées sur le bouton lui-même */
+html[data-theme="pistache"] .btn-vedette {
+  --b1: #B5D77A; --b2: #9BC53D; --b3: #E6F1D2; --b4: #C9E39A; --b5: #F1E3B0; --b6: #D9B44A;
+  background: radial-gradient(120% 140% at 50% 0%, #F4F9E9 0%, #D6E9B4 55%, #A9CF6C 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.65), inset 0 -7px 14px rgba(110,160,60,.45), 0 8px 24px rgba(110,160,60,.32);
+}
+html[data-theme="pistache"] .btn--degrade { background: linear-gradient(100deg, #D9B44A 0%, #C9E39A 55%, #B5D77A 100%); }

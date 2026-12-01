@@ -10,7 +10,7 @@ Principe : **le code ne change pas d'un client à l'autre**. On change uniquemen
 - [ ] E-mail de contact, e-mail d'expédition des messages (`noreply@…` sur le domaine du client), téléphone, directeur de publication, médiateur de la consommation.
 - [ ] Nom de domaine et accès à son DNS ; service d'envoi d'e-mails (SMTP/API) avec SPF/DKIM configurés pour le domaine.
 - [ ] Compte Stripe du client (activation du mode live terminée).
-- [ ] Logo, couleurs, polices (la mise en variables de la charte est prévue au chapitre « front » : en attendant, le logo et les couleurs se changent dans les fichiers de style).
+- [ ] Logo, couleurs, polices : logo dans `sources-images/logo/`, couleurs et polices dans un thème (`public/css/site/themes/`, choisi dans Paramètres → Apparence). Pas à pas : guide PDF « Perline - Guide marque blanche » (hors du dépôt).
 - [ ] Catalogue : noms, descriptions, photos (JPEG/PNG/WebP, 2 Mo maximum), prix **TTC**, taux de TVA, stocks.
 
 ## 2. Installer et configurer
@@ -54,6 +54,6 @@ Principe : **le code ne change pas d'un client à l'autre**. On change uniquemen
 
 ## 6. Ce qui reste hors paramètres (pour mémoire)
 
-- Logo, couleurs, polices : chapitre « front » (variables de charte).
-- Textes éditoriaux du site (accueil, « à propos ») : à rédiger avec le client.
-- Miniatures et redimensionnement automatique des images : prévus au chapitre « front ».
+- Logo : fichier `sources-images/logo/perline.png`, puis `php bin/console app:images:optimiser --forcer` ; icônes : `php scripts/generer-icones.php`.
+- Couleurs et polices : un fichier de thème (`public/css/site/themes/<nom>.css`, modèle : `pistache.css`) déclaré dans `ParametresBoutique::THEMES`.
+- Textes éditoriaux du site (tuiles de l'accueil, FAQ) : dans l'administration, à rédiger avec le client.
