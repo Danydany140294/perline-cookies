@@ -4,10 +4,6 @@
   "scripts": {
     "front": "node scripts/dependances-front.mjs"
   },
-  "dependencies": {
-    "@popperjs/core": "^2.11.8",
-    "bootstrap": "^5.3.6"
-  },
   "devDependencies": {
     "swiper": "14.4.0"
   }
