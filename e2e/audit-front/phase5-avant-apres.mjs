@@ -42,6 +42,7 @@ const ADMIN = [
   ['admin-fiche', 'Administration : fiche d’un cookie', '/admin/produit/2'],
   ['admin-boxes', 'Administration : boxes', '/admin/box'],
   ['admin-paniers', 'Administration : paniers', '/admin/panier'],
+  ['compte', 'Espace client (compte de test)', '/user/mon-compte'],
 ];
 const VUES_ADMIN = ['bureau-clair', 'bureau-sombre', 'mobile-clair', 'mobile-sombre'];
 const VUES = { bureau: { viewport: { width: 1366, height: 900 } }, mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };

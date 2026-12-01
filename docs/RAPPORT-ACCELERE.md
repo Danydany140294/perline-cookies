@@ -210,3 +210,32 @@ faisait, puis le client se retrouvait déconnecté avec un panier vide.
 - 16 pages publiques, plus 6 pages de l'administration : tableau de bord, commandes, liste et fiche d'un cookie, boxes, paniers.
 - Chacune en clair et en sombre, sur ordinateur et sur mobile.
 - Les captures de l'administration sont faites sur la base jetable des tests (compte `admin@perline.test` des tests) : aucun compte n'a été créé dans votre base.
+
+---
+
+## 5. Fusion de la phase 5 : faite
+
+- `main` = `a49623e` (fusion `--no-ff` de `front/phase5`).
+  - Tag avant : `sauvegarde-main-avant-phase5`.
+  - Tag après : `v2.0-phase5`.
+  - Rien n'est poussé.
+- Votre dossier `C:\Users\Dany1\_CreaSelf` (port 8000) est sur `main` :
+  - dépendances installées ;
+  - base à jour (aucune migration en attente) ;
+  - toutes les pages et les 146 images, styles et scripts répondent ;
+  - les photos sont en place.
+- Le dossier `_CreaSelf_main` a servi à garder l'ancien site (8022) pour les comparaisons.
+
+## 6. Finitions (branche `chapitre/finitions`)
+
+1. **Second thème « Pistache »** (vert forêt, pistache et crème, polices du système), activé par un seul réglage : Paramètres de la boutique → Apparence → « Thème du site ».
+   - Fichier : `public/css/site/themes/pistache.css`, commenté pour servir de modèle à un nouveau thème.
+   - Une valeur inconnue retombe sur « perline ».
+   - Captures des deux thèmes : `C:\Users\Dany1\Documents\Perline-portfolio\themes\`.
+2. **Tests visuels** : `cd e2e ; npm run visuel`.
+   - 9 pages (accueil, cookies, fiche, boxes, panier, paiement, connexion, compte, administration) × ordinateur et mobile = 18 comparaisons.
+   - Images de référence dans Git, stables sur deux passages.
+3. **iPhone (Safari)** : `docs/IPHONE-SAFARI.md`, avec la commande pour ouvrir le site du PC sur le téléphone (même Wi-Fi) et la liste à cocher.
+4. **Captures finales pour le portfolio** : `C:\Users\Dany1\Documents\Perline-portfolio\index.html`.
+   - Avant / après : accueil, cookies, fiche, boxes, panier, paiement, compte, administration (clair et sombre).
+   - Plus les deux thèmes.
