@@ -1,11 +1,99 @@
 # Perline Cookies
 
-Boutique en ligne de cookies artisanaux (Symfony 6.4, PHP 8.4, MySQL 8.4), réutilisable en marque blanche.
-Tout tourne dans Docker, **à l'identique** sur un PC et sur un serveur : seul le fichier `.env` change.
+**Boutique en ligne de cookies artisanaux, réutilisable en marque blanche.**
+Symfony 6.4 LTS · PHP 8.4 · MySQL 8.4 · Stripe · Docker. Conçue pour un vrai petit commerce : paiement, stock,
+factures, livraison ou retrait, administration complète, et une apparence qui se change par un seul réglage.
 
-Guide pas à pas pour changer de serveur : **« Changer de serveur » (PDF)**, conservé hors du projet.
+<p align="center"><img src="docs/vitrine/accueil.png" alt="Accueil sur ordinateur" width="72%"> <img src="docs/vitrine/accueil-mobile.png" alt="Accueil sur mobile" width="22%"></p>
 
-## Ce qui tourne
+| Fiche produit | Boxes | Paiement |
+|---|---|---|
+| ![Fiche produit](docs/vitrine/fiche.png) | ![Boxes](docs/vitrine/boxes.png) | ![Paiement](docs/vitrine/paiement.png) |
+
+| Administration (clair) | Administration (sombre) | Deux thèmes, un réglage |
+|---|---|---|
+| ![Administration](docs/vitrine/admin-clair.png) | ![Administration, mode sombre](docs/vitrine/admin-sombre.png) | ![Thème Pistache](docs/vitrine/theme-pistache.png) |
+
+## Fonctionnalités
+
+**Boutique**
+- Catalogue de cookies avec allergènes (14 allergènes réglementaires), photos optimisées (AVIF/WebP, plusieurs tailles).
+- Boxes toutes faites (12 cookies, composition, stock et allergènes calculés) et box personnalisable (3 tailles).
+- Panier en fenêtre et en pleine page ; paiement en 4 étapes ; connexion ou création de compte **sans quitter le paiement**.
+- Paiement **Stripe Checkout** ; confirmation par webhook signé, idempotent, rejouable ; page de confirmation qui se met à jour seule.
+- Livraison à domicile (forfait, seuil de gratuité, jours d'expédition, fermetures) ou retrait sur place.
+- Espace client : commandes, suivi, factures PDF, adresses, profil.
+- Pages légales alimentées par les paramètres ; bandeau cookies sans traceur ; plan du site et `robots.txt`.
+
+**Gestion**
+- Administration EasyAdmin, thème maison clair/sombre : tableau de bord (alertes de stock, chiffre d'affaires HT/TTC),
+  commandes, catalogue avec miniatures et pastilles de disponibilité, paniers, exports CSV, journal des actions.
+- Statuts de commande en **workflow** (transitions contrôlées, historique complet) ; stock retiré au paiement confirmé, jamais négatif.
+- Factures et avoirs PDF numérotés, TVA figée à la commande ; remboursements depuis Stripe.
+- Deux rôles (gestionnaire, administrateur) ; administration mobile pour l'atelier.
+
+**Marque blanche**
+- Nom, identité légale, contact, livraison, réseaux, fonctions facultatives (favoris, avis, fidélité) : tout dans l'écran **Paramètres**.
+- Couleurs et polices en **thèmes** (`public/css/site/themes/`) : deux thèmes livrés, un réglage pour passer de l'un à l'autre.
+- Mode démonstration (bandeau, filigrane « sans valeur fiscale ») ; installateur de démo aux données clairement fictives.
+
+**Exploitation**
+- Tout dans Docker (Caddy + HTTPS automatique, PHP-FPM, worker d'e-mails, tâches planifiées, MySQL).
+- Sauvegarde quotidienne chiffrée (`age`), copiée hors du serveur, restauration en une commande.
+- Surveillance (`/sante`), alertes par e-mail, vérification de la configuration avant mise en ligne.
+
+## Technologies
+
+| Domaine | Outils |
+|---|---|
+| Serveur | PHP 8.4, Symfony 6.4 LTS (Workflow, Messenger, Scheduler, RateLimiter), Doctrine ORM, MySQL 8.4 |
+| Administration | EasyAdmin 4 |
+| Paiement | Stripe Checkout et webhooks |
+| Front | Twig, CSS et JavaScript maison (sans framework), polices hébergées, aucune ressource externe hors Stripe.js |
+| PDF | Dompdf (factures, avoirs) |
+| Infrastructure | Docker Compose, Caddy, age, rclone |
+| Qualité | PHPUnit, PHPStan, Playwright (parcours complets et tests visuels), GitHub Actions |
+
+## Lancer en une commande (Docker)
+
+```bash
+cp .env.example .env && docker compose up -d --build --wait && docker compose exec app sh -c "php bin/console doctrine:migrations:migrate -n && php bin/console app:demo:installer"
+```
+
+Puis ouvrir <https://localhost> (certificat local de Caddy : le navigateur demande de l'accepter la première fois). Les données de la démo sont fictives (adresses `@exemple.fr`), le mode démonstration est actif
+et les paiements passent par les clés de **test** Stripe à renseigner dans `.env`.
+Aucun compte administrateur n'est créé : s'inscrire sur le site, puis
+`docker compose exec app php bin/console app:promote-admin <e-mail>`.
+
+Installation sur un serveur : copier `.env.example` en `.env`, remplir chaque valeur (tout y est expliqué), `chmod 600 .env`, puis la même commande. Sauvegarde, restauration : voir [Exploitation](#exploitation-au-quotidien) et `docs/`.
+
+## Tests
+
+```bash
+php bin/phpunit                      # tests unitaires et fonctionnels
+vendor/bin/phpstan analyse           # analyse statique
+cd e2e && npm ci && npm run e2e      # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
+cd e2e && npm run visuel             # tests visuels des pages principales (ordinateur et mobile)
+```
+
+L'intégration continue (GitHub Actions) installe, audite les dépendances (`composer audit`), vérifie le conteneur,
+les gabarits, les migrations et le schéma, puis lance PHPUnit et PHPStan.
+
+## Exploitation au quotidien
+
+| Pour… | Commande |
+|---|---|
+| voir l'état des services | `docker compose ps` |
+| lire un journal | `docker compose logs -f app` (ou `worker`, `taches`, `web`) |
+| sauvegarder maintenant | `bin/sauvegarder --ici` |
+| restaurer | `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt` |
+| mettre à jour | `bin/sauvegarder` puis `git pull` puis `docker compose up -d --build --wait` puis les migrations |
+| vérifier avant la mise en ligne | `docker compose exec app php bin/console app:verifier-production` |
+
+Documentation : `docs/MISE-EN-LIGNE.md`, `docs/MISE-A-JOUR-PRODUCTION.md`, `docs/INSTALLATION-NOUVEAU-CLIENT.md`,
+`docs/regles-metier.md`, `docs/securite.md`, `docs/IPHONE-SAFARI.md`.
+
+## Services Docker
 
 | Service | Rôle |
 |---|---|
@@ -15,45 +103,5 @@ Guide pas à pas pour changer de serveur : **« Changer de serveur » (PDF)**, c
 | `taches` | tâches planifiées : nettoyages, factures manquantes, sauvegarde de 3 h 30, surveillance |
 | `base` | MySQL, jamais ouverte vers Internet |
 
-Le site ne charge rien depuis Internet (aucun CDN), sauf Stripe.js pour le paiement.
-
-## Installer
-
-Prérequis : un serveur Linux avec Docker, les ports 80 et 443 ouverts, un nom de domaine pointant vers lui.
-
-```bash
-git clone <dépôt> perline && cd perline
-cp .env.example .env && chmod 600 .env     # puis remplir .env (chaque valeur y est expliquée)
-```
-
-- **Remettre en ligne un site existant** : déposer l'archive (et la clé privée) dans `restauration/`, puis
-  `bin/restaurer restauration/perline-AAAA-MM-JJ-HHMM.tar.gz.age restauration/cle-privee.txt`
-- **Site de démonstration** (données fictives, @exemple.fr) :
-  `docker compose up -d --build --wait`, puis
-  `docker compose exec app php bin/console doctrine:migrations:migrate -n` et
-  `docker compose exec app php bin/console app:demo:installer`
-
-Puis vérifier la configuration : `docker compose exec app php bin/console app:verifier-production`.
-Aucun compte administrateur n'est créé : s'inscrire sur le site, puis `docker compose exec app php bin/console app:promote-admin <e-mail>`.
-
-## Au quotidien
-
-| Pour… | Commande |
-|---|---|
-| voir l'état des services | `docker compose ps` |
-| lire un journal | `docker compose logs -f app` (ou `worker`, `taches`, `web`) |
-| sauvegarder maintenant (et copier l'archive dans `sauvegardes/`) | `bin/sauvegarder --ici` |
-| mettre à jour le site | `bin/sauvegarder` puis `git pull` puis `docker compose up -d --build --wait` puis `docker compose exec app php bin/console doctrine:migrations:migrate -n` |
-| liste des tâches planifiées | `docker compose exec taches php bin/console debug:scheduler` |
-| état de santé (pour un service de surveillance) | `https://<domaine>/sante` |
-
-Sauvegarde : base + `public/uploads` + factures + fiche de contrôle, chiffrée (`age`), copiée hors du serveur (`rclone`),
-14 jours et 8 dimanches gardés. Une sauvegarde ou une tâche en échec, une erreur grave du site : alerte par e-mail.
-
-## Développement
-
-`symfony serve` avec la base de développement habituelle ; outils locaux (Mailpit, phpMyAdmin) :
-`docker compose -f compose.yaml -f compose.dev.yaml up -d`. Tests : `php bin/phpunit`, puis `cd e2e && npm run e2e`.
-Front : `npm ci && npm run front` recopie les bibliothèques dans `public/vendor/` et recompile Tailwind.
-
-Documentation détaillée : `docs/` (mise en ligne, mise à jour de la production, nouveau client, règles métier, sécurité).
+Développement local : `symfony serve` (ou `php -S 127.0.0.1:8000 -t public`) avec les outils `docker compose -f compose.yaml -f compose.dev.yaml up -d` (MySQL, Mailpit, phpMyAdmin) ;
+bibliothèques du front : `npm ci && npm run front` (copie Swiper dans `public/vendor/`).
