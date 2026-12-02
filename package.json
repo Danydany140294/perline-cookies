@@ -1,8 +1,8 @@
 {
   "private": true,
-  "description": "Outils du front (aucun n'est chargé depuis Internet par le site) : voir scripts/dependances-front.mjs",
+  "description": "Outils du front (aucun n'est chargé depuis Internet par le site) : voir bin/dependances-front.mjs",
   "scripts": {
-    "front": "node scripts/dependances-front.mjs"
+    "front": "node bin/dependances-front.mjs"
   },
   "devDependencies": {
     "swiper": "14.4.0"

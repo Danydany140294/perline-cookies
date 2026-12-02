@@ -32,7 +32,7 @@ class SansCdnTest extends TestCase
             }
         }
 
-        $this->assertSame([], $trouvees, "Ressource chargée depuis Internet : copiez-la dans public/vendor/ (voir scripts/dependances-front.mjs).");
+        $this->assertSame([], $trouvees, "Ressource chargée depuis Internet : copiez-la dans public/vendor/ (voir bin/dependances-front.mjs).");
     }
 
     public function testLesFichiersLocauxExistent(): void

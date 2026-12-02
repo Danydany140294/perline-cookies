@@ -4,7 +4,7 @@
 #  Ne modifie RIEN : lit la base (mysqldump) et copie les fichiers. Produit une archive que bin/restaurer accepte.
 #
 #  Sur l'ancien serveur, dans le dossier du site (ex. /root/Creaself) :
-#    CONTENEUR_BASE=creaself-mysql-1 BASE=creaself UTILISATEUR=user bash scripts/archive-ancien-serveur.sh
+#    CONTENEUR_BASE=creaself-mysql-1 BASE=creaself UTILISATEUR=user bash bin/archive-ancien-serveur.sh
 #  (le mot de passe MySQL est demandé, il n'apparaît nulle part)
 #  Trouver le nom du conteneur de la base : docker ps --format '{{.Names}}  {{.Image}}'
 # ─────────────────────────────────────────────────────────────────────────────────────────────
