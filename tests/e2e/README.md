@@ -7,7 +7,7 @@ paiement et webhook Stripe (grille S1 à S6), numéro de commande, statuts, hist
 ## Lancer les tests : une seule commande
 
 ```bash
-cd e2e
+cd tests/e2e
 npm install          # une seule fois (installe Playwright ; aucun navigateur n'est téléchargé)
 npm run e2e          # prépare tout, joue les scénarios, nettoie
 ```

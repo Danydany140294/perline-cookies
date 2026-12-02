@@ -9,8 +9,8 @@ import { expect } from '../lib/aide.js';
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => { reinitialiser(); executerSql('DELETE FROM produit_image'); });
 
-const PHOTO = path.resolve('..', 'public', 'asset', 'og-image.jpg'); // image du dépôt, utilisée seulement comme fichier d'essai
-const DOSSIER = path.resolve('..', 'public', 'uploads', 'produits');
+const PHOTO = path.resolve(process.env.E2E_RACINE, 'public', 'asset', 'og-image.jpg'); // image du dépôt, utilisée seulement comme fichier d'essai
+const DOSSIER = path.resolve(process.env.E2E_RACINE, 'public', 'uploads', 'produits');
 // Nettoyage : SEULS les fichiers apparus pendant l'essai sont supprimés (le dossier contient de vraies photos suivies par Git).
 let avant;
 test.beforeEach(() => { avant = new Set(fs.readdirSync(DOSSIER)); });
@@ -46,7 +46,7 @@ test('l\'administration ajoute des photos (nom aléatoire, variantes générées
   const fichier = valeur('SELECT fichier FROM produit_image');
   expect(fichier).toMatch(/^[0-9a-f]{20,}\.jpg$/); // nom aléatoire, jamais le nom envoyé
   const base = fichier.replace(/\.jpg$/, '');
-  expect(fs.existsSync(path.resolve('..', 'public', 'uploads', 'produits', `${base}-320.webp`))).toBe(true); // variantes générées
+  expect(fs.existsSync(path.resolve(process.env.E2E_RACINE, 'public', 'uploads', 'produits', `${base}-320.webp`))).toBe(true); // variantes générées
   expect(valeur('SELECT texte_alternatif FROM produit_image')).toBe('Cookie Pistache Cannelle, vue de dessus');
 
   await ajouter(page, { alt: 'Cookie Pistache Cannelle, cœur fondant', ordre: '1', principale: true });

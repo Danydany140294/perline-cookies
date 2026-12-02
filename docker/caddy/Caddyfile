@@ -10,6 +10,9 @@
 	# Fichiers et dossiers jamais servis
 	@interdits path /.env* /.git* /bundles/*.php
 	respond @interdits 404
+	# Aucun fichier PHP n'est jamais exécuté depuis les dossiers d'images (photos envoyées, images du site)
+	@php_dans_les_images path_regexp ^/(uploads|asset)/.*\.php$
+	respond @php_dans_les_images 404
 
 	# Images et polices : gardées 30 jours par le navigateur ; CSS et JS : 1 heure (mises à jour visibles vite)
 	@medias path *.avif *.webp *.png *.jpg *.jpeg *.gif *.svg *.ico *.woff2 *.woff *.mp4 *.webm

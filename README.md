@@ -70,10 +70,10 @@ Installation sur un serveur : copier `.env.example` en `.env`, remplir chaque va
 ## Tests
 
 ```bash
-php bin/phpunit                      # tests unitaires et fonctionnels
-vendor/bin/phpstan analyse           # analyse statique
-cd e2e && npm ci && npm run e2e      # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
-cd e2e && npm run visuel             # tests visuels des pages principales (ordinateur et mobile)
+php bin/phpunit                         # tests unitaires et fonctionnels
+vendor/bin/phpstan analyse              # analyse statique
+cd tests/e2e && npm ci && npm run e2e   # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
+cd tests/e2e && npm run visuel         # tests visuels des pages principales (ordinateur et mobile)
 ```
 
 L'intégration continue (GitHub Actions) installe, audite les dépendances (`composer audit`), vérifie le conteneur,

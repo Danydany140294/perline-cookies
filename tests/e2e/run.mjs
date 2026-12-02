@@ -1,4 +1,4 @@
-// Orchestrateur des tests de bout en bout : UNE commande -> `npm run e2e` (depuis le dossier e2e/).
+// Orchestrateur des tests de bout en bout : UNE commande -> `npm run e2e` (depuis le dossier tests/e2e/).
 //
 // Ce qu'il fait, dans l'ordre :
 //  1. vérifie les prérequis (docker, php, clé Stripe de TEST uniquement) ;
@@ -14,14 +14,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
-const RACINE = path.resolve(ICI, '..');
+const RACINE = path.resolve(ICI, '..', '..');
 const GARDER = process.argv.includes('--keep');
 // --reuse : réutilise la base et le Mailpit d'un lancement précédent fait avec --keep (mise au point rapide)
 const REUTILISER = process.argv.includes('--reuse');
 const ARGS_PLAYWRIGHT = process.argv.slice(2).filter((a) => a !== '--keep' && a !== '--reuse');
 
 // Secrets des tests : tirés au hasard à chaque lancement (aucun mot de passe écrit dans Git).
-// Gardés dans e2e/.auth/ (ignoré par Git) pour que --reuse retrouve la base du lancement précédent.
+// Gardés dans tests/e2e/.auth/ (ignoré par Git) pour que --reuse retrouve la base du lancement précédent.
 const FICHIER_SECRETS = path.join(ICI, '.auth', 'secrets-e2e.json');
 const hasard = (n = 18) => randomBytes(n).toString('hex');
 let SECRETS = REUTILISER && existsSync(FICHIER_SECRETS) ? JSON.parse(readFileSync(FICHIER_SECRETS, 'utf8')) : null;
@@ -64,7 +64,7 @@ if (!cleStripe.startsWith('sk_test_')) {
 
 const DATABASE_URL = `mysql://root:${CONF.mysql.motDePasse}@127.0.0.1:${CONF.mysql.port}/${CONF.mysql.base}?serverVersion=8.0.32&charset=utf8mb4`;
 // Les PDF de factures des tests vont dans un dossier jetable (jamais dans var/factures de la vraie application)
-const DOSSIER_FACTURES = path.join(RACINE, 'e2e', '.factures-test');
+const DOSSIER_FACTURES = path.join(ICI, '.factures-test');
 rmSync(DOSSIER_FACTURES, { recursive: true, force: true });
 const envApp = {
   ...process.env,
@@ -95,10 +95,10 @@ function plageDeFermeture() {
   return `${fmt(debut)}/${fmt(fin)}`;
 }
 
-// E2E_DEBUG=1 : la sortie des serveurs PHP (erreurs, exceptions) est écrite dans e2e/serveur-1.log et e2e/serveur-2.log
+// E2E_DEBUG=1 : la sortie des serveurs PHP (erreurs, exceptions) est écrite dans tests/e2e/serveur-1.log et tests/e2e/serveur-2.log
 function sortieServeur(n) {
   if (!process.env.E2E_DEBUG) return 'ignore';
-  const f = openSync(path.join(RACINE, 'e2e', `serveur-${n}.log`), 'w');
+  const f = openSync(path.join(ICI, `serveur-${n}.log`), 'w');
   return ['ignore', f, f];
 }
 

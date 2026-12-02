@@ -8,7 +8,7 @@ var/
 node_modules/
 public/bundles/
 public/uploads/
-e2e/
+tests/e2e/
 tests/
 migrations_backup/
 stripe.exe

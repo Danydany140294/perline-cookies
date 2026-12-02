@@ -10,7 +10,7 @@ import { paiement, poster } from '../lib/stripe.js';
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => reinitialiser());
 
-const RACINE = path.resolve(process.cwd(), '..');
+const RACINE = process.env.E2E_RACINE;
 const DOSSIER = path.join(RACINE, 'public', 'uploads', 'produits');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
