@@ -122,7 +122,7 @@ final class DonneesDemo
     /** Commandes du compte client de démonstration (même forme que COMMANDES, sans le numéro de client). */
     public const COMMANDES_CLIENT_DEMO = [
         [10, 'livraison', 'livree', [['box', 'Box Découverte', 1], ['cookie', 'Cookie Pistache Cannelle', 2]]],
-        [1, 'retrait', 'prete_a_retirer', [['perso', 6, ['Cookie Chocolat' => 3, 'Cookie Matcha' => 3]]]],
+        [1, 'retrait', 'prete_a_retirer', [['perso', 6, ['Cookie Chocolat' => 3, 'Cookie Noisette Vanille' => 3]]]],
     ];
 
     /** FAQ de démonstration : [rubrique (FaqEntree::RUBRIQUES), question, réponse]. */

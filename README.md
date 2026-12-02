@@ -14,6 +14,14 @@ factures, livraison ou retrait, administration complète, et une apparence qui s
 |---|---|---|
 | ![Administration](.github/vitrine/admin-clair.png) | ![Administration, mode sombre](.github/vitrine/admin-sombre.png) | ![Thème Pistache](.github/vitrine/theme-pistache.png) |
 
+## Essayer la démonstration
+
+Le site de démonstration propose deux comptes d'essai, affichés sur la page de connexion : **client** (commander, payer
+avec la carte de test Stripe `4242 4242 4242 4242`, suivre ses commandes et factures) et **administrateur démo** (toute
+l'administration : commandes et statuts, stock, catalogue, accueil, FAQ, version mobile). Les actions qui changeraient le
+site pour les visiteurs suivants (paramètres, utilisateurs, suppressions, mots de passe) sont désactivées, et les données
+d'essai sont remises à neuf chaque nuit.
+
 ## Fonctionnalités
 
 **Boutique**
