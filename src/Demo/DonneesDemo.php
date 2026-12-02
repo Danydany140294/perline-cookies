@@ -7,7 +7,7 @@ namespace App\Demo;
  * e-mails en @exemple.fr, rues « de l'Exemple », numéros de téléphone de la plage réservée à la fiction
  * (06 39 98 xx xx), numéros de suivi commençant par « DEMO ». Les prix, stocks, ingrédients et poids sont
  * plausibles mais inventés pour la démonstration : à remplacer par les vrais dans l'administration.
- * Photos : sources-images/produits/<image> et sources-images/boxs/<image>.
+ * Photos : public/asset/originales/produits/<image> et public/asset/originales/boxs/<image>.
  */
 final class DonneesDemo
 {

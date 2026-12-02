@@ -11,12 +11,12 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(name: 'app:images:optimiser', description: 'Génère les variantes AVIF/WebP (plusieurs largeurs, jamais agrandies) des images sources de sources-images/')]
+#[AsCommand(name: 'app:images:optimiser', description: 'Génère les variantes AVIF/WebP (plusieurs largeurs, jamais agrandies) des images d\'origine de public/asset/originales/')]
 class OptimiserImagesCommand extends Command
 {
     /**
-     * Dossier source => [dossier de sortie (public), largeurs]. Les originaux restent dans sources-images/ (hors de public/ :
-     * ils ne sont jamais servis) ; seules les variantes légères sont publiées.
+     * Dossier source => [dossier de sortie (public), largeurs]. Les originaux sont rangés dans public/asset/originales/ (le site
+     * n'affiche que les variantes légères générées à partir d'eux).
      */
     private const CIBLES = [
         'produits' => ['uploads/produits', ImagesResponsives::LARGEURS],
@@ -40,7 +40,7 @@ class OptimiserImagesCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $total = 0;
         foreach (self::CIBLES as $dossier => [$sortie, $largeurs]) {
-            foreach (glob($this->racine . '/sources-images/' . $dossier . '/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $source) {
+            foreach (glob($this->racine . '/public/asset/originales/' . $dossier . '/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $source) {
                 try {
                     $fichiers = $this->images->generer($source, $this->racine . '/public/' . $sortie, null, $largeurs, (bool) $input->getOption('forcer'));
                 } catch (\Throwable $e) {

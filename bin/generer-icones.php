@@ -2,13 +2,13 @@
 /**
  * Génère les icônes du site (favicon, icône d'application, image d'aperçu pour le partage) à partir du logo de la marque.
  * Usage : php bin/generer-icones.php [logo.png] [x y largeur hauteur]   (zone du logo à utiliser pour les icônes carrées)
- * Par défaut : sources-images/logo/perline.png, zone du cookie (178 0 262 160). Aucune image n'est « inventée » :
+ * Par défaut : public/asset/originales/logo/perline.png, zone du cookie (178 0 262 160). Aucune image n'est « inventée » :
  * tout vient du logo et d'une photo existante (accueil) ; l'aperçu de partage recadre la photo d'accueil.
  */
 $racine = dirname(__DIR__);
-$logo = $argv[1] ?? $racine . '/sources-images/logo/perline.png';
+$logo = $argv[1] ?? $racine . '/public/asset/originales/logo/perline.png';
 $zone = isset($argv[5]) ? array_map('intval', array_slice($argv, 2, 4)) : [178, 0, 262, 160];
-$photo = $racine . '/sources-images/accueil/Cookiebackhome.png';
+$photo = $racine . '/public/asset/originales/accueil/Cookiebackhome.png';
 $sortie = $racine . '/public';
 
 $source = imagecreatefrompng($logo);

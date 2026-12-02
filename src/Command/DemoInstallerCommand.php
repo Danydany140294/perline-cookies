@@ -134,7 +134,7 @@ class DemoInstallerCommand extends Command
             [['boxs', DonneesDemo::BOX_PERSONNALISABLE[1]]],
         );
         foreach ($sources as [$dossier, $fichier]) {
-            $source = $this->racine . '/sources-images/' . $dossier . '/' . $fichier;
+            $source = $this->racine . '/public/asset/originales/' . $dossier . '/' . $fichier;
             $sortie = $this->racine . '/public/uploads/' . $dossier;
             $fs->copy($source, $sortie . '/' . $fichier); // l'original, pour l'administration
             $this->images->generer($source, $sortie);

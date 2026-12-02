@@ -33,7 +33,7 @@ async function envoyer(page, id, fichier) {
 test('image : JPEG/PNG/WebP acceptés avec un nom aléatoire ; GIF, faux PNG et fichier trop lourd refusés', async ({ page }) => {
   await connecter(page);
   const original = valeur(`SELECT image FROM produit WHERE id = ${COOKIE.noisette}`);
-  const avant = fichiers(); // les originaux sont hors de public/ (sources-images/) : seules des variantes y figurent
+  const avant = fichiers(); // les originaux sont rangés à part (public/asset/originales/) : seules des variantes y figurent
   const nouveaux = () => [...fichiers()].filter((f) => !avant.has(f));
 
   try {
