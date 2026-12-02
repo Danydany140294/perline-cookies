@@ -5,7 +5,7 @@
    ========================================================================== */
 
 /* ---------- 1. COULEUR SOMBRE DE BASE : la framboise noire (prune) #5A1E3A, à la place du chocolat #3B2A24 ----------
-   --brun        : texte foncé, titres, boutons sombres, pied de page, barre d'annonce (le nom de la variable est gardé : tout le labo l'utilise)
+   --brun        : texte foncé, titres, boutons sombres, pied de page, barre d'annonce
    --brun-2      : texte secondaire (même teinte : la hiérarchie vient de la taille et du poids)
    --encre       : texte posé sur un fond vif (rose, pêche, or) : plus foncé que --brun, jamais en grande surface
    --noir-choco  : fond de la tuile titre du bento et des bandes sombres ; --sombre-rgb : voiles sur photos et fonds de fenêtres
@@ -250,7 +250,7 @@ body:not(._) .perline-footer { --footer-gold: #FFE29A; }
 /* ---------- Logo sur le pied de page prune : léger halo crème derrière le logo (le logo n'est pas modifié) ---------- */
 .vitrine-swiper .swiper-navigation-icon { width: 1.1rem; height: 1.1rem; }
 
-/* ---------- Carrousel plus bas (26 novembre) : cartes moins hautes et marges réduites ; photos entières (carrées), textes inchangés en taille lisible ---------- */
+/* ---------- Carrousel plus bas : cartes moins hautes et marges réduites ; photos entières (carrées), textes inchangés en taille lisible ---------- */
 .vitrine { margin-bottom: 1.6rem; padding: .7rem 0 .2rem; }
 .vitrine__haut { padding-bottom: 0; }
 .vitrine__haut h2 { font-size: clamp(1.5rem, 2.4vw, 1.65rem); }
@@ -265,7 +265,7 @@ body:not(._) .perline-footer { --footer-gold: #FFE29A; }
 .vitrine__tag { font-size: .75rem; }
 .vitrine__note { margin: -1rem 0 1.4rem; }
 
-/* ---------- Barre du bas : jamais coupée (26 novembre) : cinq colonnes égales qui peuvent rétrécir, aucune page plus large que l'écran ---------- */
+/* ---------- Barre du bas : jamais coupée : cinq colonnes égales qui peuvent rétrécir, aucune page plus large que l'écran ---------- */
 html { overflow-x: clip; }
 html.mode-mobile .barre-bas { grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; width: 100%; max-width: 100%; }
 html.mode-mobile .barre-bas > * { min-width: 0; padding-inline: 0; }
@@ -318,7 +318,7 @@ body .commande-carte--derniere .etiquette-mini { display: inline-block; margin: 
 }
 
 /* ==========================================================================
-   INTÉGRATION AU SITE (phase 5) : ajustements propres au vrai site (formulaires réels à la place des boutons de maquette)
+   INTÉGRATION AU SITE : ajustements propres au vrai site (formulaires réels à la place des boutons de maquette)
    ========================================================================== */
 /* Le « + » des cartes est un vrai formulaire (ajout au panier sans JavaScript) : le formulaire ne change pas la mise en page */
 .carte__bas form,
@@ -411,7 +411,7 @@ button.avatar-grand.avec-photo { color: transparent; }
 @media (max-width: 480px) { .etapes li:not([aria-current]) .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 
 /* ==========================================================================
-   CORRECTIONS DU 30 NOVEMBRE (validation de la phase 5)
+   AJUSTEMENTS
    ========================================================================== */
 /* 1. Bento : toute la tuile est cliquable (un seul lien par tuile, étiré sur toute la surface) ; curseur « main » et
    survol sur toute la tuile ; au clavier, le contour de focus entoure la tuile entière. */

@@ -114,10 +114,15 @@ class VerifierProductionCommand extends Command
         }
 
         // Comptes
-        $admins = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN%'");
-        $comptesTest = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN%' AND (email LIKE '%@perline.test' OR email LIKE '%@exemple.%' OR email = 'admin@creaself.com')");
+        // Rôles entre guillemets : « ROLE_ADMIN » seul, jamais « ROLE_ADMIN_DEMO » (compte de démonstration)
+        $admins = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%'");
+        $comptesTest = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%' AND (email LIKE '%@perline.test' OR email LIKE '%@exemple.%' OR email = 'admin@creaself.com')");
+        $comptesDemo = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN_DEMO%' OR roles LIKE '%ROLE_CLIENT_DEMO%'");
         $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:promote-admin <e-mail>)', $admins), false);
         $this->point('Comptes de test', $comptesTest === 0, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
+        $this->point('Comptes de démonstration', !$reel || $comptesDemo === 0, $reel
+            ? sprintf('%d compte(s) de démonstration à supprimer dans une vraie boutique (et DEMO_*_MDP à vider dans .env)', $comptesDemo)
+            : sprintf('%d compte(s) de démonstration (site vitrine, remis à neuf chaque nuit)', $comptesDemo), $reel);
         $this->point('Mode', true, $reel ? 'boutique réelle (BOUTIQUE_MODE_DEMO=0)' : 'démonstration : bandeau, filigrane, site non indexé (BOUTIQUE_MODE_DEMO=1)', false);
 
         $io->table(['Point', 'Résultat', 'Détail'], $this->lignes);

@@ -62,7 +62,7 @@ final class PaiementController extends AbstractController
 ): Response
     {
        if (!$this->getUser() instanceof User) {
-    // Visiteur (phase 5) : la page de paiement s'ouvre sur l'étape « Mes informations » (créer son compte ici, ou se
+    // Visiteur : la page de paiement s'ouvre sur l'étape « Mes informations » (créer son compte ici, ou se
     // connecter) ; la suite (adresse, paiement) n'apparaît qu'une fois connecté. Panier vide : retour au panier.
     if ($panierService->estVide()) {
         $this->addFlash('warning', 'Votre panier est vide !');
@@ -439,7 +439,7 @@ final class PaiementController extends AbstractController
         // ✅ Nettoyer l'adresse de session
         $session->remove('adresse_livraison_id');
 
-        // 30 novembre : toujours la page de confirmation (jamais l'accueil avec un bandeau). Message positif ; « paiement
+        // Toujours la page de confirmation (jamais l'accueil avec un bandeau). Message positif ; « paiement
         // reçu » n'apparaît que lorsque Stripe l'a vraiment confirmé (la page interroge l'état toute seule).
         if ($commande) {
             // Les articles de la commande quittent le panier dès le retour (le webhook ne les retirera pas une 2e fois)

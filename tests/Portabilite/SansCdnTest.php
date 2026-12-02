@@ -32,13 +32,13 @@ class SansCdnTest extends TestCase
             }
         }
 
-        $this->assertSame([], $trouvees, "Ressource chargée depuis Internet : copiez-la dans public/vendor/ (voir scripts/dependances-front.mjs).");
+        $this->assertSame([], $trouvees, "Ressource chargée depuis Internet : copiez-la dans public/vendor/ (voir bin/dependances-front.mjs).");
     }
 
     public function testLesFichiersLocauxExistent(): void
     {
         $public = dirname(__DIR__, 2) . '/public/';
-        // Phase 5 : CSS maison (plus de Tailwind ni de Font Awesome), polices hébergées dans public/fonts
+        // CSS maison (plus de Tailwind ni de Font Awesome), polices hébergées dans public/fonts
         foreach (['css/site/base.css', 'css/site/finitions.css', 'vendor/swiper/swiper-bundle.min.js', 'fonts/fraunces-latin-wght-normal.woff2', 'fonts/dm-sans-latin-wght-normal.woff2', 'fonts/pacifico-latin-400-normal.woff2'] as $f) {
             $this->assertFileExists($public . $f);
         }

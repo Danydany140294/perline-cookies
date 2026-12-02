@@ -105,7 +105,7 @@ class Commande
     #[ORM\OrderBy(['id' => 'ASC'])]
     private Collection $factures;
 
-    // ── TVA : montants FIGÉS au moment de la commande (null pour les commandes antérieures au chapitre 1.4)
+    // ── TVA : montants FIGÉS au moment de la commande (null pour les anciennes commandes)
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
     private ?string $totalHt = null;
 

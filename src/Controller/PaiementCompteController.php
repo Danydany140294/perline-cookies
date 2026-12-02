@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Authentication\UserAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\PreAuthenticatedUserBadge;
 
 /**
- * Création de compte PENDANT le paiement (lot 3) : le client saisit ses informations, son compte est créé, il est connecté
+ * Création de compte PENDANT le paiement : le client saisit ses informations, son compte est créé, il est connecté
  * pour la session du paiement et peut payer tout de suite. Son adresse e-mail reste à confirmer : l'e-mail de confirmation part
  * immédiatement, et il ne pourra PAS se reconnecter plus tard tant qu'il n'a pas cliqué sur le lien (règle inchangée :
  * VerifieEmailChecker continue de refuser toute connexion par formulaire). Seule la session ouverte ici échappe à ce contrôle.

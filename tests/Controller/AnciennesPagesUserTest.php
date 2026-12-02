@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Routing\RouterInterface;
 
 /**
- * 30 novembre : les anciennes pages /user (liste, création, fiche, modification, suppression), qui affichaient
+ * Les anciennes pages /user (liste, création, fiche, modification, suppression), qui affichaient
  * l'empreinte des mots de passe, n'existent plus ; l'espace client (/user/mon-compte) reste en place.
  */
 final class AnciennesPagesUserTest extends WebTestCase

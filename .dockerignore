@@ -8,10 +8,8 @@ var/
 node_modules/
 public/bundles/
 public/uploads/
-public/_labo/
-e2e/
+tests/e2e/
 tests/
-docs/
 migrations_backup/
 stripe.exe
 *.log

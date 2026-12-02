@@ -4,7 +4,7 @@ namespace App\Tests\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Petites corrections de la nuit du 24 au 25 novembre : lien « Nos Box » du pied de page, logo PNG pour les e-mails. */
+/** Petites corrections : lien « Nos Box » du pied de page, logo PNG pour les e-mails. */
 class PetitesCorrectionsTest extends WebTestCase
 {
     public function testLeLienNosBoxDuPiedDePageMeneAlaPageDesBoxes(): void

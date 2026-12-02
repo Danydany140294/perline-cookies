@@ -30,7 +30,7 @@ class ParametresBoutique implements ResetInterface
     public const TYPE_NOMS = 'noms'; // liste de noms séparés par des virgules
     public const TYPE_CHOIX = 'choix'; // une valeur parmi une liste fermée (clé 'choix' du champ)
 
-    /** Dispositions et niveaux de photos de la page d'accueil (lot 10). Valeur => libellé. */
+    /** Dispositions et niveaux de photos de la page d'accueil. Valeur => libellé. */
     public const ACCUEIL_DISPOSITIONS = ['a' => 'Disposition A : titre à gauche, cookie vedette au centre', 'b' => 'Disposition B : titre en bandeau, vedette à gauche'];
     /** Thèmes du site (couleurs et polices) : valeur => libellé ; fichier public/css/site/themes/<valeur>.css (sauf « perline », le thème de base). */
     public const THEMES = ['perline' => 'Perline : chocolat, or et rose', 'pistache' => 'Pistache : vert forêt, pistache et crème'];
@@ -141,7 +141,7 @@ class ParametresBoutique implements ResetInterface
     }
 
     /**
-     * Réglages de la page d'accueil (lot 10), toujours valides : une valeur inconnue (ancienne ou saisie à la main en base)
+     * Réglages de la page d'accueil, toujours valides : une valeur inconnue (ancienne ou saisie à la main en base)
      * retombe sur la valeur par défaut.
      *
      * @return array{disposition: string, photos: string}

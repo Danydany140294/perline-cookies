@@ -6,7 +6,7 @@ use App\Entity\Produit;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Lot 4, avec la base de test : la fiche détaillée est enregistrée telle quelle, et vide (NULL) tant qu'on n'y touche pas. */
+/** Avec la base de test : la fiche détaillée est enregistrée telle quelle, et vide (NULL) tant qu'on n'y touche pas. */
 class ProduitFicheBaseTest extends KernelTestCase
 {
     private EntityManagerInterface $em;

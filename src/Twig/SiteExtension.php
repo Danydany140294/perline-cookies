@@ -2,8 +2,10 @@
 
 namespace App\Twig;
 
+use App\Demo\ComptesDemo;
 use App\Entity\Produit;
 use App\Repository\ProduitRepository;
+use App\Service\IdentiteBoutique;
 use App\Service\ImagesResponsives;
 use App\Service\ParametresBoutique;
 use Symfony\Component\Asset\Packages;
@@ -28,6 +30,8 @@ class SiteExtension extends AbstractExtension
         private readonly Packages $packages,
         private readonly UrlGeneratorInterface $urls,
         private readonly ParametresBoutique $parametres,
+        private readonly IdentiteBoutique $boutique,
+        private readonly ComptesDemo $comptesDemo,
     ) {
     }
 
@@ -39,6 +43,8 @@ class SiteExtension extends AbstractExtension
             new TwigFunction('photo_url', $this->photoUrl(...)),
             // Thème du site (couleurs et polices), réglé dans les Paramètres de la boutique ; toujours une valeur connue
             new TwigFunction('theme_site', fn (): string => $this->parametres->theme()),
+            // Comptes de démonstration affichés sur la page de connexion : seulement en mode démonstration
+            new TwigFunction('comptes_demo', fn (): array => $this->boutique->modeDemo() ? $this->comptesDemo->comptes() : []),
         ];
     }
 

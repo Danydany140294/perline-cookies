@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 9 : tuiles de l'accueil modifiables. Additive : une table, vide (sans ligne, les valeurs par défaut s'appliquent). */
+/** Tuiles de l'accueil modifiables. Additive : une table, vide (sans ligne, les valeurs par défaut s'appliquent). */
 final class Version20261125030500 extends AbstractMigration
 {
     public function getDescription(): string

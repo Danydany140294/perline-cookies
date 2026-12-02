@@ -6,7 +6,7 @@ use App\Controller\Admin\AdminMobileController;
 use App\Enum\CommandeStatut;
 use PHPUnit\Framework\TestCase;
 
-/** Lot 12 : seules les étapes courantes et sans risque sont proposées d'un geste (le parcours complet est testé en E2E). */
+/** Seules les étapes courantes et sans risque sont proposées d'un geste (le parcours complet est testé en E2E). */
 class AdminMobileTest extends TestCase
 {
     public function testLesEtapesRapidesExcluentTousLesStatutsARisque(): void

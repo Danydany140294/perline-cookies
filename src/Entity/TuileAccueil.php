@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * Personnalisation d'une tuile de la mosaïque de l'accueil (lot 9). Une seule ligne par RÔLE. La table démarre VIDE : tant qu'une tuile
+ * Personnalisation d'une tuile de la mosaïque de l'accueil. Une seule ligne par RÔLE. La table démarre VIDE : tant qu'une tuile
  * n'a pas de ligne, ou qu'un champ est vide, les valeurs par défaut du rôle s'appliquent (rien n'est inventé ni obligatoire).
  * Chaque tuile peut recevoir une photo OU une courte vidéo (muette, en boucle, moins de 1 Mo) avec une image fixe en attendant.
  */

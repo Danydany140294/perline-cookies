@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ADMINISTRATION (phase 5) : identité propre, « sauge sur ardoise », distincte de la boutique (aucun chocolat, or ni rose).
+   ADMINISTRATION : identité propre, « sauge sur ardoise », distincte de la boutique (aucun chocolat, or ni rose).
    Thème EasyAdmin poussé : seules ses variables sont remplacées (rien n'est cassé à la mise à jour d'EasyAdmin).
    Clair / sombre : sélecteur d'EasyAdmin (menu de l'utilisateur), choix mémorisé, par défaut celui du système.
    Contrastes AA vérifiés : texte #1B2433 sur #F4F6FA = 15:1 ; sauge #25665F sur blanc = 6,2:1 ; texte clair sur
@@ -93,7 +93,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 }
 
 /* ==========================================================================
-   CORRECTIONS DU 30 NOVEMBRE : administration plus visuelle (comportement inchangé)
+   AJUSTEMENTS : administration plus visuelle (comportement inchangé)
    ========================================================================== */
 /* Une couleur par rubrique (titre de rubrique, icônes, page active) ; contrastes AA sur blanc et sur #172033 */
 :root { --g-pilotage: #25665F; --g-ventes: #B4471B; --g-catalogue: #7A4AB0; --g-paniers: #1F6FB2; --g-clients: #9A5B00; --g-nav: #566074; }

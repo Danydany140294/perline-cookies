@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 5 : nouveauté, édition limitée, disponibilité par dates (produits saisonniers). Additive : quatre colonnes, vides / faux par défaut. */
+/** Nouveauté, édition limitée, disponibilité par dates (produits saisonniers). Additive : quatre colonnes, vides / faux par défaut. */
 final class Version20261125021500 extends AbstractMigration
 {
     public function getDescription(): string

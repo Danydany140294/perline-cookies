@@ -7,7 +7,7 @@ use App\Repository\ProduitRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Lot 5, avec la base de test : un produit hors de sa période de vente n'est pas affiché ; les bornes sont incluses. */
+/** Avec la base de test : un produit hors de sa période de vente n'est pas affiché ; les bornes sont incluses. */
 class ProduitPeriodeBaseTest extends KernelTestCase
 {
     private EntityManagerInterface $em;

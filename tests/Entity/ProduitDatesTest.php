@@ -6,7 +6,7 @@ use App\Entity\Produit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 5 : nouveauté, édition limitée et disponibilité par dates (bornes incluses, fuseau Europe/Paris). */
+/** Nouveauté, édition limitée et disponibilité par dates (bornes incluses, fuseau Europe/Paris). */
 class ProduitDatesTest extends TestCase
 {
     private function paris(string $dateHeure): \DateTimeImmutable

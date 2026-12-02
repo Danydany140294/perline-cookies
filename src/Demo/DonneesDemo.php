@@ -7,7 +7,7 @@ namespace App\Demo;
  * e-mails en @exemple.fr, rues « de l'Exemple », numéros de téléphone de la plage réservée à la fiction
  * (06 39 98 xx xx), numéros de suivi commençant par « DEMO ». Les prix, stocks, ingrédients et poids sont
  * plausibles mais inventés pour la démonstration : à remplacer par les vrais dans l'administration.
- * Photos : sources-images/produits/<image> et sources-images/boxs/<image>.
+ * Photos : public/asset/originales/produits/<image> et public/asset/originales/boxs/<image>.
  */
 final class DonneesDemo
 {
@@ -66,8 +66,7 @@ final class DonneesDemo
     public const A_LA_UNE = ['Cookie Chocolat', 'Cookie Caramel Salé', 'Cookie Pistache Cannelle'];
 
     /**
-     * Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]]. Toutes contiennent 12 cookies
-     * (30 novembre) ; les saveurs sont celles visibles sur la photo de chaque box (thème pour la Box Surprise).
+     * Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]]. Toutes contiennent 12 cookies ; les saveurs sont celles visibles sur la photo de chaque box (thème pour la Box Surprise).
      */
     public const BOXES = [
         'Box Découverte' => ['box-decouverte.jpg', 19.90, 'Douze cookies pour découvrir la gamme : deux de chacun des incontournables de l\'atelier.',
@@ -118,5 +117,21 @@ final class DonneesDemo
         [2, 1, 'livraison', 'payee', [['box', 'Box Gourmande', 1], ['cookie', 'Cookie Matcha', 2]]],
         [3, 1, 'livraison', 'annulee', [['cookie', 'Cookie Noisette Vanille', 6]]],
         [4, 0, 'livraison', 'payee', [['perso', 12, ['Cookie Fruits Rouges' => 6, 'Cookie Caramel Salé' => 6]]]],
+    ];
+
+    /** Commandes du compte client de démonstration (même forme que COMMANDES, sans le numéro de client). */
+    public const COMMANDES_CLIENT_DEMO = [
+        [10, 'livraison', 'livree', [['box', 'Box Découverte', 1], ['cookie', 'Cookie Pistache Cannelle', 2]]],
+        [1, 'retrait', 'prete_a_retirer', [['perso', 6, ['Cookie Chocolat' => 3, 'Cookie Noisette Vanille' => 3]]]],
+    ];
+
+    /** FAQ de démonstration : [rubrique (FaqEntree::RUBRIQUES), question, réponse]. */
+    public const FAQ = [
+        ['livraison', 'Quels sont les délais de livraison ?', 'Les commandes sont préparées en 2 jours ouvrés, expédiées du lundi au mercredi, puis livrées en 2 à 5 jours ouvrés. ' . self::MENTION],
+        ['livraison', 'Puis-je retirer ma commande sur place ?', 'Oui, gratuitement : vous recevez un e-mail dès que votre commande est prête, avec l\'adresse et les horaires. ' . self::MENTION],
+        ['conservation', 'Combien de temps se conservent les cookies ?', '5 jours dans une boîte hermétique, à l\'abri de la chaleur. ' . self::MENTION],
+        ['allergenes', 'Où trouver les allergènes ?', 'Sur la fiche de chaque cookie et dans le récapitulatif avant le paiement. ' . self::MENTION],
+        ['commandes', 'Comment suivre ma commande ?', 'Dans « Mon compte », rubrique Commandes : statut, suivi du colis et factures. ' . self::MENTION],
+        ['paiement', 'Le paiement est-il sécurisé ?', 'Oui : il passe par Stripe, la boutique ne voit jamais votre numéro de carte. ' . self::MENTION],
     ];
 }

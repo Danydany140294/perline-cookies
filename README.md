@@ -4,15 +4,23 @@
 Symfony 6.4 LTS · PHP 8.4 · MySQL 8.4 · Stripe · Docker. Conçue pour un vrai petit commerce : paiement, stock,
 factures, livraison ou retrait, administration complète, et une apparence qui se change par un seul réglage.
 
-<p align="center"><img src="docs/vitrine/accueil.png" alt="Accueil sur ordinateur" width="72%"> <img src="docs/vitrine/accueil-mobile.png" alt="Accueil sur mobile" width="22%"></p>
+<p align="center"><img src=".github/vitrine/accueil.png" alt="Accueil sur ordinateur" width="72%"> <img src=".github/vitrine/accueil-mobile.png" alt="Accueil sur mobile" width="22%"></p>
 
 | Fiche produit | Boxes | Paiement |
 |---|---|---|
-| ![Fiche produit](docs/vitrine/fiche.png) | ![Boxes](docs/vitrine/boxes.png) | ![Paiement](docs/vitrine/paiement.png) |
+| ![Fiche produit](.github/vitrine/fiche.png) | ![Boxes](.github/vitrine/boxes.png) | ![Paiement](.github/vitrine/paiement.png) |
 
 | Administration (clair) | Administration (sombre) | Deux thèmes, un réglage |
 |---|---|---|
-| ![Administration](docs/vitrine/admin-clair.png) | ![Administration, mode sombre](docs/vitrine/admin-sombre.png) | ![Thème Pistache](docs/vitrine/theme-pistache.png) |
+| ![Administration](.github/vitrine/admin-clair.png) | ![Administration, mode sombre](.github/vitrine/admin-sombre.png) | ![Thème Pistache](.github/vitrine/theme-pistache.png) |
+
+## Essayer la démonstration
+
+Le site de démonstration propose deux comptes d'essai, affichés sur la page de connexion : **client** (commander, payer
+avec la carte de test Stripe `4242 4242 4242 4242`, suivre ses commandes et factures) et **administrateur démo** (toute
+l'administration : commandes et statuts, stock, catalogue, accueil, FAQ, version mobile). Les actions qui changeraient le
+site pour les visiteurs suivants (paramètres, utilisateurs, suppressions, mots de passe) sont désactivées, et les données
+d'essai sont remises à neuf chaque nuit.
 
 ## Fonctionnalités
 
@@ -65,15 +73,15 @@ et les paiements passent par les clés de **test** Stripe à renseigner dans `.e
 Aucun compte administrateur n'est créé : s'inscrire sur le site, puis
 `docker compose exec app php bin/console app:promote-admin <e-mail>`.
 
-Installation sur un serveur : copier `.env.example` en `.env`, remplir chaque valeur (tout y est expliqué), `chmod 600 .env`, puis la même commande. Sauvegarde, restauration : voir [Exploitation](#exploitation-au-quotidien) et `docs/`.
+Installation sur un serveur : copier `.env.example` en `.env`, remplir chaque valeur (tout y est expliqué), `chmod 600 .env`, puis la même commande. Sauvegarde, restauration : voir [Exploitation](#exploitation-au-quotidien).
 
 ## Tests
 
 ```bash
-php bin/phpunit                      # tests unitaires et fonctionnels
-vendor/bin/phpstan analyse           # analyse statique
-cd e2e && npm ci && npm run e2e      # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
-cd e2e && npm run visuel             # tests visuels des pages principales (ordinateur et mobile)
+php bin/phpunit                         # tests unitaires et fonctionnels
+vendor/bin/phpstan analyse              # analyse statique
+cd tests/e2e && npm ci && npm run e2e   # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
+cd tests/e2e && npm run visuel         # tests visuels des pages principales (ordinateur et mobile)
 ```
 
 L'intégration continue (GitHub Actions) installe, audite les dépendances (`composer audit`), vérifie le conteneur,
@@ -89,9 +97,6 @@ les gabarits, les migrations et le schéma, puis lance PHPUnit et PHPStan.
 | restaurer | `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt` |
 | mettre à jour | `bin/sauvegarder` puis `git pull` puis `docker compose up -d --build --wait` puis les migrations |
 | vérifier avant la mise en ligne | `docker compose exec app php bin/console app:verifier-production` |
-
-Documentation : `docs/MISE-EN-LIGNE.md`, `docs/MISE-A-JOUR-PRODUCTION.md`, `docs/INSTALLATION-NOUVEAU-CLIENT.md`,
-`docs/regles-metier.md`, `docs/securite.md`, `docs/IPHONE-SAFARI.md`.
 
 ## Services Docker
 

@@ -1,4 +1,4 @@
-{# Connexion (phase 5) : carte centrée, dans la barre et le pied du site. Mêmes champs qu'avant (email, password, jeton). #}
+{# Connexion : carte centrée, dans la barre et le pied du site. Mêmes champs qu'avant (email, password, jeton). #}
 {% extends 'base.html.twig' %}
 {% import 'component/_icones.html.twig' as i %}
 
@@ -25,6 +25,20 @@
             <button class="btn btn--primary connexion__envoi" type="submit">Se connecter</button>
         </form>
         <p class="connexion__bas">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        {% set comptes = comptes_demo() %}
+        {% if comptes is not empty %}
+            <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<div>
+                <strong>Site de démonstration : essayez les deux rôles</strong>
+                <dl class="comptes-demo__liste">
+                    {% for c in comptes %}
+                        <dt>{{ c.libelle }}</dt>
+                        <dd><span>E-mail : <code>{{ c.email }}</code></span> <span>Mot de passe : <code>{{ c.motDePasse }}</code></span>
+                            <button class="btn btn--ghost btn--sm" type="button" data-compte-demo data-email="{{ c.email }}" data-mdp="{{ c.motDePasse }}">Remplir</button></dd>
+                    {% endfor %}
+                </dl>
+                <small>Les données d'essai sont remises à neuf chaque nuit. Quelques actions sont désactivées (paramètres, utilisateurs, suppressions, mot de passe).</small>
+            </div></div>
+        {% endif %}
     </div>
     </div>
 </div>

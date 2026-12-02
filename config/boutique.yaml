@@ -24,7 +24,7 @@ parameters:
         mode_demo: '%env(bool:BOUTIQUE_MODE_DEMO)%'
 
         # Fonctions optionnelles (1 = visible, 0 = masquée)
-        # Page d'accueil (lot 10) : disposition de la mosaïque (a ou b) et photos dans les tuiles (mixte, photos, couleurs)
+        # Page d'accueil : disposition de la mosaïque (a ou b) et photos dans les tuiles (mixte, photos, couleurs)
         accueil:
             disposition: 'a'
             photos: 'mixte'

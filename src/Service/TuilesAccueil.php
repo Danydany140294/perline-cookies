@@ -8,7 +8,7 @@ use App\Repository\ProduitRepository;
 use App\Repository\TuileAccueilRepository;
 
 /**
- * Tuiles de la mosaïque de l'accueil (lot 9) : valeurs par défaut de chaque rôle, remplacées champ par champ par ce que
+ * Tuiles de la mosaïque de l'accueil : valeurs par défaut de chaque rôle, remplacées champ par champ par ce que
  * l'administration a saisi. Sans aucune ligne en base, la mosaïque est celle par défaut. Les données calculées
  * (prix du cookie, nombre de saveurs, seuil de livraison offerte) ne sont jamais saisies : seul leur texte d'habillage l'est.
  */
@@ -31,7 +31,7 @@ class TuilesAccueil
     }
 
     /**
-     * @param bool $nouveauteExiste vrai s'il existe une vraie nouveauté (lot 5) : sinon la tuile « nouveauté » n'est pas affichée
+     * @param bool $nouveauteExiste vrai s'il existe une vraie nouveauté : sinon la tuile « nouveauté » n'est pas affichée
      *
      * @return list<array<string, mixed>> tuiles à afficher, dans l'ordre
      */

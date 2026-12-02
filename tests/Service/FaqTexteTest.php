@@ -5,7 +5,7 @@ namespace App\Tests\Service;
 use App\Service\FaqTexte;
 use PHPUnit\Framework\TestCase;
 
-/** Lot 8 : réponses de FAQ avec gras et liens, nettoyage strict. */
+/** Réponses de FAQ avec gras et liens, nettoyage strict. */
 class FaqTexteTest extends TestCase
 {
     private function html(string $t): string

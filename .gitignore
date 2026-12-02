@@ -24,13 +24,13 @@
 ###< symfony/phpunit-bridge ###
 
 ###> e2e (tests de bout en bout) ###
-/e2e/node_modules/
-/e2e/test-results/
-/e2e/serveur-*.log
-/e2e/playwright-report/
-/e2e/.auth/
+/tests/e2e/node_modules/
+/tests/e2e/test-results/
+/tests/e2e/serveur-*.log
+/tests/e2e/playwright-report/
+/tests/e2e/.auth/
 ###< e2e ###
-/e2e/.factures-test/
+/tests/e2e/.factures-test/
 
 ###> dependances et outils locaux (jamais suivis par Git) ###
 /node_modules/
@@ -42,8 +42,6 @@
 /public/asset/images/home/avatar_*
 ###< images envoyées par les utilisateurs ###
 
-# Journaux des essais E2E d integration
-e2e-integration*.log
 
 ###> fichiers envoyes depuis l administration et generes (sauvegardes, jamais dans Git) ###
 /public/uploads/

@@ -7,7 +7,7 @@ use App\Repository\ProduitRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Lot 14, avec la base de test : le carrousel ne retient que les cookies actifs cochés, dans l'ordre saisi. */
+/** Avec la base de test : le carrousel ne retient que les cookies actifs cochés, dans l'ordre saisi. */
 class ProduitMiseEnAvantBaseTest extends KernelTestCase
 {
     private EntityManagerInterface $em;

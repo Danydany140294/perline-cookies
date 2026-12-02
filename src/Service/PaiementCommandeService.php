@@ -39,7 +39,7 @@ class PaiementCommandeService
     }
 
     /**
-     * Retour de Stripe (30 novembre) : les articles de la commande quittent le panier DÈS le retour du client, sans
+     * Retour de Stripe : les articles de la commande quittent le panier DÈS le retour du client, sans
      * attendre le webhook. Mémorisé 2 jours : le webhook ne les retire pas une seconde fois (un article ajouté entre-temps
      * reste dans le panier).
      */

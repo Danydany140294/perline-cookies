@@ -3,7 +3,11 @@
 namespace App\Command;
 
 use App\Demo\BloqueurEmailsDemo;
+use App\Demo\ComptesDemo;
 use App\Demo\DonneesDemo;
+use App\Demo\PurgeDemo;
+use App\Entity\FaqEntree;
+use App\Security\GardeDemo;
 use App\Entity\Adresse;
 use App\Entity\Box;
 use App\Entity\Commande;
@@ -37,11 +41,13 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Recrée un site de démonstration complet sur une base VIDE (après les migrations) : 15 cookies avec leurs photos,
- * 6 boxes, 8 clients fictifs (@exemple.fr), 13 commandes à toutes les étapes, avec leurs factures (et un avoir).
+ * 6 boxes, 8 clients fictifs (@exemple.fr), 15 commandes à toutes les étapes, avec leurs factures (et un avoir), une FAQ,
+ * et les deux comptes de démonstration (client et administrateur « démo », identifiants lus dans .env : ComptesDemo).
  *
  * Les commandes passent par les MÊMES services que les vraies (paiement, stock, TVA, factures, historique) : seul
- * Stripe est simulé. Garde-fous : refus si la base contient déjà des données ou si le mode démonstration est coupé ;
- * aucun e-mail ne part ; aucun compte administrateur n'est créé (php bin/console app:promote-admin <e-mail>).
+ * Stripe est simulé. Garde-fous : refus si la base contient déjà des données (seuls les comptes de l'équipe sont admis)
+ * ou si le mode démonstration est coupé ; aucun e-mail ne part ; aucun vrai compte administrateur n'est créé
+ * (php bin/console app:promote-admin <e-mail>).
  */
 #[AsCommand(name: 'app:demo:installer', description: 'Installe un site de démonstration complet, aux données clairement fictives, sur une base vide')]
 class DemoInstallerCommand extends Command
@@ -67,6 +73,8 @@ class DemoInstallerCommand extends Command
         private ImagesResponsives $images,
         private IdentiteBoutique $boutique,
         private BloqueurEmailsDemo $bloqueur,
+        private ComptesDemo $comptesDemo,
+        private PurgeDemo $purge,
         #[Autowire('%kernel.project_dir%')] private string $racine,
     ) {
         parent::__construct();
@@ -87,8 +95,9 @@ class DemoInstallerCommand extends Command
 
             return Command::FAILURE;
         }
+        $equipe = count($this->purge->equipe()); // les comptes de l'équipe (vrai administrateur...) peuvent déjà exister
         foreach ([Produit::class, Box::class, User::class, Commande::class] as $classe) {
-            if ($this->em->getRepository($classe)->count([]) > 0) {
+            if ($this->em->getRepository($classe)->count([]) > ($classe === User::class ? $equipe : 0)) {
                 $io->error('La base contient déjà des données : la démonstration ne s\'installe que sur une base vide (rien n\'a été modifié).');
 
                 return Command::FAILURE;
@@ -106,19 +115,27 @@ class DemoInstallerCommand extends Command
             $this->creerCatalogue();
             $io->writeln(sprintf('%d cookies, %d boxes', count($this->cookies), count($this->boxes)));
 
-            $io->section('Clients et commandes');
+            $io->section('FAQ');
+            $io->writeln(sprintf('%d question(s)', $this->creerFaq()));
+
+            $io->section('Clients, comptes de démonstration et commandes');
             $clients = $this->creerClients($motDePasse);
-            $resume = $this->creerCommandes($clients);
+            [$clientDemo, $comptes] = $this->creerComptesDemo();
+            $resume = $this->creerCommandes($clients, $clientDemo);
         } finally {
             $bloques = $this->bloqueur->desactiver();
         }
 
         $io->table(['Statut', 'Commandes'], array_map(null, array_keys($resume), array_values($resume)));
+        if ($comptes === []) {
+            $io->note('Aucun compte de démonstration : DEMO_CLIENT_EMAIL / DEMO_CLIENT_MDP et DEMO_ADMIN_EMAIL / DEMO_ADMIN_MDP sont vides dans .env.');
+        }
         $io->success(sprintf(
-            "Démonstration installée : %d clients fictifs (@exemple.fr), %d commandes, %d e-mail(s) bloqué(s) (aucun n'est parti).\nAucun compte administrateur n'a été créé : inscrivez-vous sur le site, puis « php bin/console app:promote-admin <votre e-mail> ».",
+            "Démonstration installée : %d clients fictifs (@exemple.fr), %d commandes, %d e-mail(s) bloqué(s) (aucun n'est parti).\nComptes de démonstration : %s.\nAucun vrai compte administrateur n'a été créé : inscrivez-vous sur le site, puis « php bin/console app:promote-admin <votre e-mail> ».",
             count($clients),
             array_sum($resume),
-            $bloques
+            $bloques,
+            $comptes === [] ? 'aucun' : implode(', ', $comptes)
         ));
 
         return Command::SUCCESS;
@@ -134,7 +151,7 @@ class DemoInstallerCommand extends Command
             [['boxs', DonneesDemo::BOX_PERSONNALISABLE[1]]],
         );
         foreach ($sources as [$dossier, $fichier]) {
-            $source = $this->racine . '/sources-images/' . $dossier . '/' . $fichier;
+            $source = $this->racine . '/public/asset/originales/' . $dossier . '/' . $fichier;
             $sortie = $this->racine . '/public/uploads/' . $dossier;
             $fs->copy($source, $sortie . '/' . $fichier); // l'original, pour l'administration
             $this->images->generer($source, $sortie);
@@ -204,11 +221,16 @@ class DemoInstallerCommand extends Command
      *
      * @return array<string, int> nombre de commandes par statut final
      */
-    private function creerCommandes(array $clients): array
+    private function creerCommandes(array $clients, ?User $clientDemo): array
     {
+        $liste = array_map(static fn (array $c): array => [$clients[$c[0]], ...\array_slice($c, 1)], DonneesDemo::COMMANDES);
+        if ($clientDemo !== null) { // le client de démonstration a déjà un historique à consulter
+            foreach (DonneesDemo::COMMANDES_CLIENT_DEMO as $c) {
+                $liste[] = [$clientDemo, ...$c];
+            }
+        }
         $resume = [];
-        foreach (DonneesDemo::COMMANDES as $n => [$indexClient, $ilYa, $mode, $statutFinal, $lignes]) {
-            $client = $clients[$indexClient];
+        foreach ($liste as $n => [$client, $ilYa, $mode, $statutFinal, $lignes]) {
             $date = (new \DateTimeImmutable('today 10:00', new \DateTimeZone('Europe/Paris')))->modify(sprintf('-%d days +%d minutes', $ilYa, 37 * $n));
             $commande = $this->commandeEnAttente($client, ModeLivraison::from($mode), $date, $lignes);
             $session = sprintf('cs_demo_%03d', $n + 1);
@@ -326,6 +348,45 @@ class DemoInstallerCommand extends Command
             $this->remboursements->enregistrer((string) $commande->getStripePaymentIntentId(), (int) round($commande->getTotalTTC() * 100), true, self::SOURCE);
             $this->facturation->emettreAvoir($commande);
         }
+    }
+
+    /**
+     * Les deux comptes de démonstration (identifiants lus dans .env). Le client a une adresse, pour essayer la livraison.
+     *
+     * @return array{0: ?User, 1: list<string>} le client de démonstration (s'il existe), les e-mails créés
+     */
+    private function creerComptesDemo(): array
+    {
+        $clientDemo = null;
+        $crees = [];
+        foreach ($this->comptesDemo->comptes() as $compte) {
+            $utilisateur = (new User())->setEmail($compte['email'])->setPrenom($compte['prenom'])->setNom('Démo')
+                ->setRoles([$compte['role']])->setEmailVerifie(true)->setDateInscription(new \DateTime('-60 days'));
+            $utilisateur->setPassword($this->hacheur->hashPassword($utilisateur, $compte['motDePasse']));
+            if ($compte['role'] === GardeDemo::ROLE_CLIENT_DEMO) {
+                $adresse = (new Adresse())->setNom('Domicile')->setRue('1 rue de la Démonstration')->setCodePostal('69002')
+                    ->setVille('Lyon')->setPays('France')->setTelephone('0639980999')->setParDefaut(true);
+                $utilisateur->addAdresse($adresse);
+                $this->em->persist($adresse);
+                $clientDemo = $utilisateur;
+            }
+            $this->em->persist($utilisateur);
+            $crees[] = $compte['email'];
+        }
+        $this->em->flush();
+
+        return [$clientDemo, $crees];
+    }
+
+    private function creerFaq(): int
+    {
+        foreach (DonneesDemo::FAQ as $ordre => [$rubrique, $question, $reponse]) {
+            $this->em->persist((new FaqEntree())->setRubrique($rubrique)->setQuestion($question)->setReponse($reponse)
+                ->setOrdre($ordre + 1)->setPubliee(true)->setRelueParLaPatissiere(true));
+        }
+        $this->em->flush();
+
+        return count(DonneesDemo::FAQ);
     }
 
     private static function sansAccent(string $texte): string

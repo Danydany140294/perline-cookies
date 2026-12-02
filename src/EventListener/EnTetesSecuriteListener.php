@@ -10,8 +10,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * En-têtes de sécurité ajoutés à toutes les réponses (sans écraser un en-tête déjà défini par un contrôleur).
  *
- * Pas de Content-Security-Policy pour l'instant : le site charge encore Tailwind depuis un CDN et utilise des scripts en ligne
- * (voir la liste de questions de la sécurité) ; elle viendra avec le chapitre front (build de Tailwind, scripts avec nonce).
+ * Pas encore de Content-Security-Policy : quelques gabarits contiennent des scripts en ligne ; une CSP stricte demandera de
+ * les déplacer dans des fichiers (ou de leur donner un nonce).
  * HSTS : envoyé seulement en production ET en HTTPS (jamais en local) ; le serveur web peut aussi le définir.
  */
 #[AsEventListener(event: KernelEvents::RESPONSE)]

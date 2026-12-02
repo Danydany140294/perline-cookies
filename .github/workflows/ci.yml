@@ -1,7 +1,7 @@
 # Intégration continue : à chaque push et pull request.
 # Lance : composer audit, validation du conteneur et de Twig, migrations + doctrine:schema:validate (MySQL de test),
 # tests unitaires (PHPUnit) et PHPStan. Les tests de bout en bout (Playwright, ~20 min, Docker + Stripe en mode test)
-# restent à lancer en local avant chaque livraison : `cd e2e && npm run e2e`.
+# restent à lancer en local avant chaque livraison : `cd tests/e2e && npm run e2e`.
 name: CI
 
 on:

@@ -7,7 +7,7 @@ use App\Repository\FaqEntreeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Lot 8, avec la base de test : seules les entrées publiées sortent, regroupées par rubrique, dans l'ordre. */
+/** Avec la base de test : seules les entrées publiées sortent, regroupées par rubrique, dans l'ordre. */
 class FaqEntreeRepositoryTest extends KernelTestCase
 {
     private EntityManagerInterface $em;

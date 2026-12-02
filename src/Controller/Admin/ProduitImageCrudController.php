@@ -15,7 +15,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use Symfony\Component\Validator\Constraints\Image;
 
 /**
- * Photos supplémentaires des cookies (lot 7). Une seule photo « principale » par cookie (cocher l'une décoche les autres).
+ * Photos supplémentaires des cookies. Une seule photo « principale » par cookie (cocher l'une décoche les autres).
  * Le fichier envoyé reçoit un nom aléatoire ; les variantes AVIF/WebP sont générées comme pour les autres images.
  * Supprimer une ligne retire la photo de la galerie ; le fichier reste sur le serveur.
  */

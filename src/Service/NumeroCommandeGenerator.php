@@ -11,7 +11,7 @@ use App\Repository\CommandeRepository;
  *   SANS caractères ambigus : ni 0 ni O, ni 1 ni I ni L (un client peut le dicter par téléphone sans confusion) ;
  * - unicité garantie par un index unique en base (+ nouvel essai ici en cas de collision) ;
  * - les anciens numéros (CMD-…) ne sont jamais modifiés ;
- * - la numérotation séquentielle est réservée aux factures (obligation légale, chapitre 1.4).
+ * - la numérotation séquentielle est réservée aux factures (obligation légale).
  */
 class NumeroCommandeGenerator
 {

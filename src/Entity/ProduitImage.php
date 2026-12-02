@@ -7,7 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Photo supplémentaire d'un cookie (lot 7). Tant qu'un cookie n'a AUCUNE ligne ici, sa photo actuelle (Produit::$image) reste sa seule photo :
+ * Photo supplémentaire d'un cookie. Tant qu'un cookie n'a AUCUNE ligne ici, sa photo actuelle (Produit::$image) reste sa seule photo :
  * rien à migrer, rien ne change sur le site. Le texte alternatif est obligatoire (accessibilité).
  */
 #[ORM\Entity(repositoryClass: ProduitImageRepository::class)]

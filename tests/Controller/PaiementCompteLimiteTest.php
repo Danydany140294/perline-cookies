@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 
-/** Lot 3 : limite de débit de la création de compte au paiement (10 par heure et par IP, 3 par heure et par e-mail). */
+/** Limite de débit de la création de compte au paiement (10 par heure et par IP, 3 par heure et par e-mail). */
 class PaiementCompteLimiteTest extends WebTestCase
 {
     private KernelBrowser $client;
@@ -25,7 +25,7 @@ class PaiementCompteLimiteTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'lot3l-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-limite-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -55,7 +55,7 @@ class PaiementCompteLimiteTest extends WebTestCase
 
     private function email(): string
     {
-        return 'lot3l-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        return 'compte-paiement-limite-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
     }
 
     public function testLaMemeAdresseEmailEstLimiteeATroisTentativesParHeure(): void

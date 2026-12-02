@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 7 : photos multiples des cookies. Additive : une table, vide. La photo actuelle (produit.image) reste utilisée tant qu'aucune ligne n'existe. */
+/** Photos multiples des cookies. Additive : une table, vide. La photo actuelle (produit.image) reste utilisée tant qu'aucune ligne n'existe. */
 final class Version20261125024500 extends AbstractMigration
 {
     public function getDescription(): string

@@ -35,7 +35,7 @@ class FacturationTest extends TestCase
     {
         $f = $this->facturation();
 
-        $ancienne = (new Commande())->setStatut(CommandeStatut::PAYEE); // payée avant le chapitre 1.4 : pas de TVA figée
+        $ancienne = (new Commande())->setStatut(CommandeStatut::PAYEE); // ancienne commande : pas de TVA figée
         $this->assertFalse($f->estFacturable($ancienne));
 
         $payee = (new Commande())->setStatut(CommandeStatut::PAYEE)->figerTva(9.48, 0.52, [['taux' => 5.5, 'ht' => 9.48, 'tva' => 0.52, 'ttc' => 10.0]]);

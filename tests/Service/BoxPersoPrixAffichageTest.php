@@ -17,7 +17,7 @@ class BoxPersoPrixAffichageTest extends TestCase
         $fautifs = [];
 
         foreach ($iterateur as $fichier) {
-            if (!str_ends_with($fichier->getFilename(), '.twig') || str_contains($fichier->getPathname(), DIRECTORY_SEPARATOR . 'labo' . DIRECTORY_SEPARATOR)) {
+            if (!str_ends_with($fichier->getFilename(), '.twig')) {
                 continue;
             }
             if (preg_match('/box_personnalisable\.prix(?![0-9A-Za-z_])/', (string) file_get_contents($fichier->getPathname()))) {
@@ -30,7 +30,7 @@ class BoxPersoPrixAffichageTest extends TestCase
 
     public function testLaPageDesCookiesAnnonceLePrixDeLaBoxDe12Cookies(): void
     {
-        // Phase 5 : la bannière « Envie d'un assortiment ? » (pages des cookies et accueil) est un composant commun
+        // la bannière « Envie d'un assortiment ? » (pages des cookies et accueil) est un composant commun
         $page = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/Page/produits.html.twig');
         $this->assertStringContainsString('component/_assortiment.html.twig', $page);
         $source = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/component/_assortiment.html.twig');

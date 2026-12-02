@@ -39,8 +39,12 @@ security:
 
     # Un administrateur a aussi les droits du gestionnaire. ROLE_ADMIN ne s'attribue que par app:promote-admin ;
     # l'administration ne peut donner ou retirer que ROLE_GESTIONNAIRE (commandes, stock, catalogue).
+    # Site de démonstration : ROLE_ADMIN_DEMO voit toute l'administration ; App\Security\GardeDemo l'arrête sur les actions
+    # sensibles (paramètres, utilisateurs, suppressions, mot de passe, e-mail). ROLE_CLIENT_DEMO est un client ordinaire
+    # qui ne peut changer ni son mot de passe ni son e-mail. Ces deux rôles ne sont donnés que par app:demo:installer.
     role_hierarchy:
         ROLE_ADMIN: [ROLE_GESTIONNAIRE]
+        ROLE_ADMIN_DEMO: [ROLE_ADMIN]
 
     access_control:
     # Rubriques réservées à l'administrateur (refus 403 par la sécurité Symfony : la page d'erreur d'EasyAdmin plante sur un refus de permission d'entité)

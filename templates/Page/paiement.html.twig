@@ -12,7 +12,7 @@
 {% set a_confirmer = app.request.hasSession ? app.request.session.get('paiement_email_a_confirmer') : null %}
 <div class="conteneur">
     <section class="carte-info confirmation-commande" id="successModal" style="max-width:40rem;margin:2rem auto 3rem;text-align:center" aria-labelledby="titreConf">
-        {# 30 novembre : toujours un message positif ; « Paiement reçu » seulement quand Stripe l'a confirmé (mise à jour automatique) #}
+        {# Toujours un message positif ; « Paiement reçu » seulement quand Stripe l'a confirmé (mise à jour automatique) #}
         {% set etat = etat|default('payee') %}
         <div id="confirmation" data-etat="{{ etat }}" data-url="{{ session_id|default('') ? path('app_paiement_etat', {session_id: session_id}) : '' }}">
         <div data-bloc="ok"{% if etat == 'echec' %} hidden{% endif %}>
@@ -65,7 +65,7 @@
                         <p class="pay-actions"><button class="btn btn--primary" type="button" data-suivant="2">Continuer vers la livraison</button></p>
                     {% else %}
                         {# Deux onglets : se connecter sans quitter la page (même formulaire et mêmes protections que la page de
-                           connexion : jeton, limite de tentatives, e-mail confirmé), ou créer son compte (lot 3) #}
+                           connexion : jeton, limite de tentatives, e-mail confirmé), ou créer son compte #}
                         <div class="pay-onglets" role="tablist" aria-label="Mes informations">
                             <button type="button" role="tab" id="onglet-connexion" aria-controls="panneau-connexion" aria-selected="true">J'ai déjà un compte</button>
                             <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1">Je crée mon compte</button>

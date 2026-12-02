@@ -1,6 +1,6 @@
 framework:
     workflows:
-        # Cycle de vie d'une commande : seules les transitions listées sont possibles (voir aussi docs/regles-metier.md).
+        # Cycle de vie d'une commande : seules les transitions listées sont possibles.
         # Toute modification de statut passe par App\Service\ChangementStatutCommande, et chaque changement est
         # enregistré dans l'historique (table commande_historique : qui, quand, de quel statut vers quel statut).
         commande:

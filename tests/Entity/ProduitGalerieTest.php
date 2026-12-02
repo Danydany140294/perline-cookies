@@ -7,7 +7,7 @@ use App\Entity\ProduitImage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 7 : photos multiples. Sans photo supplémentaire, la photo actuelle reste la seule photo ; la galerie n'existe qu'à partir de deux vraies photos. */
+/** Photos multiples. Sans photo supplémentaire, la photo actuelle reste la seule photo ; la galerie n'existe qu'à partir de deux vraies photos. */
 class ProduitGalerieTest extends TestCase
 {
     private function produit(?string $image = 'pistache.png'): Produit

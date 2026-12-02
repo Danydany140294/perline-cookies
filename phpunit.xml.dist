@@ -11,6 +11,7 @@
     <php>
         <ini name="display_errors" value="1" />
         <ini name="error_reporting" value="-1" />
+        <ini name="memory_limit" value="512M" /><!-- traitement d'images (AVIF, WebP) dans les tests -->
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
         <!-- Dépréciations des bibliothèques (Doctrine ORM 3.x...) : visibles mais non bloquantes -->
@@ -23,6 +24,7 @@
     <testsuites>
         <testsuite name="Project Test Suite">
             <directory>tests</directory>
+            <exclude>tests/e2e</exclude>
         </testsuite>
     </testsuites>
 
