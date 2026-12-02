@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : administration « sauge sur ardoise », clair / sombre (choix du système par défaut). Compte de test jetable. */
+/** Administration « sauge sur ardoise », clair / sombre (choix du système par défaut). Compte de test jetable. */
 class AdministrationThemeTest extends WebTestCase
 {
     protected function tearDown(): void

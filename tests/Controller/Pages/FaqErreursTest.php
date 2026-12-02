@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Twig\Environment;
 
-/** Phase 5 : FAQ (entrées de l'administration) et pages d'erreur au nouveau style, sans information technique. */
+/** FAQ (entrées de l'administration) et pages d'erreur au nouveau style, sans information technique. */
 class FaqErreursTest extends WebTestCase
 {
     public function testFaq(): void

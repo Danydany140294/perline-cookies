@@ -13,7 +13,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 
-/** FAQ éditable (lot 8) : accessible au gestionnaire et à l'administrateur (/admin). Rien n'est publié tant que la case « Publiée » n'est pas cochée. */
+/** FAQ éditable : accessible au gestionnaire et à l'administrateur (/admin). Rien n'est publié tant que la case « Publiée » n'est pas cochée. */
 class FaqEntreeCrudController extends AbstractCrudController
 {
     public static function getEntityFqcn(): string

@@ -19,7 +19,7 @@ use App\Service\ValidationProfil;
 #[Route('/user')]
 final class UserController extends AbstractController
 {
-    // Les anciennes pages /user (liste, création, fiche, modification, suppression) ont été retirées le 30 novembre :
+    // Les anciennes pages /user (liste, création, fiche, modification, suppression) ont été retirées :
     // elles affichaient l'empreinte des mots de passe ; l'administration (EasyAdmin, rubrique Utilisateurs) les remplace.
 
     /**

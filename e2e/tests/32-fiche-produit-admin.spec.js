@@ -1,4 +1,4 @@
-// Lot 4 : fiche détaillée du produit (ingrédients, poids, conservation, conseils), saisie dans l'administration. Tout est vide au départ.
+// Fiche détaillée du produit (ingrédients, poids, conservation, conseils), saisie dans l'administration. Tout est vide au départ.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

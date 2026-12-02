@@ -1,4 +1,4 @@
-// Chapitre 1.5, bloc 2 : détail de commande et accès par changement d'identifiant dans l'URL sur TOUTES les routes du compte qui prennent un id.
+// Détail de commande et accès par changement d'identifiant dans l'URL sur TOUTES les routes du compte qui prennent un id.
 import { test, request } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { lignes, valeur } from '../lib/db.js';

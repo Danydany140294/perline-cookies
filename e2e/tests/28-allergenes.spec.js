@@ -30,7 +30,7 @@ test('l\'administrateur coche les allergènes d\'un cookie : fiche produit, box 
 
   const visiteur = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: process.env.E2E_BASE_URL });
   const site = await visiteur.newPage();
-  // Phase 5 : les allergènes sont sur la fiche du cookie (les cartes de la liste n'en affichent plus)
+  // Les allergènes sont sur la fiche du cookie (les cartes de la liste n'en affichent plus)
   await site.goto(`/produits/${COOKIE.noisette}`);
   await expect(site.locator('.allergenes-fiche__liste')).toContainText('Fruits à coque');
   await site.goto(`/produits/${COOKIE.pistache}`);
@@ -47,7 +47,7 @@ test('cookie non renseigné : jamais « sans allergène » ; cookie sans allerg�
   executerSql(`UPDATE produit SET allergenes = NULL WHERE id = ${COOKIE.pistache}; UPDATE produit SET allergenes = '[]' WHERE id = ${COOKIE.peche}`);
   const contexte = await browser.newContext({ storageState: { cookies: [], origins: [] }, baseURL: process.env.E2E_BASE_URL });
   const site = await contexte.newPage();
-  // Phase 5 : sur la fiche du cookie
+  // Sur la fiche du cookie
   await site.goto(`/produits/${COOKIE.pistache}`);
   await expect(site.locator('.allergenes-fiche')).toContainText(/contactez-nous/i);
   await expect(site.locator('.allergenes-fiche')).not.toContainText(/aucun des 14/i);

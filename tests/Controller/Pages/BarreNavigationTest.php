@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : barre de navigation du nouveau design (ordinateur et mobile), sur une page publique. */
+/** Barre de navigation du nouveau design (ordinateur et mobile), sur une page publique. */
 class BarreNavigationTest extends WebTestCase
 {
     public function testBarresOrdinateurEtMobile(): void

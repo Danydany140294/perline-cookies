@@ -1,4 +1,4 @@
-// Chapitre 1.5, bloc 3 : e-mail confirmé à l'inscription, réinitialisation et changement de mot de passe, changement d'e-mail, validation du profil.
+// E-mail confirmé à l'inscription, réinitialisation et changement de mot de passe, changement d'e-mail, validation du profil.
 import { test } from '@playwright/test';
 import { reinitialiser, creerAutreClient } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
@@ -185,7 +185,7 @@ test('profil : validation côté serveur et jeton CSRF obligatoire', async ({ pa
   await connecter(page, 'autre@perline.test', MDP);
   await page.waitForURL((u) => !u.pathname.startsWith('/login'));
   await page.goto('/user/mon-compte');
-  const jeton = await page.getAttribute('#compte', 'data-jeton'); // phase 5 : jeton porté par l'espace client
+  const jeton = await page.getAttribute('#compte', 'data-jeton'); // Jeton porté par l'espace client
   expect(jeton).toBeTruthy();
   const publier = (donnees, entetes = {}) => page.request.post('/user/mon-compte/update-profil', { data: donnees, headers: { 'X-CSRF-TOKEN': jeton, ...entetes } });
 

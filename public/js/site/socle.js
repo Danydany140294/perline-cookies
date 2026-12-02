@@ -3,7 +3,7 @@
   'use strict';
   document.documentElement.classList.add('js');
 
-  /* ---------- Lectures du panier en cours (30 novembre) ----------
+  /* ---------- Lectures du panier en cours ----------
      Une lecture partie AVANT une connexion porte l'ancienne session : si sa réponse arrive APRÈS la connexion, elle efface
      le cookie de la nouvelle session (le client se retrouve déconnecté, panier vide). La connexion depuis la page de
      paiement attend donc la fin de ces lectures : perlineSuivre(promesse) les enregistre, perlineAttendre() les attend. */

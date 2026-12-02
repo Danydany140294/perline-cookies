@@ -1,4 +1,4 @@
-// Chapitre 1.5, bloc 1 : plus de fausse preuve sociale ; favoris, avis et points de fidélité masqués par défaut (interrupteurs de config/boutique.yaml).
+// Plus de fausse preuve sociale ; favoris, avis et points de fidélité masqués par défaut (interrupteurs de config/boutique.yaml).
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
 import { expect } from '../lib/aide.js';

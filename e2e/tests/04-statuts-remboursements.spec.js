@@ -1,4 +1,4 @@
-// Bloc 4 du chapitre 1.2 : statuts de commande (workflow), historique, remboursements (webhook charge.refunded),
+// Statuts de commande (workflow), historique, remboursements (webhook charge.refunded),
 // remise en stock décidée par l'administrateur.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';

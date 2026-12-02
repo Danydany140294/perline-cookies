@@ -84,7 +84,7 @@ class CommandeCrudController extends AbstractCrudController
                     array_map(static fn (CommandeStatut $s): string => $s->getLibelle(), $proposes),
                     $proposes
                 ))
-                ->setHelp('Seules les transitions prévues sont acceptées (voir docs/regles-metier.md). « Payée » (depuis « En attente »), « Remboursée » et « À vérifier » ne viennent que de Stripe (webhook ou rattrapage). Chaque changement est inscrit dans l\'historique.');
+                ->setHelp('Seules les transitions prévues sont acceptées. « Payée » (depuis « En attente »), « Remboursée » et « À vérifier » ne viennent que de Stripe (webhook ou rattrapage). Chaque changement est inscrit dans l\'historique.');
         } else {
             $statut = ChoiceField::new('statut', 'Statut')
                 ->setChoices([

@@ -1,4 +1,4 @@
-// Corrections du 30 novembre : administration plus visuelle (comportement inchangé).
+// administration plus visuelle (comportement inchangé).
 // Miniatures dans les listes, grande photo dans les fiches, pastilles de disponibilité, menu coloré, page active marquée.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';

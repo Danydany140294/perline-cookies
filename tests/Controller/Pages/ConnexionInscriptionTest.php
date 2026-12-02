@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : connexion, inscription, mot de passe oublié (cartes centrées dans la barre et le pied du site). */
+/** Connexion, inscription, mot de passe oublié (cartes centrées dans la barre et le pied du site). */
 class ConnexionInscriptionTest extends WebTestCase
 {
     public function testConnexion(): void

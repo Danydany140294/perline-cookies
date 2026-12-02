@@ -1,4 +1,4 @@
-// Lot 14 : « Mettre à la une » (carrousel de la page des cookies). Faux par défaut ; l'ordre est facultatif, de 0 à 999.
+// « Mettre à la une » (carrousel de la page des cookies). Faux par défaut ; l'ordre est facultatif, de 0 à 999.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

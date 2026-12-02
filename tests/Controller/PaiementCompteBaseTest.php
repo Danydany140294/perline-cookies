@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 
-/** Lot 3, avec la base de test : création de compte pendant le paiement (compte non confirmé, connecté pour la session, e-mail envoyé). */
+/** Avec la base de test : création de compte pendant le paiement (compte non confirmé, connecté pour la session, e-mail envoyé). */
 class PaiementCompteBaseTest extends WebTestCase
 {
     private KernelBrowser $client;
@@ -25,7 +25,7 @@ class PaiementCompteBaseTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'lot3-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -55,7 +55,7 @@ class PaiementCompteBaseTest extends WebTestCase
 
     private function email(): string
     {
-        return 'lot3-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        return 'compte-paiement-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
     }
 
     public function testLeCompteEstCreeNonConfirmeConnecteEtUnEmailPart(): void

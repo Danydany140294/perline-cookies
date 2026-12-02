@@ -94,7 +94,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\JoinTable(name: 'user_favoris')]
     private Collection $favoris;
 
-    /** Adresse e-mail confirmée (les comptes existants avant le chapitre 1.5 sont considérés comme confirmés ; un nouveau compte doit la confirmer par e-mail). */
+    /** Adresse e-mail confirmée (les comptes antÃ©rieurs Ã  la confirmation par e-mail sont considérés comme confirmés ; un nouveau compte doit la confirmer par e-mail). */
     #[ORM\Column(type: 'boolean', options: ['default' => true])]
     private bool $emailVerifie = true;
 

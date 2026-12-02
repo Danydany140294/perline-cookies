@@ -1,4 +1,4 @@
-// Bloc 1 du chapitre 1.4 : identité de la boutique (config/boutique.yaml) et mode démonstration.
+// Identité de la boutique (config/boutique.yaml) et mode démonstration.
 import { test } from '@playwright/test';
 import { expect } from '../lib/aide.js';
 

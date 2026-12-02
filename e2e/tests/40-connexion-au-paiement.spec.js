@@ -1,4 +1,4 @@
-// Correction 5 (30 novembre) : le client qui a déjà un compte se connecte directement sur la page de paiement.
+// Correction 5 : le client qui a déjà un compte se connecte directement sur la page de paiement.
 // Mêmes protections que la page de connexion (jeton, limite de tentatives, e-mail confirmé) ; panier conservé.
 import { test } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';

@@ -26,7 +26,7 @@ class Produit
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
-    /** Mise à la une (lot 14) : carrousel « À la une » de la page des cookies. Faux par défaut : rien n'est mis en avant tant que rien n'est coché. */
+    /** Mise à la une : carrousel « À la une » de la page des cookies. Faux par défaut : rien n'est mis en avant tant que rien n'est coché. */
     #[ORM\Column(options: ['default' => false])]
     private bool $misEnAvant = false;
 
@@ -35,7 +35,7 @@ class Produit
     #[Assert\Range(min: 0, max: 999, notInRangeMessage: 'L\'ordre doit être compris entre {{ min }} et {{ max }}.')]
     private ?int $ordreMiseEnAvant = null;
 
-    /** Fiche détaillée (lot 4) : tout est facultatif ; vide = « information à venir » sur le site (aucune valeur inventée). */
+    /** Fiche détaillée : tout est facultatif ; vide = « information à venir » sur le site (aucune valeur inventée). */
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $ingredients = null;
 
@@ -51,7 +51,7 @@ class Produit
     private ?string $conseils = null;
 
 
-    /** Nouveauté, édition limitée, disponibilité par dates (lot 5) : tout est facultatif et vide au départ. */
+    /** Nouveauté, édition limitée, disponibilité par dates : tout est facultatif et vide au départ. */
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $nouveauteJusquAu = null;
 
@@ -108,7 +108,7 @@ class Produit
     private Collection $avis;
 
     /**
-     * Photos supplémentaires (lot 7). Vide = la photo actuelle ($image) reste la seule photo du cookie.
+     * Photos supplémentaires. Vide = la photo actuelle ($image) reste la seule photo du cookie.
      *
      * @var Collection<int, ProduitImage>
      */

@@ -69,7 +69,7 @@ class ProduitRepository extends ServiceEntityRepository
     private function requete(array $ordre, ?int $limite, bool $enStockSeulement): array
     {
         $qb = $this->createQueryBuilder('p')->where('p.isActive = true')
-            // Période de vente (lot 5) : un produit hors de ses dates n'est ni affiché ni vendu ; une date vide = pas de limite
+            // Période de vente : un produit hors de ses dates n'est ni affiché ni vendu ; une date vide = pas de limite
             ->andWhere('p.disponibleDu IS NULL OR p.disponibleDu <= :jour')
             ->andWhere('p.disponibleJusquAu IS NULL OR p.disponibleJusquAu >= :jour')
             ->setParameter('jour', (new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris')))->format('Y-m-d'));

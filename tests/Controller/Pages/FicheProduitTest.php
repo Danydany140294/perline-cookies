@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Entity\Produit;
 use App\Twig\SiteExtension;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : fiche d'un cookie (adresse lisible, redirection vers l'adresse exacte, informations de l'administration). */
+/** Fiche d'un cookie (adresse lisible, redirection vers l'adresse exacte, informations de l'administration). */
 class FicheProduitTest extends WebTestCase
 {
     private const NOM = 'Cookie Essai Fiche Crème & Noisette';

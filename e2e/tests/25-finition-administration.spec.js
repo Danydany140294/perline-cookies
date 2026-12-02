@@ -1,4 +1,4 @@
-// Chapitre 1.6, finition (réponses de Dany) : rupture affichée « Indisponible », CA par date de facture, seuil « inférieur ou égal »,
+// Finitions de l'administration : rupture affichée « Indisponible », CA par date de facture, seuil « inférieur ou égal »,
 // « À vérifier » dans les alertes, e-mail client en lecture seule + modification tracée, TVA réservée à l'administrateur, page 403 propre.
 import { test } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
@@ -38,7 +38,7 @@ test('un cookie en rupture reste affiché avec « Indisponible » et achat désa
   await expect(carte.locator('button[type="submit"]')).toHaveCount(0);
   await expect(page.locator(`#product-${COOKIE.peche}`)).toHaveCount(0); // désactivé : jamais affiché
 
-  // Phase 5 : l'accueil montre 3 cookies, ceux « à la une » puis ceux en vente ; un cookie épuisé passe après eux
+  // L'accueil montre 3 cookies, ceux « à la une » puis ceux en vente ; un cookie épuisé passe après eux
   await page.goto('/');
   await expect(page.locator('#cookies .carte')).toHaveCount(3);
   await expect(page.locator(`#cookies #product-${COOKIE.pistache}`)).toHaveCount(0);

@@ -6,7 +6,7 @@ use App\Entity\Produit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 4 : fiche détaillée du produit (ingrédients, poids, conservation, conseils) : tout est facultatif, vide = « information à venir ». */
+/** Fiche détaillée du produit (ingrédients, poids, conservation, conseils) : tout est facultatif, vide = « information à venir ». */
 class ProduitFicheDetailleeTest extends TestCase
 {
     public function testParDefautRienNEstRenseigne(): void

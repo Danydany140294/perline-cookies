@@ -52,7 +52,7 @@ test('ajouter une adresse dans l\'onglet : on reste sur le tableau de bord, avec
   await expect(page).toHaveURL(URL_ONGLET);
   await expect(page.locator('#tab-adresses')).toBeVisible();
   await expect(page.locator('#tab-adresses #adresses-list')).toContainText('5 avenue des Tests');
-  // Phase 5 : un succès est annoncé poliment (role="status"), une erreur en alerte (role="alert")
+  // Un succès est annoncé poliment (role="status"), une erreur en alerte (role="alert")
   await expect(page.locator('[role="status"]').filter({ hasText: 'Adresse ajoutée' })).toHaveCount(1);
 });
 

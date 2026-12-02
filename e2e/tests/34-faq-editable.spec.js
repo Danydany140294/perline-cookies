@@ -1,4 +1,4 @@
-// Lot 8 : FAQ éditable. La table est vide au départ (aucun texte inventé) ; une question n'est visible que si elle est publiée.
+// FAQ éditable. La table est vide au départ (aucun texte inventé) ; une question n'est visible que si elle est publiée.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
@@ -35,7 +35,7 @@ test('seules les entrées publiées apparaissent, par rubrique et dans l\'ordre 
   const titres = await page.locator('.faq-page h2').allTextContents();
   expect(titres).toEqual(['Livraison', 'Allergènes']);
   // à l'intérieur d'une rubrique : l'ordre saisi
-  const questions = await page.locator('#livraison details summary').allTextContents(); // phase 5 : chaque rubrique est une section
+  const questions = await page.locator('#livraison details summary').allTextContents(); // Chaque rubrique est une section
   expect(questions.slice(0, 2).map((t) => t.trim())).toEqual(['Question A', 'Question B']);
   // aucun script ni attribut d'événement exécuté
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();

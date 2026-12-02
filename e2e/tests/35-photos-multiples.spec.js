@@ -1,4 +1,4 @@
-// Lot 7 : photos multiples des cookies, saisies dans l'administration. La table est vide au départ : la photo actuelle reste la seule photo.
+// Photos multiples des cookies, saisies dans l'administration. La table est vide au départ : la photo actuelle reste la seule photo.
 import { test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';

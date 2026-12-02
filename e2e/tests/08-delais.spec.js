@@ -1,4 +1,4 @@
-// Bloc 3 du chapitre 1.3 : délais en jours ouvrés, affichés avant paiement et rappelés dans l'e-mail et le compte.
+// Délais en jours ouvrés, affichés avant paiement et rappelés dans l'e-mail et le compte.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur, lignes } from '../lib/db.js';

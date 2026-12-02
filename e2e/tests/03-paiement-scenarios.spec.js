@@ -1,4 +1,4 @@
-// Scénarios de paiement (grille S1 à S6 du chapitre 1.1) automatisés SANS saisir de carte sur la page Stripe :
+// Scénarios de paiement (grille S1 à S6) automatisés SANS saisir de carte sur la page Stripe :
 // le clic sur « Payer » crée vraiment la commande et la session Stripe de test ; la redirection vers Stripe est
 // coupée ; le webhook est ensuite envoyé, signé, comme le ferait Stripe.
 // Reste MANUEL : S1 (carte refusée 4000 0000 0000 0002) car elle se joue sur la page hébergée par Stripe.

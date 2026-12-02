@@ -1,7 +1,7 @@
 // Copie dans public/vendor/ les bibliothèques du front (Swiper) : le site ne charge RIEN depuis Internet (sauf Stripe.js,
 // que Stripe interdit de copier). À relancer après une mise à jour de package.json :  npm ci && npm run front
 // Les fichiers produits sont suivis par Git (le serveur n'a pas besoin de Node).
-// Phase 5 : plus de Tailwind ni de Font Awesome (CSS maison dans public/css/site, icônes SVG en ligne).
+// Plus de Tailwind ni de Font Awesome (CSS maison dans public/css/site, icônes SVG en ligne).
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

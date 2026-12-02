@@ -66,8 +66,7 @@ final class DonneesDemo
     public const A_LA_UNE = ['Cookie Chocolat', 'Cookie Caramel Salé', 'Cookie Pistache Cannelle'];
 
     /**
-     * Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]]. Toutes contiennent 12 cookies
-     * (30 novembre) ; les saveurs sont celles visibles sur la photo de chaque box (thème pour la Box Surprise).
+     * Boxes classiques : nom => [image, prix TTC, description, [cookie => quantité]]. Toutes contiennent 12 cookies ; les saveurs sont celles visibles sur la photo de chaque box (thème pour la Box Surprise).
      */
     public const BOXES = [
         'Box Découverte' => ['box-decouverte.jpg', 19.90, 'Douze cookies pour découvrir la gamme : deux de chacun des incontournables de l\'atelier.',

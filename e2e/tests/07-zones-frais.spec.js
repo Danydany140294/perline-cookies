@@ -1,4 +1,4 @@
-// Bloc 2 du chapitre 1.3 : zones desservies, frais en configuration, modes proposés, CGV alignées.
+// Zones desservies, frais en configuration, modes proposés, CGV alignées.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
@@ -89,7 +89,7 @@ test('frais : forfait 4,50 € sous 50 €, offerts dès 50 €, détail Colissi
   await ajouterBox(page.request, BOX.prestige, 1);   // 34,90 €
   await ajouterBox(page.request, BOX.decouverte, 1); // + 19,90 € = 54,80 € : au-dessus du seuil
   await page.goto('/paiement');
-  await expect(page.locator('#recap-frais')).toContainText('Offerte'); // phase 5 : « Livraison : Offerte »
+  await expect(page.locator('#recap-frais')).toContainText('Offerte'); // « Livraison : Offerte »
   await expect(page.locator('#recap-astuce')).toHaveCount(0);
   const offerte = await cliquerSurPayer(page, 'livraison');
   expect(Number(colonneCommande(offerte.id, 'frais_livraison'))).toBe(0);

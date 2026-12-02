@@ -8,7 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Une question / réponse de la FAQ (lot 8), saisie dans l'administration. La table démarre VIDE : aucun texte n'est inventé.
+ * Une question / réponse de la FAQ, saisie dans l'administration. La table démarre VIDE : aucun texte n'est inventé.
  * Une entrée n'est affichée sur le site que si elle est « publiée » ; « relue par la pâtissière » est un simple repère pour l'administrateur.
  */
 #[ORM\Entity(repositoryClass: FaqEntreeRepository::class)]

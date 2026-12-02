@@ -10,7 +10,7 @@ use Doctrine\ORM\EntityManagerInterface;
 /**
  * Chiffres du tableau de bord de l'administration.
  *
- * Définitions (à valider avec le propriétaire) :
+ * Définitions :
  * - « payées » = statuts payée, confirmée, en préparation, expédiée, livrée, retournée ;
  * - chiffre d'affaires = commandes payées de la période, HORS annulées, remboursées, en attente et « à vérifier », diminué du montant
  *   déjà remboursé (remboursements partiels) ; le HT est ramené au prorata du remboursement ; période = date de la commande.

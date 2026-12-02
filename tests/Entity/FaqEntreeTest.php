@@ -7,7 +7,7 @@ use App\Repository\FaqEntreeRepository;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 8 : FAQ éditable. Une entrée est invisible tant qu'elle n'est pas publiée ; rien n'est inventé. */
+/** FAQ éditable. Une entrée est invisible tant qu'elle n'est pas publiée ; rien n'est inventé. */
 class FaqEntreeTest extends TestCase
 {
     private function entree(string $rubrique, string $question, int $ordre = 0): FaqEntree

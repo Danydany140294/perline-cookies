@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : Contactez-nous et pages légales au nouveau design, sans l'ancien style. */
+/** Contactez-nous et pages légales au nouveau design, sans l'ancien style. */
 class ContactLegalTest extends WebTestCase
 {
     public function testContactMemesChampsEtErreurs(): void

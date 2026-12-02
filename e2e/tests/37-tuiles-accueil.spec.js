@@ -1,4 +1,4 @@
-// Lot 9 : tuiles de l'accueil modifiables. La table est vide au départ (valeurs par défaut) ; une seule personnalisation par rôle.
+// Tuiles de l'accueil modifiables. La table est vide au départ (valeurs par défaut) ; une seule personnalisation par rôle.
 import { test } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';

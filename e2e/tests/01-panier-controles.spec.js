@@ -1,4 +1,4 @@
-// Bloc 1 du chapitre 1.2 : contrôles du panier (quantités, stock cumulé, box perso, box désactivée, deux onglets).
+// Contrôles du panier (quantités, stock cumulé, box perso, box désactivée, deux onglets).
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

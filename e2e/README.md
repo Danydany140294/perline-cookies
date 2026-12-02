@@ -1,6 +1,6 @@
 # Tests de bout en bout (Playwright)
 
-Scénarios automatiques des chapitres 1.1 et 1.2 : contrôles du panier, prix de la box personnalisable,
+Scénarios automatiques : contrôles du panier, prix de la box personnalisable,
 paiement et webhook Stripe (grille S1 à S6), numéro de commande, statuts, historique, remboursements, administration
 (38 scénarios, environ 3 minutes).
 

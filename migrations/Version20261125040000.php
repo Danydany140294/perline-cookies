@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 14 : mise à la une des cookies (carrousel de la page des cookies). Additive : deux colonnes, faux / vide par défaut. */
+/** Mise à la une des cookies (carrousel de la page des cookies). Additive : deux colonnes, faux / vide par défaut. */
 final class Version20261125040000 extends AbstractMigration
 {
     public function getDescription(): string

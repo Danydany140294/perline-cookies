@@ -77,7 +77,7 @@
                 <li>{{ i.icone('toque') }}<span>Fabrication artisanale en France.</span></li>
             </ul>
 
-            {# Informations saisies dans l'administration (lot 4) : « Information à venir » tant qu'elles sont vides #}
+            {# Informations saisies dans l'administration : « Information à venir » tant qu'elles sont vides #}
             <div class="fiche__details">
                 <details><summary>Ingrédients</summary><div>{% if p.ingredients %}<p>{{ p.ingredients|nl2br }}</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
                 <details><summary>Poids</summary><div>{% if p.poidsGrammes %}<p>{{ p.poidsGrammes }} g</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>

@@ -1,4 +1,4 @@
-// Lot 12 : administration mobile, fonctions sans risque : recherche, étapes de statut du workflow, stock journalisé. Rien ne se supprime.
+// Administration mobile, fonctions sans risque : recherche, étapes de statut du workflow, stock journalisé. Rien ne se supprime.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

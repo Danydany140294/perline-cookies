@@ -1,4 +1,4 @@
-// Bloc 4 du chapitre 1.3 : expédition et suivi (transporteur, numéro, dates automatiques, e-mail, compte) et statut « Retournée ».
+// Expédition et suivi (transporteur, numéro, dates automatiques, e-mail, compte) et statut « Retournée ».
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';

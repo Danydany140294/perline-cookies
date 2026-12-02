@@ -5,7 +5,7 @@ namespace App\Tests\Service;
 use App\Entity\Box;
 use PHPUnit\Framework\TestCase;
 
-/** Lot 1 : le prix « dès » d'une box personnalisable est le plus bas des prix par taille, jamais le champ « prix » (ignoré). */
+/** Le prix « dès » d'une box personnalisable est le plus bas des prix par taille, jamais le champ « prix » (ignoré). */
 class BoxPrixMinimumTest extends TestCase
 {
     private function box(?float $p6, ?float $p12, ?float $p24, float $base = 19.9): Box

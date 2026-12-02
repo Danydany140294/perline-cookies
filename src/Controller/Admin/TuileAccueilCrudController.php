@@ -17,7 +17,7 @@ use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\Image;
 
 /**
- * Tuiles de l'accueil (lot 9) : photo ou courte vidéo, point central, texte, lien, ordre. Tout est facultatif : un champ vide = la valeur
+ * Tuiles de l'accueil : photo ou courte vidéo, point central, texte, lien, ordre. Tout est facultatif : un champ vide = la valeur
  * par défaut du rôle. Une seule ligne par rôle. Les fichiers reçoivent un nom aléatoire ; les variantes AVIF/WebP des images sont générées.
  */
 class TuileAccueilCrudController extends AbstractCrudController

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : pied de page (liens réels, réseaux lus dans les Paramètres, rubriques repliables accessibles). */
+/** Pied de page (liens réels, réseaux lus dans les Paramètres, rubriques repliables accessibles). */
 class PiedDePageTest extends WebTestCase
 {
     public function testLiensEtRubriques(): void

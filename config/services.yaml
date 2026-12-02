@@ -28,7 +28,7 @@ parameters:
     env(LIVRAISON_JOURS_EXPEDITION): '1,2,3'
     env(LIVRAISON_FERMETURES): ''
 
-    # Livraison (décisions du 11 novembre 2026) : UNE seule source pour les frais, les zones et les modes.
+    # Livraison : UNE seule source pour les frais, les zones et les modes.
     # Ces valeurs alimentent le calcul serveur, les pages (panier, paiement) ET les CGV.
     livraison:
         transporteur: 'Colissimo'          # transporteur par defaut
@@ -42,7 +42,7 @@ parameters:
         zone:
             pays: 'France'
             departements_exclus: ['20', '97', '98']   # Corse, DOM-TOM : pas encore desservis
-        # Délais (décidés le 11 novembre 2026) : préparation 48 h ouvrées, puis 2 à 5 jours ouvrés Colissimo
+        # Délais : préparation 48 h ouvrées, puis 2 à 5 jours ouvrés Colissimo
         delais:
             preparation_jours_ouvres: 2
             transit_min_jours_ouvres: 2

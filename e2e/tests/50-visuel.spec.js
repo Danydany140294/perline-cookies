@@ -1,4 +1,4 @@
-// Tests visuels (chapitre finitions) : chaque page principale est comparée, pixel par pixel, à une image de référence
+// Tests visuels : chaque page principale est comparée, pixel par pixel, à une image de référence
 // (dossier 50-visuel.spec.js-snapshots/, dans Git). Ordinateur 1366 px et mobile 390 px.
 // Lancer : cd e2e && npm run visuel ; après un changement VOULU de l'apparence : npm run visuel:maj (puis vérifier les images).
 // Les données viennent des fixtures (base jetable) : elles sont identiques à chaque lancement. Les zones qui changent

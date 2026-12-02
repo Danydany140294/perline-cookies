@@ -1,4 +1,4 @@
-// Chapitre 1.6, bloc 4 : envoi d'images depuis l'administration (types, taille, nom aléatoire) et exports CSV.
+// Envoi d'images depuis l'administration (types, taille, nom aléatoire) et exports CSV.
 import { test, request } from '@playwright/test';
 import { readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';

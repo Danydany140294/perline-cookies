@@ -31,7 +31,7 @@ class Facturation
     ) {
     }
 
-    /** Une commande n'est facturable que si elle est payée et si sa TVA a été figée (commandes postérieures au chapitre 1.4). */
+    /** Une commande n'est facturable que si elle est payée et si sa TVA a été figée (anciennes commandes exclues). */
     public function estFacturable(Commande $commande): bool
     {
         return $commande->getTotalHt() !== null

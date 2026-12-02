@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Controller\HomeController;
 use App\Entity\Produit;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : accueil (mosaïque « bento » branchée sur les tuiles et les réglages de l'administration). */
+/** Accueil (mosaïque « bento » branchée sur les tuiles et les réglages de l'administration). */
 class AccueilTest extends WebTestCase
 {
     private function produit(string $nom, int $stock = 10): Produit

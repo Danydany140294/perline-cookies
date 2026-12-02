@@ -7,7 +7,7 @@ use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
-/** Lot 10 : réglages de la page d'accueil (disposition, photos) dans les Paramètres : sans migration, toujours valides. */
+/** Réglages de la page d'accueil (disposition, photos) dans les Paramètres : sans migration, toujours valides. */
 class ParametresAccueilTest extends TestCase
 {
     private const BOUTIQUE = ['accueil' => ['disposition' => 'a', 'photos' => 'mixte']];

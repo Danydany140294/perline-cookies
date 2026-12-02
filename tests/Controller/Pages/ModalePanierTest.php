@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : fenêtre du panier présente sur chaque page (contenu lu sur /panier/api). */
+/** Fenêtre du panier présente sur chaque page (contenu lu sur /panier/api). */
 class ModalePanierTest extends WebTestCase
 {
     public function testFenetreDuPanier(): void

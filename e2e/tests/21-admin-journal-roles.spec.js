@@ -1,4 +1,4 @@
-// Chapitre 1.6, bloc 1 : journal des actions, rôle gestionnaire, utilisateurs et lignes de commande en lecture seule.
+// Journal des actions, rôle gestionnaire, utilisateurs et lignes de commande en lecture seule.
 import { test, request } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';

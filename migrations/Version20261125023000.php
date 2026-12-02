@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 8 : FAQ éditable. Additive : une table, vide. */
+/** FAQ éditable. Additive : une table, vide. */
 final class Version20261125023000 extends AbstractMigration
 {
     public function getDescription(): string

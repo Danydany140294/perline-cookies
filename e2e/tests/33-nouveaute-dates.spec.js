@@ -1,4 +1,4 @@
-// Lot 5 : nouveauté, édition limitée, disponibilité par dates (produits saisonniers). Tout est vide au départ.
+// Nouveauté, édition limitée, disponibilité par dates (produits saisonniers). Tout est vide au départ.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

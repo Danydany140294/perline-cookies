@@ -1,4 +1,4 @@
-// Bloc 3 du chapitre 1.4 : factures et avoirs (numérotation séquentielle, PDF stocké hors public, téléchargement protégé).
+// Factures et avoirs (numérotation séquentielle, PDF stocké hors public, téléchargement protégé).
 import { test, request } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';

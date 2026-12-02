@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : espace client (onglets en grille 2 × 2 sur mobile, mêmes fonctions qu'avant). */
+/** Espace client (onglets en grille 2 × 2 sur mobile, mêmes fonctions qu'avant). */
 class EspaceClientTest extends WebTestCase
 {
     protected function tearDown(): void
@@ -29,7 +29,7 @@ class EspaceClientTest extends WebTestCase
         $crawler = $client->request('GET', '/user/mon-compte');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.compte__bonjour', 'Bonjour Camille');
-        // Quatre onglets reliés à leur panneau, grille 2 × 2 sur mobile (choix de Dany)
+        // Quatre onglets reliés à leur panneau, grille 2 × 2 sur mobile
         $this->assertSame('grille', $crawler->filter('#compte')->attr('data-onglets'));
         $onglets = $crawler->filter('[role="tab"][data-tab]');
         $this->assertCount(4, $onglets);

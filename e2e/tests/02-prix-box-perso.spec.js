@@ -1,4 +1,4 @@
-// Bloc 2 du chapitre 1.2 : le prix de la box personnalisable est celui de l'admin, partout.
+// Le prix de la box personnalisable est celui de l'admin, partout.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

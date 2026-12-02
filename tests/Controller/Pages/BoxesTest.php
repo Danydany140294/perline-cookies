@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : page des boxes (boxes toutes prêtes et composeur en fenêtre). */
+/** Page des boxes (boxes toutes prêtes et composeur en fenêtre). */
 class BoxesTest extends WebTestCase
 {
     public function testPageDesBoxes(): void

@@ -120,7 +120,7 @@ class ContactControllerTest extends WebTestCase
 
     public function testPageContactNaPlusLeFauxEnvoiJavaScript(): void
     {
-        // Phase 5 : le script de la page est dans le gabarit (vrai envoi Symfony, aucun envoi simulé)
+        // Le script de la page est dans le gabarit (vrai envoi Symfony, aucun envoi simulé)
         $js = file_get_contents(dirname(__DIR__, 2) . '/templates/Page/contact.html.twig');
 
         $this->assertStringNotContainsString('preventDefault', $js);

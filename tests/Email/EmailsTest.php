@@ -4,8 +4,8 @@ namespace App\Tests\Email;
 
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-/** Lot 11 : nouveau habillage des e-mails (centré, compatible messageries) ; mêmes variables et mêmes textes qu'avant. */
-class EmailsLot11Test extends KernelTestCase
+/** Nouveau habillage des e-mails (centré, compatible messageries) ; mêmes variables et mêmes textes qu'avant. */
+class EmailsTest extends KernelTestCase
 {
     private function rendre(string $modele, array $variables): string
     {

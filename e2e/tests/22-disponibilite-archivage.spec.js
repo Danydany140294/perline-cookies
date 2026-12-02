@@ -1,4 +1,4 @@
-// Chapitre 1.6, bloc 2 : disponibilité calculée (actif ET stock > 0), désactivation à la place de la suppression, suppressions bloquées avec message.
+// Disponibilité calculée (actif ET stock > 0), désactivation à la place de la suppression, suppressions bloquées avec message.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';

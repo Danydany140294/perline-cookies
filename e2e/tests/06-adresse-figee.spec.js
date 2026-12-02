@@ -1,4 +1,4 @@
-// Bloc 1 du chapitre 1.3 : l'adresse de livraison est COPIÉE dans la commande ; e-mail de confirmation enrichi.
+// L'adresse de livraison est COPIÉE dans la commande ; e-mail de confirmation enrichi.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

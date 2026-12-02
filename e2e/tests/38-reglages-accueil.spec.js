@@ -1,4 +1,4 @@
-// Lot 10 : réglages de la page d'accueil (disposition, photos) dans les Paramètres de la boutique. Aucune migration : clé/valeur existante.
+// Réglages de la page d'accueil (disposition, photos) dans les Paramètres de la boutique. Aucune migration : clé/valeur existante.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';

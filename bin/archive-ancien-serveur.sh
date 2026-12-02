@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────────────────────
-#  PREMIÈRE archive, sur l'ANCIEN serveur (version d'avant ce chapitre, sans app:sauvegarde:creer).
+#  PREMIÈRE archive, sur l'ANCIEN serveur (version antérieure, sans app:sauvegarde:creer).
 #  Ne modifie RIEN : lit la base (mysqldump) et copie les fichiers. Produit une archive que bin/restaurer accepte.
 #
 #  Sur l'ancien serveur, dans le dossier du site (ex. /root/Creaself) :

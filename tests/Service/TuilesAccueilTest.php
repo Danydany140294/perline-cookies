@@ -8,7 +8,7 @@ use App\Service\TuilesAccueil;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 9 : tuiles de l'accueil. Sans personnalisation, les valeurs par défaut ; les champs vides n'écrasent rien. */
+/** Tuiles de l'accueil. Sans personnalisation, les valeurs par défaut ; les champs vides n'écrasent rien. */
 class TuilesAccueilTest extends TestCase
 {
     private function produit(string $nom, int $stock = 10): Produit

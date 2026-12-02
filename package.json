@@ -1,4 +1,5 @@
 {
+  "name": "perline-cookies",
   "private": true,
   "description": "Outils du front (aucun n'est chargé depuis Internet par le site) : voir bin/dependances-front.mjs",
   "scripts": {

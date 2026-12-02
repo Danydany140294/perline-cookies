@@ -1,4 +1,4 @@
-// Bloc 2 du chapitre 1.4 : TVA par produit / box, HT et TVA par taux figés sur la commande, sans changer le prix payé.
+// TVA par produit / box, HT et TVA par taux figés sur la commande, sans changer le prix payé.
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

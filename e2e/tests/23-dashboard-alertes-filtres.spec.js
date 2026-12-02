@@ -1,4 +1,4 @@
-// Chapitre 1.6, bloc 3 : tableau de bord, alertes (commande payée, stock) et filtres des commandes.
+// Tableau de bord, alertes (commande payée, stock) et filtres des commandes.
 import { test } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';

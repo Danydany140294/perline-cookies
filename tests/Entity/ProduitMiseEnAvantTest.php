@@ -6,7 +6,7 @@ use App\Entity\Produit;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Validator\Validation;
 
-/** Lot 14 : « Mettre à la une ». Faux par défaut, ordre facultatif entre 0 et 999. */
+/** « Mettre à la une ». Faux par défaut, ordre facultatif entre 0 et 999. */
 class ProduitMiseEnAvantTest extends TestCase
 {
     public function testRienNEstMisEnAvantParDefaut(): void

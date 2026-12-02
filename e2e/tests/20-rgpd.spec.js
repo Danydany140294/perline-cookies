@@ -1,4 +1,4 @@
-// Chapitre 1.5, bloc 4 : RGPD — export des données et suppression du compte par anonymisation (commandes et factures conservées).
+// RGPD — export des données et suppression du compte par anonymisation (commandes et factures conservées).
 import { test, request } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';

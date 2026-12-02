@@ -111,7 +111,7 @@ class DashboardController extends AbstractDashboardController
             ->setDefaultColorScheme(\EasyCorp\Bundle\EasyAdminBundle\Config\Option\ColorScheme::AUTO);
     }
 
-    /** Thème « sauge sur ardoise » (phase 5) : variables d'EasyAdmin remplacées, sur toutes les pages de l'administration. */
+    /** Thème « sauge sur ardoise » : variables d'EasyAdmin remplacées, sur toutes les pages de l'administration. */
     public function configureAssets(): \EasyCorp\Bundle\EasyAdminBundle\Config\Assets
     {
         return \EasyCorp\Bundle\EasyAdminBundle\Config\Assets::new()->addCssFile('css/admin/perline-admin.css');

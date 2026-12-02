@@ -10,7 +10,7 @@ use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusExce
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
- * Lot 3 (sans base de données ; le parcours complet « créer son compte en payant » est dans e2e/tests/31-compte-au-paiement.spec.js) :
+ * Sans base de données ; le parcours complet « créer son compte en payant » est dans e2e/tests/31-compte-au-paiement.spec.js) :
  * inscription raccourcie (un seul champ de mot de passe, téléphone facultatif) et règle de reconnexion inchangée.
  */
 class PaiementCompteTest extends KernelTestCase

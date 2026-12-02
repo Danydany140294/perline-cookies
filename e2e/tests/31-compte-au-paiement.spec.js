@@ -1,4 +1,4 @@
-// Lot 3 : création de compte PENDANT le paiement. Le client crée son compte, paie tout de suite, mais ne peut pas se reconnecter
+// Création de compte PENDANT le paiement. Le client crée son compte, paie tout de suite, mais ne peut pas se reconnecter
 // avant d'avoir cliqué sur le lien de confirmation (règle inchangée). Inscription raccourcie : un seul mot de passe, téléphone facultatif.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
@@ -7,10 +7,10 @@ import { expect, emails, viderEmails, ajouterCookie } from '../lib/aide.js';
 import { COOKIE } from '../lib/etat.js';
 
 test.use({ storageState: { cookies: [], origins: [] } });
-test.beforeEach(async () => { reinitialiser(); executerSql("DELETE FROM user WHERE email LIKE 'lot3-%@perline.test'"); await viderEmails(); });
+test.beforeEach(async () => { reinitialiser(); executerSql("DELETE FROM user WHERE email LIKE 'compte-paiement-%@perline.test'"); await viderEmails(); });
 
 const MDP = 'Perline-Test-2026';
-const adresse = (n) => `lot3-${n}-${Date.now() % 100000}@perline.test`;
+const adresse = (n) => `compte-paiement-${n}-${Date.now() % 100000}@perline.test`;
 
 async function creer(request, donnees, jeton) {
   return request.post('/paiement/creer-compte', { data: { nom: 'Exemple', prenom: 'Camille', telephone: '', mot_de_passe: MDP, _token: jeton, ...donnees } });

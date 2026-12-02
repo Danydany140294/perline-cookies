@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Controller\ProduitsController;
 use App\Entity\Produit;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : liste des cookies (carrousel « À la une » sur les vraies données, liste filtrable, rendu sans JavaScript). */
+/** Liste des cookies (carrousel « À la une » sur les vraies données, liste filtrable, rendu sans JavaScript). */
 class ListeCookiesTest extends WebTestCase
 {
     private function produit(string $nom): Produit

@@ -8,8 +8,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
 /**
- * SUPPRIME DES DONNEES : colonnes inutilisees box.stock et produit.disponible. A jouer SEULEMENT apres une sauvegarde (mysqldump)
- * et sur decision du proprietaire (voir docs/colonnes-inutilisees.md).
+ * SUPPRIME DES DONNEES : colonnes inutilisees box.stock et produit.disponible. A jouer SEULEMENT apres une sauvegarde (mysqldump).
  */
 final class Version20261117230000 extends AbstractMigration
 {

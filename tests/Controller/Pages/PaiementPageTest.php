@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Tests\Controller\Phase5;
+namespace App\Tests\Controller\Pages;
 
 use App\Entity\Produit;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
-/** Phase 5 : page de paiement d'un visiteur (création du compte pendant le paiement, lot 3). */
+/** Page de paiement d'un visiteur (création du compte pendant le paiement). */
 class PaiementPageTest extends WebTestCase
 {
     protected function tearDown(): void
@@ -45,7 +45,7 @@ class PaiementPageTest extends WebTestCase
         }
         // Pas de paiement possible avant d'être connecté ; lien de connexion proposé
         $this->assertSelectorNotExists('#checkout-btn');
-        $this->assertSelectorExists('form#formConnexion[action="/login"] input[name="_csrf_token"]'); // connexion sur la page (30 nov.)
+        $this->assertSelectorExists('form#formConnexion[action="/login"] input[name="_csrf_token"]'); // connexion sur la page
         $this->assertStringNotContainsString('js.stripe.com', (string) $client->getResponse()->getContent());
     }
 }

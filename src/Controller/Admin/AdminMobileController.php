@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Administration sur mobile (lot 12), fonctions SANS RISQUE seulement : consultation, recherche d'une commande, changement de statut
+ * Administration sur mobile, fonctions SANS RISQUE seulement : consultation, recherche d'une commande, changement de statut
  * autorisé par le workflow (étapes courantes), ajustement du stock avec journalisation. Rien ne se supprime ici ; les statuts « à risque »
  * (annulée, remboursée, retournée, à vérifier) restent réservés à l'écran complet, avec leurs notes et leurs avertissements.
  * Accessible comme le reste de /admin (gestionnaire et administrateur).

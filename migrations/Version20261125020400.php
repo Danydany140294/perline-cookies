@@ -7,7 +7,7 @@ namespace DoctrineMigrations;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
-/** Lot 4 : fiche détaillée du produit (ingrédients, poids, conservation, conseils). Additive : quatre colonnes facultatives, toutes vides. */
+/** Fiche détaillée du produit (ingrédients, poids, conservation, conseils). Additive : quatre colonnes facultatives, toutes vides. */
 final class Version20261125020400 extends AbstractMigration
 {
     public function getDescription(): string
