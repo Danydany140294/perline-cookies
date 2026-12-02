@@ -2,11 +2,18 @@
 
 namespace App\Controller\Admin;
 
+use App\Demo\BloqueurEmailsDemo;
 use App\Entity\User;
+use App\Security\GardeDemo;
+use Doctrine\ORM\QueryBuilder;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FieldCollection;
+use EasyCorp\Bundle\EasyAdminBundle\Collection\FilterCollection;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ArrayField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
@@ -23,6 +30,20 @@ class UserCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud->setEntityLabelInSingular('Utilisateur')->setEntityLabelInPlural('Utilisateurs')->setEntityPermission('ROLE_ADMIN')->setSearchFields(['email', 'nom', 'prenom']);
+    }
+
+    /**
+     * Administrateur « démo » (site vitrine) : la liste ne montre que les comptes fictifs (@exemple.fr), jamais les
+     * comptes de l'équipe ni ceux que des visiteurs auraient créés avec leurs vraies coordonnées.
+     */
+    public function createIndexQueryBuilder(SearchDto $searchDto, EntityDto $entityDto, FieldCollection $fields, FilterCollection $filters): QueryBuilder
+    {
+        $requete = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
+        if ($this->isGranted(GardeDemo::ROLE_ADMIN_DEMO)) {
+            $requete->andWhere('entity.email LIKE :fictif')->setParameter('fictif', '%@' . BloqueurEmailsDemo::DOMAINE_FICTIF);
+        }
+
+        return $requete;
     }
 
     public function configureActions(Actions $actions): Actions

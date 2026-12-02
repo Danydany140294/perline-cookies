@@ -26,6 +26,9 @@
     <div class="connexion__zone">
     <div class="connexion__carte carte-info">
         <h1>Créer mon compte</h1><p class="connexion__intro">Quelques informations suffisent. Vous recevrez un e-mail pour confirmer votre adresse.</p>
+        {% if boutique.mode_demo %}
+            <div class="message message--alerte" role="note">{{ i.icone('info') }}<div><strong>Site de démonstration</strong> : les comptes créés ici sont effacés chaque nuit et peuvent être vus par les autres visiteurs qui testent l'administration. N'indiquez pas de vraies informations personnelles : utilisez plutôt les comptes de démonstration de la <a href="{{ path('app_login') }}">page de connexion</a>.</div></div>
+        {% endif %}
         {% if erreurs %}
             <div class="resume-erreurs" role="alert" tabindex="-1"><h2>{{ erreurs > 1 ? 'Il y a ' ~ erreurs ~ ' problèmes à corriger' : 'Il y a un problème à corriger' }}</h2>{{ form_errors(registrationForm) }}</div>
         {% endif %}
