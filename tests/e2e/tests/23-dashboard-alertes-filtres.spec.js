@@ -2,7 +2,7 @@
 import { test } from '@playwright/test';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';
-import { expect, ajouterCookie, cliquerSurPayer, emails, viderEmails } from '../lib/aide.js';
+import { expect, ajouterCookie, cliquerSurPayer, emails, viderEmails, jourParis } from '../lib/aide.js';
 import { paiement, poster, remboursement } from '../lib/stripe.js';
 
 test.beforeEach(async () => { reinitialiser(); await viderEmails(); });
@@ -175,10 +175,10 @@ test.describe('administration', () => {
     t = await liste(`filters[numeroCommande][comparison]=like&filters[numeroCommande][value]=${encodeURIComponent('AUTRE-0001')}`);
     expect(t).toContain('PER-AUTRE-0001'); expect(t).not.toContain(numA);
 
-    const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const demain = jourParis(1);
     t = await liste(`filters[dateCommande][comparison]=%3E%3D&filters[dateCommande][value]=${demain}T00:00:00`);
     expect(t).not.toContain(numA); expect(t).not.toContain('PER-AUTRE-0001');
-    const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const hier = jourParis(-1);
     t = await liste(`filters[dateCommande][comparison]=%3E%3D&filters[dateCommande][value]=${hier}T00:00:00`);
     expect(t).toContain(numA);
   });
