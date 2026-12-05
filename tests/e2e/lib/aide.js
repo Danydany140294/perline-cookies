@@ -41,6 +41,14 @@ export function derniereCommande() {
   return { id: Number(id), statut, total: Number(total), session: session === 'NULL' ? null : session, numero, mode };
 }
 
+/** La commande créée par le dernier clic : identifiant au-delà de idAvant ET session Stripe déjà enregistrée (une seule requête, aucune course). */
+export function commandeCreeeApres(idAvant) {
+  const l = lignes(`SELECT id, statut, total_ttc, stripe_session_id, numero_commande, mode_livraison FROM commande WHERE id > ${Number(idAvant)} AND stripe_session_id IS NOT NULL ORDER BY id DESC LIMIT 1`);
+  if (!l.length) return null;
+  const [id, statut, total, session, numero, mode] = l[0];
+  return { id: Number(id), statut, total: Number(total), session, numero, mode };
+}
+
 export function commande(id) {
   const l = lignes(`SELECT id, statut, total_ttc, stripe_session_id, numero_commande, mode_livraison FROM commande WHERE id = ${id}`);
   if (!l.length) return null;
@@ -70,7 +78,8 @@ export async function cliquerSurPayer(page, mode = 'retrait', { naviguer = true 
   if (naviguer) await page.goto('/paiement'); // naviguer = false : la page de paiement est déjà ouverte (sélection faite à la main)
   await page.check(`input[name="mode"][value="${mode}"]`);
   await page.waitForLoadState('networkidle'); // l'adresse par défaut est enregistrée en session par un appel asynchrone
-  const avant = nombreDeCommandes();
+  // Plus grand identifiant AVANT le clic : la nouvelle commande sera forcément au-delà (une seule requête, aucune course)
+  const idAvant = Number(valeur('SELECT COALESCE(MAX(id), 0) FROM commande'));
   const alertesAvant = await bandeau(page).count(); // un message déjà affiché (flash d'une action précédente) n'est pas un refus
   // Étapes en accordéon : on passe à l'étape « Paiement » pour faire apparaître le bouton
   const versPaiement = page.locator('.pay-etape[data-etape="2"] [data-suivant="3"]');
@@ -80,8 +89,8 @@ export async function cliquerSurPayer(page, mode = 'retrait', { naviguer = true 
 
   // Attend soit la commande avec sa session Stripe, soit un bandeau de refus
   for (let i = 0; i < 60; i++) {
-    const c = derniereCommande();
-    if (c && c.session && nombreDeCommandes() > avant) {
+    const c = commandeCreeeApres(idAvant);
+    if (c) {
       // Stripe.js redirige ensuite le navigateur : on attend que cette redirection (vers la page simulée) soit terminée,
       // sinon elle viendrait interrompre la navigation suivante du scénario.
       await page.waitForURL(/checkout\.stripe\.com/, { timeout: 20_000 }).catch(() => {});
