@@ -84,7 +84,7 @@ const envCli = { ...envApp, APP_ENV: 'dev', APP_DEBUG: '1' }; // migrations et f
 log('Création de la base MySQL jetable et du Mailpit de test');
 const dejaLa = REUTILISER && lire('docker', ['inspect', '-f', '{{.State.Running}}', CONF.mysql.conteneur]).sortie.trim() === 'true';
 if (!dejaLa) lire('docker', ['rm', '-f', CONF.mysql.conteneur, CONF.mailpit.conteneur]);
-if (!dejaLa && lire('docker', ['run', '-d', '--name', CONF.mysql.conteneur, '-e', `MYSQL_ROOT_PASSWORD=${CONF.mysql.motDePasse}`, '-e', `MYSQL_DATABASE=${CONF.mysql.base}`, '-p', `${CONF.mysql.port}:3306`, 'mysql:8.0']).code !== 0) echec('Impossible de démarrer MySQL (port 3311 déjà pris ?).');
+if (!dejaLa && lire('docker', ['run', '-d', '--name', CONF.mysql.conteneur, '-e', 'TZ=Europe/Paris', '-e', `MYSQL_ROOT_PASSWORD=${CONF.mysql.motDePasse}`, '-e', `MYSQL_DATABASE=${CONF.mysql.base}`, '-p', `${CONF.mysql.port}:3306`, 'mysql:8.0']).code !== 0) echec('Impossible de démarrer MySQL (port 3311 déjà pris ?).');
 if (!dejaLa && lire('docker', ['run', '-d', '--name', CONF.mailpit.conteneur, '-p', `${CONF.mailpit.smtp}:1025`, '-p', `${CONF.mailpit.api}:8025`, 'axllent/mailpit']).code !== 0) echec('Impossible de démarrer Mailpit (ports 1026 / 8026 pris ?).');
 
 // Fermeture de l'atelier pendant les 15 prochains jours : sert à tester que les jours de fermeture ne comptent pas
