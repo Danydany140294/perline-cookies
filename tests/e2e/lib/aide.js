@@ -120,3 +120,9 @@ export function colonneCommande(id, colonne) {
   const v = valeur(`SELECT ${colonne} FROM commande WHERE id = ${id}`);
   return v === 'NULL' ? null : v;
 }
+
+
+/** Date « AAAA-MM-JJ » en heure de Paris, décalée de n jours (0 = aujourd'hui, 1 = demain, -1 = hier). */
+export function jourParis(decalage = 0) {
+  return new Date(Date.now() + decalage * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+}

@@ -4,7 +4,7 @@ import { readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { reinitialiser, creerAutreClient, COOKIE } from '../lib/etat.js';
 import { executerSql, lignes, valeur } from '../lib/db.js';
-import { expect, ajouterCookie, cliquerSurPayer } from '../lib/aide.js';
+import { expect, ajouterCookie, cliquerSurPayer, jourParis } from '../lib/aide.js';
 import { paiement, poster } from '../lib/stripe.js';
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -121,8 +121,8 @@ test('export CSV : Excel français, payées par défaut, filtre de dates, ventes
   expect(t).toContain(numB);
 
   // Filtre de dates (demain : rien ; aujourd'hui : tout)
-  const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-  const aujourdhui = new Date().toISOString().slice(0, 10);
+  const demain = jourParis(1);
+  const aujourdhui = jourParis(0);
   t = await csv(page, jeton, { type: 'commandes', debut: demain });
   expect(t).not.toContain(numA);
   t = await csv(page, jeton, { type: 'commandes', debut: aujourdhui, fin: aujourdhui });
