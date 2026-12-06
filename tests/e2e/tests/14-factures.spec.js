@@ -43,8 +43,12 @@ test('paiement : facture F-AAAA-000001 émise une seule fois, PDF stocké hors p
   expect(t).toContain('Total HT');
   expect(t).toContain('TVA 5,50 %');
   expect(t).toContain('Total TTC');
-  // Tous les articles ont le même taux : la ligne des frais affiche ce taux (pas de « — » ni de prorata)
-  const ligneFrais = texteMiseEnPage(numero).split('\n').find((l) => l.includes('Frais de livraison'));
+  // Tous les articles ont le même taux : la ligne des frais affiche ce taux (pas de « — » ni de prorata).
+  // Le filigrane de démonstration peut couper cette ligne en deux : on lit la ligne « Frais de livraison » et la suivante.
+  const lignesPdf = texteMiseEnPage(numero).split(/\r?\n/);
+  const i = lignesPdf.findIndex((l) => l.includes('Frais de livraison'));
+  const ligneFrais = lignesPdf.slice(i, i + 2).join(' ');
+  expect(ligneFrais).toContain('4,50');
   expect(ligneFrais).toContain('5,50 %');
   expect(t).not.toContain('prorata');
   expect(t).toContain('Document de démonstration, sans valeur fiscale');
