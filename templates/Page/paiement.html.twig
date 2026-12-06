@@ -68,7 +68,7 @@
                            connexion : jeton, limite de tentatives, e-mail confirmé), ou créer son compte #}
                         <div class="pay-onglets" role="tablist" aria-label="Mes informations">
                             <button type="button" role="tab" id="onglet-connexion" aria-controls="panneau-connexion" aria-selected="true">J'ai déjà un compte</button>
-                            <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1">Je crée mon compte</button>
+                            <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1"{% if not inscription_ouverte() %} hidden{% endif %}>Je crée mon compte</button>
                         </div>
                         <div id="panneau-connexion" role="tabpanel" aria-labelledby="onglet-connexion">
                             <form id="formConnexion" action="{{ path('app_login') }}" method="post" novalidate>

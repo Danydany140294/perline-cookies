@@ -24,7 +24,7 @@
             <p class="connexion__oubli"><a href="{{ path('app_forgot_password_request') }}">Mot de passe oublié ?</a> · <a href="{{ path('app_renvoyer_verification') }}">Lien de confirmation non reçu ?</a></p>
             <button class="btn btn--primary connexion__envoi" type="submit">Se connecter</button>
         </form>
-        <p class="connexion__bas">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        {% if inscription_ouverte() %}<p class="connexion__bas">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>{% endif %}
         {% set comptes = comptes_demo() %}
         {% if comptes is not empty %}
             <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<div>
