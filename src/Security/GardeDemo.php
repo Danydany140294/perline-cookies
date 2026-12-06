@@ -94,6 +94,12 @@ final class GardeDemo implements EventSubscriberInterface
         return $modeDemo && !$inscriptionsOuvertes && \in_array($route, self::ROUTES_INSCRIPTION, true);
     }
 
+    /** Création de compte possible ? Même règle que le blocage : l'affichage ne propose jamais une porte fermée. */
+    public function inscriptionOuverte(): bool
+    {
+        return !self::inscriptionFermee('app_register', $this->identite->modeDemo(), $this->inscriptionsOuvertes);
+    }
+
     /** Règle seule, sans requête : testée directement. */
     public static function estInterdit(string $route, string $methode, bool $adminDemo): bool
     {
