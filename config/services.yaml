@@ -21,6 +21,8 @@ parameters:
     env(LOGIN_LIMITE): '5'
     env(COMPTE_PAIEMENT_LIMITE_IP): '10'
     env(COMPTE_PAIEMENT_LIMITE_EMAIL): '3'
+    # Mode démo : création de compte fermée (la démo publique ne collecte aucune donnée réelle). Rouverte UNIQUEMENT par tests/e2e/run.mjs.
+    env(DEMO_INSCRIPTIONS_OUVERTES): '0'
     env(LIVRAISON_DOMICILE_ACTIF): '1'
     env(LIVRAISON_RETRAIT_ACTIF): '1'
     # Produits frais : jours d'expédition (1 = lundi ... 7 = dimanche, séparés par des virgules) et jours de fermeture
