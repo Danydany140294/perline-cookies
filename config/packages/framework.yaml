@@ -3,6 +3,10 @@ framework:
     secret: '%env(APP_SECRET)%'
     #csrf_protection: true
     http_method_override: false
+    # Derrière un aiguilleur (Nginx, Caddy, Docker) : on fait confiance aux adresses PRIVÉES pour l'IP réelle du visiteur
+    # et le HTTPS. Un visiteur d'Internet a toujours une adresse publique : il ne peut pas usurper ces en-têtes.
+    trusted_proxies: '127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-port', 'x-forwarded-host']
 
     # Enables session support. Note that the session will ONLY be started if you read or write from it.
     # Remove or comment this section to explicitly disable session support.
