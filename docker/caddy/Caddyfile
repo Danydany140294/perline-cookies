@@ -3,6 +3,13 @@
 #     obtenu et renouvelé automatiquement (Let's Encrypt), les ports 80 et 443 doivent être ouverts
 #     (aucune adresse e-mail à fournir : Caddy renouvelle seul les certificats) ;
 #   - « localhost » : certificat local (le navigateur avertit une fois) ; « http://localhost » : sans HTTPS.
+# Derrière un aiguilleur (adresse privée) : l'IP réelle du visiteur et le HTTPS qu'il transmet sont repris.
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
 {$DOMAINE:localhost} {
 	root * /app/public
 	encode zstd gzip
