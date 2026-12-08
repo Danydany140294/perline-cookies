@@ -41,6 +41,7 @@ class VerifierProductionCommand extends Command
         #[Autowire('%env(int:LOGIN_LIMITE)%')] private int $limiteConnexion,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_IP)%')] private int $limiteCompteIp,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_EMAIL)%')] private int $limiteCompteEmail,
+        #[Autowire('%env(bool:DEMO_INSCRIPTIONS_OUVERTES)%')] private bool $inscriptionsDemoOuvertes,
         #[Autowire('%env(default::MAILER_DSN)%')] private ?string $mailer,
         #[Autowire('%env(default::MESSENGER_TRANSPORT_DSN)%')] private ?string $messenger,
         #[Autowire('%env(default::STRIPE_PUBLIC_KEY)%')] private ?string $stripePublique,
@@ -85,6 +86,9 @@ class VerifierProductionCommand extends Command
             sprintf('%d tentative(s) par 15 minutes et par adresse IP (autorisé : 1 à %d ; défaut 5)', $this->limiteConnexion, self::LOGIN_MAX));
         $this->point('Limite des créations de compte', self::limiteAcceptable($this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX) && self::limiteAcceptable($this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX),
             sprintf('%d par heure et par IP (1 à %d), %d par heure et par e-mail (1 à %d)', $this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX, $this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX));
+        $this->point('Création de compte en démonstration', !$this->inscriptionsDemoOuvertes, $this->inscriptionsDemoOuvertes
+            ? 'DEMO_INSCRIPTIONS_OUVERTES=1 : réservé aux tests de bout en bout, à retirer du .env (la démo publique ne doit collecter aucune donnée réelle)'
+            : 'fermée en mode démonstration (DEMO_INSCRIPTIONS_OUVERTES absente ou à 0)');
 
         // E-mails
         $mailer = (string) $this->mailer;
