@@ -25,4 +25,23 @@ class VerifierProductionTest extends TestCase
         yield 'trop permissive (11)' => [11, false];
         yield 'valeur des tests de bout en bout (1000)' => [1000, false];
     }
+
+    /** @dataProvider adresses */
+    public function testAdresseDuSite(string $adresse, bool $acceptee): void
+    {
+        $this->assertSame($acceptee, VerifierProductionCommand::adresseSiteAcceptable($adresse));
+    }
+
+    public static function adresses(): iterable
+    {
+        yield 'vide' => ['', false];
+        yield 'espaces seulement' => ['   ', false];
+        yield 'localhost (valeur par défaut)' => ['http://localhost', false];
+        yield 'localhost en HTTPS' => ['https://localhost', false];
+        yield 'LOCALHOST en majuscules' => ['https://LOCALHOST:8443', false];
+        yield 'sans HTTPS' => ['http://perlinecookies.com', false];
+        yield 'sans protocole' => ['perlinecookies.com', false];
+        yield 'vraie adresse' => ['https://perlinecookies.com', true];
+        yield 'vraie adresse avec www' => ['https://www.perlinecookies.com', true];
+    }
 }

@@ -41,12 +41,14 @@ class VerifierProductionCommand extends Command
         #[Autowire('%env(int:LOGIN_LIMITE)%')] private int $limiteConnexion,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_IP)%')] private int $limiteCompteIp,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_EMAIL)%')] private int $limiteCompteEmail,
+        #[Autowire('%env(bool:DEMO_INSCRIPTIONS_OUVERTES)%')] private bool $inscriptionsDemoOuvertes,
         #[Autowire('%env(default::MAILER_DSN)%')] private ?string $mailer,
         #[Autowire('%env(default::MESSENGER_TRANSPORT_DSN)%')] private ?string $messenger,
         #[Autowire('%env(default::STRIPE_PUBLIC_KEY)%')] private ?string $stripePublique,
         #[Autowire('%env(default::STRIPE_SECRET_KEY)%')] private ?string $stripeSecrete,
         #[Autowire('%env(default::STRIPE_WEBHOOK_SECRET)%')] private ?string $stripeWebhook,
         #[Autowire('%env(default::DOMAINE)%')] private ?string $domaine,
+        #[Autowire('%env(default::DEFAULT_URI)%')] private ?string $adresseSite,
         #[Autowire('%env(default::ALERTE_EMAIL)%')] private ?string $alerteEmail,
         #[Autowire('%env(default::SAUVEGARDE_CLE_PUBLIQUE)%')] private ?string $clePublique,
         #[Autowire('%env(default::SAUVEGARDE_DESTINATION)%')] private ?string $destination,
@@ -84,6 +86,9 @@ class VerifierProductionCommand extends Command
             sprintf('%d tentative(s) par 15 minutes et par adresse IP (autorisé : 1 à %d ; défaut 5)', $this->limiteConnexion, self::LOGIN_MAX));
         $this->point('Limite des créations de compte', self::limiteAcceptable($this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX) && self::limiteAcceptable($this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX),
             sprintf('%d par heure et par IP (1 à %d), %d par heure et par e-mail (1 à %d)', $this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX, $this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX));
+        $this->point('Création de compte en démonstration', !$this->inscriptionsDemoOuvertes, $this->inscriptionsDemoOuvertes
+            ? 'DEMO_INSCRIPTIONS_OUVERTES=1 : réservé aux tests de bout en bout, à retirer du .env (la démo publique ne doit collecter aucune donnée réelle)'
+            : 'fermée en mode démonstration (DEMO_INSCRIPTIONS_OUVERTES absente ou à 0)');
 
         // E-mails
         $mailer = (string) $this->mailer;
@@ -104,6 +109,8 @@ class VerifierProductionCommand extends Command
         // Adresse du site
         $domaine = (string) $this->domaine;
         $this->point('Nom de domaine', $domaine !== '' && !str_contains($domaine, 'localhost') && !str_starts_with($domaine, 'http://'), 'DOMAINE : le vrai nom de domaine (HTTPS automatique)', $reel);
+        $this->point('Adresse du site (liens des e-mails)', self::adresseSiteAcceptable((string) $this->adresseSite),
+            'DEFAULT_URI : l\'adresse publique en https:// (ex. https://perlinecookies.com), sinon les liens des e-mails envoyés par le worker pointent vers localhost');
 
         // Sauvegardes
         $this->point('Copie hors du serveur', (string) $this->destination !== '', 'SAUVEGARDE_DESTINATION : sans elle, la perte du serveur emporte aussi les sauvegardes', $reel);
@@ -118,7 +125,7 @@ class VerifierProductionCommand extends Command
         $admins = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%'");
         $comptesTest = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%' AND (email LIKE '%@perline.test' OR email LIKE '%@exemple.%' OR email = 'admin@creaself.com')");
         $comptesDemo = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN_DEMO%' OR roles LIKE '%ROLE_CLIENT_DEMO%'");
-        $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:promote-admin <e-mail>)', $admins), false);
+        $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:creer-admin)', $admins), false);
         $this->point('Comptes de test', $comptesTest === 0, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
         $this->point('Comptes de démonstration', !$reel || $comptesDemo === 0, $reel
             ? sprintf('%d compte(s) de démonstration à supprimer dans une vraie boutique (et DEMO_*_MDP à vider dans .env)', $comptesDemo)
@@ -140,6 +147,14 @@ class VerifierProductionCommand extends Command
     public static function limiteAcceptable(int $valeur, int $maximum): bool
     {
         return $valeur >= 1 && $valeur <= $maximum;
+    }
+
+    /** L'adresse des liens des e-mails : renseignée, publique (jamais localhost) et en HTTPS. */
+    public static function adresseSiteAcceptable(string $adresse): bool
+    {
+        $adresse = trim($adresse);
+
+        return $adresse !== '' && !str_contains(strtolower($adresse), 'localhost') && str_starts_with($adresse, 'https://');
     }
 
     /** @param bool $bloquant faux : un échec n'est qu'un conseil (« À VOIR ») */

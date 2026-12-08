@@ -2,9 +2,10 @@ framework:
     router:
         utf8: true
 
-        # Configure how to generate URLs in non-HTTP contexts, such as CLI commands.
+        # Adresse publique du site pour les URL absolues générées HORS requête HTTP (worker des e-mails,
+        # tâches planifiées, commandes) : lien de réinitialisation du mot de passe, logo des e-mails...
         # See https://symfony.com/doc/current/routing.html#generating-urls-in-commands
-        #default_uri: http://localhost
+        default_uri: '%env(DEFAULT_URI)%'
 
 when@prod:
     framework:
