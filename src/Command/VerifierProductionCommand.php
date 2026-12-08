@@ -47,6 +47,7 @@ class VerifierProductionCommand extends Command
         #[Autowire('%env(default::STRIPE_SECRET_KEY)%')] private ?string $stripeSecrete,
         #[Autowire('%env(default::STRIPE_WEBHOOK_SECRET)%')] private ?string $stripeWebhook,
         #[Autowire('%env(default::DOMAINE)%')] private ?string $domaine,
+        #[Autowire('%env(default::DEFAULT_URI)%')] private ?string $adresseSite,
         #[Autowire('%env(default::ALERTE_EMAIL)%')] private ?string $alerteEmail,
         #[Autowire('%env(default::SAUVEGARDE_CLE_PUBLIQUE)%')] private ?string $clePublique,
         #[Autowire('%env(default::SAUVEGARDE_DESTINATION)%')] private ?string $destination,
@@ -104,6 +105,8 @@ class VerifierProductionCommand extends Command
         // Adresse du site
         $domaine = (string) $this->domaine;
         $this->point('Nom de domaine', $domaine !== '' && !str_contains($domaine, 'localhost') && !str_starts_with($domaine, 'http://'), 'DOMAINE : le vrai nom de domaine (HTTPS automatique)', $reel);
+        $this->point('Adresse du site (liens des e-mails)', self::adresseSiteAcceptable((string) $this->adresseSite),
+            'DEFAULT_URI : l\'adresse publique en https:// (ex. https://perlinecookies.com), sinon les liens des e-mails envoyés par le worker pointent vers localhost');
 
         // Sauvegardes
         $this->point('Copie hors du serveur', (string) $this->destination !== '', 'SAUVEGARDE_DESTINATION : sans elle, la perte du serveur emporte aussi les sauvegardes', $reel);
@@ -140,6 +143,14 @@ class VerifierProductionCommand extends Command
     public static function limiteAcceptable(int $valeur, int $maximum): bool
     {
         return $valeur >= 1 && $valeur <= $maximum;
+    }
+
+    /** L'adresse des liens des e-mails : renseignée, publique (jamais localhost) et en HTTPS. */
+    public static function adresseSiteAcceptable(string $adresse): bool
+    {
+        $adresse = trim($adresse);
+
+        return $adresse !== '' && !str_contains(strtolower($adresse), 'localhost') && str_starts_with($adresse, 'https://');
     }
 
     /** @param bool $bloquant faux : un échec n'est qu'un conseil (« À VOIR ») */

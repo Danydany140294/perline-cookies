@@ -18,6 +18,8 @@ parameters:
     # Sauvegardes (app:sauvegarde:creer) : dossier local des archives (dans Docker : le volume « sauvegardes »)
     sauvegarde_dossier_defaut: '%kernel.project_dir%/var/sauvegardes'
 
+    # Adresse publique du site (liens des e-mails envoyés par le worker) : à définir dans .env sur le serveur
+    env(DEFAULT_URI): 'http://localhost'
     env(LOGIN_LIMITE): '5'
     env(COMPTE_PAIEMENT_LIMITE_IP): '10'
     env(COMPTE_PAIEMENT_LIMITE_EMAIL): '3'
