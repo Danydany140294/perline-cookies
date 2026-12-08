@@ -125,7 +125,7 @@ class VerifierProductionCommand extends Command
         $admins = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%'");
         $comptesTest = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%' AND (email LIKE '%@perline.test' OR email LIKE '%@exemple.%' OR email = 'admin@creaself.com')");
         $comptesDemo = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN_DEMO%' OR roles LIKE '%ROLE_CLIENT_DEMO%'");
-        $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:promote-admin <e-mail>)', $admins), false);
+        $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:creer-admin)', $admins), false);
         $this->point('Comptes de test', $comptesTest === 0, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
         $this->point('Comptes de démonstration', !$reel || $comptesDemo === 0, $reel
             ? sprintf('%d compte(s) de démonstration à supprimer dans une vraie boutique (et DEMO_*_MDP à vider dans .env)', $comptesDemo)

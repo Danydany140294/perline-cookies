@@ -47,7 +47,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * Les commandes passent par les MÊMES services que les vraies (paiement, stock, TVA, factures, historique) : seul
  * Stripe est simulé. Garde-fous : refus si la base contient déjà des données (seuls les comptes de l'équipe sont admis)
  * ou si le mode démonstration est coupé ; aucun e-mail ne part ; aucun vrai compte administrateur n'est créé
- * (php bin/console app:promote-admin <e-mail>).
+ * (php bin/console app:creer-admin).
  */
 #[AsCommand(name: 'app:demo:installer', description: 'Installe un site de démonstration complet, aux données clairement fictives, sur une base vide')]
 class DemoInstallerCommand extends Command
@@ -131,7 +131,7 @@ class DemoInstallerCommand extends Command
             $io->note('Aucun compte de démonstration : DEMO_CLIENT_EMAIL / DEMO_CLIENT_MDP et DEMO_ADMIN_EMAIL / DEMO_ADMIN_MDP sont vides dans .env.');
         }
         $io->success(sprintf(
-            "Démonstration installée : %d clients fictifs (@exemple.fr), %d commandes, %d e-mail(s) bloqué(s) (aucun n'est parti).\nComptes de démonstration : %s.\nAucun vrai compte administrateur n'a été créé : inscrivez-vous sur le site, puis « php bin/console app:promote-admin <votre e-mail> ».",
+            "Démonstration installée : %d clients fictifs (@exemple.fr), %d commandes, %d e-mail(s) bloqué(s) (aucun n'est parti).\nComptes de démonstration : %s.\nAucun vrai compte administrateur n'a été créé : créez-le avec « php bin/console app:creer-admin ».",
             count($clients),
             array_sum($resume),
             $bloques,
