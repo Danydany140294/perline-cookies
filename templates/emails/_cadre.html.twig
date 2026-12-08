@@ -29,7 +29,7 @@
     <table role="presentation" class="cadre" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
         {# En-tête chocolat noir #}
         <tr><td align="center" bgcolor="#2A1710" style="background-color:#2A1710; border-radius:28px 28px 0 0; padding:28px 24px 22px;">
-            <img src="{{ app.request ? absolute_url(asset('asset/perline-email-240.png')) : '' }}" width="120" alt="{{ boutique.nom_marque }}" style="display:block; width:120px; height:auto; color:#FFF7EA; font-family:Georgia,'Times New Roman',serif; font-size:22px;">
+            <img src="{{ absolute_url(asset('asset/perline-email-240.png')) }}" width="120" alt="{{ boutique.nom_marque }}" style="display:block; width:120px; height:auto; color:#FFF7EA; font-family:Georgia,'Times New Roman',serif; font-size:22px;">
             <div style="font-family:Georgia,'Times New Roman',serif; font-style:italic; font-size:15px; color:#E2B646; padding-top:10px;">Chaque bouchée est une promesse.</div>
         </td></tr>
         {# Liseré aux couleurs de la boutique #}
