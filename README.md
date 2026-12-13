@@ -95,8 +95,27 @@ les gabarits, les migrations et le schéma, puis lance PHPUnit et PHPStan.
 | lire un journal | `docker compose logs -f app` (ou `worker`, `taches`, `web`) |
 | sauvegarder maintenant | `bin/sauvegarder --ici` |
 | restaurer | `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt` |
-| mettre à jour | `bin/sauvegarder` puis `git pull` puis `docker compose up -d --build --wait` puis les migrations |
+| mettre à jour | voir [Mettre à jour le site](#mettre-à-jour-le-site) (migrations essayées sur une copie d'abord) |
 | vérifier avant la mise en ligne | `docker compose exec app php bin/console app:verifier-production` |
+
+### Mettre à jour le site
+
+Sur le serveur, dans le dossier du projet. Noter d'abord la version en place : `git describe --tags --always` (elle
+servira en cas de retour arrière).
+
+1. Récupérer la nouvelle version : `git fetch --tags` puis `git checkout <nouveau-tag>` (ou `git pull`).
+2. Essayer ses migrations sur une **copie** de la base : `bin/tester-migrations`. Le script construit l'image de la
+   nouvelle version, copie la base en place dans une base jetable, lance `doctrine:migrations:migrate` puis
+   `doctrine:schema:validate`, compare les nombres de lignes (commandes, factures, comptes, produits, boxes) et
+   supprime la copie. Le site en ligne n'est ni arrêté ni modifié. Pour partir d'une archive plutôt que de la base
+   actuelle : `bin/tester-migrations restauration/<archive>.tar.gz.age restauration/cle-privee.txt`.
+   **Si le script échoue : ne pas déployer.** Revenir au tag noté (`git checkout <ancien-tag>`) ; le site n'a pas bougé.
+3. Sauvegarder : `bin/sauvegarder` (archive horodatée, celle qu'on restaurerait en cas de retour arrière).
+4. Déployer : `docker compose up -d --build --wait` puis
+   `docker compose exec app php bin/console doctrine:migrations:migrate -n`.
+5. Contrôler : `docker compose ps` (tout « healthy »), `https://<domaine>/sante`, une page produit, la connexion
+   administrateur, `docker compose exec app php bin/console app:verifier-production`, et l'arrivée d'un e-mail
+   (formulaire de contact du site) avec liens et logo corrects.
 
 ## Services Docker
 

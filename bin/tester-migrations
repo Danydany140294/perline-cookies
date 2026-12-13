@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+#  Essaie les migrations de la NOUVELLE version sur une COPIE de la base, avant de toucher au site.
+#  Le site en ligne n'est ni arrêté ni modifié : la copie va dans une base jetable, supprimée à la fin.
+#
+#  À lancer APRÈS « git pull » (ou « git checkout <tag> ») et AVANT « docker compose up -d --build » :
+#    bin/tester-migrations
+#        copie de la base actuelle (instantané fait à l'instant), sans clé
+#    bin/tester-migrations restauration/perline-AAAA-MM-JJ-HHMM.tar.gz.age restauration/cle-privee.txt
+#        copie tirée d'une archive de sauvegarde (déposée, avec sa clé, dans restauration/)
+#
+#  Étapes : construction de l'image de la nouvelle version (les services en marche gardent l'ancienne),
+#  base jetable, import de la copie, doctrine:migrations:migrate, doctrine:schema:validate, nombres de
+#  lignes avant/après, suppression de la base jetable. Code de sortie 0 seulement si tout est vert.
+# ─────────────────────────────────────────────────────────────────────────────────────────────
+set -euo pipefail
+export MSYS_NO_PATHCONV=1   # Git Bash sous Windows : ne pas réécrire les chemins passés à Docker
+cd "$(dirname "$0")/.."
+
+ARCHIVE="${1:-}"; CLE="${2:-}"
+for f in $ARCHIVE $CLE; do
+  case "$f" in restauration/*) ;; *) echo "✖ $f : déposez les fichiers dans le dossier restauration/ du projet."; exit 1 ;; esac
+  [ -f "$f" ] || { echo "✖ Fichier introuvable : $f"; exit 1; }
+done
+[ -f .env ] || { echo "✖ Fichier .env absent."; exit 1; }
+
+ESSAI="essai_migrations"
+DEBUT=$(date +%s)
+etape() { echo; echo "▶ $1  (+$(( $(date +%s) - DEBUT )) s)"; }
+
+# Commande SQL en administrateur dans le conteneur de la base (le mot de passe ne quitte pas le conteneur)
+racine_sql() { docker compose exec -T base sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "$0"' "$1" 2>&1 | grep -v "Using a password" || true; }
+nettoyer() { racine_sql "DROP DATABASE IF EXISTS \`$ESSAI\`;" >/dev/null; }
+trap nettoyer EXIT
+
+etape "1/5 Construction de l'image de la nouvelle version (le site en ligne n'est pas redémarré)"
+docker compose build --quiet app
+
+etape "2/5 Base jetable « $ESSAI »"
+docker compose up -d --wait base
+racine_sql "DROP DATABASE IF EXISTS \`$ESSAI\`; CREATE DATABASE \`$ESSAI\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL PRIVILEGES ON \`$ESSAI\`.* TO '$(grep -E '^MYSQL_UTILISATEUR=' .env | cut -d= -f2- | tr -d '\"\r')'@'%';"
+
+etape "3/5 Import de la copie"
+DOSSIER=$(pwd -W 2>/dev/null || pwd)
+# Les commandes ci-dessous tournent dans un conteneur jetable de la NOUVELLE image (mariadb, age, tar, php)
+SCRIPT='set -e
+CONNEXION="-h $MYSQL_HOTE -u$MYSQL_UTILISATEUR --ssl --default-character-set=utf8mb4"
+export MYSQL_PWD="$MYSQL_MOT_DE_PASSE"
+T=$(mktemp -d)
+if [ -n "$ARCHIVE" ]; then
+  A="/app/$ARCHIVE"
+  if [ "${A%.age}" != "$A" ]; then age -d -i "/app/$CLE" -o "$T/a.tar.gz" "$A"; A="$T/a.tar.gz"; fi
+  tar -xzf "$A" -C "$T" base.sql
+else
+  mariadb-dump $CONNEXION --single-transaction --no-tablespaces --skip-lock-tables "${MYSQL_BASE:-perline}" > "$T/base.sql"
+fi
+mariadb $CONNEXION essai_migrations < "$T/base.sql"
+rm -rf "$T"
+compter() { for t in commande facture user produit box; do printf "%s=%s " $t "$(mariadb $CONNEXION -N essai_migrations -e "SELECT COUNT(*) FROM \`$t\`" 2>/dev/null || echo absent)"; done; }
+AVANT=$(compter); echo "  Lignes avant : $AVANT"
+export DATABASE_URL="mysql://$MYSQL_UTILISATEUR:$MYSQL_MOT_DE_PASSE@$MYSQL_HOTE:3306/essai_migrations?serverVersion=8.4.0&charset=utf8mb4"
+echo; echo "▶ 4/5 Migrations sur la copie"
+php bin/console doctrine:migrations:status --no-interaction | grep -iE "current|latest|new|executed" || true
+php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+php bin/console doctrine:schema:validate
+APRES=$(compter); echo "  Lignes après : $APRES"
+[ "$AVANT" = "$APRES" ] || { echo "✖ Le nombre de lignes a changé pendant les migrations : à examiner avant de déployer."; exit 1; }'
+docker compose run --rm --no-deps -T -e ARCHIVE="$ARCHIVE" -e CLE="$CLE" \
+  -v "$DOSSIER/restauration:/app/restauration:ro" app sh -c "$SCRIPT"
+
+etape "5/5 Suppression de la base jetable"
+nettoyer
+trap - EXIT
+
+echo
+echo "✔ Migrations vérifiées sur une copie en $(( $(date +%s) - DEBUT )) s. Le site peut être mis à jour :"
+echo "  bin/sauvegarder && docker compose up -d --build --wait && docker compose exec app php bin/console doctrine:migrations:migrate -n"
