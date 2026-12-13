@@ -80,6 +80,7 @@ Installation sur un serveur : copier `.env.example` en `.env`, remplir chaque va
 ```bash
 php bin/phpunit                         # tests unitaires et fonctionnels
 vendor/bin/phpstan analyse              # analyse statique
+vendor/bin/php-cs-fixer check --diff    # mise en forme (règles @Symfony) ; « fix » pour corriger
 cd tests/e2e && npm ci && npm run e2e   # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
 cd tests/e2e && npm run visuel         # tests visuels des pages principales (ordinateur et mobile)
 ```
