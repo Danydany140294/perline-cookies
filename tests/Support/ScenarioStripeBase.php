@@ -28,9 +28,15 @@ trait ScenarioStripeBase
     private KernelBrowser $navigateur;
     private string $marque;
     private ?string $secretAvant = null;
+    private ?string $facturesAvant = null;
+    private string $dossierFactures;
 
     private function demarrerScenario(): void
     {
+        // PDF des factures dans un dossier jetable : jamais mêlés à ceux du développement (var/factures)
+        $this->facturesAvant = $_SERVER['FACTURES_DIR'] ?? null;
+        $this->dossierFactures = sys_get_temp_dir() . '/perline-factures-' . bin2hex(random_bytes(4));
+        $_SERVER['FACTURES_DIR'] = $_ENV['FACTURES_DIR'] = $this->dossierFactures;
         $this->navigateur = static::createClient();
         $this->navigateur->disableReboot();
         $this->marque = 'scn' . bin2hex(random_bytes(4));
@@ -45,6 +51,12 @@ trait ScenarioStripeBase
         } else {
             $_ENV['STRIPE_WEBHOOK_SECRET'] = $this->secretAvant;
         }
+        if ($this->facturesAvant === null) {
+            unset($_SERVER['FACTURES_DIR'], $_ENV['FACTURES_DIR']);
+        } else {
+            $_SERVER['FACTURES_DIR'] = $_ENV['FACTURES_DIR'] = $this->facturesAvant;
+        }
+        (new \Symfony\Component\Filesystem\Filesystem())->remove($this->dossierFactures);
 
         $em = $this->em();
         $em->clear();
