@@ -114,7 +114,8 @@ class PaiementCheckoutRefusTest extends TestCase
             new StockCookiesService(),
             $em,
             new NullLogger(),
-            new \App\Security\JetonPanier($this->jetonsToujoursValides())
+            new \App\Security\JetonPanier($this->jetonsToujoursValides()),
+            new \Symfony\Component\RateLimiter\RateLimiterFactory(['id' => 'essai', 'policy' => 'no_limit'], new \Symfony\Component\RateLimiter\Storage\InMemoryStorage())
         );
 
         return [$reponse->getStatusCode(), json_decode($reponse->getContent(), true)];

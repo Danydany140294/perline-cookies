@@ -18,6 +18,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/panier')]
@@ -30,8 +32,25 @@ class PanierController extends AbstractController
         private readonly Security $security,
         private readonly FraisLivraisonService $fraisLivraisonService,
         private readonly DelaisLivraison $delaisLivraison,
-        private readonly JetonPanier $jetonPanier
+        private readonly JetonPanier $jetonPanier,
+        private readonly RateLimiterFactory $panierAjoutLimiter
     ) {}
+
+    /** Limite de débit des ajouts au panier, par adresse IP : 429 (JSON ou page d'erreur) quand elle est atteinte. */
+    private function tropDAjouts(Request $request): ?JsonResponse
+    {
+        $limite = $this->panierAjoutLimiter->create($request->getClientIp() ?? 'inconnue')->consume();
+        if ($limite->isAccepted()) {
+            return null;
+        }
+        $message = 'Trop d\'ajouts au panier en peu de temps. Merci de patienter une minute.';
+        $attente = (string) max(1, $limite->getRetryAfter()->getTimestamp() - time());
+        if (!$request->isXmlHttpRequest() && $request->getContentTypeFormat() !== 'json') {
+            throw new TooManyRequestsHttpException($attente, $message);
+        }
+
+        return new JsonResponse(['success' => false, 'message' => $message, 'error' => $message], 429, ['Retry-After' => $attente]);
+    }
 
     /** Jeton anti-CSRF des actions du panier et du paiement, demandé par le JavaScript avant la première action (voir JetonPanier). */
     #[Route('/jeton', name: 'app_panier_jeton', methods: ['GET'])]
@@ -193,6 +212,9 @@ public function viderPanier(Request $request): Response
         if (!$this->jetonPanier->estValide($request)) {
             return $this->jetonPanier->refus($request);
         }
+        if (($trop = $this->tropDAjouts($request)) !== null) {
+            return $trop;
+        }
 
         $quantite = max(1, (int) $request->request->get('quantite', 1));
 
@@ -220,6 +242,9 @@ public function viderPanier(Request $request): Response
     {
         if (!$this->jetonPanier->estValide($request)) {
             return $this->jetonPanier->refus($request);
+        }
+        if (($trop = $this->tropDAjouts($request)) !== null) {
+            return $trop;
         }
 
         $quantite = max(1, (int) $request->request->get('quantite', 1));
@@ -254,6 +279,9 @@ public function viderPanier(Request $request): Response
     {
         if (!$this->jetonPanier->estValide($request)) {
             return $this->jetonPanier->refus($request);
+        }
+        if (($trop = $this->tropDAjouts($request)) !== null) {
+            return $trop;
         }
 
         $data = json_decode($request->getContent(), true);

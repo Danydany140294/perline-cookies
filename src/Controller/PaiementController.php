@@ -25,6 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
@@ -185,7 +186,8 @@ final class PaiementController extends AbstractController
         StockCookiesService $stockCookies,
         EntityManagerInterface $em,
         LoggerInterface $logger,
-        JetonPanier $jetonPanier
+        JetonPanier $jetonPanier,
+        RateLimiterFactory $paiementSessionLimiter
     ): JsonResponse
     {
         // Jeton anti-CSRF (envoyé par paiement.js) : sans lui, rien n'est créé
@@ -202,6 +204,16 @@ final class PaiementController extends AbstractController
                 'error' => 'Connectez-vous pour finaliser votre commande.',
                 'redirect' => $this->generateUrl('app_login'),
             ], 401);
+        }
+
+        // Limite de débit par client : chaque appel crée une commande « En attente » et une session Stripe
+        $limite = $paiementSessionLimiter->create('client-' . $user->getId())->consume();
+        if (!$limite->isAccepted()) {
+            return new JsonResponse(
+                ['error' => 'Trop de tentatives de paiement en peu de temps. Merci de patienter quelques minutes avant de réessayer.'],
+                429,
+                ['Retry-After' => (string) max(1, $limite->getRetryAfter()->getTimestamp() - time())]
+            );
         }
 
         // Mode choisi par le client (jamais fait confiance à autre chose que les deux valeurs connues)
