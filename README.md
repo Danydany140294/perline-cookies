@@ -96,6 +96,7 @@ les gabarits, les migrations et le schéma, puis lance PHPUnit et PHPStan.
 | sauvegarder maintenant | `bin/sauvegarder --ici` |
 | restaurer | `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt` |
 | mettre à jour | voir [Mettre à jour le site](#mettre-à-jour-le-site) (migrations essayées sur une copie d'abord) |
+| revenir à la version précédente | voir [Revenir en arrière](#revenir-en-arrière) |
 | vérifier avant la mise en ligne | `docker compose exec app php bin/console app:verifier-production` |
 
 ### Mettre à jour le site
@@ -116,6 +117,28 @@ servira en cas de retour arrière).
 5. Contrôler : `docker compose ps` (tout « healthy »), `https://<domaine>/sante`, une page produit, la connexion
    administrateur, `docker compose exec app php bin/console app:verifier-production`, et l'arrivée d'un e-mail
    (formulaire de contact du site) avec liens et logo corrects.
+
+### Revenir en arrière
+
+À utiliser si la nouvelle version pose problème après le déploiement. `<ancien-tag>` est la version notée avant la mise à jour.
+
+1. Voir si la mise à jour a changé la base : `git diff --stat <ancien-tag> HEAD -- migrations/`.
+2. **Aucune migration nouvelle** : `git checkout <ancien-tag>` puis `docker compose up -d --build --wait`. C'est tout :
+   les commandes passées entre-temps sont conservées.
+3. **Des migrations nouvelles ont été jouées** : l'ancien code ne connaît pas le nouveau schéma, il faut aussi remettre la base.
+   1. Mettre le site à l'arrêt pour les clients : `docker compose stop web`.
+   2. Repérer les commandes passées depuis la mise à jour (administration, Commandes, filtre par date) et les noter :
+      la restauration les effacera. Les paiements restent visibles dans le tableau de bord Stripe.
+   3. `git checkout <ancien-tag>`.
+   4. Restaurer la sauvegarde faite juste avant la mise à jour (étape 3 ci-dessus) :
+      `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt --remplacer`
+      (copier d'abord l'archive depuis `sauvegardes/` ou le stockage hors serveur dans `restauration/`). Le script
+      reconstruit l'ancienne image, remet base, photos et factures, puis redémarre tous les services.
+   5. Recréer à la main ce qui a été noté au point 2 (ou rembourser ces clients depuis Stripe), puis contrôler
+      comme à l'étape 5 de la mise à jour.
+
+   Ne jamais lancer `doctrine:migrations:migrate <version précédente>` en production pour « défaire » une migration :
+   les méthodes `down()` ne sont pas testées. La sauvegarde est la seule voie sûre.
 
 ## Services Docker
 
