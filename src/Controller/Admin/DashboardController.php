@@ -19,6 +19,7 @@ use App\Service\IdentiteBoutique;
 use App\Service\JournalAdminService;
 use App\Service\ParametresBoutique;
 use App\Service\StatistiquesAdmin;
+use App\Service\StatistiquesPeriode;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -34,14 +35,22 @@ class DashboardController extends AbstractDashboardController
     public function __construct(
         private UserRepository $userRepository,
         private StatistiquesAdmin $statistiques,
+        private StatistiquesPeriode $statistiquesPeriode,
         private IdentiteBoutique $boutique,
     ) {
     }
 
     #[Route('/admin', name: 'admin_dashboard')]
-    public function index(): Response
+    public function index(?Request $request = null): Response
     {
         $contexte = ['stats' => $this->statistiques->calculer(), 'seuil_global' => $this->boutique->seuilStockGlobal()];
+
+        // Statistiques sur une période (formulaire du tableau de bord ; par défaut les 30 derniers jours)
+        $aujourdhui = new \DateTimeImmutable('today');
+        $contexte['periode'] = $this->statistiquesPeriode->calculer(
+            self::date($request?->query->get('du'), $aujourdhui->modify('-29 days')),
+            self::date($request?->query->get('au'), $aujourdhui)
+        );
 
         // Statistiques d'utilisateurs : secondaires, réservées à l'administrateur
         if ($this->isGranted('ROLE_ADMIN')) {
@@ -56,6 +65,14 @@ class DashboardController extends AbstractDashboardController
         }
 
         return $this->render('admin/dashboard.html.twig', $contexte);
+    }
+
+    /** Date saisie (AAAA-MM-JJ) ; valeur par défaut si absente ou invalide. */
+    private static function date(mixed $saisie, \DateTimeImmutable $defaut): \DateTimeImmutable
+    {
+        $date = is_string($saisie) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie) : false;
+
+        return $date !== false && $date->format('Y-m-d') === $saisie ? $date : $defaut;
     }
 
     /** Page des exports CSV (dans le contrôleur du tableau de bord : le gabarit EasyAdmin a besoin de son contexte). Administrateur seulement. */

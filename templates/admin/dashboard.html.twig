@@ -56,6 +56,37 @@
         {% endfor %}
     </div>
 
+    {# ── Statistiques sur une période ── #}
+    {% set p = periode %}
+    <div class="card mb-4" id="bloc-periode">
+        <div class="card-header fw-bold">Ventes sur une période</div>
+        <div class="card-body">
+            <form method="get" action="{{ path('admin_dashboard') }}" class="row g-2 align-items-end mb-3" id="form-periode">
+                <div class="col-auto"><label class="form-label mb-0" for="periode-du">Du</label><input type="date" class="form-control" id="periode-du" name="du" value="{{ p.du|date('Y-m-d') }}" required></div>
+                <div class="col-auto"><label class="form-label mb-0" for="periode-au">Au (inclus)</label><input type="date" class="form-control" id="periode-au" name="au" value="{{ p.au|date('Y-m-d') }}" required></div>
+                <div class="col-auto"><button type="submit" class="btn btn-primary">Afficher</button></div>
+            </form>
+            <div class="row g-3 mb-3 text-center">
+                <div class="col-md-3"><div class="fs-3 fw-bold" id="periode-commandes">{{ p.commandes }}</div><div>Commandes payées</div></div>
+                <div class="col-md-3"><div class="fs-3 fw-bold" id="periode-ca-ttc">{{ m.euros(p.ca_ttc) }}</div><div>Chiffre d'affaires TTC</div></div>
+                <div class="col-md-3"><div class="fs-3 fw-bold" id="periode-ca-ht">{{ m.euros(p.ca_ht) }}</div><div>Chiffre d'affaires HT</div></div>
+                <div class="col-md-3"><div class="fs-3 fw-bold" id="periode-panier-moyen">{{ m.euros(p.panier_moyen) }}</div><div>Panier moyen TTC</div></div>
+            </div>
+            <p class="fw-bold mb-1">Articles les plus vendus</p>
+            <table class="table table-sm mb-2" id="periode-articles">
+                <thead><tr><th>Article</th><th class="text-end">Quantité</th><th class="text-end">Ventes TTC</th></tr></thead>
+                <tbody>
+                {% for a in p.articles %}
+                    <tr><td>{{ a.nom }}</td><td class="text-end">{{ a.quantite }}</td><td class="text-end pa-prix">{{ m.euros(a.ca_ttc) }}</td></tr>
+                {% else %}
+                    <tr><td colspan="3" class="text-muted">Aucune vente sur cette période.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <small class="text-muted">Commandes datées par leur paiement, du {{ p.du|date('d/m/Y') }} au {{ p.au|date('d/m/Y') }} inclus ; hors annulations, remboursements totaux, attentes et commandes à vérifier ; remboursements partiels déduits ; livraison comprise. Panier moyen = chiffre d'affaires TTC ÷ nombre de commandes.{% if p.sans_ht > 0 %} {{ p.sans_ht }} commande(s) antérieure(s) à la TVA figée : HT non disponible.{% endif %}</small>
+        </div>
+    </div>
+
     {# ── Dernières commandes ── #}
     <div class="card mb-4" id="bloc-dernieres-commandes">
         <div class="card-header fw-bold">Dernières commandes</div>

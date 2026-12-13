@@ -96,21 +96,21 @@ trait ScenarioStripeBase
      *
      * @return array{user: User, produit: Produit, commande: Commande}
      */
-    private function preparerCommandeEnAttente(int $stock = 10, int $quantite = 2, ?string $session = null): array
+    private function preparerCommandeEnAttente(int $stock = 10, int $quantite = 2, ?string $session = null, string $suffixe = ''): array
     {
         $em = $this->em();
-        $user = (new User())->setEmail($this->marque . '@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
-        $produit = (new Produit())->setName($this->marque . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setStock($stock)->setImage('essai.png')->setIsActive(true);
+        $user = (new User())->setEmail($this->marque . $suffixe . '@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
+        $produit = (new Produit())->setName($this->marque . $suffixe . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setStock($stock)->setImage('essai.png')->setIsActive(true);
         $panier = (new Panier())->setUser($user);
         $ligne = (new LignePanier())->setProduit($produit)->setQuantite($quantite);
         $panier->addLignePanier($ligne);
 
         $commande = (new Commande())
-            ->setNumeroCommande($this->marque . '-1')
+            ->setNumeroCommande($this->marque . '-1' . $suffixe)
             ->setUser($user)
             ->setTotalTTC(3.5 * $quantite)
             ->setFraisLivraison(0.0)
-            ->setStripeSessionId($session ?? 'cs_test_' . $this->marque);
+            ->setStripeSessionId($session ?? 'cs_test_' . $this->marque . $suffixe);
         $commande->addLigneCommande((new LigneCommande())->setProduit($produit)->setQuantite($quantite)->setPrixUnitaire(3.5)->setTauxTva(5.5));
         $ht = round(3.5 * $quantite / 1.055, 2);
         $commande->figerTva($ht, round(3.5 * $quantite - $ht, 2), [['taux' => 5.5, 'ht' => $ht, 'tva' => round(3.5 * $quantite - $ht, 2), 'ttc' => 3.5 * $quantite]]);
