@@ -17,6 +17,12 @@ class IdentiteBoutique
         return (string) ($this->boutique[$cle] ?? '');
     }
 
+    /** Fonction optionnelle activée (config/boutique.yaml, surchargée par l'écran Paramètres) ? */
+    public function fonction(string $nom): bool
+    {
+        return (bool) ($this->boutique['fonctions'][$nom] ?? false);
+    }
+
     public function modeDemo(): bool
     {
         return (bool) ($this->boutique['mode_demo'] ?? true);

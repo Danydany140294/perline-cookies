@@ -60,7 +60,7 @@ trait ScenarioStripeBase
 
         $em = $this->em();
         $em->clear();
-        $commandes = $em->createQuery('SELECT c.id FROM ' . Commande::class . ' c WHERE c.numeroCommande LIKE :m')->setParameter('m', $this->marque . '%')->getSingleColumnResult();
+        $commandes = $em->createQuery('SELECT c.id FROM ' . Commande::class . ' c WHERE c.numeroCommande LIKE :m OR c.emailInvite LIKE :m')->setParameter('m', $this->marque . '%')->getSingleColumnResult();
         if ($commandes !== []) {
             // DQL : contourne volontairement les gardes d'immuabilité (factures, historique), réservées à l'application
             $em->createQuery('DELETE FROM ' . CommandeHistorique::class . ' h WHERE h.commande IN (:c)')->setParameter('c', $commandes)->execute();

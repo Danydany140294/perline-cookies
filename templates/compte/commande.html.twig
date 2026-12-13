@@ -5,7 +5,8 @@
 {% block stylesheets %}{% endblock %}
 {% block body %}
 <div class="conteneur compte-sous-page">
-    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_user_dashboard') }}#commandes">Mes commandes</a></li><li aria-current="page">Commande {{ commande.numeroCommande }}</li></ol></nav>
+    {% set invite = invite ?? false %}
+    <nav class="fil" aria-label="Fil d'Ariane"><ol>{% if not invite %}<li><a href="{{ path('app_user_dashboard') }}#commandes">Mes commandes</a></li>{% endif %}<li aria-current="page">Commande {{ commande.numeroCommande }}</li></ol></nav>
     <header class="commande-detail__entete">
         <div><h1>Commande {{ commande.numeroCommande }}</h1><p class="aide">Passée le {{ commande.dateCommande|date('d/m/Y à H:i') }}</p></div>
         <span class="statut-b badge {{ commande.statutBadgeClass }}" id="commande-statut">{{ commande.statutLabel }}</span>
@@ -67,7 +68,12 @@
             {% endif %}
         </section>
 
-        {% if commande.factures|length > 0 %}
+        {% if invite %}
+        <section class="carte-info" id="commande-documents">
+            <h2>Documents</h2>
+            <p class="aide">Votre facture (et, le cas échéant, vos avoirs) vous a été envoyée en pièce jointe par e-mail. Cette page est en lecture seule : pour toute question, <a href="{{ path('app_contact') }}">contactez-nous</a> en indiquant le numéro de commande.</p>
+        </section>
+        {% elseif commande.factures|length > 0 %}
         <section class="carte-info" id="commande-documents">
             <h2>Documents</h2>
             <p class="commande-carte__actions">{% for document in commande.factures %}<a href="{{ path('app_facture_telecharger', {id: document.id}) }}" class="btn btn--sm {{ document.avoir ? 'btn--ghost' : 'btn--secondary' }}">{{ document.avoir ? 'Télécharger l\'avoir' : 'Télécharger la facture' }} {{ document.numero }}</a>{% endfor %}</p>

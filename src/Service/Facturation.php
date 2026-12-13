@@ -219,11 +219,10 @@ class Facturation
     private function client(Commande $commande): array
     {
         $adresse = $commande->getAdresseLivraisonFigee();
-        $user = $commande->getUser();
 
         return [
-            'nom' => (string) ($adresse['destinataire'] ?? null ?: $user?->getNomComplet()),
-            'email' => (string) $user?->getEmail(),
+            'nom' => (string) ($adresse['destinataire'] ?? null ?: $commande->getNomClient()),
+            'email' => (string) $commande->getEmailClient(),
             'rue' => (string) ($adresse['rue'] ?? ''),
             'complement' => (string) ($adresse['complement'] ?? ''),
             'code_postal' => (string) ($adresse['codePostal'] ?? ''),

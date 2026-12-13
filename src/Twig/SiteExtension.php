@@ -46,6 +46,7 @@ class SiteExtension extends AbstractExtension
             // Thème du site (couleurs et polices), réglé dans les Paramètres de la boutique ; toujours une valeur connue
             new TwigFunction('theme_site', fn (): string => $this->parametres->theme()),
             new TwigFunction('inscription_ouverte', fn (): bool => $this->gardeDemo->inscriptionOuverte()),
+            new TwigFunction('achat_invite_ouvert', fn (): bool => $this->gardeDemo->achatInviteOuvert()),
             // Comptes de démonstration affichés sur la page de connexion : seulement en mode démonstration
             new TwigFunction('comptes_demo', fn (): array => $this->boutique->modeDemo() ? $this->comptesDemo->comptes() : []),
         ];

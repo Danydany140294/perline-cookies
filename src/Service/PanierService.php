@@ -643,6 +643,51 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      * - produits : jamais au-delà du stock disponible ;
      * - le panier de session est vidé à la fin.
      */
+    /**
+     * Commande sans compte : lignes du panier de SESSION, reconstituées en objets LignePanier NON enregistrés
+     * (les mêmes que ceux d'un panier en base), pour passer par exactement les mêmes contrôles (prix, box, stock)
+     * et le même calcul de montant que le client connecté. Produits et box sont RELUS en base : un objet resté
+     * en session ne décide jamais d'un prix. Le délai d'expiration du panier est prolongé (le client est en train de payer).
+     *
+     * @return list<LignePanier>
+     */
+    public function lignesSession(): array
+    {
+        $panier = $this->getPanierSession();
+        $depot = $this->entityManager;
+        $lignes = [];
+
+        foreach ($panier['produits'] ?? [] as $id => $item) {
+            $produit = $depot->getRepository(Produit::class)->find($id);
+            if ($produit !== null && (int) ($item['quantite'] ?? 0) > 0) {
+                $lignes[] = (new LignePanier())->setProduit($produit)->setQuantite((int) $item['quantite']);
+            }
+        }
+        foreach ($panier['boxes'] ?? [] as $id => $item) {
+            $box = $depot->getRepository(Box::class)->find($id);
+            if ($box !== null && (int) ($item['quantite'] ?? 0) > 0) {
+                $lignes[] = (new LignePanier())->setBox($box)->setQuantite((int) $item['quantite']);
+            }
+        }
+        foreach ($panier['boxes_perso'] ?? [] as $item) {
+            $ligne = (new LignePanier())->setBox($item['box'])->setQuantite(1)->setTailleBox((int) $item['taille']);
+            foreach ($item['cookies'] ?? [] as $id => $quantite) {
+                $produit = $depot->getRepository(Produit::class)->find($id);
+                if ($produit !== null && (int) $quantite > 0) {
+                    $ligne->addCompositionPanier((new CompositionPanierPersonnalisable())->setProduit($produit)->setQuantite((int) $quantite));
+                }
+            }
+            $lignes[] = $ligne;
+        }
+
+        if ($lignes !== []) {
+            $panier['date_expiration'] = new \DateTime('+30 minutes');
+            $this->requestStack->getSession()->set(self::SESSION_KEY, $panier);
+        }
+
+        return $lignes;
+    }
+
     public function migrerSessionVersBDD(User $user): void
     {
         $session = $this->requestStack->getSession();

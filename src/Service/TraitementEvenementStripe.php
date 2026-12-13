@@ -5,10 +5,12 @@ namespace App\Service;
 use App\Entity\Commande;
 use App\Entity\Facture;
 use App\Entity\CommandeHistorique;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
 /**
@@ -21,6 +23,8 @@ class TraitementEvenementStripe
     public const IGNORE = 'ignored';
     public const SESSION_EXPIREE_SANS_REFERENCE = 'session_expired';
     public const SANS_REFERENCE = 'sans_reference';
+    /** Durée de validité du lien de suivi d'une commande sans compte (jours). */
+    public const JOURS_SUIVI_INVITE = 60;
 
     public function __construct(
         private PaiementCommandeService $paiementCommandeService,
@@ -31,7 +35,9 @@ class TraitementEvenementStripe
         #[Autowire(expression: 'service("parametres_boutique").retrait()')] private array $retrait,
         private IdentiteBoutique $boutique,
         private Facturation $facturation,
-        private AlertesAdmin $alertes
+        private AlertesAdmin $alertes,
+        private EntityManagerInterface $em,
+        private UrlGeneratorInterface $urls
     ) {
     }
 
@@ -50,7 +56,7 @@ class TraitementEvenementStripe
 
             [$resultat, $commandeAnnulee] = $this->paiementCommandeService->annulerSessionExpiree((int) $reference, (string) $session->id, $source);
             // Échec réel du paiement : le client est prévenu par e-mail (aucun montant débité)
-            if ($resultat === PaiementCommandeService::ANNULEE && $commandeAnnulee?->getUser()?->getEmail()) {
+            if ($resultat === PaiementCommandeService::ANNULEE && $commandeAnnulee?->getEmailClient()) {
                 $this->envoyerPaiementNonAbouti($commandeAnnulee);
             }
 
@@ -110,7 +116,7 @@ class TraitementEvenementStripe
                 } catch (\Throwable $e) {
                     $this->logger->critical('Émission de la facture impossible, à rattraper avec app:factures:emettre.', ['commande_id' => $commande->getId(), 'erreur' => $e->getMessage()]);
                 }
-                if ($commande->getUser()) {
+                if ($commande->getEmailClient()) {
                     $this->envoyerConfirmation($commande, $facture);
                 }
                 $this->alertes->commandePayee($commande); // e-mail à l'administration (jamais bloquant)
@@ -119,7 +125,7 @@ class TraitementEvenementStripe
             return $resultat;
         }
 
-        // Plus d'achat invité : toute session créée par le site porte une référence. Sans elle, on ne
+        // Toute session créée par le site (compte ou invité) porte une référence. Sans elle, on ne
         // crée AUCUNE commande à l'aveugle : alerte pour vérification manuelle.
         $this->logger->critical('Webhook Stripe : paiement reçu sans référence de commande, à vérifier manuellement.', [
             'stripe_session_id' => $session->id ?? null,
@@ -131,20 +137,29 @@ class TraitementEvenementStripe
     }
 
     /**
-     * E-mail de confirmation (client connecté). Un échec d'envoi n'annule pas la commande
+     * E-mail de confirmation (client connecté ou commande sans compte, avec alors le lien de suivi). Un échec d'envoi n'annule pas la commande
      * mais il est écrit dans les logs au lieu d'être avalé en silence.
      */
     private function envoyerConfirmation(Commande $commande, ?Facture $facture = null): void
     {
         try {
+            // Commande sans compte : lien de suivi personnel (jeton aléatoire, seule son empreinte est gardée en base)
+            $lienSuivi = null;
+            if ($commande->isInvite()) {
+                $jeton = $commande->creerJetonSuivi(new \DateTimeImmutable(), self::JOURS_SUIVI_INVITE);
+                $this->em->flush();
+                $lienSuivi = $this->urls->generate('app_commande_suivi', ['jeton' => $jeton], UrlGeneratorInterface::ABSOLUTE_URL);
+            }
             $html = $this->twig->render('emails/confirmation_commande.html.twig', [
                 'commande' => $commande,
                 'retrait' => $this->retrait,
+                'lien_suivi' => $lienSuivi,
+                'jours_suivi' => self::JOURS_SUIVI_INVITE,
             ]);
 
             $email = (new Email())
                 ->from($this->boutique->expediteur())
-                ->to($commande->getUser()->getEmail())
+                ->to((string) $commande->getEmailClient())
                 ->subject('Confirmation de votre commande ' . $commande->getNumeroCommande())
                 ->html($html);
             if ($facture !== null && ($chemin = $this->facturation->cheminPdf($facture)) !== null) {
@@ -166,7 +181,7 @@ class TraitementEvenementStripe
             $this->mailer->send(
                 (new Email())
                     ->from($this->boutique->expediteur())
-                    ->to($commande->getUser()->getEmail())
+                    ->to((string) $commande->getEmailClient())
                     ->subject('Votre paiement n\'a pas abouti (commande ' . $commande->getNumeroCommande() . ')')
                     ->html($this->twig->render('emails/paiement_non_abouti.html.twig', ['commande' => $commande]))
             );
@@ -178,14 +193,14 @@ class TraitementEvenementStripe
     /** E-mail simple avec un document PDF (avoir) en pièce jointe. */
     private function envoyerDocument(Commande $commande, Facture $document, string $sujet, string $texte): void
     {
-        if (!$commande->getUser()?->getEmail() || ($chemin = $this->facturation->cheminPdf($document)) === null) {
+        if (!$commande->getEmailClient() || ($chemin = $this->facturation->cheminPdf($document)) === null) {
             return;
         }
         try {
             $this->mailer->send(
                 (new Email())
                     ->from($this->boutique->expediteur())
-                    ->to($commande->getUser()->getEmail())
+                    ->to((string) $commande->getEmailClient())
                     ->subject($sujet)
                     ->text($texte)
                     ->html($this->twig->render('emails/remboursement_commande.html.twig', ['commande' => $commande, 'avoir' => $document]))

@@ -31,8 +31,8 @@ class AlertesAdmin
             sprintf(
                 "Une commande vient d'être payée.\n\nNuméro : %s\nClient : %s (%s)\nArticles : %d\nTotal TTC : %s €\nMode : %s\n\nVoir la commande : %s\n",
                 $commande->getNumeroCommande(),
-                $commande->getUser()?->getNomComplet() ?? '—',
-                $commande->getUser()?->getEmail() ?? '—',
+                $commande->getNomClient() ?? '—',
+                $commande->getEmailClient() ?? '—',
                 $commande->getNombreTotalArticles(),
                 number_format((float) $commande->getTotalTTC(), 2, ',', ' '),
                 $commande->isRetrait() ? 'retrait sur place' : 'livraison à domicile',

@@ -12,7 +12,7 @@ class MentionsEtFonctionsTest extends TestCase
     {
         $yaml = Yaml::parseFile(dirname(__DIR__, 2) . '/config/boutique.yaml')['parameters'];
 
-        foreach (['favoris', 'avis', 'points_fidelite'] as $fonction) {
+        foreach (['favoris', 'avis', 'points_fidelite', 'achat_invite'] as $fonction) {
             $this->assertArrayHasKey($fonction, $yaml['boutique']['fonctions']);
             $variable = 'env(BOUTIQUE_FONCTION_' . strtoupper($fonction) . ')';
             $this->assertSame('0', $yaml[$variable], "La fonction « $fonction » doit être désactivée par défaut");

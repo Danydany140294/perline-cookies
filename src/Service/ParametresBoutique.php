@@ -105,6 +105,7 @@ class ParametresBoutique implements ResetInterface
         'boutique.fonctions.favoris' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Favoris', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.avis' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Avis clients', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.points_fidelite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Points de fidélité', 'type' => self::TYPE_BOOLEEN],
+        'boutique.fonctions.achat_invite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Commande sans compte (achat invité)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'E-mail obligatoire ; le client reçoit un lien de suivi sécurisé. Toujours fermée en mode démonstration.'],
 
         // Mode démo
         'boutique.theme' => ['groupe' => 'Apparence', 'label' => 'Thème du site (couleurs et polices)', 'type' => self::TYPE_CHOIX, 'choix' => self::THEMES, 'requis' => true, 'aide' => 'Change les couleurs et les polices de tout le site, d\'un seul réglage. Aucune donnée n\'est touchée. Créer un thème : voir le guide de la marque blanche.'],

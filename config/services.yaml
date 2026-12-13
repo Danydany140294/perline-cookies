@@ -104,3 +104,9 @@ services:
     App\Service\PdfFacture:
         arguments:
             $dossierTemporaire: '%kernel.cache_dir%/dompdf'
+
+# Tests PHPUnit : aucune session Stripe réelle (voir tests/Support/FauxStripeCheckout.php)
+when@test:
+    services:
+        App\Service\StripeCheckout:
+            class: App\Tests\Support\FauxStripeCheckout

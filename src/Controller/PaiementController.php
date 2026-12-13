@@ -16,6 +16,7 @@ use App\Service\CommandeService;
 use App\Service\CalculTva;
 use App\Service\DelaisLivraison;
 use App\Service\FraisLivraisonService;
+use App\Service\LancementPaiement;
 use App\Service\StockCookiesService;
 use App\Service\ZoneLivraison;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,7 +41,6 @@ final class PaiementController extends AbstractController
         private FraisLivraisonService $fraisLivraisonService,
         private ZoneLivraison $zoneLivraison,
         private DelaisLivraison $delaisLivraison,
-        private CalculTva $calculTva,
         #[Autowire(expression: 'service("parametres_boutique").retrait()')] private array $retrait
     )
     {
@@ -187,7 +187,8 @@ final class PaiementController extends AbstractController
         EntityManagerInterface $em,
         LoggerInterface $logger,
         JetonPanier $jetonPanier,
-        RateLimiterFactory $paiementSessionLimiter
+        RateLimiterFactory $paiementSessionLimiter,
+        LancementPaiement $lancement
     ): JsonResponse
     {
         // Jeton anti-CSRF (envoyé par paiement.js) : sans lui, rien n'est créé
@@ -250,10 +251,7 @@ final class PaiementController extends AbstractController
             }
         }
 
-        $commande = null; // commande « En attente » créée pour le client connecté
-
         try {
-            $lineItems = [];
             $panier = $panierRepo->findOneBy(['user' => $user]);
 
             if (!$panier) {
@@ -280,127 +278,18 @@ final class PaiementController extends AbstractController
                 ], 409);
             }
 
-            // Commande « En attente » : lignes figées au moment où le client va payer.
+            // Commande « En attente » (lignes, adresse, frais, TVA figés) puis session Stripe : voir LancementPaiement.
             // Le webhook comparera le montant payé à CETTE commande, pas au panier du moment.
             $commande = $commandeService->creerCommande($user);
-            $commande->setModeLivraison($mode);
-            if ($adresse !== null) {
-                // Adresse COPIÉE dans la commande : la modifier ou la supprimer plus tard ne l'affecte jamais
-                $commande->figerAdresse($adresse, $user->getNomComplet(), $adresse->getTelephone() ?: $user->getTelephone());
-
-                // Période de livraison annoncée au client : mémorisée, pour l'e-mail et le compte (elle ne bouge plus ensuite)
-                $estimation = $this->delaisLivraison->estimer(new \DateTimeImmutable());
-                $commande->setLivraisonEstimee($estimation['debut'], $estimation['fin']);
-            }
-
-            foreach ($lignes as $ligne) {
-                $lineItems[] = [
-                    'price_data' => [
-                        'currency' => 'eur',
-                        'product_data' => ['name' => $ligne->getNomArticle()],
-                        'unit_amount' => $this->enCentimes($ligne->getPrixUnitaire()),
-                    ],
-                    'quantity' => $ligne->getQuantite(),
-                ];
-
-                $ligneCommande = new LigneCommande();
-                $ligneCommande->setProduit($ligne->getProduit());
-                $ligneCommande->setBox($ligne->getBox());
-                $ligneCommande->setQuantite($ligne->getQuantite());
-                $ligneCommande->setPrixUnitaire($ligne->getPrixUnitaire());
-                // Taux de TVA figé sur la ligne (celui du produit ou de la box à cet instant)
-                $ligneCommande->setTauxTva($ligne->getProduit()?->getTauxTva() ?? $ligne->getBox()?->getTauxTva() ?? 5.5);
-
-                // Composition FIGÉE sur la ligne (cookies et quantités PAR BOX) : box perso = choix du
-                // client, box classique = recette au moment de la commande. Modifier la recette plus tard
-                // ne change jamais cette commande, et le stock sera retiré d'après ces lignes.
-                if ($ligne->isBoxPersonnalisable()) {
-                    foreach ($ligne->getCompositionsPanier() as $compo) {
-                        $compoBox = new CompositionBoxPersonnalisable();
-                        $compoBox->setProduit($compo->getProduit());
-                        $compoBox->setQuantite($compo->getQuantite());
-                        $ligneCommande->addCompositionBox($compoBox);
-                    }
-                } elseif ($ligne->getBox() !== null) {
-                    foreach ($ligne->getBox()->getCompositions() as $composition) {
-                        $compoBox = new CompositionBoxPersonnalisable();
-                        $compoBox->setProduit($composition->getProduit());
-                        $compoBox->setQuantite($composition->getQuantite());
-                        $ligneCommande->addCompositionBox($compoBox);
-                    }
-                }
-
-                $commande->addLigneCommande($ligneCommande);
-            }
-
-            // ✅ Frais de livraison : même service que l'affichage, ajoutés au montant Stripe
-            $sousTotalCentimes = 0;
-            foreach ($lineItems as $lineItem) {
-                $sousTotalCentimes += $lineItem['price_data']['unit_amount'] * $lineItem['quantity'];
-            }
-
-            $fraisCentimes = $this->fraisLivraisonService->calculer(
-                $sousTotalCentimes,
-                $mode === ModeLivraison::RETRAIT ? FraisLivraisonService::MODE_RETRAIT : FraisLivraisonService::MODE_LIVRAISON
+            $checkoutSession = $lancement->lancer(
+                $commande,
+                $lignes,
+                $mode,
+                $adresse,
+                $user->getNomComplet(),
+                $adresse !== null ? ($adresse->getTelephone() ?: $user->getTelephone()) : null,
+                (string) $user->getEmail()
             );
-
-            if ($fraisCentimes > 0) {
-                $lineItems[] = [
-                    'price_data' => [
-                        'currency' => 'eur',
-                        'product_data' => ['name' => 'Livraison'],
-                        'unit_amount' => $fraisCentimes,
-                    ],
-                    'quantity' => 1,
-                ];
-            }
-
-            // ✅ Enregistrer la commande « En attente » (total = articles + livraison, en euros)
-            //    pour obtenir son id, transmis à Stripe via client_reference_id.
-            {
-                $commande->setTotalTTC(($sousTotalCentimes + $fraisCentimes) / 100);
-                $commande->setFraisLivraison($fraisCentimes / 100);
-
-                // Ventilation HT / TVA par taux, FIGÉE sur la commande (les prix affichés sont TTC et ne changent pas)
-                $tva = $this->calculTva->calculer(array_map(
-                    static fn (LigneCommande $l): array => ['ttc' => (int) round($l->getPrixUnitaire() * 100) * $l->getQuantite(), 'taux' => $l->getTauxTva() ?? 5.5],
-                    $commande->getLignesCommande()->toArray()
-                ), $fraisCentimes);
-                $commande->figerTva(
-                    $tva['ht'] / 100,
-                    $tva['tva'] / 100,
-                    array_map(static fn (array $d): array => ['taux' => $d['taux'], 'ht' => $d['ht'] / 100, 'tva' => $d['tva'] / 100, 'ttc' => $d['ttc'] / 100], $tva['detail'])
-                );
-                $em->persist($commande);
-                $em->flush();
-            }
-
-            $parametresStripe = [
-                'payment_method_types' => ['card'],
-                'line_items' => $lineItems,
-                'mode' => 'payment',
-                'success_url' => $this->generateUrl('app_paiement_success_stripe', [], UrlGeneratorInterface::ABSOLUTE_URL) . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => $this->generateUrl('app_panier_index', [], UrlGeneratorInterface::ABSOLUTE_URL),
-                'customer_email' => $user->getEmail(),
-            ];
-
-            {
-                $parametresStripe['client_reference_id'] = (string) $commande->getId();
-            }
-
-            try {
-                $checkoutSession = \Stripe\Checkout\Session::create($parametresStripe);
-            } catch (\Throwable $e) {
-                // Stripe a refusé : la commande « En attente » ne servirait à rien.
-                if ($commande !== null) {
-                    $em->remove($commande);
-                    $em->flush();
-                }
-                throw $e;
-            }
-
-            $commande->setStripeSessionId($checkoutSession->id);
-            $em->flush();
 
             return new JsonResponse(['sessionId' => $checkoutSession->id]);
 
@@ -446,11 +335,9 @@ final class PaiementController extends AbstractController
             sleep(1);
         }
 
-        // Une commande rattachée à un compte n'est visible que par son propriétaire.
-        // Toute commande a désormais un propriétaire (compte obligatoire pour payer) :
-        // une commande sans propriétaire est donc refusée aussi.
-        $proprietaire = $commande?->getUser();
-        if ($commande !== null && ($proprietaire === null || $proprietaire !== $this->getUser())) {
+        // Une commande n'est visible que par son propriétaire, ou (commande sans compte) par la session
+        // du navigateur qui l'a passée. Toute autre commande est refusée.
+        if ($commande !== null && !$this->peutVoir($commande, $request)) {
             $this->addFlash('error', 'Cette commande ne vous appartient pas.');
             return $this->redirectToRoute('app_home');
         }
@@ -474,7 +361,7 @@ final class PaiementController extends AbstractController
                     'numero' => $commande->getNumeroCommande(),
                     'total' => $commande->getTotalTTC(),
                     'date' => $commande->getDateCommande(),
-                    'email' => $commande->getUser()?->getEmail(),
+                    'email' => $commande->getEmailClient(),
                 ],
             ]);
         }
@@ -497,11 +384,22 @@ final class PaiementController extends AbstractController
     public function etat(Request $request, CommandeRepository $commandeRepo): JsonResponse
     {
         $commande = $commandeRepo->findOneBy(['stripeSessionId' => (string) $request->query->get('session_id')]);
-        if ($commande === null || $commande->getUser() === null || $commande->getUser() !== $this->getUser()) {
+        if ($commande === null || !$this->peutVoir($commande, $request)) {
             return new JsonResponse(['etat' => 'inconnu'], 404);
         }
 
         return new JsonResponse(['etat' => self::etatPaiement($commande->getStatut())]);
+    }
+
+    /** Le client connecté propriétaire, ou, pour une commande sans compte, la session qui vient de la passer. */
+    private function peutVoir(\App\Entity\Commande $commande, Request $request): bool
+    {
+        if ($commande->getUser() !== null) {
+            return $commande->getUser() === $this->getUser();
+        }
+
+        return $commande->isInvite() && $request->hasSession()
+            && $request->getSession()->get(PaiementInviteController::SESSION_COMMANDE) === $commande->getId();
     }
 
     #[Route('/clear-commande-session', name: 'app_clear_commande_session', methods: ['POST'])]

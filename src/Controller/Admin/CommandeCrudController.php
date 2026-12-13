@@ -145,6 +145,11 @@ class CommandeCrudController extends AbstractCrudController
             
             // C'est "user" et non "utilisateur"
             AssociationField::new('user', 'Client'),
+
+            // Commande sans compte : e-mail et nom saisis au paiement (lecture seule)
+            TextField::new('emailInvite', 'E-mail (sans compte)')->hideOnForm()->hideOnIndex(),
+            TextField::new('nomInvite', 'Nom (sans compte)')->hideOnForm()->hideOnIndex(),
+            TextField::new('telephoneInvite', 'Téléphone (sans compte)')->hideOnForm()->hideOnIndex(),
             
             $statut,
             

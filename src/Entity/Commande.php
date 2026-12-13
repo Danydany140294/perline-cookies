@@ -81,6 +81,26 @@ class Commande
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $livraisonTelephone = null;
 
+    // ── Commande SANS COMPTE (achat invité) : coordonnées saisies au paiement (user = null).
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $emailInvite = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $nomInvite = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $telephoneInvite = null;
+
+    /**
+     * Lien de suivi d'une commande sans compte : seule l'EMPREINTE (SHA-256) du jeton est enregistrée ; le jeton lui-même
+     * (256 bits aléatoires) n'existe que dans l'e-mail envoyé au client. Une fuite de la base ne donne donc aucun lien valide.
+     */
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
+    private ?string $jetonSuiviEmpreinte = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $jetonSuiviExpireLe = null;
+
     /** Période de livraison ANNONCÉE au client au moment de la commande (jours ouvrés, voir DelaisLivraison). */
     #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $livraisonEstimeeDebut = null;
@@ -327,6 +347,88 @@ class Commande
         $this->livraisonTelephone = $telephone;
 
         return $this;
+    }
+
+    // ── Commande sans compte (achat invité)
+
+    public function setInvite(string $email, string $nom, ?string $telephone): static
+    {
+        $this->user = null;
+        $this->emailInvite = mb_strtolower(trim($email));
+        $this->nomInvite = trim($nom);
+        $this->telephoneInvite = $telephone !== null && trim($telephone) !== '' ? trim($telephone) : null;
+
+        return $this;
+    }
+
+    public function isInvite(): bool
+    {
+        return $this->user === null && $this->emailInvite !== null;
+    }
+
+    public function getEmailInvite(): ?string
+    {
+        return $this->emailInvite;
+    }
+
+    public function getNomInvite(): ?string
+    {
+        return $this->nomInvite;
+    }
+
+    public function getTelephoneInvite(): ?string
+    {
+        return $this->telephoneInvite;
+    }
+
+    /** Adresse e-mail du client : celle du compte, sinon celle saisie pour une commande sans compte. */
+    public function getEmailClient(): ?string
+    {
+        return $this->user?->getEmail() ?? $this->emailInvite;
+    }
+
+    /** Nom du client : celui du compte, sinon celui saisi pour une commande sans compte. */
+    public function getNomClient(): ?string
+    {
+        return $this->user?->getNomComplet() ?? $this->nomInvite;
+    }
+
+    /**
+     * Crée le lien de suivi (commande sans compte) et renvoie le jeton EN CLAIR, à mettre dans l'e-mail : il n'est pas
+     * conservé. Un nouvel appel remplace le précédent (l'ancien lien cesse de fonctionner).
+     */
+    public function creerJetonSuivi(\DateTimeImmutable $maintenant, int $joursDeValidite): string
+    {
+        $jeton = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $this->jetonSuiviEmpreinte = self::empreinteJeton($jeton);
+        $this->jetonSuiviExpireLe = $maintenant->modify(sprintf('+%d days', max(1, $joursDeValidite)));
+
+        return $jeton;
+    }
+
+    public static function empreinteJeton(string $jeton): string
+    {
+        return hash('sha256', $jeton);
+    }
+
+    /** Empreinte SHA-256 du jeton de suivi (le jeton lui-même n'est jamais stocké). */
+    public function getJetonSuiviEmpreinte(): ?string
+    {
+        return $this->jetonSuiviEmpreinte;
+    }
+
+    public function getJetonSuiviExpireLe(): ?\DateTimeImmutable
+    {
+        return $this->jetonSuiviExpireLe;
+    }
+
+    /** Le jeton présenté ouvre-t-il CETTE commande, maintenant ? (comparaison à temps constant) */
+    public function jetonSuiviValide(string $jeton, \DateTimeImmutable $maintenant): bool
+    {
+        return $this->jetonSuiviEmpreinte !== null
+            && $this->jetonSuiviExpireLe !== null
+            && $maintenant < $this->jetonSuiviExpireLe
+            && hash_equals($this->jetonSuiviEmpreinte, self::empreinteJeton($jeton));
     }
 
     public function hasAdresseFigee(): bool

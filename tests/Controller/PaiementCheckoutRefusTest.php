@@ -66,6 +66,17 @@ class PaiementCheckoutRefusTest extends TestCase
         return $jetons;
     }
 
+    /** Les refus arrivent avant le lancement du paiement (commande + session Stripe). */
+    private function lancementJamaisAppele(bool $peutEtreAtteint): \App\Service\LancementPaiement
+    {
+        $lancement = $this->createMock(\App\Service\LancementPaiement::class);
+        if (!$peutEtreAtteint) {
+            $lancement->expects($this->never())->method('lancer');
+        }
+
+        return $lancement;
+    }
+
     /** Appelle le contrôleur ; renvoie [statut HTTP, charge utile JSON]. */
     private function appeler(string $corps, ?int $adresseEnSession, ?Adresse $adresseTrouvee = null, array $lignes = [], ?\Throwable $echecCreation = null, ?FraisLivraisonService $frais = null): array
     {
@@ -74,7 +85,7 @@ class PaiementCheckoutRefusTest extends TestCase
         $conteneur = new Container();
         $conteneur->set('security.token_storage', $tokens);
 
-        $controleur = new PaiementController($frais ?? new FraisLivraisonService(), new ZoneLivraison(), new DelaisLivraison(), new \App\Service\CalculTva(), []);
+        $controleur = new PaiementController($frais ?? new FraisLivraisonService(), new ZoneLivraison(), new DelaisLivraison(), []);
         $controleur->setContainer($conteneur);
 
         // Case « allergènes vérifiés » cochée, sauf si le test dit le contraire
@@ -115,7 +126,8 @@ class PaiementCheckoutRefusTest extends TestCase
             $em,
             new NullLogger(),
             new \App\Security\JetonPanier($this->jetonsToujoursValides()),
-            new \Symfony\Component\RateLimiter\RateLimiterFactory(['id' => 'essai', 'policy' => 'no_limit'], new \Symfony\Component\RateLimiter\Storage\InMemoryStorage())
+            new \Symfony\Component\RateLimiter\RateLimiterFactory(['id' => 'essai', 'policy' => 'no_limit'], new \Symfony\Component\RateLimiter\Storage\InMemoryStorage()),
+            $this->lancementJamaisAppele($echecCreation !== null)
         );
 
         return [$reponse->getStatusCode(), json_decode($reponse->getContent(), true)];

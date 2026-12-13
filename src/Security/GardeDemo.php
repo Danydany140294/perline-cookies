@@ -23,7 +23,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *   mais ne peut ni enregistrer les paramètres de la boutique, ni modifier les utilisateurs, ni rien supprimer.
  * - Tout compte de démonstration (ROLE_ADMIN_DEMO ou ROLE_CLIENT_DEMO) garde son mot de passe et son e-mail, et ne peut
  *   pas supprimer son compte : sinon le visiteur suivant ne pourrait plus se connecter.
- * - En mode démo, personne ne peut créer de compte (page d'inscription, création de compte au paiement) : la démo
+ * - En mode démo, personne ne peut créer de compte (page d'inscription, création de compte au paiement) ni commander
+ *   sans compte (achat invité, qui collecte aussi un e-mail et une adresse) : la démo
  *   publique ne collecte aucune donnée réelle (minimisation des données, RGPD), donc l'admin démo ne peut jamais voir
  *   les données d'un vrai visiteur. Seuls les tests de bout en bout rouvrent l'inscription
  *   (DEMO_INSCRIPTIONS_OUVERTES=1, fixé par tests/e2e/run.mjs).
@@ -42,7 +43,11 @@ final class GardeDemo implements EventSubscriberInterface
     private const ROUTES_COMPTE = ['app_compte_mot_de_passe', 'app_compte_email', 'app_compte_donnees'];
 
     /** Création de compte, fermée à tous en mode démo : page d'inscription et création de compte au paiement. */
-    private const ROUTES_INSCRIPTION = ['app_register', 'app_paiement_creer_compte', 'app_paiement_creer_compte_jeton'];
+    private const ROUTES_INSCRIPTION = ['app_register', 'app_paiement_creer_compte', 'app_paiement_creer_compte_jeton', self::ROUTE_INVITE];
+
+    /** Commande sans compte (achat invité) : fermée en mode démo pour la même raison. */
+    public const ROUTE_INVITE = 'app_paiement_invite';
+    public const MESSAGE_INVITE = 'Commande sans compte désactivée en démonstration : connectez-vous avec le compte client de démonstration.';
 
     public function __construct(
         private Security $securite,
@@ -69,7 +74,9 @@ final class GardeDemo implements EventSubscriberInterface
         // Création de compte : fermée à tous (visiteur ou connecté) en mode démo. Le mode démo n'est lu que pour ces routes.
         if (\in_array($route, self::ROUTES_INSCRIPTION, true)
             && self::inscriptionFermee($route, $this->identite->modeDemo(), $this->inscriptionsOuvertes)) {
-            $evenement->setResponse($this->refuser($requete, self::MESSAGE_INSCRIPTION, '/login'));
+            $evenement->setResponse($route === self::ROUTE_INVITE
+                ? $this->refuser($requete, self::MESSAGE_INVITE, '/paiement')
+                : $this->refuser($requete, self::MESSAGE_INSCRIPTION, '/login'));
 
             return;
         }
@@ -98,6 +105,13 @@ final class GardeDemo implements EventSubscriberInterface
     public function inscriptionOuverte(): bool
     {
         return !self::inscriptionFermee('app_register', $this->identite->modeDemo(), $this->inscriptionsOuvertes);
+    }
+
+    /** Commande sans compte proposée ? Fonction activée ET pas fermée par le mode démo. */
+    public function achatInviteOuvert(): bool
+    {
+        return $this->identite->fonction('achat_invite')
+            && !self::inscriptionFermee(self::ROUTE_INVITE, $this->identite->modeDemo(), $this->inscriptionsOuvertes);
     }
 
     /** Règle seule, sans requête : testée directement. */
