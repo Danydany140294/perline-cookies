@@ -39,13 +39,13 @@ class Box
     private ?int $taille = null;
 
     #[ORM\Column(nullable: true)]
-private ?float $prix6 = null;
+    private ?float $prix6 = null;
 
-#[ORM\Column(nullable: true)]
-private ?float $prix12 = null;
+    #[ORM\Column(nullable: true)]
+    private ?float $prix12 = null;
 
-#[ORM\Column(nullable: true)]
-private ?float $prix24 = null;
+    #[ORM\Column(nullable: true)]
+    private ?float $prix24 = null;
 
     /** Taux de TVA en % applicable à ce prix TTC (5,5 % par défaut ; modifiable dans l'administration). */
     #[ORM\Column(type: 'decimal', precision: 4, scale: 2, options: ['default' => '5.50'])]
@@ -87,6 +87,7 @@ private ?float $prix24 = null;
     public function setNom(string $nom): static
     {
         $this->nom = $nom;
+
         return $this;
     }
 
@@ -98,6 +99,7 @@ private ?float $prix24 = null;
     public function setPrix(float $prix): static
     {
         $this->prix = $prix;
+
         return $this;
     }
 
@@ -109,6 +111,7 @@ private ?float $prix24 = null;
     public function setDescription(string $description): static
     {
         $this->description = $description;
+
         return $this;
     }
 
@@ -123,7 +126,7 @@ private ?float $prix24 = null;
      */
     public function setImage(?string $image): static
     {
-        if ($image !== null && $image !== '') {
+        if (null !== $image && '' !== $image) {
             $this->image = $image;
         }
 
@@ -138,6 +141,7 @@ private ?float $prix24 = null;
     public function setType(string $type): static
     {
         $this->type = $type;
+
         return $this;
     }
 
@@ -149,18 +153,45 @@ private ?float $prix24 = null;
     public function setTaille(?int $taille): static
     {
         $this->taille = $taille;
+
         return $this;
     }
 
-    public function getPrix6(): ?float { return $this->prix6; }
-public function setPrix6(?float $prix6): static { $this->prix6 = $prix6; return $this; }
+    public function getPrix6(): ?float
+    {
+        return $this->prix6;
+    }
 
-public function getPrix12(): ?float { return $this->prix12; }
-public function setPrix12(?float $prix12): static { $this->prix12 = $prix12; return $this; }
+    public function setPrix6(?float $prix6): static
+    {
+        $this->prix6 = $prix6;
 
-public function getPrix24(): ?float { return $this->prix24; }
-public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; return $this; }
+        return $this;
+    }
 
+    public function getPrix12(): ?float
+    {
+        return $this->prix12;
+    }
+
+    public function setPrix12(?float $prix12): static
+    {
+        $this->prix12 = $prix12;
+
+        return $this;
+    }
+
+    public function getPrix24(): ?float
+    {
+        return $this->prix24;
+    }
+
+    public function setPrix24(?float $prix24): static
+    {
+        $this->prix24 = $prix24;
+
+        return $this;
+    }
 
     /**
      * Prix de la box personnalisable pour une taille donnée : SEULE source de vérité = les champs
@@ -176,7 +207,7 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
             default => null,
         };
 
-        return ($prix !== null && $prix > 0) ? $prix : null;
+        return (null !== $prix && $prix > 0) ? $prix : null;
     }
 
     /**
@@ -187,7 +218,7 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
     {
         $prix = array_filter(array_map(fn (int $taille): ?float => $this->getPrixPourTaille($taille), self::TAILLES_PERSO));
 
-        return $prix === [] ? null : min($prix);
+        return [] === $prix ? null : min($prix);
     }
 
     /** Une box personnalisable doit avoir un prix > 0 pour chacune de ses tailles (sinon elle serait vendue à 0 €). */
@@ -199,10 +230,10 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
         }
 
         foreach (self::TAILLES_PERSO as $taille) {
-            if ($this->getPrixPourTaille($taille) === null) {
+            if (null === $this->getPrixPourTaille($taille)) {
                 $context->buildViolation('Le prix de la box de {{ taille }} cookies est obligatoire (supérieur à 0).')
                     ->setParameter('{{ taille }}', (string) $taille)
-                    ->atPath('prix' . $taille)
+                    ->atPath('prix'.$taille)
                     ->addViolation();
             }
         }
@@ -216,6 +247,7 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
     public function setIsActive(bool $isActive): static
     {
         $this->isActive = $isActive;
+
         return $this;
     }
 
@@ -227,6 +259,7 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
     public function setCreateur(?User $createur): static
     {
         $this->createur = $createur;
+
         return $this;
     }
 
@@ -238,6 +271,7 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
     public function setDateCreation(?\DateTimeImmutable $dateCreation): static
     {
         $this->dateCreation = $dateCreation;
+
         return $this;
     }
 
@@ -306,33 +340,34 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
             $n = ($produit && $produit->isDisponible())
                 ? intdiv(max(0, (int) $produit->getStock()), max(1, $composition->getQuantite()))
                 : 0;
-            $possibles = $possibles === null ? $n : min($possibles, $n);
+            $possibles = null === $possibles ? $n : min($possibles, $n);
         }
 
         return $possibles ?? 0;
     }
+
     /**
-     * Vérifie si la box est personnalisable
+     * Vérifie si la box est personnalisable.
      */
     public function estPersonnalisable(): bool
     {
-        return $this->type === 'personnalisable';
+        return 'personnalisable' === $this->type;
     }
 
     /**
-     * Vérifie si la box a été créée par un utilisateur (box perso)
+     * Vérifie si la box a été créée par un utilisateur (box perso).
      */
     public function estBoxPersoUser(): bool
     {
-        return $this->createur !== null;
+        return null !== $this->createur;
     }
 
     /**
-     * Pour l'affichage dans EasyAdmin
+     * Pour l'affichage dans EasyAdmin.
      */
     public function __toString(): string
     {
-        return $this->nom ?? 'Box #' . $this->id;
+        return $this->nom ?? 'Box #'.$this->id;
     }
 
     public function getTauxTva(): float
@@ -357,6 +392,6 @@ public function setPrix24(?float $prix24): static { $this->prix24 = $prix24; ret
             return 'Rupture';
         }
 
-        return 'En stock (' . $this->getStockDisponible() . ')';
+        return 'En stock ('.$this->getStockDisponible().')';
     }
 }

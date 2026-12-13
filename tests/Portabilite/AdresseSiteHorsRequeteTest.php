@@ -23,13 +23,13 @@ final class AdresseSiteHorsRequeteTest extends KernelTestCase
     public function testUrlAbsolueHorsRequeteUtiliseDefaultUri(): void
     {
         $_SERVER['DEFAULT_URI'] = $_ENV['DEFAULT_URI'] = self::ADRESSE;
-        putenv('DEFAULT_URI=' . self::ADRESSE);
+        putenv('DEFAULT_URI='.self::ADRESSE);
         self::bootKernel();
 
         /** @var UrlGeneratorInterface $routeur */
         $routeur = self::getContainer()->get(UrlGeneratorInterface::class);
         $lien = $routeur->generate('app_reset_password', ['token' => 'abc'], UrlGeneratorInterface::ABSOLUTE_URL);
 
-        $this->assertSame(self::ADRESSE . '/reset-password/reset/abc', $lien);
+        $this->assertSame(self::ADRESSE.'/reset-password/reset/abc', $lien);
     }
 }

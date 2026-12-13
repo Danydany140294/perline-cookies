@@ -3,7 +3,6 @@
 namespace App\Repository;
 
 use App\Entity\Commande;
-use App\Entity\User;
 use App\Enum\CommandeStatut;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -47,5 +46,4 @@ class CommandeRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-
 }

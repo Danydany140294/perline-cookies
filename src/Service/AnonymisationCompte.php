@@ -40,7 +40,7 @@ class AnonymisationCompte
             $user->getCommandes()->toArray(),
             static fn (Commande $c): bool => in_array($c->getStatut(), self::STATUTS_EN_COURS, true)
         );
-        if ($enCours !== []) {
+        if ([] !== $enCours) {
             return sprintf(
                 'Vous avez %d commande(s) en cours de traitement ou de livraison : votre compte pourra être supprimé une fois qu\'elles seront terminées (livrées, annulées ou remboursées).',
                 count($enCours)
@@ -65,7 +65,7 @@ class AnonymisationCompte
                 $this->em->remove($avis);
             }
             $user->getFavoris()->clear();
-            $this->em->createQuery('DELETE FROM ' . ResetPasswordRequest::class . ' r WHERE r.user = :u')->setParameter('u', $user)->execute();
+            $this->em->createQuery('DELETE FROM '.ResetPasswordRequest::class.' r WHERE r.user = :u')->setParameter('u', $user)->execute();
 
             $user->setEmail(sprintf('anonyme-%d@anonymise.invalid', $user->getId()));
             $user->setNom('Anonyme');
@@ -83,8 +83,8 @@ class AnonymisationCompte
             $this->em->flush();
         });
 
-        if ($avatar !== null && $avatar !== 'avatar.jpg') {
-            (new Filesystem())->remove($this->racine . '/public/uploads/avatars/' . basename($avatar));
+        if (null !== $avatar && 'avatar.jpg' !== $avatar) {
+            (new Filesystem())->remove($this->racine.'/public/uploads/avatars/'.basename($avatar));
         }
     }
 }

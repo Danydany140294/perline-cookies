@@ -26,17 +26,17 @@ class ExportCsvController extends AbstractController
             throw $this->createAccessDeniedException('Jeton invalide.');
         }
 
-        $type = $request->request->getString('type') === 'ventes' ? 'ventes' : 'commandes';
+        $type = 'ventes' === $request->request->getString('type') ? 'ventes' : 'commandes';
         $debut = $this->date($request->request->getString('debut'));
         $fin = $this->date($request->request->getString('fin'));
         $toutes = $request->request->getBoolean('toutes');
-        if ($debut !== null && $fin !== null && $fin < $debut) {
+        if (null !== $debut && null !== $fin && $fin < $debut) {
             $this->addFlash('danger', 'La date de fin est antérieure à la date de début.');
 
             return $this->redirectToRoute('admin_export');
         }
 
-        $lignes = $type === 'ventes' ? $export->ventes($debut, $fin, $toutes) : $export->commandes($debut, $fin, $toutes);
+        $lignes = 'ventes' === $type ? $export->ventes($debut, $fin, $toutes) : $export->commandes($debut, $fin, $toutes);
         $nom = sprintf('%s-%s.csv', $type, (new \DateTimeImmutable())->format('Y-m-d'));
 
         /** @var User $admin */
@@ -66,6 +66,6 @@ class ExportCsvController extends AbstractController
     {
         $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $valeur);
 
-        return $d !== false && $d->format('Y-m-d') === $valeur ? $d : null;
+        return false !== $d && $d->format('Y-m-d') === $valeur ? $d : null;
     }
 }

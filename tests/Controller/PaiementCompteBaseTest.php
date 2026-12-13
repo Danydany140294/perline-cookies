@@ -18,14 +18,14 @@ class PaiementCompteBaseTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->ip = '10.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(1, 254); // adresse unique : la limite de debit est conservee entre deux executions
+        $this->ip = '10.'.random_int(0, 255).'.'.random_int(0, 255).'.'.random_int(1, 254); // adresse unique : la limite de debit est conservee entre deux executions
     }
 
     protected function tearDown(): void
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -55,7 +55,7 @@ class PaiementCompteBaseTest extends WebTestCase
 
     private function email(): string
     {
-        return 'compte-paiement-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        return 'compte-paiement-'.bin2hex(random_bytes(4)).'@exemple.invalid';
     }
 
     public function testLeCompteEstCreeNonConfirmeConnecteEtUnEmailPart(): void
@@ -77,7 +77,7 @@ class PaiementCompteBaseTest extends WebTestCase
 
     public function testErreursDoublonEtJetonInvalide(): void
     {
-        $reponse = $this->poster(['email' => 'pas-un-email-' . bin2hex(random_bytes(3)), 'mot_de_passe' => 'faible']);
+        $reponse = $this->poster(['email' => 'pas-un-email-'.bin2hex(random_bytes(3)), 'mot_de_passe' => 'faible']);
         $this->assertResponseStatusCodeSame(422);
         $this->assertArrayHasKey('email', $reponse['errors']);
         $this->assertArrayHasKey('mot_de_passe', $reponse['errors']);

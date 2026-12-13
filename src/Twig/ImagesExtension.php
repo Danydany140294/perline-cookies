@@ -9,7 +9,7 @@ use Twig\Markup;
 use Twig\TwigFunction;
 
 /**
- * {{ image('uploads/produits/cookie-chocolat.jpg', 'Cookie Chocolat', '(min-width: 1024px) 300px, 80vw', {class: 'photo'}) }}
+ * {{ image('uploads/produits/cookie-chocolat.jpg', 'Cookie Chocolat', '(min-width: 1024px) 300px, 80vw', {class: 'photo'}) }}.
  *
  * Produit <picture> (AVIF, WebP) avec srcset et dimensions réelles (pas de saut de mise en page), chargement différé par défaut.
  * Si aucune variante n'existe (image envoyée avant la mise en place, ou source ancienne), retombe sur l'image d'origine.
@@ -39,7 +39,7 @@ class ImagesExtension extends AbstractExtension
         $variantes = $this->variantes($dossier, $nom);
         $attrs = $this->attributs($attributs + ['loading' => 'lazy', 'decoding' => 'async']);
 
-        if ($variantes['webp'] === []) { // pas de variantes : image d'origine telle quelle
+        if ([] === $variantes['webp']) { // pas de variantes : image d'origine telle quelle
             return new Markup(sprintf('<img src="%s" alt="%s"%s>', $this->e($this->packages->getUrl($chemin)), $this->e($alt), $attrs), 'UTF-8');
         }
 
@@ -49,16 +49,16 @@ class ImagesExtension extends AbstractExtension
         $hauteur = $variantes['hauteurs'][$plusGrande] ?? null;
         $html = '<picture>';
         foreach (['avif' => 'image/avif', 'webp' => 'image/webp'] as $format => $type) {
-            if ($variantes[$format] !== []) {
+            if ([] !== $variantes[$format]) {
                 $html .= sprintf('<source type="%s" srcset="%s" sizes="%s">', $type, $this->e($this->srcset($dossier, $variantes[$format])), $this->e($sizes));
             }
         }
         $html .= sprintf(
             '<img src="%s" alt="%s" width="%d"%s%s></picture>',
-            $this->e($this->packages->getUrl($dossier . '/' . $variantes['webp'][$milieu])),
+            $this->e($this->packages->getUrl($dossier.'/'.$variantes['webp'][$milieu])),
             $this->e($alt),
             $plusGrande,
-            $hauteur !== null ? sprintf(' height="%d"', $hauteur) : '',
+            null !== $hauteur ? sprintf(' height="%d"', $hauteur) : '',
             $attrs
         );
 
@@ -68,15 +68,15 @@ class ImagesExtension extends AbstractExtension
     /** @return array{webp: array<int, string>, avif: array<int, string>, hauteurs: array<int, int>} */
     private function variantes(string $dossier, string $nom): array
     {
-        $cle = $dossier . '/' . $nom;
+        $cle = $dossier.'/'.$nom;
         if (!isset($this->cache[$cle])) {
-            $absolu = $this->images->racinePublique() . '/' . $dossier;
+            $absolu = $this->images->racinePublique().'/'.$dossier;
             $v = $this->images->variantes($absolu, $nom);
             $hauteurs = [];
-            if ($v['webp'] !== []) {
+            if ([] !== $v['webp']) {
                 $plusGrande = max(array_keys($v['webp']));
-                $taille = @getimagesize($absolu . '/' . $v['webp'][$plusGrande]);
-                if ($taille !== false) {
+                $taille = @getimagesize($absolu.'/'.$v['webp'][$plusGrande]);
+                if (false !== $taille) {
                     $hauteurs[$plusGrande] = $taille[1];
                 }
             }
@@ -91,7 +91,7 @@ class ImagesExtension extends AbstractExtension
     {
         $parties = [];
         foreach ($fichiers as $largeur => $fichier) {
-            $parties[] = sprintf('%s %dw', $this->packages->getUrl($dossier . '/' . $fichier), $largeur);
+            $parties[] = sprintf('%s %dw', $this->packages->getUrl($dossier.'/'.$fichier), $largeur);
         }
 
         return implode(', ', $parties);
@@ -102,7 +102,7 @@ class ImagesExtension extends AbstractExtension
     {
         $html = '';
         foreach ($attributs as $nom => $valeur) {
-            if ($valeur === null || $valeur === false || !preg_match('/^(class|id|loading|decoding|fetchpriority|style|data-[a-z0-9-]+|title)$/', (string) $nom)) {
+            if (null === $valeur || false === $valeur || !preg_match('/^(class|id|loading|decoding|fetchpriority|style|data-[a-z0-9-]+|title)$/', (string) $nom)) {
                 continue;
             }
             $html .= sprintf(' %s="%s"', $nom, $this->e((string) $valeur));

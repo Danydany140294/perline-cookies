@@ -14,7 +14,7 @@ class ValidationProfilTest extends TestCase
 
     public function testDonneesValides(): void
     {
-        $r = $this->valider(['nom' => " Dupont-Martin ", 'prenom' => "Anne-Sophie", 'telephone' => '+33 6 12 34 56 78', 'dateNaissance' => '1990-05-17']);
+        $r = $this->valider(['nom' => ' Dupont-Martin ', 'prenom' => 'Anne-Sophie', 'telephone' => '+33 6 12 34 56 78', 'dateNaissance' => '1990-05-17']);
 
         $this->assertSame([], $r['erreurs']);
         $this->assertSame('Dupont-Martin', $r['valeurs']['nom']);

@@ -10,12 +10,12 @@ class ContactLegalTest extends WebTestCase
     public function testContactMemesChampsEtErreurs(): void
     {
         // Adresse IP propre au test : la limite de débit du formulaire ne dépend pas des autres tests
-        $client = static::createClient([], ['REMOTE_ADDR' => '10.9.' . random_int(1, 250) . '.' . random_int(1, 250)]);
+        $client = static::createClient([], ['REMOTE_ADDR' => '10.9.'.random_int(1, 250).'.'.random_int(1, 250)]);
         $crawler = $client->request('GET', '/contact');
         $this->assertResponseIsSuccessful();
         $form = $crawler->filter('form#formContact');
         foreach (['nom', 'email', 'sujet', 'message', 'site_web', '_token'] as $champ) {
-            $this->assertGreaterThanOrEqual(1, $form->filter('[name$="[' . $champ . ']"]')->count(), $champ);
+            $this->assertGreaterThanOrEqual(1, $form->filter('[name$="['.$champ.']"]')->count(), $champ);
         }
         $this->assertCount(1, $crawler->filter('main')); // plus de <main> imbriqué
         $client->submit($form->form());

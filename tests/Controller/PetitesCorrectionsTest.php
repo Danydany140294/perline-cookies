@@ -28,7 +28,7 @@ class PetitesCorrectionsTest extends WebTestCase
     /** @dataProvider logosPng */
     public function testLeLogoPngPourLesEmailsExisteEtEstUnVraiPng(string $fichier, int $largeur): void
     {
-        $chemin = \dirname(__DIR__, 2) . '/public/asset/' . $fichier;
+        $chemin = \dirname(__DIR__, 2).'/public/asset/'.$fichier;
         $this->assertFileExists($chemin);
         $contenu = (string) file_get_contents($chemin);
         $this->assertSame("\x89PNG\r\n\x1a\n", substr($contenu, 0, 8), 'Signature PNG attendue.');

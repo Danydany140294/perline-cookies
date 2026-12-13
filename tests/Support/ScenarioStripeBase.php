@@ -35,23 +35,23 @@ trait ScenarioStripeBase
     {
         // PDF des factures dans un dossier jetable : jamais mêlés à ceux du développement (var/factures)
         $this->facturesAvant = $_SERVER['FACTURES_DIR'] ?? null;
-        $this->dossierFactures = sys_get_temp_dir() . '/perline-factures-' . bin2hex(random_bytes(4));
+        $this->dossierFactures = sys_get_temp_dir().'/perline-factures-'.bin2hex(random_bytes(4));
         $_SERVER['FACTURES_DIR'] = $_ENV['FACTURES_DIR'] = $this->dossierFactures;
         $this->navigateur = static::createClient();
         $this->navigateur->disableReboot();
-        $this->marque = 'scn' . bin2hex(random_bytes(4));
+        $this->marque = 'scn'.bin2hex(random_bytes(4));
         $this->secretAvant = $_ENV['STRIPE_WEBHOOK_SECRET'] ?? null;
         $_ENV['STRIPE_WEBHOOK_SECRET'] = self::SECRET_WEBHOOK_ESSAI;
     }
 
     private function terminerScenario(): void
     {
-        if ($this->secretAvant === null) {
+        if (null === $this->secretAvant) {
             unset($_ENV['STRIPE_WEBHOOK_SECRET']);
         } else {
             $_ENV['STRIPE_WEBHOOK_SECRET'] = $this->secretAvant;
         }
-        if ($this->facturesAvant === null) {
+        if (null === $this->facturesAvant) {
             unset($_SERVER['FACTURES_DIR'], $_ENV['FACTURES_DIR']);
         } else {
             $_SERVER['FACTURES_DIR'] = $_ENV['FACTURES_DIR'] = $this->facturesAvant;
@@ -60,29 +60,29 @@ trait ScenarioStripeBase
 
         $em = $this->em();
         $em->clear();
-        $commandes = $em->createQuery('SELECT c.id FROM ' . Commande::class . ' c WHERE c.numeroCommande LIKE :m OR c.emailInvite LIKE :m')->setParameter('m', $this->marque . '%')->getSingleColumnResult();
-        if ($commandes !== []) {
+        $commandes = $em->createQuery('SELECT c.id FROM '.Commande::class.' c WHERE c.numeroCommande LIKE :m OR c.emailInvite LIKE :m')->setParameter('m', $this->marque.'%')->getSingleColumnResult();
+        if ([] !== $commandes) {
             // DQL : contourne volontairement les gardes d'immuabilité (factures, historique), réservées à l'application
-            $em->createQuery('DELETE FROM ' . CommandeHistorique::class . ' h WHERE h.commande IN (:c)')->setParameter('c', $commandes)->execute();
-            $em->createQuery('UPDATE ' . Facture::class . ' f SET f.factureOrigine = NULL WHERE f.commande IN (:c)')->setParameter('c', $commandes)->execute();
-            $em->createQuery('DELETE FROM ' . Facture::class . ' f WHERE f.commande IN (:c)')->setParameter('c', $commandes)->execute();
-            $lignes = $em->createQuery('SELECT l.id FROM ' . LigneCommande::class . ' l WHERE l.commande IN (:c)')->setParameter('c', $commandes)->getSingleColumnResult();
-            if ($lignes !== []) {
-                $em->createQuery('DELETE FROM ' . CompositionBoxPersonnalisable::class . ' x WHERE x.ligneCommande IN (:l)')->setParameter('l', $lignes)->execute();
+            $em->createQuery('DELETE FROM '.CommandeHistorique::class.' h WHERE h.commande IN (:c)')->setParameter('c', $commandes)->execute();
+            $em->createQuery('UPDATE '.Facture::class.' f SET f.factureOrigine = NULL WHERE f.commande IN (:c)')->setParameter('c', $commandes)->execute();
+            $em->createQuery('DELETE FROM '.Facture::class.' f WHERE f.commande IN (:c)')->setParameter('c', $commandes)->execute();
+            $lignes = $em->createQuery('SELECT l.id FROM '.LigneCommande::class.' l WHERE l.commande IN (:c)')->setParameter('c', $commandes)->getSingleColumnResult();
+            if ([] !== $lignes) {
+                $em->createQuery('DELETE FROM '.CompositionBoxPersonnalisable::class.' x WHERE x.ligneCommande IN (:l)')->setParameter('l', $lignes)->execute();
             }
-            $em->createQuery('DELETE FROM ' . LigneCommande::class . ' l WHERE l.commande IN (:c)')->setParameter('c', $commandes)->execute();
-            $em->createQuery('DELETE FROM ' . Commande::class . ' c WHERE c.id IN (:c)')->setParameter('c', $commandes)->execute();
+            $em->createQuery('DELETE FROM '.LigneCommande::class.' l WHERE l.commande IN (:c)')->setParameter('c', $commandes)->execute();
+            $em->createQuery('DELETE FROM '.Commande::class.' c WHERE c.id IN (:c)')->setParameter('c', $commandes)->execute();
         }
-        $users = $em->createQuery('SELECT u.id FROM ' . User::class . ' u WHERE u.email LIKE :m')->setParameter('m', $this->marque . '%')->getSingleColumnResult();
-        if ($users !== []) {
-            $paniers = $em->createQuery('SELECT p.id FROM ' . Panier::class . ' p WHERE p.user IN (:u)')->setParameter('u', $users)->getSingleColumnResult();
-            if ($paniers !== []) {
-                $em->createQuery('DELETE FROM ' . LignePanier::class . ' l WHERE l.panier IN (:p)')->setParameter('p', $paniers)->execute();
-                $em->createQuery('DELETE FROM ' . Panier::class . ' p WHERE p.id IN (:p)')->setParameter('p', $paniers)->execute();
+        $users = $em->createQuery('SELECT u.id FROM '.User::class.' u WHERE u.email LIKE :m')->setParameter('m', $this->marque.'%')->getSingleColumnResult();
+        if ([] !== $users) {
+            $paniers = $em->createQuery('SELECT p.id FROM '.Panier::class.' p WHERE p.user IN (:u)')->setParameter('u', $users)->getSingleColumnResult();
+            if ([] !== $paniers) {
+                $em->createQuery('DELETE FROM '.LignePanier::class.' l WHERE l.panier IN (:p)')->setParameter('p', $paniers)->execute();
+                $em->createQuery('DELETE FROM '.Panier::class.' p WHERE p.id IN (:p)')->setParameter('p', $paniers)->execute();
             }
-            $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.id IN (:u)')->setParameter('u', $users)->execute();
+            $em->createQuery('DELETE FROM '.User::class.' u WHERE u.id IN (:u)')->setParameter('u', $users)->execute();
         }
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :m')->setParameter('m', $this->marque . '%')->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :m')->setParameter('m', $this->marque.'%')->execute();
     }
 
     private function em(): EntityManagerInterface
@@ -99,18 +99,18 @@ trait ScenarioStripeBase
     private function preparerCommandeEnAttente(int $stock = 10, int $quantite = 2, ?string $session = null, string $suffixe = ''): array
     {
         $em = $this->em();
-        $user = (new User())->setEmail($this->marque . $suffixe . '@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
-        $produit = (new Produit())->setName($this->marque . $suffixe . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setStock($stock)->setImage('essai.png')->setIsActive(true);
+        $user = (new User())->setEmail($this->marque.$suffixe.'@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
+        $produit = (new Produit())->setName($this->marque.$suffixe.' Cookie')->setPrix(3.5)->setDescription('Essai')->setStock($stock)->setImage('essai.png')->setIsActive(true);
         $panier = (new Panier())->setUser($user);
         $ligne = (new LignePanier())->setProduit($produit)->setQuantite($quantite);
         $panier->addLignePanier($ligne);
 
         $commande = (new Commande())
-            ->setNumeroCommande($this->marque . '-1' . $suffixe)
+            ->setNumeroCommande($this->marque.'-1'.$suffixe)
             ->setUser($user)
             ->setTotalTTC(3.5 * $quantite)
             ->setFraisLivraison(0.0)
-            ->setStripeSessionId($session ?? 'cs_test_' . $this->marque . $suffixe);
+            ->setStripeSessionId($session ?? 'cs_test_'.$this->marque.$suffixe);
         $commande->addLigneCommande((new LigneCommande())->setProduit($produit)->setQuantite($quantite)->setPrixUnitaire(3.5)->setTauxTva(5.5));
         $ht = round(3.5 * $quantite / 1.055, 2);
         $commande->figerTva($ht, round(3.5 * $quantite - $ht, 2), [['taux' => 5.5, 'ht' => $ht, 'tva' => round(3.5 * $quantite - $ht, 2), 'ttc' => 3.5 * $quantite]]);
@@ -133,13 +133,13 @@ trait ScenarioStripeBase
     private function evenementStripe(string $type, array $objet): array
     {
         $payload = (string) json_encode([
-            'id' => 'evt_' . $this->marque . bin2hex(random_bytes(3)),
+            'id' => 'evt_'.$this->marque.bin2hex(random_bytes(3)),
             'object' => 'event',
             'type' => $type,
             'data' => ['object' => $objet],
         ], JSON_THROW_ON_ERROR);
         $t = time();
-        $signature = sprintf('t=%d,v1=%s', $t, hash_hmac('sha256', $t . '.' . $payload, self::SECRET_WEBHOOK_ESSAI));
+        $signature = sprintf('t=%d,v1=%s', $t, hash_hmac('sha256', $t.'.'.$payload, self::SECRET_WEBHOOK_ESSAI));
 
         $this->navigateur->request('POST', '/webhook/stripe', [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_STRIPE_SIGNATURE' => $signature], $payload);
         $reponse = $this->navigateur->getResponse();

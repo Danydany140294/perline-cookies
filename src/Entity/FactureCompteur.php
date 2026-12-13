@@ -20,7 +20,18 @@ class FactureCompteur
     #[ORM\Column(options: ['default' => 0])]
     private int $derniereSequence = 0;
 
-    public function getType(): string { return $this->type; }
-    public function getAnnee(): int { return $this->annee; }
-    public function getDerniereSequence(): int { return $this->derniereSequence; }
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function getAnnee(): int
+    {
+        return $this->annee;
+    }
+
+    public function getDerniereSequence(): int
+    {
+        return $this->derniereSequence;
+    }
 }

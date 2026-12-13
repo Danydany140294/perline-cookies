@@ -30,12 +30,12 @@ class SanteController
 
         $libre = @disk_free_space($sauvegardes->dossierUploads()) ?: @disk_free_space('.');
         $total = @disk_total_space('.');
-        if ($libre !== false && $total) {
+        if (false !== $libre && $total) {
             $etat['disque_libre_pourcent'] = (int) floor(100 * $libre / $total);
             $ok = $ok && $etat['disque_libre_pourcent'] >= self::DISQUE_MINIMUM_POURCENT;
         }
 
-        $fichier = $sauvegardes->dossier() . '/derniere.json';
+        $fichier = $sauvegardes->dossier().'/derniere.json';
         if (is_file($fichier)) {
             $derniere = (array) json_decode((string) file_get_contents($fichier), true);
             $etat['derniere_sauvegarde'] = $derniere['derniere_reussie'] ?? null;

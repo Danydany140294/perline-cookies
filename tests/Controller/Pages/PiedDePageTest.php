@@ -16,7 +16,7 @@ class PiedDePageTest extends WebTestCase
         $pied = $crawler->filter('footer.perline-footer');
         $this->assertCount(1, $pied);
         foreach (['/produits', '/box', '/contact', '/login', '/mentions-legales', '/conditions-generales-de-vente', '/politique-de-confidentialite', '/gestion-des-cookies'] as $lien) {
-            $this->assertCount(1, $pied->filter('a[href="' . $lien . '"]'), 'lien ' . $lien);
+            $this->assertCount(1, $pied->filter('a[href="'.$lien.'"]'), 'lien '.$lien);
         }
         // Aucun lien mort ni lien générique vers un réseau social
         $this->assertCount(0, $pied->filter('a[href="#"]'));
@@ -26,7 +26,7 @@ class PiedDePageTest extends WebTestCase
         $pied->filter('button.footer-toggle')->each(function ($b) use ($pied): void {
             $id = $b->attr('aria-controls');
             $this->assertNotEmpty($id);
-            $this->assertCount(1, $pied->filter('#' . $id));
+            $this->assertCount(1, $pied->filter('#'.$id));
             $this->assertSame('false', $b->attr('aria-expanded'));
         });
     }

@@ -27,13 +27,13 @@ class StockCookiesService
         foreach ($lignes as $ligne) {
             $quantite = (int) $ligne->getQuantite();
 
-            if ($ligne->getProduit() !== null) {
+            if (null !== $ligne->getProduit()) {
                 $this->ajouter($besoins, $ligne->getProduit(), $quantite);
             } elseif ($ligne->isBoxPersonnalisable()) {
                 foreach ($ligne->getCompositionsPanier() as $compo) {
                     $this->ajouter($besoins, $compo->getProduit(), $quantite * (int) $compo->getQuantite());
                 }
-            } elseif ($ligne->getBox() !== null) {
+            } elseif (null !== $ligne->getBox()) {
                 foreach ($ligne->getBox()->getCompositions() as $composition) {
                     $this->ajouter($besoins, $composition->getProduit(), $quantite * $composition->getQuantite());
                 }
@@ -54,7 +54,7 @@ class StockCookiesService
         foreach ($commande->getLignesCommande() as $ligne) {
             $quantite = (int) $ligne->getQuantite();
 
-            if ($ligne->getProduit() !== null) {
+            if (null !== $ligne->getProduit()) {
                 $this->ajouter($besoins, $ligne->getProduit(), $quantite);
             }
 
@@ -96,6 +96,7 @@ class StockCookiesService
      * (on ne vendrait pas une box vide). Message par box concernée.
      *
      * @param iterable<LignePanier> $lignes
+     *
      * @return list<string>
      */
     public function verifierBoxes(iterable $lignes): array
@@ -104,7 +105,7 @@ class StockCookiesService
 
         foreach ($lignes as $ligne) {
             $box = $ligne->getBox();
-            if ($box === null) {
+            if (null === $box) {
                 continue;
             }
 
@@ -117,11 +118,13 @@ class StockCookiesService
 
         return array_values(array_unique($messages));
     }
+
     /**
      * Garde-fou : aucune ligne du panier ne peut être payée à 0 € (prix non défini : box personnalisable
      * dont la taille n'a plus de prix dans l'admin, article sans prix...).
      *
      * @param iterable<LignePanier> $lignes
+     *
      * @return list<string>
      */
     public function verifierPrix(iterable $lignes): array
@@ -136,9 +139,10 @@ class StockCookiesService
 
         return array_values(array_unique($messages));
     }
+
     private function ajouter(array &$besoins, ?Produit $produit, int $quantite): void
     {
-        if ($produit === null || $quantite <= 0) {
+        if (null === $produit || $quantite <= 0) {
             return;
         }
 

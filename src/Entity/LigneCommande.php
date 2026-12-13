@@ -146,23 +146,23 @@ class LigneCommande
     }
 
     /**
-     * Vérifie si cette ligne est une box personnalisable
+     * Vérifie si cette ligne est une box personnalisable.
      */
     public function isBoxPersonnalisable(): bool
     {
-        return $this->box !== null && 
-               $this->box->getType() === 'personnalisable' && 
-               !$this->compositionsBox->isEmpty();
+        return null !== $this->box
+               && 'personnalisable' === $this->box->getType()
+               && !$this->compositionsBox->isEmpty();
     }
 
     public function getTauxTva(): ?float
     {
-        return $this->tauxTva === null ? null : (float) $this->tauxTva;
+        return null === $this->tauxTva ? null : (float) $this->tauxTva;
     }
 
     public function setTauxTva(?float $taux): static
     {
-        $this->tauxTva = $taux === null ? null : number_format($taux, 2, '.', '');
+        $this->tauxTva = null === $taux ? null : number_format($taux, 2, '.', '');
 
         return $this;
     }
@@ -172,7 +172,7 @@ class LigneCommande
     {
         $lignes = [];
         foreach ($this->compositionsBox as $composition) {
-            $lignes[] = $composition->getQuantite() . ' × ' . $composition->getProduit()?->getName();
+            $lignes[] = $composition->getQuantite().' × '.$composition->getProduit()?->getName();
         }
 
         return implode("\n", $lignes);

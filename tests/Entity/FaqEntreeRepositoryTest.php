@@ -16,12 +16,12 @@ class FaqEntreeRepositoryTest extends KernelTestCase
     {
         self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
-        $this->em->createQuery('DELETE FROM ' . FaqEntree::class)->execute();
+        $this->em->createQuery('DELETE FROM '.FaqEntree::class)->execute();
     }
 
     protected function tearDown(): void
     {
-        $this->em->createQuery('DELETE FROM ' . FaqEntree::class)->execute();
+        $this->em->createQuery('DELETE FROM '.FaqEntree::class)->execute();
         parent::tearDown();
     }
 

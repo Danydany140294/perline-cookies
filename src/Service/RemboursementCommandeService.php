@@ -28,7 +28,7 @@ class RemboursementCommandeService
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private ChangementStatutCommande $statuts,
-        private StripeEvenements $stripe
+        private StripeEvenements $stripe,
     ) {
     }
 
@@ -42,10 +42,10 @@ class RemboursementCommandeService
         string $paymentIntentId,
         int $montantRembourseCentimes,
         bool $remboursementTotal,
-        string $source = CommandeHistorique::SOURCE_WEBHOOK
+        string $source = CommandeHistorique::SOURCE_WEBHOOK,
     ): array {
         $commande = $this->retrouver($paymentIntentId);
-        if ($commande === null) {
+        if (null === $commande) {
             $this->logger->critical('Webhook Stripe : remboursement reçu pour un paiement inconnu.', [
                 'payment_intent' => $paymentIntentId,
                 'montant_rembourse_centimes' => $montantRembourseCentimes,
@@ -62,11 +62,11 @@ class RemboursementCommandeService
             // récent) ne change rien. Seul un remboursement TOTAL pas encore acté (statut pas « Remboursée ») continue.
             $dejaCentimes = (int) round($commande->getMontantRembourse() * 100);
             if ($montantRembourseCentimes <= $dejaCentimes
-                && ($commande->getStatut() === CommandeStatut::REMBOURSEE || !$remboursementTotal)) {
+                && (CommandeStatut::REMBOURSEE === $commande->getStatut() || !$remboursementTotal)) {
                 return [self::DEJA_TRAITEE, $commande];
             }
             $commande->setMontantRembourse($montantRembourseCentimes / 100);
-            $montant = number_format($montantRembourseCentimes / 100, 2, ',', ' ') . ' €';
+            $montant = number_format($montantRembourseCentimes / 100, 2, ',', ' ').' €';
 
             if (!$remboursementTotal) {
                 $this->noter($commande, $source, sprintf('Remboursement partiel dans Stripe : %s remboursés (total commande %s €).', $montant, number_format((float) $commande->getTotalTTC(), 2, ',', ' ')));
@@ -76,12 +76,12 @@ class RemboursementCommandeService
             }
 
             $statut = $commande->getStatut();
-            if ($statut !== null && $this->statuts->peutAller($commande, $statut, CommandeStatut::REMBOURSEE)) {
+            if (null !== $statut && $this->statuts->peutAller($commande, $statut, CommandeStatut::REMBOURSEE)) {
                 $this->statuts->appliquer($commande, CommandeStatut::REMBOURSEE, $source, null, sprintf('Remboursement total dans Stripe (%s). Stock non remis automatiquement.', $montant));
             } else {
                 // Remboursement d'une commande qui n'était pas payée chez nous : à regarder à la main
                 $this->logger->critical('Webhook Stripe : remboursement total reçu pour une commande qui ne peut pas passer « Remboursée ».', ['commande_id' => $commande->getId(), 'statut' => $statut?->value]);
-                if ($statut !== null && $this->statuts->peutAller($commande, $statut, CommandeStatut::A_VERIFIER)) {
+                if (null !== $statut && $this->statuts->peutAller($commande, $statut, CommandeStatut::A_VERIFIER)) {
                     $this->statuts->appliquer($commande, CommandeStatut::A_VERIFIER, $source, null, sprintf('Remboursement total Stripe (%s) reçu alors que la commande était « %s ».', $montant, $statut->getLibelle()));
                 }
             }
@@ -97,7 +97,7 @@ class RemboursementCommandeService
     {
         $repository = $this->em->getRepository(Commande::class);
         $commande = $repository->findOneBy(['stripePaymentIntentId' => $paymentIntentId]);
-        if ($commande !== null) {
+        if (null !== $commande) {
             return $commande;
         }
 

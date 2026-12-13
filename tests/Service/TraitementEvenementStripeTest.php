@@ -10,10 +10,10 @@ use App\Enum\CommandeStatut;
 use App\Service\PaiementCommandeService;
 use App\Service\StockCookiesService;
 use App\Service\TraitementEvenementStripe;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Tests\Support\AvecWorkflow;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\MailerInterface;
 use Twig\Environment;
 
@@ -47,10 +47,10 @@ class TraitementEvenementStripeTest extends KernelTestCase
         $em->method('find')->willReturn($this->commande);
 
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->method('critical')->willReturnCallback(function (): void { $this->critiques++; });
+        $logger->method('critical')->willReturnCallback(function (): void { ++$this->critiques; });
 
         $mailer = $this->createMock(MailerInterface::class);
-        $mailer->method('send')->willReturnCallback(function (): void { $this->emailsEnvoyes++; });
+        $mailer->method('send')->willReturnCallback(function (): void { ++$this->emailsEnvoyes; });
         $twig = $this->createMock(Environment::class);
         $twig->method('render')->willReturn('<p>ok</p>');
 
@@ -145,7 +145,11 @@ class TraitementEvenementStripeTest extends KernelTestCase
     {
         $service = $this->createMock(\App\Service\RemboursementCommandeService::class);
         $appels = [];
-        $service->method('enregistrer')->willReturnCallback(function (...$args) use (&$appels) { $appels[] = $args; return ['remboursee', null]; });
+        $service->method('enregistrer')->willReturnCallback(function (...$args) use (&$appels) {
+            $appels[] = $args;
+
+            return ['remboursee', null];
+        });
         $em = $this->createMock(EntityManagerInterface::class);
         $traitement = new TraitementEvenementStripe(
             new PaiementCommandeService($em, $this->createMock(LoggerInterface::class), new StockCookiesService(), $this->changementStatut()),

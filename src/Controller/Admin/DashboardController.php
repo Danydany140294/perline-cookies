@@ -13,8 +13,8 @@ use App\Entity\Produit;
 use App\Entity\ProduitImage;
 use App\Entity\TuileAccueil;
 use App\Entity\User;
-use App\Repository\UserRepository;
 use App\Form\ParametresBoutiqueType;
+use App\Repository\UserRepository;
 use App\Service\IdentiteBoutique;
 use App\Service\JournalAdminService;
 use App\Service\ParametresBoutique;
@@ -72,7 +72,7 @@ class DashboardController extends AbstractDashboardController
     {
         $date = is_string($saisie) ? \DateTimeImmutable::createFromFormat('!Y-m-d', $saisie) : false;
 
-        return $date !== false && $date->format('Y-m-d') === $saisie ? $date : $defaut;
+        return false !== $date && $date->format('Y-m-d') === $saisie ? $date : $defaut;
     }
 
     /** Page des exports CSV (dans le contrôleur du tableau de bord : le gabarit EasyAdmin a besoin de son contexte). Administrateur seulement. */
@@ -107,7 +107,7 @@ class DashboardController extends AbstractDashboardController
                 $formulaire->addError(new FormError('Au moins un mode de réception doit rester actif (livraison à domicile ou retrait sur place).'));
             } else {
                 $changements = $parametres->enregistrer($saisie, (string) $this->getUser()?->getUserIdentifier(), $journal);
-                $this->addFlash('success', $changements === [] ? 'Aucun changement.' : sprintf('Paramètres enregistrés (%d modification(s), tracées dans le journal).', count($changements)));
+                $this->addFlash('success', [] === $changements ? 'Aucun changement.' : sprintf('Paramètres enregistrés (%d modification(s), tracées dans le journal).', count($changements)));
 
                 return $this->redirectToRoute('admin_parametres');
             }
@@ -124,7 +124,7 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         // Clair / sombre : sélecteur d'EasyAdmin (menu de l'utilisateur), choix mémorisé ; par défaut celui du système
-        return Dashboard::new()->setTitle('Administration · ' . $this->boutique->get('nom_marque'))
+        return Dashboard::new()->setTitle('Administration · '.$this->boutique->get('nom_marque'))
             ->setDefaultColorScheme(\EasyCorp\Bundle\EasyAdminBundle\Config\Option\ColorScheme::AUTO);
     }
 

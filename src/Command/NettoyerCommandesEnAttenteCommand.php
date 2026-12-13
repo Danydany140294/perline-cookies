@@ -26,7 +26,7 @@ class NettoyerCommandesEnAttenteCommand extends Command
 
     public function __construct(
         private CommandeRepository $commandeRepository,
-        private EntityManagerInterface $em
+        private EntityManagerInterface $em,
     ) {
         parent::__construct();
     }
@@ -54,10 +54,10 @@ class NettoyerCommandesEnAttenteCommand extends Command
         // « À vérifier » ni « Payée »), quoi que renvoie la requête.
         $commandes = array_values(array_filter(
             $this->commandeRepository->findEnAttenteAvant($limite),
-            static fn (Commande $c): bool => $c->getStatut() === CommandeStatut::EN_ATTENTE
+            static fn (Commande $c): bool => CommandeStatut::EN_ATTENTE === $c->getStatut()
         ));
 
-        if ($commandes === []) {
+        if ([] === $commandes) {
             $io->info('Aucune commande « En attente » abandonnée à supprimer.');
 
             return Command::SUCCESS;

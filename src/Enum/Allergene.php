@@ -77,7 +77,7 @@ enum Allergene: string
         $valeurs = [];
         foreach ($produits as $produit) {
             $liste = $produit?->getAllergenes();
-            if ($liste === null) {
+            if (null === $liste) {
                 return null;
             }
             foreach ($liste as $v) {

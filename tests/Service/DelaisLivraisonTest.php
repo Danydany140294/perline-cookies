@@ -76,7 +76,7 @@ class DelaisLivraisonTest extends TestCase
         $d = new DelaisLivraison(['delais' => ['fermetures' => ['2026-12-24/2027-01-03']] + DelaisLivraison::CONFIG_PAR_DEFAUT]);
         $debut = new \DateTimeImmutable('2026-10-01', new \DateTimeZone('Europe/Paris'));
 
-        for ($i = 0; $i < 220; $i++) {
+        for ($i = 0; $i < 220; ++$i) {
             $e = $d->estimer($debut->modify("+$i days"));
 
             $this->assertContains((int) $e['expedition']->format('N'), [1, 2, 3], 'Expédition lundi à mercredi');
@@ -107,7 +107,7 @@ class DelaisLivraisonTest extends TestCase
 
     public function testLaConfigurationDuProjetEstCelleDecidee(): void
     {
-        $conf = \Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__, 2) . '/config/services.yaml')['parameters']['livraison']['delais'];
+        $conf = \Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__, 2).'/config/services.yaml')['parameters']['livraison']['delais'];
 
         $this->assertSame(2, $conf['preparation_jours_ouvres'], 'Préparation 48 h ouvrées');
         $this->assertSame(2, $conf['transit_min_jours_ouvres']);

@@ -74,7 +74,7 @@ final class PurgeDemo
             foreach (self::TABLES as $table) {
                 $this->base->executeStatement(sprintf('DELETE FROM `%s`', $table));
             }
-            if ($equipe === []) {
+            if ([] === $equipe) {
                 $this->base->executeStatement('DELETE FROM adresse');
                 $this->base->executeStatement('DELETE FROM `user`');
             } else {
@@ -104,13 +104,13 @@ final class PurgeDemo
         }
 
         $avatarsEquipe = array_filter(array_map('strval', $this->base->fetchFirstColumn('SELECT avatar FROM `user` WHERE avatar IS NOT NULL')));
-        $uploads = $this->racine . '/public/uploads';
+        $uploads = $this->racine.'/public/uploads';
         foreach (['produits', 'boxs', 'accueil', 'avatars'] as $dossier) {
-            if (!is_dir($uploads . '/' . $dossier)) {
+            if (!is_dir($uploads.'/'.$dossier)) {
                 continue;
             }
-            foreach ((new Finder())->files()->in($uploads . '/' . $dossier) as $fichier) {
-                if ($dossier === 'avatars' && \in_array($fichier->getFilename(), $avatarsEquipe, true)) {
+            foreach ((new Finder())->files()->in($uploads.'/'.$dossier) as $fichier) {
+                if ('avatars' === $dossier && \in_array($fichier->getFilename(), $avatarsEquipe, true)) {
                     continue;
                 }
                 $fs->remove($fichier->getPathname());

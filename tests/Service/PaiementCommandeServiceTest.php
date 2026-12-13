@@ -2,23 +2,23 @@
 
 namespace App\Tests\Service;
 
+use App\Entity\Box;
 use App\Entity\Commande;
+use App\Entity\CompositionBoxPersonnalisable;
+use App\Entity\CompositionPanierPersonnalisable;
 use App\Entity\LigneCommande;
 use App\Entity\LignePanier;
-use App\Entity\CompositionPanierPersonnalisable;
 use App\Entity\Panier;
 use App\Entity\Produit;
 use App\Entity\User;
 use App\Enum\CommandeStatut;
-use App\Entity\Box;
-use App\Entity\CompositionBoxPersonnalisable;
 use App\Service\PaiementCommandeService;
 use App\Service\StockCookiesService;
+use App\Tests\Support\AvecWorkflow;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
-use App\Tests\Support\AvecWorkflow;
-use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Psr\Log\LoggerInterface;
+use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 /**
  * Tests du cœur du webhook Stripe, sans base de données ni réseau
@@ -42,7 +42,7 @@ class PaiementCommandeServiceTest extends KernelTestCase
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('wrapInTransaction')->willReturnCallback(static fn (callable $f) => $f());
         $em->method('find')->willReturn($commande);
-        $em->method('flush')->willReturnCallback(function (): void { $this->flushs++; });
+        $em->method('flush')->willReturnCallback(function (): void { ++$this->flushs; });
         $em->method('remove')->willReturnCallback(function (object $o): void { $this->supprimes[] = $o; });
 
         $repo = $this->createMock(EntityRepository::class);

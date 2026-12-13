@@ -62,7 +62,7 @@ final class PaiementInviteController extends AbstractController
         }
 
         $lignes = $panierService->lignesSession();
-        if ($lignes === []) {
+        if ([] === $lignes) {
             $this->addFlash('warning', 'Votre panier est vide !');
 
             return $this->redirectToRoute('app_panier_index');
@@ -76,7 +76,7 @@ final class PaiementInviteController extends AbstractController
             /** @var array{email: string, prenom: string, nom: string, telephone: ?string, mode: string, rue: ?string, complement: ?string, codePostal: ?string, ville: ?string} $d */
             $d = $formulaire->getData();
             $mode = ModeLivraison::tryFrom($d['mode']);
-            $limite = $paiementSessionLimiter->create('invite-' . ($request->getClientIp() ?? 'inconnue'))->consume();
+            $limite = $paiementSessionLimiter->create('invite-'.($request->getClientIp() ?? 'inconnue'))->consume();
             $problemes = [
                 ...$stockCookies->verifierPrix($lignes),
                 ...$stockCookies->verifierBoxes($lignes),
@@ -85,14 +85,14 @@ final class PaiementInviteController extends AbstractController
 
             if (!$limite->isAccepted()) {
                 $erreur = 'Trop de tentatives de paiement en peu de temps. Merci de patienter quelques minutes avant de réessayer.';
-            } elseif ($mode === null || !$frais->estDisponible($mode->value)) {
+            } elseif (null === $mode || !$frais->estDisponible($mode->value)) {
                 $erreur = 'Ce mode de réception n\'est pas proposé pour le moment.';
-            } elseif ($problemes !== []) {
+            } elseif ([] !== $problemes) {
                 $erreur = implode("\n", $problemes);
             } else {
-                $nom = trim($d['prenom'] . ' ' . $d['nom']);
+                $nom = trim($d['prenom'].' '.$d['nom']);
                 $telephone = trim((string) ($d['telephone'] ?? '')) ?: null;
-                $adresse = $mode === ModeLivraison::LIVRAISON
+                $adresse = ModeLivraison::LIVRAISON === $mode
                     ? (new Adresse())->setNom('Livraison')->setRue(trim((string) $d['rue']))->setComplement(trim((string) $d['complement']) ?: null)
                         ->setCodePostal(trim((string) $d['codePostal']))->setVille(trim((string) $d['ville']))->setPays('France')
                     : null;
@@ -133,14 +133,14 @@ final class PaiementInviteController extends AbstractController
             'transporteur' => $frais->transporteur(),
             'livraison_estimee' => $delais->phrase(new \DateTimeImmutable()),
             'retrait' => $retrait,
-        ], new Response(null, $formulaire->isSubmitted() && ($erreur !== null || !$formulaire->isValid()) ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        ], new Response(null, $formulaire->isSubmitted() && (null !== $erreur || !$formulaire->isValid()) ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     #[Route('/commande/suivi/{jeton}', name: 'app_commande_suivi', requirements: ['jeton' => '[A-Za-z0-9_-]{20,100}'], methods: ['GET'])]
     public function suivi(string $jeton, CommandeRepository $commandes, #[Autowire(expression: 'service("parametres_boutique").retrait()')] array $retrait): Response
     {
         $commande = $commandes->findOneBy(['jetonSuiviEmpreinte' => Commande::empreinteJeton($jeton)]);
-        $valide = $commande !== null && $commande->isInvite() && $commande->jetonSuiviValide($jeton, new \DateTimeImmutable());
+        $valide = null !== $commande && $commande->isInvite() && $commande->jetonSuiviValide($jeton, new \DateTimeImmutable());
 
         $reponse = $valide
             ? $this->render('compte/commande.html.twig', ['commande' => $commande, 'retrait' => $retrait, 'invite' => true])

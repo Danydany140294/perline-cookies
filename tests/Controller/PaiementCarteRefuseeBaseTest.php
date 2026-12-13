@@ -41,14 +41,14 @@ class PaiementCarteRefuseeBaseTest extends WebTestCase
         $erreur = ['code' => 'card_declined', 'decline_code' => 'generic_decline', 'message' => 'Your card was declined.', 'type' => 'card_error'];
 
         [$code, $statut] = $this->evenementStripe('payment_intent.payment_failed', [
-            'id' => 'pi_' . $this->marque, 'object' => 'payment_intent', 'status' => 'requires_payment_method',
+            'id' => 'pi_'.$this->marque, 'object' => 'payment_intent', 'status' => 'requires_payment_method',
             'amount' => (int) round($commande->getTotalTTC() * 100), 'currency' => 'eur', 'last_payment_error' => $erreur,
         ]);
         $this->assertSame([200, TraitementEvenementStripe::IGNORE], [$code, $statut], 'Le refus est reçu (200) et ignoré');
 
         [$code, $statut] = $this->evenementStripe('charge.failed', [
-            'id' => 'ch_' . $this->marque, 'object' => 'charge', 'status' => 'failed', 'paid' => false,
-            'payment_intent' => 'pi_' . $this->marque, 'amount' => (int) round($commande->getTotalTTC() * 100),
+            'id' => 'ch_'.$this->marque, 'object' => 'charge', 'status' => 'failed', 'paid' => false,
+            'payment_intent' => 'pi_'.$this->marque, 'amount' => (int) round($commande->getTotalTTC() * 100),
             'amount_refunded' => 0, 'refunded' => false, 'failure_code' => 'card_declined', 'failure_message' => 'Your card was declined.',
         ]);
         $this->assertSame([200, TraitementEvenementStripe::IGNORE], [$code, $statut]);
@@ -59,7 +59,7 @@ class PaiementCarteRefuseeBaseTest extends WebTestCase
         $this->em()->clear();
         $panier = $this->em()->getRepository(Panier::class)->findOneBy(['user' => $userId]);
 
-        return $panier === null ? 0 : array_sum(array_map(static fn (LignePanier $l): int => (int) $l->getQuantite(), $panier->getLignesPanier()->toArray()));
+        return null === $panier ? 0 : array_sum(array_map(static fn (LignePanier $l): int => (int) $l->getQuantite(), $panier->getLignesPanier()->toArray()));
     }
 
     public function testCarteRefuseeNePaieRienNeRetireRienEtGardeLePanier(): void
@@ -78,7 +78,7 @@ class PaiementCarteRefuseeBaseTest extends WebTestCase
         $this->assertEmailCount(0);
 
         // Le client réessaie avec une autre carte : la même session aboutit, le paiement passe normalement
-        [$code, $statut] = $this->evenementStripe('checkout.session.completed', $this->sessionPayee($commande, 'pi_' . $this->marque));
+        [$code, $statut] = $this->evenementStripe('checkout.session.completed', $this->sessionPayee($commande, 'pi_'.$this->marque));
         $this->assertSame([200, PaiementCommandeService::PAYEE], [$code, $statut]);
         $this->assertSame(8, $this->relire(Produit::class, $produit->getId())->getStock());
     }
@@ -112,7 +112,7 @@ class PaiementCarteRefuseeBaseTest extends WebTestCase
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage();
         $this->assertEmailAddressContains($email, 'To', $user->getEmail());
-        $this->assertEmailHeaderSame($email, 'Subject', 'Votre paiement n\'a pas abouti (commande ' . $commande->getNumeroCommande() . ')');
+        $this->assertEmailHeaderSame($email, 'Subject', 'Votre paiement n\'a pas abouti (commande '.$commande->getNumeroCommande().')');
         $this->assertEmailHtmlBodyContains($email, 'aucun montant n\'a été débité');
 
         // ... et la page de confirmation affiche « Le paiement n'a pas abouti »

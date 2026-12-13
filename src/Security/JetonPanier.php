@@ -33,12 +33,12 @@ final class JetonPanier
     public function estValide(Request $request): bool
     {
         $valeur = $request->headers->get('X-CSRF-TOKEN') ?? $request->request->get('_token');
-        if ($valeur === null && $request->getContentTypeFormat() === 'json') {
+        if (null === $valeur && 'json' === $request->getContentTypeFormat()) {
             $donnees = json_decode($request->getContent(), true);
             $valeur = is_array($donnees) ? ($donnees['_token'] ?? null) : null;
         }
 
-        return is_string($valeur) && $valeur !== '' && $this->jetons->isTokenValid(new CsrfToken(self::ID, $valeur));
+        return is_string($valeur) && '' !== $valeur && $this->jetons->isTokenValid(new CsrfToken(self::ID, $valeur));
     }
 
     /**
@@ -48,7 +48,7 @@ final class JetonPanier
      */
     public function refus(Request $request): JsonResponse
     {
-        if ($request->isXmlHttpRequest() || $request->getContentTypeFormat() === 'json' || in_array('application/json', $request->getAcceptableContentTypes(), true)) {
+        if ($request->isXmlHttpRequest() || 'json' === $request->getContentTypeFormat() || in_array('application/json', $request->getAcceptableContentTypes(), true)) {
             return new JsonResponse(['success' => false, 'message' => self::MESSAGE, 'error' => self::MESSAGE], 403);
         }
 

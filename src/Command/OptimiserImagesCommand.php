@@ -40,15 +40,15 @@ class OptimiserImagesCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $total = 0;
         foreach (self::CIBLES as $dossier => [$sortie, $largeurs]) {
-            foreach (glob($this->racine . '/public/asset/originales/' . $dossier . '/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $source) {
+            foreach (glob($this->racine.'/public/asset/originales/'.$dossier.'/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $source) {
                 try {
-                    $fichiers = $this->images->generer($source, $this->racine . '/public/' . $sortie, null, $largeurs, (bool) $input->getOption('forcer'));
+                    $fichiers = $this->images->generer($source, $this->racine.'/public/'.$sortie, null, $largeurs, (bool) $input->getOption('forcer'));
                 } catch (\Throwable $e) {
                     $io->warning(sprintf('%s : %s', basename($source), $e->getMessage()));
                     continue;
                 }
                 $total += count($fichiers);
-                $io->writeln(sprintf('%-45s %2d fichier(s) écrit(s)', $dossier . '/' . basename($source), count($fichiers)));
+                $io->writeln(sprintf('%-45s %2d fichier(s) écrit(s)', $dossier.'/'.basename($source), count($fichiers)));
             }
         }
         $io->success(sprintf('%d variante(s) générée(s).', $total));

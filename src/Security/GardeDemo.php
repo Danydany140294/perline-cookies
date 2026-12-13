@@ -74,7 +74,7 @@ final class GardeDemo implements EventSubscriberInterface
         // Création de compte : fermée à tous (visiteur ou connecté) en mode démo. Le mode démo n'est lu que pour ces routes.
         if (\in_array($route, self::ROUTES_INSCRIPTION, true)
             && self::inscriptionFermee($route, $this->identite->modeDemo(), $this->inscriptionsOuvertes)) {
-            $evenement->setResponse($route === self::ROUTE_INVITE
+            $evenement->setResponse(self::ROUTE_INVITE === $route
                 ? $this->refuser($requete, self::MESSAGE_INVITE, '/paiement')
                 : $this->refuser($requete, self::MESSAGE_INSCRIPTION, '/login'));
 
@@ -128,14 +128,14 @@ final class GardeDemo implements EventSubscriberInterface
             return true;
         }
 
-        return $envoi && ($route === 'admin_parametres' || str_starts_with($route, 'admin_dashboard_user_'));
+        return $envoi && ('admin_parametres' === $route || str_starts_with($route, 'admin_dashboard_user_'));
     }
 
     private function refuser(Request $requete, string $message = self::MESSAGE, ?string $retourImpose = null): Response
     {
         $attendJson = $requete->isXmlHttpRequest()
             || str_contains((string) $requete->headers->get('Accept'), 'application/json')
-            || $requete->getContentTypeFormat() === 'json';
+            || 'json' === $requete->getContentTypeFormat();
         if ($attendJson) {
             return new JsonResponse(['success' => false, 'message' => $message, 'error' => $message], Response::HTTP_FORBIDDEN);
         }
@@ -144,11 +144,11 @@ final class GardeDemo implements EventSubscriberInterface
         if ($session instanceof FlashBagAwareSessionInterface) {
             $session->getFlashBag()->add('warning', $message);
         }
-        if ($retourImpose !== null) {
+        if (null !== $retourImpose) {
             return new RedirectResponse($retourImpose);
         }
         $retour = (string) $requete->headers->get('referer');
-        if ($retour === '' || !str_starts_with($retour, $requete->getSchemeAndHttpHost() . '/')) {
+        if ('' === $retour || !str_starts_with($retour, $requete->getSchemeAndHttpHost().'/')) {
             $retour = str_starts_with($requete->getPathInfo(), '/admin') ? '/admin' : '/';
         }
 

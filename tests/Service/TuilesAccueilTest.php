@@ -16,7 +16,6 @@ class TuilesAccueilTest extends TestCase
         return (new Produit())->setName($nom)->setStock($stock)->setIsActive(true);
     }
 
-    /** @param array<string, array<string, mixed>> $liste */
     private function par(array $tuiles, string $role): array
     {
         foreach ($tuiles as $t) {
@@ -24,7 +23,7 @@ class TuilesAccueilTest extends TestCase
                 return $t;
             }
         }
-        $this->fail('Tuile absente : ' . $role);
+        $this->fail('Tuile absente : '.$role);
     }
 
     public function testSansAucunePersonnalisationLaMosaiqueEstCelleParDefaut(): void

@@ -26,7 +26,7 @@ class ImagesResponsives
 
     public function racinePublique(): string
     {
-        return $this->racine . '/public';
+        return $this->racine.'/public';
     }
 
     /**
@@ -39,8 +39,8 @@ class ImagesResponsives
     public function generer(string $source, string $dossierSortie, ?string $nom = null, array $largeurs = self::LARGEURS, bool $forcer = false): array
     {
         $contenu = @file_get_contents($source);
-        $image = $contenu === false ? false : @imagecreatefromstring($contenu);
-        if ($image === false) {
+        $image = false === $contenu ? false : @imagecreatefromstring($contenu);
+        if (false === $image) {
             throw new \RuntimeException(sprintf('Image illisible : %s', $source));
         }
         (new Filesystem())->mkdir($dossierSortie);
@@ -98,8 +98,8 @@ class ImagesResponsives
     public function variantes(string $dossierAbsolu, string $nom): array
     {
         $resultat = ['webp' => [], 'avif' => []];
-        foreach (glob($dossierAbsolu . '/' . $nom . '-*.{webp,avif}', GLOB_BRACE) ?: [] as $fichier) {
-            if (preg_match('/-(\d+)\.(webp|avif)$/', $fichier, $m) && basename($fichier, '.' . $m[2]) === $nom . '-' . $m[1]) {
+        foreach (glob($dossierAbsolu.'/'.$nom.'-*.{webp,avif}', GLOB_BRACE) ?: [] as $fichier) {
+            if (preg_match('/-(\d+)\.(webp|avif)$/', $fichier, $m) && basename($fichier, '.'.$m[2]) === $nom.'-'.$m[1]) {
                 $resultat[$m[2]][(int) $m[1]] = basename($fichier);
             }
         }

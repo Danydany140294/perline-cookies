@@ -28,7 +28,7 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
     public function __construct(
         private UrlGeneratorInterface $urlGenerator,
         private PanierService $panierService,
-        private RateLimiterFactory $loginLimiter
+        private RateLimiterFactory $loginLimiter,
     ) {
     }
 
@@ -44,9 +44,7 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 
         if (!$limit->isAccepted()) {
             $retryAfter = $limit->getRetryAfter()->getTimestamp() - time();
-            throw new AuthenticationException(
-                sprintf('Trop de tentatives de connexion. Réessayez dans %d minutes.', ceil($retryAfter / 60))
-            );
+            throw new AuthenticationException(sprintf('Trop de tentatives de connexion. Réessayez dans %d minutes.', ceil($retryAfter / 60)));
         }
 
         return new Passport(
@@ -61,8 +59,6 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-
-    
         $user = $token->getUser();
 
         // ✅ Migration automatique du panier session → BDD
@@ -72,7 +68,6 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
         if ($panierSession && $user instanceof \App\Entity\User) {
             $this->panierService->migrerSessionVersBDD($user);
         }
-         
 
         if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
             return new RedirectResponse($targetPath);
@@ -82,7 +77,7 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($this->urlGenerator->generate('admin_dashboard'));
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('app_user_dashboard') . '#profil');
+        return new RedirectResponse($this->urlGenerator->generate('app_user_dashboard').'#profil');
     }
 
     protected function getLoginUrl(Request $request): string

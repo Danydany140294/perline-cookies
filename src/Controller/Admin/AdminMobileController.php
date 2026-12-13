@@ -47,7 +47,7 @@ class AdminMobileController extends AbstractController
             ->orderBy('c.dateCommande', 'DESC')->setMaxResults(30);
         if ('' !== $q) {
             $qb->andWhere('c.numeroCommande LIKE :q OR u.email LIKE :q OR u.nom LIKE :q OR u.prenom LIKE :q')
-                ->setParameter('q', '%' . addcslashes($q, '%_\\') . '%');
+                ->setParameter('q', '%'.addcslashes($q, '%_\\').'%');
         }
         if (null !== $statut) {
             $qb->andWhere('c.statut = :s')->setParameter('s', $statut);

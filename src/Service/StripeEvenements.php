@@ -11,7 +11,7 @@ class StripeEvenements
     public function recuperer(string $idEvenement): \Stripe\Event
     {
         $cle = $_ENV['STRIPE_SECRET_KEY'] ?? '';
-        if ($cle === '') {
+        if ('' === $cle) {
             throw new \RuntimeException('STRIPE_SECRET_KEY n\'est pas définie.');
         }
 
@@ -22,7 +22,7 @@ class StripeEvenements
     public function sessionDuPaiement(string $paymentIntentId): ?string
     {
         $cle = $_ENV['STRIPE_SECRET_KEY'] ?? '';
-        if ($cle === '') {
+        if ('' === $cle) {
             throw new \RuntimeException('STRIPE_SECRET_KEY n\'est pas définie.');
         }
 

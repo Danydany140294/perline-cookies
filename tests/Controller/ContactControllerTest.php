@@ -17,7 +17,7 @@ class ContactControllerTest extends WebTestCase
         $client->disableReboot();
         // Le limiteur compte par adresse IP : une IP différente à chaque test évite toute influence
         // d'un test (ou d'un lancement précédent) sur un autre.
-        $client->setServerParameter('REMOTE_ADDR', '10.' . random_int(1, 254) . '.' . random_int(1, 254) . '.' . random_int(1, 254));
+        $client->setServerParameter('REMOTE_ADDR', '10.'.random_int(1, 254).'.'.random_int(1, 254).'.'.random_int(1, 254));
 
         return $client;
     }
@@ -27,7 +27,7 @@ class ContactControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/contact');
         $this->assertResponseIsSuccessful();
 
-        $form = $crawler->selectButton("Envoyer le message")->form();
+        $form = $crawler->selectButton('Envoyer le message')->form();
         $form->setValues(['contact' => $valeurs + [
             'nom' => 'Camille Martin',
             'email' => 'camille@example.com',
@@ -105,10 +105,10 @@ class ContactControllerTest extends WebTestCase
     {
         $client = $this->client();
 
-        for ($i = 1; $i <= 3; $i++) {
+        for ($i = 1; $i <= 3; ++$i) {
             $client->submit($this->formulaire($client));
             $this->assertResponseRedirects('/contact');
-            $this->assertEmailCount(1, null, 'Envoi n°' . $i);
+            $this->assertEmailCount(1, null, 'Envoi n°'.$i);
         }
 
         $client->submit($this->formulaire($client));
@@ -121,7 +121,7 @@ class ContactControllerTest extends WebTestCase
     public function testPageContactNaPlusLeFauxEnvoiJavaScript(): void
     {
         // Le script de la page est dans le gabarit (vrai envoi Symfony, aucun envoi simulé)
-        $js = file_get_contents(dirname(__DIR__, 2) . '/templates/Page/contact.html.twig');
+        $js = file_get_contents(dirname(__DIR__, 2).'/templates/Page/contact.html.twig');
 
         $this->assertStringNotContainsString('preventDefault', $js);
         $this->assertStringNotContainsString('MESSAGE ENVOYÉ', $js);
@@ -130,7 +130,7 @@ class ContactControllerTest extends WebTestCase
     public function testLimitationGardeLaSaisieEtNAfficheAucuneErreurDeChamp(): void
     {
         $client = $this->client();
-        for ($i = 1; $i <= 3; $i++) {
+        for ($i = 1; $i <= 3; ++$i) {
             $client->submit($this->formulaire($client));
         }
 
@@ -148,7 +148,7 @@ class ContactControllerTest extends WebTestCase
     public function testLimitationAvecFormulaireVideNAfficheAucuneErreurDeChamp(): void
     {
         $client = $this->client();
-        for ($i = 1; $i <= 3; $i++) {
+        for ($i = 1; $i <= 3; ++$i) {
             $client->submit($this->formulaire($client));
         }
 

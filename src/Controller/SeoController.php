@@ -56,13 +56,13 @@ class SeoController extends AbstractController
             $lignes[] = 'Disallow: /';
         } else {
             foreach (self::ZONES_PRIVEES as $zone) {
-                $lignes[] = 'Disallow: ' . $zone;
+                $lignes[] = 'Disallow: '.$zone;
             }
             $lignes[] = '';
-            $lignes[] = 'Sitemap: ' . $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
+            $lignes[] = 'Sitemap: '.$this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
         }
 
-        $reponse = new Response(implode("\n", $lignes) . "\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        $reponse = new Response(implode("\n", $lignes)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
         $reponse->setPublic();
         $reponse->setMaxAge(3600);
 
@@ -76,26 +76,26 @@ class SeoController extends AbstractController
         $catalogue = null;
         foreach ($produits->findAffichables() as $produit) {
             $date = $produit->getDateModification() ?? $produit->getDateCreation();
-            if ($date !== null && ($catalogue === null || $date > $catalogue)) {
+            if (null !== $date && (null === $catalogue || $date > $catalogue)) {
                 $catalogue = $date;
             }
         }
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n".'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
         foreach (self::PAGES_SITEMAP as $route => $priorite) {
-            $xml .= '  <url><loc>' . htmlspecialchars($this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL), ENT_XML1) . '</loc>';
-            if ($catalogue !== null && in_array($route, ['app_home', 'app_produits', 'app_box'], true)) {
-                $xml .= '<lastmod>' . $catalogue->format('Y-m-d') . '</lastmod>';
+            $xml .= '  <url><loc>'.htmlspecialchars($this->generateUrl($route, [], UrlGeneratorInterface::ABSOLUTE_URL), ENT_XML1).'</loc>';
+            if (null !== $catalogue && in_array($route, ['app_home', 'app_produits', 'app_box'], true)) {
+                $xml .= '<lastmod>'.$catalogue->format('Y-m-d').'</lastmod>';
             }
-            $xml .= '<priority>' . $priorite . '</priority></url>' . "\n";
+            $xml .= '<priority>'.$priorite.'</priority></url>'."\n";
         }
         // Fiche de chaque cookie affiché au catalogue
         foreach ($produits->findAffichables() as $produit) {
             $url = $this->generateUrl('app_produit', ['id' => $produit->getId(), 'slug' => SiteExtension::slug((string) $produit->getName())], UrlGeneratorInterface::ABSOLUTE_URL);
             $date = $produit->getDateModification() ?? $produit->getDateCreation();
-            $xml .= '  <url><loc>' . htmlspecialchars($url, ENT_XML1) . '</loc>' . ($date !== null ? '<lastmod>' . $date->format('Y-m-d') . '</lastmod>' : '') . '<priority>0.7</priority></url>' . "\n";
+            $xml .= '  <url><loc>'.htmlspecialchars($url, ENT_XML1).'</loc>'.(null !== $date ? '<lastmod>'.$date->format('Y-m-d').'</lastmod>' : '').'<priority>0.7</priority></url>'."\n";
         }
-        $xml .= '</urlset>' . "\n";
+        $xml .= '</urlset>'."\n";
 
         $reponse = new Response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
         $reponse->setPublic();

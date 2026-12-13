@@ -28,8 +28,8 @@ class CalculTva
         ksort($parTaux);
 
         $fraisParTaux = array_fill_keys(array_keys($parTaux), 0);
-        if ($fraisTtc > 0 && $parTaux !== []) {
-            if (count($parTaux) === 1) {
+        if ($fraisTtc > 0 && [] !== $parTaux) {
+            if (1 === count($parTaux)) {
                 $fraisParTaux[array_key_first($parTaux)] = $fraisTtc;
             } else {
                 $htArticles = [];

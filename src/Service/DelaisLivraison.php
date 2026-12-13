@@ -46,7 +46,7 @@ class DelaisLivraison
 
         foreach ((array) $d['fermetures'] as $fermeture) {
             $fermeture = trim((string) $fermeture);
-            if ($fermeture === '') {
+            if ('' === $fermeture) {
                 continue;
             }
             [$debut, $fin] = array_pad(explode('/', $fermeture, 2), 2, null);
@@ -57,7 +57,7 @@ class DelaisLivraison
     /** @return list<int> */
     private function entiers(mixed $valeurs, array $parDefaut): array
     {
-        $liste = array_values(array_unique(array_filter(array_map('intval', array_filter((array) $valeurs, static fn ($v) => trim((string) $v) !== '')), static fn (int $n) => $n >= 1 && $n <= 7)));
+        $liste = array_values(array_unique(array_filter(array_map('intval', array_filter((array) $valeurs, static fn ($v) => '' !== trim((string) $v))), static fn (int $n) => $n >= 1 && $n <= 7)));
 
         return $liste ?: $parDefaut;
     }
@@ -93,7 +93,7 @@ class DelaisLivraison
     /** « Livraison estimée entre le vendredi 13 novembre et le mercredi 18 novembre » */
     public function phrase(\DateTimeInterface $dateCommande): string
     {
-        return 'Livraison estimée ' . $this->periode($dateCommande);
+        return 'Livraison estimée '.$this->periode($dateCommande);
     }
 
     /** « lundi, mardi et mercredi » : jours d'expédition, pour l'expliquer au client. */
@@ -103,7 +103,7 @@ class DelaisLivraison
         $liste = array_map(static fn (int $j) => $noms[$j], $this->joursExpedition);
         $dernier = array_pop($liste);
 
-        return $liste === [] ? $dernier : implode(', ', $liste) . ' et ' . $dernier;
+        return [] === $liste ? $dernier : implode(', ', $liste).' et '.$dernier;
     }
 
     public function preparationHeures(): int
@@ -130,7 +130,7 @@ class DelaisLivraison
 
     private function prochainJourOuvre(\DateTimeImmutable $jour): \DateTimeImmutable
     {
-        for ($i = 0; $i < 400 && !$this->estOuvre($jour); $i++) {
+        for ($i = 0; $i < 400 && !$this->estOuvre($jour); ++$i) {
             $jour = $jour->modify('+1 day');
         }
 
@@ -139,10 +139,10 @@ class DelaisLivraison
 
     private function ajouterJoursOuvres(\DateTimeImmutable $jour, int $nombre): \DateTimeImmutable
     {
-        for ($ajoutes = 0, $garde = 0; $ajoutes < $nombre && $garde < 800; $garde++) {
+        for ($ajoutes = 0, $garde = 0; $ajoutes < $nombre && $garde < 800; ++$garde) {
             $jour = $jour->modify('+1 day');
             if ($this->estOuvre($jour)) {
-                $ajoutes++;
+                ++$ajoutes;
             }
         }
 
@@ -151,7 +151,7 @@ class DelaisLivraison
 
     private function premierJourExpedition(\DateTimeImmutable $jour): \DateTimeImmutable
     {
-        for ($i = 0; $i < 400; $i++) {
+        for ($i = 0; $i < 400; ++$i) {
             if ($this->estOuvre($jour) && in_array((int) $jour->format('N'), $this->joursExpedition, true)) {
                 return $jour;
             }

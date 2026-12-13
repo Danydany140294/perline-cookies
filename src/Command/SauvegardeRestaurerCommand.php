@@ -39,7 +39,7 @@ class SauvegardeRestaurerCommand extends Command
         $debut = microtime(true);
         $archive = (string) $input->getArgument('archive');
         if (!is_file($archive)) {
-            $io->error('Archive introuvable : ' . $archive);
+            $io->error('Archive introuvable : '.$archive);
 
             return Command::FAILURE;
         }
@@ -52,9 +52,9 @@ class SauvegardeRestaurerCommand extends Command
         }
 
         try {
-            $manifeste = $this->sauvegardes->restaurer($archive, $input->getOption('cle'), static fn (string $etape) => $io->writeln('• ' . $etape));
+            $manifeste = $this->sauvegardes->restaurer($archive, $input->getOption('cle'), static fn (string $etape) => $io->writeln('• '.$etape));
         } catch (\Throwable $e) {
-            $io->error('Restauration impossible : ' . $e->getMessage());
+            $io->error('Restauration impossible : '.$e->getMessage());
 
             return Command::FAILURE;
         }
@@ -63,7 +63,7 @@ class SauvegardeRestaurerCommand extends Command
         $migrations = new Process(['php', 'bin/console', 'doctrine:migrations:migrate', '--no-interaction', '--allow-no-migration'], $this->racine, null, null, 1800);
         $migrations->run();
         if (!$migrations->isSuccessful()) {
-            $io->error('Migrations en échec : ' . trim($migrations->getErrorOutput() ?: $migrations->getOutput()));
+            $io->error('Migrations en échec : '.trim($migrations->getErrorOutput() ?: $migrations->getOutput()));
 
             return Command::FAILURE;
         }
@@ -81,9 +81,9 @@ class SauvegardeRestaurerCommand extends Command
         foreach ((array) ($manifeste['fichiers'] ?? []) as $dossier => $attendu) {
             $ok = (int) ($attendu['nombre'] ?? -1) === $fichiers[$dossier]['nombre'];
             $ecarts += $ok ? 0 : 1;
-            $lignes[] = [$dossier . ' (fichiers)', $attendu['nombre'] ?? '?', $fichiers[$dossier]['nombre'], $ok ? 'OK' : 'ÉCART'];
+            $lignes[] = [$dossier.' (fichiers)', $attendu['nombre'] ?? '?', $fichiers[$dossier]['nombre'], $ok ? 'OK' : 'ÉCART'];
         }
-        if ($lignes !== []) {
+        if ([] !== $lignes) {
             $io->table(['Contrôle', 'Dans la sauvegarde', 'Restauré', ''], $lignes);
         } else {
             $io->warning('Archive sans fiche de contrôle (ancienne version) : vérifiez le site à la main.');

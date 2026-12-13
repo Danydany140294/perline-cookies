@@ -29,7 +29,7 @@ class NumeroCommandeGenerator
     {
         $jour = ($date ?? new \DateTimeImmutable())->format('Ymd');
 
-        for ($essai = 1; $essai <= self::ESSAIS_MAX; $essai++) {
+        for ($essai = 1; $essai <= self::ESSAIS_MAX; ++$essai) {
             $candidat = sprintf('%s-%s-%s', self::PREFIXE, $jour, $this->tirage());
 
             if (!$this->commandeRepository->numeroExiste($candidat)) {
@@ -45,7 +45,7 @@ class NumeroCommandeGenerator
         $fin = strlen(self::ALPHABET) - 1;
         $caracteres = '';
 
-        for ($i = 0; $i < self::LONGUEUR; $i++) {
+        for ($i = 0; $i < self::LONGUEUR; ++$i) {
             $caracteres .= self::ALPHABET[random_int(0, $fin)];
         }
 

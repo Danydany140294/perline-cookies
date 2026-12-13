@@ -24,17 +24,17 @@ class EmettreFacturesManquantesCommand extends Command
     {
         $emises = 0;
         foreach ($this->em->getRepository(Commande::class)->findBy([], ['id' => 'ASC']) as $commande) {
-            if ($this->facturation->estFacturable($commande) && $this->factures->factureDeLaCommande($commande) === null) {
+            if ($this->facturation->estFacturable($commande) && null === $this->factures->factureDeLaCommande($commande)) {
                 $facture = $this->facturation->emettreFacture($commande);
-                $output->writeln('Facture ' . $facture?->getNumero() . ' émise pour ' . $commande->getNumeroCommande());
+                $output->writeln('Facture '.$facture?->getNumero().' émise pour '.$commande->getNumeroCommande());
                 ++$emises;
             }
             if ($commande->getMontantRembourse() > 0 && ($avoir = $this->facturation->emettreAvoir($commande)) !== null) {
-                $output->writeln('Avoir ' . $avoir->getNumero() . ' émis pour ' . $commande->getNumeroCommande());
+                $output->writeln('Avoir '.$avoir->getNumero().' émis pour '.$commande->getNumeroCommande());
                 ++$emises;
             }
         }
-        $output->writeln($emises . ' document(s) émis.');
+        $output->writeln($emises.' document(s) émis.');
 
         return Command::SUCCESS;
     }

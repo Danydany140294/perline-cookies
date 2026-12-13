@@ -38,7 +38,7 @@ class EmailExpeditionService
             CommandeStatut::PRETE_A_RETIRER === $commande->getStatut() && ModeLivraison::RETRAIT === $commande->getModeLivraison() => true,
             default => null,
         };
-        if (null === $retrait || $commande->getEmailExpeditionEnvoyeLe() !== null || !$commande->getEmailClient()) {
+        if (null === $retrait || null !== $commande->getEmailExpeditionEnvoyeLe() || !$commande->getEmailClient()) {
             return false;
         }
 
@@ -50,7 +50,7 @@ class EmailExpeditionService
                 (new Email())
                     ->from($this->boutique->expediteur())
                     ->to((string) $commande->getEmailClient())
-                    ->subject('Votre commande ' . $commande->getNumeroCommande() . ($retrait ? ' est prête à retirer' : ' est expédiée'))
+                    ->subject('Votre commande '.$commande->getNumeroCommande().($retrait ? ' est prête à retirer' : ' est expédiée'))
                     ->html($html)
             );
         } catch (\Throwable $e) {

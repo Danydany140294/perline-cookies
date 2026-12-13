@@ -51,14 +51,14 @@ class PaiementCommandeService
         $this->retirerArticlesPayesDuPanier($commande);
         $this->em->flush();
         if (null !== $this->memoire && null !== $commande->getId()) {
-            $item = $this->memoire->getItem('panier_retire_commande_' . $commande->getId());
+            $item = $this->memoire->getItem('panier_retire_commande_'.$commande->getId());
             $this->memoire->save($item->set(true)->expiresAfter(172800));
         }
     }
 
     private function panierDejaVide(Commande $commande): bool
     {
-        return null !== $this->memoire && null !== $commande->getId() && $this->memoire->getItem('panier_retire_commande_' . $commande->getId())->isHit();
+        return null !== $this->memoire && null !== $commande->getId() && $this->memoire->getItem('panier_retire_commande_'.$commande->getId())->isHit();
     }
 
     /**
@@ -71,7 +71,7 @@ class PaiementCommandeService
         ?string $devise,
         int $montantPayeCentimes,
         string $source = CommandeHistorique::SOURCE_WEBHOOK,
-        ?string $paymentIntentId = null
+        ?string $paymentIntentId = null,
     ): array {
         // Une seule transaction + verrou sur la ligne de la commande : si Stripe livre deux fois
         // le même événement en même temps, le second attend, puis constate que la commande
@@ -79,7 +79,7 @@ class PaiementCommandeService
         return $this->em->wrapInTransaction(function () use ($commandeId, $stripeSessionId, $paymentStatus, $devise, $montantPayeCentimes, $source, $paymentIntentId): array {
             $commande = $this->em->find(Commande::class, $commandeId, LockMode::PESSIMISTIC_WRITE);
 
-            if ($commande === null) {
+            if (null === $commande) {
                 $this->logger->critical('Webhook Stripe : commande introuvable pour un paiement reçu.', [
                     'commande_id' => $commandeId,
                     'stripe_session_id' => $stripeSessionId,
@@ -91,7 +91,7 @@ class PaiementCommandeService
 
             // Argent reçu sur une commande déjà « Annulée » (session expirée puis paiement tardif, ou
             // annulation manuelle) : on ne l'ignore SURTOUT pas, un humain doit regarder.
-            if ($commande->getStatut() === CommandeStatut::ANNULEE && $paymentStatus === 'paid') {
+            if (CommandeStatut::ANNULEE === $commande->getStatut() && 'paid' === $paymentStatus) {
                 $this->statuts->appliquer($commande, CommandeStatut::A_VERIFIER, $source, null, 'Paiement reçu sur une commande annulée');
                 $this->em->flush();
 
@@ -105,11 +105,11 @@ class PaiementCommandeService
                 return [self::A_VERIFIER, $commande];
             }
 
-            if ($commande->getStatut() !== CommandeStatut::EN_ATTENTE) {
+            if (CommandeStatut::EN_ATTENTE !== $commande->getStatut()) {
                 return [self::DEJA_TRAITEE, $commande];
             }
 
-            if ($paymentStatus !== 'paid') {
+            if ('paid' !== $paymentStatus) {
                 return [self::NON_PAYEE, $commande];
             }
 
@@ -122,7 +122,7 @@ class PaiementCommandeService
             if ($commande->getStripeSessionId() !== $stripeSessionId) {
                 $ecarts[] = 'session_stripe_differente';
             }
-            if (strtolower((string) $devise) !== 'eur') {
+            if ('eur' !== strtolower((string) $devise)) {
                 $ecarts[] = 'devise_inattendue';
             }
             if ($montantPayeCentimes !== $montantAttenduCentimes) {
@@ -134,19 +134,19 @@ class PaiementCommandeService
             // ne peuvent pas retirer deux fois le même dernier cookie.
             $besoins = $this->stockCookies->besoinsDepuisCommande($commande);
             ksort($besoins);
-            if ($ecarts === []) {
+            if ([] === $ecarts) {
                 foreach ($besoins as ['produit' => $produit]) {
                     $this->em->refresh($produit, LockMode::PESSIMISTIC_WRITE);
                 }
                 $problemesStock = $this->stockCookies->verifier($besoins);
-                if ($problemesStock !== []) {
+                if ([] !== $problemesStock) {
                     $ecarts[] = 'stock_insuffisant';
                 }
             }
 
             // Retrait du stock, tout ou rien : si un cookie manque (ou si Produit refuse de passer
             // en négatif), rien n'est retiré, la commande payée passe « À vérifier », réponse 200.
-            if ($ecarts === []) {
+            if ([] === $ecarts) {
                 try {
                     foreach ($besoins as ['produit' => $produit, 'quantite' => $quantite]) {
                         $produit->decrémenterStock($quantite);
@@ -160,8 +160,8 @@ class PaiementCommandeService
                 }
             }
 
-            if ($ecarts !== []) {
-                $this->statuts->appliquer($commande, CommandeStatut::A_VERIFIER, $source, null, 'Écart : ' . implode(', ', $ecarts));
+            if ([] !== $ecarts) {
+                $this->statuts->appliquer($commande, CommandeStatut::A_VERIFIER, $source, null, 'Écart : '.implode(', ', $ecarts));
                 $this->em->flush();
 
                 $this->logger->critical('Webhook Stripe : paiement reçu avec un écart, commande à vérifier.', [
@@ -202,12 +202,12 @@ class PaiementCommandeService
     private function retirerArticlesPayesDuPanier(Commande $commande): void
     {
         $user = $commande->getUser();
-        if ($user === null) {
+        if (null === $user) {
             return;
         }
 
         $panier = $this->em->getRepository(Panier::class)->findOneBy(['user' => $user]);
-        if ($panier === null) {
+        if (null === $panier) {
             return;
         }
 
@@ -249,13 +249,13 @@ class PaiementCommandeService
                 && $this->signature($lignePanier->getCompositionsPanier()) === $this->signature($ligneCommande->getCompositionsBox());
         }
 
-        if ($ligneCommande->getBox() !== null) {
+        if (null !== $ligneCommande->getBox()) {
             return $lignePanier->getBox() === $ligneCommande->getBox()
-                && $lignePanier->getProduit() === null
+                && null === $lignePanier->getProduit()
                 && !$lignePanier->isBoxPersonnalisable();
         }
 
-        return $ligneCommande->getProduit() !== null && $lignePanier->getProduit() === $ligneCommande->getProduit();
+        return null !== $ligneCommande->getProduit() && $lignePanier->getProduit() === $ligneCommande->getProduit();
     }
 
     /** Empreinte d'une composition (cookie:quantité, triée) pour comparer deux box personnalisées. */
@@ -264,12 +264,13 @@ class PaiementCommandeService
         $parties = [];
         foreach ($compositions as $composition) {
             $produit = $composition->getProduit();
-            $parties[] = ($produit?->getId() ?? spl_object_id($produit)) . ':' . $composition->getQuantite();
+            $parties[] = ($produit?->getId() ?? spl_object_id($produit)).':'.$composition->getQuantite();
         }
         sort($parties);
 
         return implode('|', $parties);
     }
+
     /**
      * Session Stripe expirée (paiement jamais fait) : la commande « En attente » passe « Annulée ».
      * Elle n'est PAS supprimée (traçabilité). Une commande déjà payée, à vérifier ou annulée n'est
@@ -282,7 +283,7 @@ class PaiementCommandeService
         return $this->em->wrapInTransaction(function () use ($commandeId, $stripeSessionId, $source): array {
             $commande = $this->em->find(Commande::class, $commandeId, LockMode::PESSIMISTIC_WRITE);
 
-            if ($commande === null) {
+            if (null === $commande) {
                 $this->logger->warning('Webhook Stripe : session expirée pour une commande introuvable.', [
                     'commande_id' => $commandeId,
                     'stripe_session_id' => $stripeSessionId,
@@ -300,7 +301,7 @@ class PaiementCommandeService
                 return [self::IGNOREE, $commande];
             }
 
-            if ($commande->getStatut() !== CommandeStatut::EN_ATTENTE) {
+            if (CommandeStatut::EN_ATTENTE !== $commande->getStatut()) {
                 return [self::DEJA_TRAITEE, $commande];
             }
 

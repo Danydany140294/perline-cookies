@@ -42,7 +42,7 @@ class StatistiquesPeriode
             ['statuts' => ArrayParameterType::STRING]
         );
 
-        $lignes = $commandes === [] ? [] : $connexion->fetchAllAssociative(
+        $lignes = [] === $commandes ? [] : $connexion->fetchAllAssociative(
             'SELECT l.produit_id, l.box_id, COALESCE(p.name, b.nom, :inconnu) AS nom, SUM(l.quantite) AS quantite, SUM(l.quantite * l.prix_unitaire) AS ca_ttc
                FROM ligne_commande l
                LEFT JOIN produit p ON p.id = l.produit_id
@@ -69,7 +69,7 @@ class StatistiquesPeriode
             [$du, $au] = [$au, $du];
         }
         if ((int) $du->diff($au)->days >= self::DUREE_MAX_JOURS) {
-            $du = $au->modify('-' . (self::DUREE_MAX_JOURS - 1) . ' days');
+            $du = $au->modify('-'.(self::DUREE_MAX_JOURS - 1).' days');
         }
 
         return [$du, $au];
@@ -78,7 +78,7 @@ class StatistiquesPeriode
     /**
      * Calcul pur (testé sans base).
      *
-     * @param list<array{id: mixed, total_ttc: mixed, total_ht: mixed, montant_rembourse: mixed}> $commandes
+     * @param list<array{id: mixed, total_ttc: mixed, total_ht: mixed, montant_rembourse: mixed}>       $commandes
      * @param list<array{produit_id: mixed, box_id: mixed, nom: mixed, quantite: mixed, ca_ttc: mixed}> $lignes
      *
      * @return array{commandes: int, ca_ttc: float, ca_ht: float, panier_moyen: float, sans_ht: int, articles: list<array{nom: string, quantite: int, ca_ttc: float}>}
@@ -92,7 +92,7 @@ class StatistiquesPeriode
             $total = (float) $c['total_ttc'];
             $net = max(0.0, $total - (float) ($c['montant_rembourse'] ?? 0));
             $ttcCentimes += (int) round($net * 100);
-            if ($c['total_ht'] === null) {
+            if (null === $c['total_ht']) {
                 ++$sansHt;
             } elseif ($total > 0) {
                 $ht += (float) $c['total_ht'] * $net / $total;

@@ -16,7 +16,7 @@ class FicheProduitTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :n')->setParameter('n', 'Cookie Essai Fiche%')->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :n')->setParameter('n', 'Cookie Essai Fiche%')->execute();
         parent::tearDown();
     }
 
@@ -41,10 +41,10 @@ class FicheProduitTest extends WebTestCase
     {
         $client = static::createClient();
         $p = $this->creer();
-        $exacte = '/produits/' . $p->getId() . '/cookie-essai-fiche-creme-noisette';
+        $exacte = '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette';
 
         // Adresse sans nom ou au nom faux : redirection permanente vers l'adresse exacte
-        foreach (['/produits/' . $p->getId(), '/produits/' . $p->getId() . '/autre-nom'] as $adresse) {
+        foreach (['/produits/'.$p->getId(), '/produits/'.$p->getId().'/autre-nom'] as $adresse) {
             $client->request('GET', $adresse);
             $this->assertResponseRedirects($exacte, 301);
         }
@@ -55,7 +55,7 @@ class FicheProduitTest extends WebTestCase
         $this->assertSelectorTextContains('.fiche__prix', '4,20 €');
         // Formulaire d'ajout réel (sans JavaScript), quantité bornée au stock
         $form = $crawler->filter('form#formAchat[data-ajout]');
-        $this->assertSame('/panier/ajouter-produit/' . $p->getId(), $form->attr('action'));
+        $this->assertSame('/panier/ajouter-produit/'.$p->getId(), $form->attr('action'));
         $this->assertSame('7', $form->filter('input[name="quantite"]')->attr('max'));
         // Informations de l'administration ; « Information à venir » pour ce qui est vide
         $details = $crawler->filter('.fiche__details')->text();
@@ -66,14 +66,14 @@ class FicheProduitTest extends WebTestCase
 
         // La fiche est dans le plan du site
         $client->request('GET', '/sitemap.xml');
-        $this->assertStringContainsString($exacte . '</loc>', (string) $client->getResponse()->getContent());
+        $this->assertStringContainsString($exacte.'</loc>', (string) $client->getResponse()->getContent());
     }
 
     public function testCookieDesactiveSansFiche(): void
     {
         $client = static::createClient();
         $p = $this->creer(false);
-        $client->request('GET', '/produits/' . $p->getId() . '/cookie-essai-fiche-creme-noisette');
+        $client->request('GET', '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette');
         $this->assertResponseStatusCodeSame(404);
     }
 
@@ -81,7 +81,7 @@ class FicheProduitTest extends WebTestCase
     {
         $client = static::createClient();
         $p = $this->creer(true, 0);
-        $crawler = $client->request('GET', '/produits/' . $p->getId() . '/cookie-essai-fiche-creme-noisette');
+        $crawler = $client->request('GET', '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette');
         $this->assertResponseIsSuccessful();
         $this->assertCount(0, $crawler->filter('#formAchat'));
         $this->assertSelectorTextContains('.fiche__badges', 'Indisponible');

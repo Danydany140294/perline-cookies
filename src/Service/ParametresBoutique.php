@@ -211,7 +211,7 @@ class ParametresBoutique implements ResetInterface
      */
     public function enregistrer(array $saisie, string $auteur, JournalAdminService $journal): array
     {
-        if ($this->connexion === null) {
+        if (null === $this->connexion) {
             throw new \LogicException('Aucune connexion à la base : paramètres non enregistrables.');
         }
 
@@ -246,7 +246,7 @@ class ParametresBoutique implements ResetInterface
         }
         $this->reset();
 
-        if ($changements !== []) {
+        if ([] !== $changements) {
             $journal->journaliser(
                 $auteur,
                 JournalAdmin::ACTION_PARAMETRES,
@@ -282,7 +282,7 @@ class ParametresBoutique implements ResetInterface
         $liste = [];
         foreach ((array) $valeur as $element) {
             $element = trim((string) $element);
-            if ($element !== '') {
+            if ('' !== $element) {
                 $liste[] = $element;
             }
         }
@@ -293,11 +293,11 @@ class ParametresBoutique implements ResetInterface
     /** @return array<string, mixed> */
     private function surchargesEnBase(): array
     {
-        if ($this->surcharges !== null) {
+        if (null !== $this->surcharges) {
             return $this->surcharges;
         }
         $this->surcharges = [];
-        if ($this->connexion === null) {
+        if (null === $this->connexion) {
             return $this->surcharges;
         }
         try {
@@ -317,7 +317,7 @@ class ParametresBoutique implements ResetInterface
     private function appliquer(array $base, string $parametre): array
     {
         foreach ($this->surchargesEnBase() as $cle => $valeur) {
-            if (!str_starts_with($cle, $parametre . '.')) {
+            if (!str_starts_with($cle, $parametre.'.')) {
                 continue;
             }
             $chemin = explode('.', substr($cle, strlen($parametre) + 1));

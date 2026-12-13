@@ -30,7 +30,7 @@ final class ComptesDemo
             [GardeDemo::ROLE_ADMIN_DEMO, 'Administrateur', $this->adminEmail, $this->adminMotDePasse, 'Admin'],
         ] as [$role, $libelle, $email, $motDePasse, $prenom]) {
             $email = strtolower(trim((string) $email));
-            if ($email !== '' && (string) $motDePasse !== '') {
+            if ('' !== $email && '' !== (string) $motDePasse) {
                 $comptes[] = ['role' => $role, 'libelle' => $libelle, 'email' => $email, 'motDePasse' => (string) $motDePasse, 'prenom' => $prenom];
             }
         }
@@ -42,7 +42,7 @@ final class ComptesDemo
     {
         $email = strtolower(trim($email));
         foreach ([$this->clientEmail, $this->adminEmail] as $demo) {
-            if ($email !== '' && $email === strtolower(trim((string) $demo))) {
+            if ('' !== $email && $email === strtolower(trim((string) $demo))) {
                 return true;
             }
         }

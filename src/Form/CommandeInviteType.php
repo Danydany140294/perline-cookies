@@ -103,12 +103,12 @@ class CommandeInviteType extends AbstractType
             return;
         }
         foreach (['rue' => 'Indiquez l\'adresse de livraison.', 'codePostal' => 'Indiquez le code postal.', 'ville' => 'Indiquez la ville.'] as $champ => $message) {
-            if (trim((string) ($donnees[$champ] ?? '')) === '') {
-                $contexte->buildViolation($message)->atPath('[' . $champ . ']')->addViolation();
+            if ('' === trim((string) ($donnees[$champ] ?? ''))) {
+                $contexte->buildViolation($message)->atPath('['.$champ.']')->addViolation();
             }
         }
         $codePostal = trim((string) ($donnees['codePostal'] ?? ''));
-        if ($codePostal === '') {
+        if ('' === $codePostal) {
             return;
         }
         if (!preg_match('/^[0-9]{5}$/', $codePostal)) {

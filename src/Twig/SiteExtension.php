@@ -60,7 +60,7 @@ class SiteExtension extends AbstractExtension
     {
         $chemin = ltrim($chemin, '/');
         $dossier = \dirname($chemin);
-        $variantes = $this->images->variantes($this->images->racinePublique() . '/' . $dossier, pathinfo($chemin, \PATHINFO_FILENAME))['webp'];
+        $variantes = $this->images->variantes($this->images->racinePublique().'/'.$dossier, pathinfo($chemin, \PATHINFO_FILENAME))['webp'];
         if ([] === $variantes) {
             return $this->packages->getUrl($chemin);
         }
@@ -73,7 +73,7 @@ class SiteExtension extends AbstractExtension
             }
         }
 
-        return $this->packages->getUrl($dossier . '/' . $choix);
+        return $this->packages->getUrl($dossier.'/'.$choix);
     }
 
     /**
@@ -90,7 +90,7 @@ class SiteExtension extends AbstractExtension
         foreach ($this->produits->findAffichables(['name' => 'ASC']) as $p) {
             $this->catalogue[] = [
                 'nom' => (string) $p->getName(),
-                'prix' => number_format((float) $p->getPrix(), 2, ',', ' ') . ' €',
+                'prix' => number_format((float) $p->getPrix(), 2, ',', ' ').' €',
                 'img' => $this->petitePhoto((string) ($p->getPhotoPrincipale() ?? $p->getImage())),
             ];
         }
@@ -104,7 +104,7 @@ class SiteExtension extends AbstractExtension
         try {
             return $this->urls->generate('app_produit', ['id' => $produit->getId(), 'slug' => self::slug((string) $produit->getName())]);
         } catch (RouteNotFoundException) {
-            return $this->urls->generate('app_produits') . '#cookie-' . $produit->getId();
+            return $this->urls->generate('app_produits').'#cookie-'.$produit->getId();
         }
     }
 
@@ -121,13 +121,13 @@ class SiteExtension extends AbstractExtension
             return '';
         }
         $nom = pathinfo($image, \PATHINFO_FILENAME);
-        $variantes = $this->images->variantes($this->images->racinePublique() . '/uploads/produits', $nom)['webp'];
+        $variantes = $this->images->variantes($this->images->racinePublique().'/uploads/produits', $nom)['webp'];
         if ([] !== $variantes) {
             ksort($variantes);
 
-            return $this->packages->getUrl('uploads/produits/' . reset($variantes));
+            return $this->packages->getUrl('uploads/produits/'.reset($variantes));
         }
 
-        return $this->packages->getUrl('uploads/produits/' . $image);
+        return $this->packages->getUrl('uploads/produits/'.$image);
     }
 }

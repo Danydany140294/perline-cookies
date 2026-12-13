@@ -25,9 +25,9 @@ class StripeRejouerEvenementCommandTest extends TestCase
     {
         $stripe = $this->createMock(StripeEvenements::class);
         $methode = $stripe->expects($recuperationAttendue ? $this->once() : $this->never())->method('recuperer');
-        if ($erreur !== null) {
+        if (null !== $erreur) {
             $methode->willThrowException($erreur);
-        } elseif ($event !== null) {
+        } elseif (null !== $event) {
             $methode->willReturn($event);
         }
 

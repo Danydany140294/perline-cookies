@@ -28,7 +28,7 @@ class ReferencementSanteTest extends WebTestCase
 
         $this->assertStringNotContainsString("Disallow: /\n", $texte);
         foreach (['/admin', '/paiement', '/compte', '/panier'] as $zone) {
-            $this->assertStringContainsString('Disallow: ' . $zone . "\n", $texte);
+            $this->assertStringContainsString('Disallow: '.$zone."\n", $texte);
         }
         $this->assertMatchesRegularExpression('#Sitemap: https?://[^\s]+/sitemap\.xml#', $texte);
     }

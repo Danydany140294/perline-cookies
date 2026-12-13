@@ -30,8 +30,8 @@ final class StripeWebhookController extends AbstractController
             // Visible dans les logs : sans cela, un secret de webhook mal configuré laisse les commandes « En attente » sans aucune trace.
             $this->logger->error('Webhook Stripe REFUSÉ (signature invalide) : STRIPE_WEBHOOK_SECRET ne correspond pas à l\'émetteur. En local, utiliser le secret affiché par « stripe listen --print-secret » (dans .env.local).', [
                 'erreur' => $e->getMessage(),
-                'en_tete_present' => $sigHeader !== '',
-                'secret_configure' => $webhookSecret !== '',
+                'en_tete_present' => '' !== $sigHeader,
+                'secret_configure' => '' !== $webhookSecret,
             ]);
 
             return new JsonResponse(['error' => 'Signature invalide'], 400);

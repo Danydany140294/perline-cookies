@@ -23,25 +23,25 @@ class JetonPanierBaseTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->marque = 'jet' . bin2hex(random_bytes(4));
+        $this->marque = 'jet'.bin2hex(random_bytes(4));
     }
 
     protected function tearDown(): void
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->getConnection()->executeStatement('DELETE lp FROM ligne_panier lp JOIN produit p ON p.id = lp.produit_id WHERE p.name LIKE ?', [$this->marque . '%']);
-        $em->getConnection()->executeStatement('DELETE pa FROM panier pa JOIN user u ON u.id = pa.user_id WHERE u.email LIKE ?', [$this->marque . '%']);
-        $em->createQuery('DELETE FROM ' . Commande::class . ' c WHERE c.user IN (SELECT u.id FROM ' . User::class . ' u WHERE u.email LIKE :m)')->setParameter('m', $this->marque . '%')->execute();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :m')->setParameter('m', $this->marque . '%')->execute();
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :m')->setParameter('m', $this->marque . '%')->execute();
+        $em->getConnection()->executeStatement('DELETE lp FROM ligne_panier lp JOIN produit p ON p.id = lp.produit_id WHERE p.name LIKE ?', [$this->marque.'%']);
+        $em->getConnection()->executeStatement('DELETE pa FROM panier pa JOIN user u ON u.id = pa.user_id WHERE u.email LIKE ?', [$this->marque.'%']);
+        $em->createQuery('DELETE FROM '.Commande::class.' c WHERE c.user IN (SELECT u.id FROM '.User::class.' u WHERE u.email LIKE :m)')->setParameter('m', $this->marque.'%')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :m')->setParameter('m', $this->marque.'%')->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :m')->setParameter('m', $this->marque.'%')->execute();
         parent::tearDown();
     }
 
     private function produit(): Produit
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $p = (new Produit())->setName($this->marque . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock(9)->setIsActive(true);
+        $p = (new Produit())->setName($this->marque.' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock(9)->setIsActive(true);
         $em->persist($p);
         $em->flush();
 
@@ -66,8 +66,8 @@ class JetonPanierBaseTest extends WebTestCase
     private function actionsJson(Produit $p): array
     {
         return [
-            ['/panier/ajouter-produit/' . $p->getId(), 'form', ''],
-            ['/panier/ajouter-box-personnalisable', 'json', (string) json_encode(['cookies' => ['produit_' . $p->getId() => 6], 'taille' => 6])],
+            ['/panier/ajouter-produit/'.$p->getId(), 'form', ''],
+            ['/panier/ajouter-box-personnalisable', 'json', (string) json_encode(['cookies' => ['produit_'.$p->getId() => 6], 'taille' => 6])],
             ['/panier/update-quantity', 'json', (string) json_encode(['id' => 1, 'type' => 'Cookie', 'change' => 1])],
             ['/panier/remove', 'json', (string) json_encode(['id' => 1, 'type' => 'Cookie'])],
             ['/paiement/create-checkout-session', 'json', (string) json_encode(['mode' => 'retrait', 'allergenes_verifies' => true])],
@@ -81,13 +81,13 @@ class JetonPanierBaseTest extends WebTestCase
 
         foreach ([null, 'faux-jeton'] as $jeton) {
             foreach ($this->actionsJson($p) as [$chemin, $type, $corps]) {
-                $serveur = self::XHR + ($jeton !== null ? ['HTTP_X-CSRF-TOKEN' => $jeton] : []);
-                if ($type === 'json') {
+                $serveur = self::XHR + (null !== $jeton ? ['HTTP_X-CSRF-TOKEN' => $jeton] : []);
+                if ('json' === $type) {
                     $this->client->request('POST', $chemin, [], [], $serveur + ['CONTENT_TYPE' => 'application/json'], $corps);
                 } else {
                     $this->client->request('POST', $chemin, ['quantite' => 1], [], $serveur);
                 }
-                $this->assertResponseStatusCodeSame(403, $chemin . ' (' . ($jeton ?? 'sans jeton') . ')');
+                $this->assertResponseStatusCodeSame(403, $chemin.' ('.($jeton ?? 'sans jeton').')');
                 $this->assertStringContainsString('session a expiré', (string) json_decode((string) $this->client->getResponse()->getContent(), true)['message']);
             }
         }
@@ -107,7 +107,7 @@ class JetonPanierBaseTest extends WebTestCase
         $this->assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
         // En-tête (JavaScript)
-        $this->client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 2], [], self::XHR + ['HTTP_X-CSRF-TOKEN' => $jeton]);
+        $this->client->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => 2], [], self::XHR + ['HTTP_X-CSRF-TOKEN' => $jeton]);
         $this->assertResponseIsSuccessful();
         $this->assertSame(2, $this->nombreArticles());
 
@@ -123,7 +123,7 @@ class JetonPanierBaseTest extends WebTestCase
     public function testPaiementAvecJetonPasseLeControleEtContinueSesVerifications(): void
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $user = (new User())->setEmail($this->marque . '@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
+        $user = (new User())->setEmail($this->marque.'@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
         $em->persist($user);
         $em->flush();
         $this->client->loginUser($user);
@@ -141,7 +141,7 @@ class JetonPanierBaseTest extends WebTestCase
         foreach (['/', '/produits'] as $page) {
             $this->client->request('GET', $page);
             $this->assertResponseIsSuccessful();
-            $this->assertSame([], array_filter($this->client->getResponse()->headers->getCookies(), static fn ($c): bool => str_ends_with($c->getName(), 'SESSID')), $page . ' ne doit pas ouvrir de session');
+            $this->assertSame([], array_filter($this->client->getResponse()->headers->getCookies(), static fn ($c): bool => str_ends_with($c->getName(), 'SESSID')), $page.' ne doit pas ouvrir de session');
         }
 
         // Témoin : demander le jeton, lui, ouvre la session (cookie MOCKSESSID dans les tests, PHPSESSID en vrai)

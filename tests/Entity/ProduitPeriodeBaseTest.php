@@ -23,7 +23,7 @@ class ProduitPeriodeBaseTest extends KernelTestCase
     protected function tearDown(): void
     {
         $this->em->clear();
-        $this->em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :n')->setParameter('n', 'P-%')->execute();
+        $this->em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :n')->setParameter('n', 'P-%')->execute();
         parent::tearDown();
     }
 

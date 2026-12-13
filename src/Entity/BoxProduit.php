@@ -6,7 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * Recette d'une box classique : « cette box contient N fois ce cookie ».
- * (Remplace l'ancien lien simple box_produit, qui n'avait pas de quantité.)
+ * (Remplace l'ancien lien simple box_produit, qui n'avait pas de quantité.).
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'box_composition')]
@@ -72,6 +72,6 @@ class BoxProduit
 
     public function __toString(): string
     {
-        return $this->quantite . ' × ' . ($this->produit?->getName() ?? '?');
+        return $this->quantite.' × '.($this->produit?->getName() ?? '?');
     }
 }

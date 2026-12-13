@@ -5,7 +5,6 @@ namespace App\Tests\Service;
 use App\Entity\Commande;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
-use App\Service\Facturation;
 use App\Service\StatistiquesAdmin;
 use App\Tests\Support\AvecWorkflow;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

@@ -12,7 +12,7 @@ class BoxPersoPrixAffichageTest extends TestCase
 {
     public function testAucunGabaritNeLitLePrixDeBaseDeLaBoxPersonnalisable(): void
     {
-        $dossier = \dirname(__DIR__, 2) . '/templates';
+        $dossier = \dirname(__DIR__, 2).'/templates';
         $iterateur = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dossier, \FilesystemIterator::SKIP_DOTS));
         $fautifs = [];
 
@@ -31,9 +31,9 @@ class BoxPersoPrixAffichageTest extends TestCase
     public function testLaPageDesCookiesAnnonceLePrixDeLaBoxDe12Cookies(): void
     {
         // la bannière « Envie d'un assortiment ? » (pages des cookies et accueil) est un composant commun
-        $page = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/Page/produits.html.twig');
+        $page = (string) file_get_contents(\dirname(__DIR__, 2).'/templates/Page/produits.html.twig');
         $this->assertStringContainsString('component/_assortiment.html.twig', $page);
-        $source = (string) file_get_contents(\dirname(__DIR__, 2) . '/templates/component/_assortiment.html.twig');
+        $source = (string) file_get_contents(\dirname(__DIR__, 2).'/templates/component/_assortiment.html.twig');
 
         $this->assertStringContainsString('bp.prixMinimum', $source, 'La bannière annonce « dès » le prix le plus bas des tailles.');
     }

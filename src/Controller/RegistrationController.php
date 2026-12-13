@@ -21,14 +21,13 @@ class RegistrationController extends AbstractController
         UserPasswordHasherInterface $userPasswordHasher,
         EntityManagerInterface $entityManager,
         VerificationEmail $verification,
-        LoggerInterface $logger
+        LoggerInterface $logger,
     ): Response {
         $user = new User();
         $form = $this->createForm(RegistrationForm::class, $user);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-
             // Hash le mot de passe
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
@@ -43,9 +42,9 @@ class RegistrationController extends AbstractController
             $avatarFile = $form->get('avatarFile')->getData();
             if ($avatarFile) {
                 $extension = strtolower(pathinfo($avatarFile->getClientOriginalName(), PATHINFO_EXTENSION));
-                $nouveauNom = uniqid('avatar_') . '.' . $extension;
+                $nouveauNom = uniqid('avatar_').'.'.$extension;
                 $avatarFile->move(
-                    $this->getParameter('kernel.project_dir') . '/public/uploads/avatars/',
+                    $this->getParameter('kernel.project_dir').'/public/uploads/avatars/',
                     $nouveauNom
                 );
                 $user->setAvatar($nouveauNom);

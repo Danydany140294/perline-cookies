@@ -52,11 +52,11 @@ class ZoneLivraison
 
         $departement = substr($cp, 0, 2);
 
-        if ($departement === '00' || (int) $departement > 98) {
+        if ('00' === $departement || (int) $departement > 98) {
             return 'ce code postal n\'existe pas.';
         }
 
-        if ($departement === '20' && in_array('20', $this->exclus, true)) {
+        if ('20' === $departement && in_array('20', $this->exclus, true)) {
             return 'nous ne livrons pas encore la Corse.';
         }
 
@@ -73,7 +73,7 @@ class ZoneLivraison
 
     public function estDesservie(?string $codePostal, ?string $pays): bool
     {
-        return $this->raisonNonDesservie($codePostal, $pays) === null;
+        return null === $this->raisonNonDesservie($codePostal, $pays);
     }
 
     /** Message complet à afficher quand l'adresse est refusée (null si desservie). */
@@ -81,6 +81,6 @@ class ZoneLivraison
     {
         $raison = $this->raisonNonDesservie($codePostal, $pays);
 
-        return $raison === null ? null : 'Cette adresse n\'est pas desservie : ' . $raison;
+        return null === $raison ? null : 'Cette adresse n\'est pas desservie : '.$raison;
     }
 }

@@ -19,8 +19,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère tous les avis d'un utilisateur
-     * 
+     * Récupère tous les avis d'un utilisateur.
+     *
      * @return Avis[]
      */
     public function findByUser(User $user): array
@@ -34,8 +34,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère tous les avis approuvés d'un produit
-     * 
+     * Récupère tous les avis approuvés d'un produit.
+     *
      * @return Avis[]
      */
     public function findByProduitApprouves(Produit $produit): array
@@ -53,8 +53,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère tous les avis d'un produit (même non approuvés)
-     * 
+     * Récupère tous les avis d'un produit (même non approuvés).
+     *
      * @return Avis[]
      */
     public function findByProduit(Produit $produit): array
@@ -68,7 +68,7 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Calcule la note moyenne d'un produit
+     * Calcule la note moyenne d'un produit.
      */
     public function getNoteMoyenne(Produit $produit): float
     {
@@ -82,12 +82,12 @@ class AvisRepository extends ServiceEntityRepository
             ->setParameter('visible', true)
             ->getQuery()
             ->getSingleScalarResult();
-        
+
         return round($result ?? 0, 1);
     }
 
     /**
-     * Compte le nombre d'avis approuvés d'un produit
+     * Compte le nombre d'avis approuvés d'un produit.
      */
     public function countByProduit(Produit $produit): int
     {
@@ -104,8 +104,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère les avis récents (approuvés)
-     * 
+     * Récupère les avis récents (approuvés).
+     *
      * @return Avis[]
      */
     public function findRecents(int $limit = 10): array
@@ -122,8 +122,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère les meilleurs avis (note 5)
-     * 
+     * Récupère les meilleurs avis (note 5).
+     *
      * @return Avis[]
      */
     public function findMeilleursAvis(int $limit = 5): array
@@ -143,8 +143,8 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère les avis en attente d'approbation
-     * 
+     * Récupère les avis en attente d'approbation.
+     *
      * @return Avis[]
      */
     public function findEnAttenteApprobation(): array
@@ -158,7 +158,7 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Vérifie si un utilisateur a déjà laissé un avis sur un produit
+     * Vérifie si un utilisateur a déjà laissé un avis sur un produit.
      */
     public function hasAvisForProduit(User $user, Produit $produit): bool
     {
@@ -170,13 +170,13 @@ class AvisRepository extends ServiceEntityRepository
             ->setParameter('produit', $produit)
             ->getQuery()
             ->getSingleScalarResult();
-        
+
         return $count > 0;
     }
 
     /**
-     * Récupère la répartition des notes pour un produit
-     * 
+     * Récupère la répartition des notes pour un produit.
+     *
      * @return array ['1' => 2, '2' => 5, '3' => 10, '4' => 15, '5' => 20]
      */
     public function getRepartitionNotes(Produit $produit): array
@@ -192,20 +192,20 @@ class AvisRepository extends ServiceEntityRepository
             ->groupBy('a.note')
             ->getQuery()
             ->getResult();
-        
+
         // Initialiser avec 0 pour toutes les notes
         $repartition = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
-        
+
         foreach ($results as $result) {
             $repartition[$result['note']] = (int) $result['nombre'];
         }
-        
+
         return $repartition;
     }
 
     /**
-     * Récupère les statistiques d'avis pour un produit
-     * 
+     * Récupère les statistiques d'avis pour un produit.
+     *
      * @return array ['moyenne' => 4.5, 'total' => 42, 'repartition' => [...]]
      */
     public function getStatistiquesProduit(Produit $produit): array
@@ -218,7 +218,7 @@ class AvisRepository extends ServiceEntityRepository
     }
 
     /**
-     * Compte le nombre total d'avis d'un utilisateur
+     * Compte le nombre total d'avis d'un utilisateur.
      */
     public function countByUser(User $user): int
     {

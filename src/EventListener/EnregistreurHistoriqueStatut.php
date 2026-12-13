@@ -5,8 +5,8 @@ namespace App\EventListener;
 use App\Entity\Commande;
 use App\Entity\CommandeHistorique;
 use App\Enum\CommandeStatut;
-use App\Service\FraisLivraisonService;
 use App\Service\ContexteChangementStatut;
+use App\Service\FraisLivraisonService;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
@@ -33,8 +33,8 @@ class EnregistreurHistoriqueStatut
         $meta = $em->getClassMetadata(CommandeHistorique::class);
 
         foreach ($uow->getScheduledEntityInsertions() as $entite) {
-            if ($entite instanceof Commande && $entite->getStatut() !== null) {
-                $source = $this->contexte->source() === CommandeHistorique::SOURCE_SYSTEME ? CommandeHistorique::SOURCE_CLIENT : $this->contexte->source();
+            if ($entite instanceof Commande && null !== $entite->getStatut()) {
+                $source = CommandeHistorique::SOURCE_SYSTEME === $this->contexte->source() ? CommandeHistorique::SOURCE_CLIENT : $this->contexte->source();
                 $this->ecrire($em, $uow, $meta, new CommandeHistorique($entite, null, $entite->getStatut()->value, $source, $this->contexte->auteur() ?? $entite->getUser()?->getEmail(), $this->contexte->note()));
             }
         }
@@ -51,22 +51,22 @@ class EnregistreurHistoriqueStatut
 
             // Selon le chemin de chargement, Doctrine donne l'ancien statut en énumération OU en texte brut : on normalise
             [$ancien, $nouveau] = array_map(static fn ($v) => $v instanceof \BackedEnum ? $v->value : $v, $changements['statut']);
-            if ($ancien === $nouveau || $nouveau === null) {
+            if ($ancien === $nouveau || null === $nouveau) {
                 continue;
             }
 
             // Dates d'expédition et de livraison renseignées toutes seules au changement de statut (jamais écrasées)
             $modifie = false;
             if ($nouveau === CommandeStatut::EXPEDIEE->value) {
-                if ($entite->getDateExpedition() === null) {
+                if (null === $entite->getDateExpedition()) {
                     $entite->setDateExpedition(new \DateTime());
                     $modifie = true;
                 }
-                if ($entite->getTransporteur() === null) {
+                if (null === $entite->getTransporteur()) {
                     $entite->setTransporteur($this->frais->transporteur());
                     $modifie = true;
                 }
-            } elseif (\in_array($nouveau, [CommandeStatut::LIVREE->value, CommandeStatut::RETIREE->value], true) && $entite->getDateLivraison() === null) {
+            } elseif (\in_array($nouveau, [CommandeStatut::LIVREE->value, CommandeStatut::RETIREE->value], true) && null === $entite->getDateLivraison()) {
                 $entite->setDateLivraison(new \DateTime());
                 $modifie = true;
             }

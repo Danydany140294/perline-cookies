@@ -25,7 +25,7 @@ class StripeRejouerEvenementCommand extends Command
 
     public function __construct(
         private StripeEvenements $stripeEvenements,
-        private TraitementEvenementStripe $traitement
+        private TraitementEvenementStripe $traitement,
     ) {
         parent::__construct();
     }
@@ -51,7 +51,7 @@ class StripeRejouerEvenementCommand extends Command
         try {
             $event = $this->stripeEvenements->recuperer($id);
         } catch (\Throwable $e) {
-            $io->error('Impossible de relire l\'événement chez Stripe : ' . $e->getMessage());
+            $io->error('Impossible de relire l\'événement chez Stripe : '.$e->getMessage());
 
             return Command::FAILURE;
         }
@@ -64,11 +64,11 @@ class StripeRejouerEvenementCommand extends Command
 
         $session = $event->data->object;
         $io->definitionList(
-            ['Événement' => $event->id . ' (' . $event->type . ')'],
+            ['Événement' => $event->id.' ('.$event->type.')'],
             ['Session Stripe' => $session->id ?? '?'],
             ['Commande (client_reference_id)' => $session->client_reference_id ?? $session->payment_intent ?? '(aucune)'],
             ['Statut du paiement' => $session->payment_status ?? (isset($session->amount_refunded) ? 'remboursement' : '?')],
-            ['Montant' => number_format(((int) ($session->amount_total ?? $session->amount_refunded ?? 0)) / 100, 2, ',', ' ') . ' ' . strtoupper((string) ($session->currency ?? ''))]
+            ['Montant' => number_format(((int) ($session->amount_total ?? $session->amount_refunded ?? 0)) / 100, 2, ',', ' ').' '.strtoupper((string) ($session->currency ?? ''))]
         );
 
         if ($input->getOption('dry-run')) {

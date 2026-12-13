@@ -22,9 +22,20 @@ class ContexteChangementStatut implements ResetInterface
         $this->note = $note;
     }
 
-    public function source(): string { return $this->source; }
-    public function auteur(): ?string { return $this->auteur; }
-    public function note(): ?string { return $this->note; }
+    public function source(): string
+    {
+        return $this->source;
+    }
+
+    public function auteur(): ?string
+    {
+        return $this->auteur;
+    }
+
+    public function note(): ?string
+    {
+        return $this->note;
+    }
 
     public function reset(): void
     {

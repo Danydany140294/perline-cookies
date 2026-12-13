@@ -3,9 +3,9 @@
 namespace App\Controller;
 
 use App\Form\ContactType;
+use App\Service\IdentiteBoutique;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use App\Service\IdentiteBoutique;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
@@ -20,7 +20,7 @@ final class ContactController extends AbstractController
         private MailerInterface $mailer,
         private LoggerInterface $logger,
         private RateLimiterFactory $contactLimiter,
-        private IdentiteBoutique $boutique
+        private IdentiteBoutique $boutique,
     ) {
     }
 
@@ -51,7 +51,7 @@ final class ContactController extends AbstractController
             $donnees = $form->getData();
 
             // Champ piège rempli = robot : on répond comme si tout allait bien, sans rien envoyer.
-            if (trim((string) ($donnees['site_web'] ?? '')) !== '') {
+            if ('' !== trim((string) ($donnees['site_web'] ?? ''))) {
                 $this->logger->warning('Formulaire de contact : champ piège rempli, message ignoré.', ['ip' => $request->getClientIp()]);
                 $this->addFlash('success', 'Merci ! Votre message a bien été envoyé. Nous vous répondrons rapidement.');
 
@@ -86,7 +86,7 @@ final class ContactController extends AbstractController
 
         foreach (['nom' => 100, 'email' => 180, 'sujet' => 20, 'message' => 5000] as $champ => $longueurMax) {
             $valeur = $envoye[$champ] ?? null;
-            if (is_string($valeur) && $valeur !== '') {
+            if (is_string($valeur) && '' !== $valeur) {
                 $saisie[$champ] = mb_substr($valeur, 0, $longueurMax);
             }
         }

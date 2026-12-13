@@ -14,7 +14,7 @@ class NettoyerCommandesEnAttenteCommandTest extends TestCase
 {
     private function commande(CommandeStatut $statut): Commande
     {
-        return (new Commande())->setNumeroCommande('CMD-' . $statut->value)->setTotalTTC(10.0)->setStatut($statut);
+        return (new Commande())->setNumeroCommande('CMD-'.$statut->value)->setTotalTTC(10.0)->setStatut($statut);
     }
 
     public function testSeulesLesCommandesEnAttenteSontSupprimees(): void

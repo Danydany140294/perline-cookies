@@ -32,7 +32,7 @@ class CommandeInviteBaseTest extends WebTestCase
         if ($this->demarre) {
             $this->terminerScenario();
         }
-        if ($this->fonctionAvant === null) {
+        if (null === $this->fonctionAvant) {
             unset($_SERVER['BOUTIQUE_FONCTION_ACHAT_INVITE'], $_ENV['BOUTIQUE_FONCTION_ACHAT_INVITE']);
         } else {
             $_SERVER['BOUTIQUE_FONCTION_ACHAT_INVITE'] = $_ENV['BOUTIQUE_FONCTION_ACHAT_INVITE'] = $this->fonctionAvant;
@@ -52,7 +52,7 @@ class CommandeInviteBaseTest extends WebTestCase
 
     private function cookie(int $stock = 10): Produit
     {
-        $p = (new Produit())->setName($this->marque . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock($stock)->setIsActive(true);
+        $p = (new Produit())->setName($this->marque.' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock($stock)->setIsActive(true);
         $this->em()->persist($p);
         $this->em()->flush();
 
@@ -63,7 +63,7 @@ class CommandeInviteBaseTest extends WebTestCase
     {
         $this->navigateur->request('GET', '/panier/jeton');
         $jeton = (string) json_decode((string) $this->navigateur->getResponse()->getContent(), true)['token'];
-        $this->navigateur->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => $quantite], [], self::XHR + ['HTTP_X-CSRF-TOKEN' => $jeton]);
+        $this->navigateur->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => $quantite], [], self::XHR + ['HTTP_X-CSRF-TOKEN' => $jeton]);
         $this->assertResponseIsSuccessful();
     }
 
@@ -71,11 +71,11 @@ class CommandeInviteBaseTest extends WebTestCase
     private function commandeInvite(string $suffixe, \DateTimeImmutable $creeLe, int $jours = 60): array
     {
         $commande = (new Commande())
-            ->setNumeroCommande($this->marque . '-' . $suffixe)
+            ->setNumeroCommande($this->marque.'-'.$suffixe)
             ->setTotalTTC(7.0)
             ->setFraisLivraison(0.0)
             ->setStatut(CommandeStatut::PAYEE);
-        $commande->setInvite($this->marque . $suffixe . '@exemple.invalid', 'Invité ' . $suffixe, null);
+        $commande->setInvite($this->marque.$suffixe.'@exemple.invalid', 'Invité '.$suffixe, null);
         $jeton = $commande->creerJetonSuivi($creeLe, $jours);
         $this->em()->persist($commande);
         $this->em()->flush();
@@ -87,7 +87,7 @@ class CommandeInviteBaseTest extends WebTestCase
     {
         $this->demarrer(true);
         $produit = $this->cookie();
-        $email = $this->marque . '@exemple.invalid';
+        $email = $this->marque.'@exemple.invalid';
 
         $this->ajouterAuPanier($produit, 2);
         $this->navigateur->request('GET', '/paiement');
@@ -95,7 +95,7 @@ class CommandeInviteBaseTest extends WebTestCase
 
         $page = $this->navigateur->request('GET', '/paiement/invite');
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorTextContains('#recap-allergenes', $this->marque . ' Cookie');
+        $this->assertSelectorTextContains('#recap-allergenes', $this->marque.' Cookie');
         $modes = $page->filter('input[name="commande_invite[mode]"]')->each(static fn ($n) => $n->attr('value'));
         $this->assertNotEmpty($modes);
 
@@ -141,7 +141,7 @@ class CommandeInviteBaseTest extends WebTestCase
         $this->assertResponseIsSuccessful();
 
         // Paiement confirmé par Stripe : commande payée, e-mail de confirmation AVEC lien de suivi
-        [$code, $statut] = $this->evenementStripe('checkout.session.completed', $this->sessionPayee($commande, 'pi_' . $this->marque));
+        [$code, $statut] = $this->evenementStripe('checkout.session.completed', $this->sessionPayee($commande, 'pi_'.$this->marque));
         $this->assertSame(200, $code);
         $this->assertSame(PaiementCommandeService::PAYEE, $statut);
 
@@ -185,7 +185,7 @@ class CommandeInviteBaseTest extends WebTestCase
         [, $jetonExpire] = $this->commandeInvite('C', $maintenant->modify('-61 days'));
 
         // Lien valide : la commande A, et rien de la commande B
-        $this->navigateur->request('GET', '/commande/suivi/' . $jetonA);
+        $this->navigateur->request('GET', '/commande/suivi/'.$jetonA);
         $this->assertResponseIsSuccessful();
         $contenu = (string) $this->navigateur->getResponse()->getContent();
         $this->assertStringContainsString($a->getNumeroCommande(), $contenu);
@@ -193,9 +193,9 @@ class CommandeInviteBaseTest extends WebTestCase
         $this->assertStringNotContainsString((string) $b->getEmailInvite(), $contenu);
 
         // Expiré, inconnu, modifié d'un caractère, trop court : 404 sans rien révéler
-        $faux = substr($jetonA, 0, -1) . ($jetonA[-1] === 'A' ? 'B' : 'A');
+        $faux = substr($jetonA, 0, -1).('A' === $jetonA[-1] ? 'B' : 'A');
         foreach ([$jetonExpire, rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '='), $faux] as $jeton) {
-            $this->navigateur->request('GET', '/commande/suivi/' . $jeton);
+            $this->navigateur->request('GET', '/commande/suivi/'.$jeton);
             $this->assertResponseStatusCodeSame(404);
             $this->assertStringNotContainsString($this->marque, (string) $this->navigateur->getResponse()->getContent());
         }
@@ -203,13 +203,13 @@ class CommandeInviteBaseTest extends WebTestCase
         $this->assertResponseStatusCodeSame(404);
 
         // Une commande AVEC compte n'est jamais ouverte par un lien de suivi (même avec un jeton enregistré)
-        $client = (new User())->setEmail($this->marque . 'compte@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
-        $avecCompte = (new Commande())->setNumeroCommande($this->marque . '-D')->setUser($client)->setTotalTTC(7.0)->setFraisLivraison(0.0);
+        $client = (new User())->setEmail($this->marque.'compte@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
+        $avecCompte = (new Commande())->setNumeroCommande($this->marque.'-D')->setUser($client)->setTotalTTC(7.0)->setFraisLivraison(0.0);
         $jetonCompte = $avecCompte->creerJetonSuivi($maintenant, 60);
         $this->em()->persist($client);
         $this->em()->persist($avecCompte);
         $this->em()->flush();
-        $this->navigateur->request('GET', '/commande/suivi/' . $jetonCompte);
+        $this->navigateur->request('GET', '/commande/suivi/'.$jetonCompte);
         $this->assertResponseStatusCodeSame(404);
 
         // La page de confirmation de retour de Stripe n'ouvre pas une commande invité d'une autre session
@@ -227,8 +227,8 @@ class CommandeInviteBaseTest extends WebTestCase
         $this->assertSelectorNotExists('#lien-invite');
         $this->navigateur->request('GET', '/paiement/invite');
         $this->assertResponseStatusCodeSame(404);
-        $this->navigateur->request('POST', '/paiement/invite', ['commande_invite' => ['email' => $this->marque . '@exemple.invalid']]);
+        $this->navigateur->request('POST', '/paiement/invite', ['commande_invite' => ['email' => $this->marque.'@exemple.invalid']]);
         $this->assertResponseStatusCodeSame(404);
-        $this->assertNull($this->em()->getRepository(Commande::class)->findOneBy(['emailInvite' => $this->marque . '@exemple.invalid']));
+        $this->assertNull($this->em()->getRepository(Commande::class)->findOneBy(['emailInvite' => $this->marque.'@exemple.invalid']));
     }
 }

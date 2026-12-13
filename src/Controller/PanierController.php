@@ -5,9 +5,7 @@ namespace App\Controller;
 use App\Entity\Box;
 use App\Entity\Produit;
 use App\Entity\User;
-use App\Repository\BoxRepository;
 use App\Repository\PanierRepository;
-use App\Repository\ProduitRepository;
 use App\Security\JetonPanier;
 use App\Service\DelaisLivraison;
 use App\Service\FraisLivraisonService;
@@ -33,8 +31,9 @@ class PanierController extends AbstractController
         private readonly FraisLivraisonService $fraisLivraisonService,
         private readonly DelaisLivraison $delaisLivraison,
         private readonly JetonPanier $jetonPanier,
-        private readonly RateLimiterFactory $panierAjoutLimiter
-    ) {}
+        private readonly RateLimiterFactory $panierAjoutLimiter,
+    ) {
+    }
 
     /** Limite de débit des ajouts au panier, par adresse IP : 429 (JSON ou page d'erreur) quand elle est atteinte. */
     private function tropDAjouts(Request $request): ?JsonResponse
@@ -45,7 +44,7 @@ class PanierController extends AbstractController
         }
         $message = 'Trop d\'ajouts au panier en peu de temps. Merci de patienter une minute.';
         $attente = (string) max(1, $limite->getRetryAfter()->getTimestamp() - time());
-        if (!$request->isXmlHttpRequest() && $request->getContentTypeFormat() !== 'json') {
+        if (!$request->isXmlHttpRequest() && 'json' !== $request->getContentTypeFormat()) {
             throw new TooManyRequestsHttpException($attente, $message);
         }
 
@@ -76,11 +75,11 @@ class PanierController extends AbstractController
         );
 
         $data['frais_livraison'] = $fraisCentimes / 100;
-        $data['seuil_gratuite']  = $this->fraisLivraisonService->seuilGratuiteCentimes() / 100;
-        $data['total_ttc']       = ($sousTotalCentimes + $fraisCentimes) / 100;
+        $data['seuil_gratuite'] = $this->fraisLivraisonService->seuilGratuiteCentimes() / 100;
+        $data['total_ttc'] = ($sousTotalCentimes + $fraisCentimes) / 100;
         $data['livraison_estimee'] = $this->delaisLivraison->phrase(new \DateTimeImmutable());
-        $data['jours_expedition']  = $this->delaisLivraison->joursExpeditionTexte();
-        $data['transporteur']      = $this->fraisLivraisonService->transporteur();
+        $data['jours_expedition'] = $this->delaisLivraison->joursExpeditionTexte();
+        $data['transporteur'] = $this->fraisLivraisonService->transporteur();
 
         return $data;
     }
@@ -108,99 +107,99 @@ class PanierController extends AbstractController
     }
 
     #[Route('/api', name: 'app_panier_api', methods: ['GET'])]
-public function getPanierApi(): JsonResponse
-{
-    try {
+    public function getPanierApi(): JsonResponse
+    {
+        try {
+            $user = $this->security->getUser();
+
+            if ($user instanceof User) {
+                $panier = $this->panierRepository->findByUser($user);
+
+                if (!$panier || $panier->isEmpty()) {
+                    return $this->json($this->completerAvecFrais([
+                        'success' => true,
+                        'items' => [],
+                        'total' => 0,
+                        'nombre_articles' => 0,
+                        'is_empty' => true,
+                    ]));
+                }
+
+                $items = [];
+                foreach ($panier->getLignesPanier() as $ligne) {
+                    $taille = $ligne->getTailleBox();
+                    $item = [
+                        'id' => $ligne->getId(),
+                        'nom' => $ligne->getNomArticle(),
+                        'quantite' => $ligne->getQuantite(),
+                        'prix_unitaire' => $ligne->getPrixUnitaire(),
+                        'sous_total' => $ligne->getSousTotal(),
+                        'image' => null,
+                        'type' => 'Cookie',
+                        'taille' => $taille,
+                    ];
+
+                    if ($ligne->getProduit()) {
+                        $item['image'] = $ligne->getProduit()->getImage();
+                    }
+
+                    if ($ligne->getBox()) {
+                        $item['image'] = $ligne->getBox()->getImage();
+                        $item['type'] = $ligne->isBoxPersonnalisable()
+                            ? ($taille ? "Box Personnalisée — {$taille} cookies" : 'Box Personnalisée')
+                            : 'Box '.ucfirst($ligne->getBox()->getType());
+                    }
+
+                    $items[] = $item;
+                }
+
+                return $this->json($this->completerAvecFrais([
+                    'success' => true,
+                    'items' => $items,
+                    'total' => $panier->getTotal(),
+                    'nombre_articles' => $panier->getNombreArticles(),
+                    'is_empty' => false,
+                ]));
+            }
+
+            // Session
+            $data = $this->formatPanierSession($this->panierService->getPanier());
+            $data['items'] = $data['lignes'];
+            unset($data['lignes']);
+
+            return $this->json($this->completerAvecFrais($data));
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
+    #[Route('/vider', name: 'app_panier_vider', methods: ['POST'])]
+    public function viderPanier(Request $request): Response
+    {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
         $user = $this->security->getUser();
 
         if ($user instanceof User) {
             $panier = $this->panierRepository->findByUser($user);
-
-            if (!$panier || $panier->isEmpty()) {
-                return $this->json($this->completerAvecFrais([
-                    'success'         => true,
-                    'items'           => [],
-                    'total'           => 0,
-                    'nombre_articles' => 0,
-                    'is_empty'        => true,
-                ]));
-            }
-
-            $items = [];
-            foreach ($panier->getLignesPanier() as $ligne) {
-                $taille = $ligne->getTailleBox();
-                $item = [
-                    'id'            => $ligne->getId(),
-                    'nom'           => $ligne->getNomArticle(),
-                    'quantite'      => $ligne->getQuantite(),
-                    'prix_unitaire' => $ligne->getPrixUnitaire(),
-                    'sous_total'    => $ligne->getSousTotal(),
-                    'image'         => null,
-                    'type'          => 'Cookie',
-                    'taille'        => $taille,
-                ];
-
-                if ($ligne->getProduit()) {
-                    $item['image'] = $ligne->getProduit()->getImage();
+            if ($panier) {
+                foreach ($panier->getLignesPanier() as $ligne) {
+                    $this->entityManager->remove($ligne);
                 }
-
-                if ($ligne->getBox()) {
-                    $item['image'] = $ligne->getBox()->getImage();
-                    $item['type']  = $ligne->isBoxPersonnalisable()
-                        ? ($taille ? "Box Personnalisée — {$taille} cookies" : 'Box Personnalisée')
-                        : 'Box ' . ucfirst($ligne->getBox()->getType());
-                }
-
-                $items[] = $item;
+                $this->entityManager->flush();
             }
-
-            return $this->json($this->completerAvecFrais([
-                'success'         => true,
-                'items'           => $items,
-                'total'           => $panier->getTotal(),
-                'nombre_articles' => $panier->getNombreArticles(),
-                'is_empty'        => false,
-            ]));
+        } else {
+            $request->getSession()->remove('panier');
         }
 
-        // Session
-        $data = $this->formatPanierSession($this->panierService->getPanier());
-        $data['items'] = $data['lignes'];
-        unset($data['lignes']);
-        return $this->json($this->completerAvecFrais($data));
+        $this->addFlash('success', 'Panier vidé !');
 
-    } catch (\Exception $e) {
-        return $this->json([
-            'success' => false,
-            'message' => $e->getMessage(),
-        ], 500);
+        return $this->redirectToRoute('app_panier_index');
     }
-}
-
-
-    #[Route('/vider', name: 'app_panier_vider', methods: ['POST'])]
-public function viderPanier(Request $request): Response
-{
-    if (!$this->jetonPanier->estValide($request)) {
-        return $this->jetonPanier->refus($request);
-    }
-    $user = $this->security->getUser();
-
-    if ($user instanceof \App\Entity\User) {
-        $panier = $this->panierRepository->findByUser($user);
-        if ($panier) {
-            foreach ($panier->getLignesPanier() as $ligne) {
-                $this->entityManager->remove($ligne);
-            }
-            $this->entityManager->flush();
-        }
-    } else {
-        $request->getSession()->remove('panier');
-    }
-
-    $this->addFlash('success', 'Panier vidé !');
-    return $this->redirectToRoute('app_panier_index');
-}
 
     // ======================================================
     // AJOUT PRODUITS / BOXES FIXES
@@ -267,8 +266,6 @@ public function viderPanier(Request $request): Response
         return $this->redirectToReferer($request);
     }
 
-    
-
     // ======================================================
     // BOX PERSONNALISÉE — ROUTE PRINCIPALE (box.js)
     // Reçoit : { cookies: {...}, taille: 6|12|24 }
@@ -306,7 +303,7 @@ public function viderPanier(Request $request): Response
         // Convertir les clés "produit_X" en IDs numériques
         $cookiesIds = [];
         foreach ($data['cookies'] as $key => $quantite) {
-            $produitId             = (int) str_replace('produit_', '', $key);
+            $produitId = (int) str_replace('produit_', '', $key);
             $cookiesIds[$produitId] = (int) $quantite;
         }
 
@@ -332,7 +329,6 @@ public function viderPanier(Request $request): Response
                 'success' => true,
                 'message' => "Box de {$taille} cookies ajoutée au panier ! 🎉",
             ]);
-
         } catch (\Exception $e) {
             return $this->json([
                 'success' => false,
@@ -357,7 +353,7 @@ public function viderPanier(Request $request): Response
         $type = $data['type'] ?? null;
         $change = (int) ($data['change'] ?? 0);
 
-        if ($id === null || !is_numeric($id) || !$type) {
+        if (null === $id || !is_numeric($id) || !$type) {
             return $this->json(['success' => false, 'message' => 'Données invalides'], 400);
         }
 
@@ -392,10 +388,10 @@ public function viderPanier(Request $request): Response
 
         try {
             $data = json_decode($request->getContent(), true);
-            $id   = $data['id']   ?? null;
+            $id = $data['id'] ?? null;
             $type = $data['type'] ?? null;
 
-            if ($id === null || !$type) {
+            if (null === $id || !$type) {
                 return $this->json([
                     'success' => false,
                     'message' => 'Données invalides',
@@ -435,14 +431,17 @@ public function viderPanier(Request $request): Response
             }
 
             // Session
-            $panier    = $this->panierService->getPanier();
+            $panier = $this->panierService->getPanier();
             $itemFound = false;
 
             $panier['produits'] = array_filter(
                 $panier['produits'] ?? [],
                 function ($item) use ($id, $type, &$itemFound) {
-                    $remove = ($item['produit']->getId() == $id && $type === 'Cookie');
-                    if ($remove) $itemFound = true;
+                    $remove = ($item['produit']->getId() == $id && 'Cookie' === $type);
+                    if ($remove) {
+                        $itemFound = true;
+                    }
+
                     return !$remove;
                 }
             );
@@ -451,12 +450,15 @@ public function viderPanier(Request $request): Response
                 $panier['boxes'] ?? [],
                 function ($item) use ($id, $type, &$itemFound) {
                     $remove = ($item['box']->getId() == $id && str_starts_with($type, 'Box'));
-                    if ($remove) $itemFound = true;
+                    if ($remove) {
+                        $itemFound = true;
+                    }
+
                     return !$remove;
                 }
             );
 
-            if (!$itemFound && $type === 'Box Personnalisée' && isset($panier['boxes_perso'][$id])) {
+            if (!$itemFound && 'Box Personnalisée' === $type && isset($panier['boxes_perso'][$id])) {
                 unset($panier['boxes_perso'][$id]);
                 $itemFound = true;
             }
@@ -474,7 +476,6 @@ public function viderPanier(Request $request): Response
                 'success' => true,
                 'message' => 'Article supprimé',
             ]);
-
         } catch (\Exception $e) {
             return $this->json([
                 'success' => false,
@@ -493,25 +494,25 @@ public function viderPanier(Request $request): Response
 
         foreach ($panier['produits'] ?? [] as $item) {
             $items[] = [
-                'id'           => $item['produit']->getId(),
-                'nom'          => $item['produit']->getName(),
-                'quantite'     => $item['quantite'],
-                'prix_unitaire'=> $item['produit']->getPrix(),
-                'sous_total'   => $item['produit']->getPrix() * $item['quantite'],
-                'image'        => $item['produit']->getImage(),
-                'type'         => 'Cookie',
+                'id' => $item['produit']->getId(),
+                'nom' => $item['produit']->getName(),
+                'quantite' => $item['quantite'],
+                'prix_unitaire' => $item['produit']->getPrix(),
+                'sous_total' => $item['produit']->getPrix() * $item['quantite'],
+                'image' => $item['produit']->getImage(),
+                'type' => 'Cookie',
             ];
         }
 
         foreach ($panier['boxes'] ?? [] as $item) {
             $items[] = [
-                'id'           => $item['box']->getId(),
-                'nom'          => $item['box']->getNom(),
-                'quantite'     => $item['quantite'],
-                'prix_unitaire'=> $item['box']->getPrix(),
-                'sous_total'   => $item['box']->getPrix() * $item['quantite'],
-                'image'        => $item['box']->getImage(),
-                'type'         => 'Box ' . ucfirst($item['box']->getType()),
+                'id' => $item['box']->getId(),
+                'nom' => $item['box']->getNom(),
+                'quantite' => $item['quantite'],
+                'prix_unitaire' => $item['box']->getPrix(),
+                'sous_total' => $item['box']->getPrix() * $item['quantite'],
+                'image' => $item['box']->getImage(),
+                'type' => 'Box '.ucfirst($item['box']->getType()),
             ];
         }
 
@@ -525,7 +526,7 @@ public function viderPanier(Request $request): Response
 
                 if ($produit) {
                     $composition[] = [
-                        'nom'      => $produit->getName(),
+                        'nom' => $produit->getName(),
                         'quantite' => $qty,
                     ];
                 }
@@ -533,29 +534,29 @@ public function viderPanier(Request $request): Response
 
             // Prix de la taille (admin), actualisé à chaque lecture du panier : aucun prix de repli
             $prixUnitaire = $item['prix'];
-            $taille       = $item['taille'] ?? null;
+            $taille = $item['taille'] ?? null;
 
             $items[] = [
-                'id'           => $index,
-                'nom'          => $taille
+                'id' => $index,
+                'nom' => $taille
                     ? "Box Personnalisée — {$taille} cookies"
                     : 'Box Personnalisée',
-                'quantite'     => 1,
-                'prix_unitaire'=> $prixUnitaire,
-                'sous_total'   => $prixUnitaire,
-                'image'        => $item['box']->getImage(),
-                'type'         => 'Box Personnalisée',
-                'composition'  => $composition,
-                'taille'       => $taille,
+                'quantite' => 1,
+                'prix_unitaire' => $prixUnitaire,
+                'sous_total' => $prixUnitaire,
+                'image' => $item['box']->getImage(),
+                'type' => 'Box Personnalisée',
+                'composition' => $composition,
+                'taille' => $taille,
             ];
         }
 
         return [
-            'success'         => true,
-            'lignes'           => $items,
-            'total'           => $this->calculerTotal($panier),
+            'success' => true,
+            'lignes' => $items,
+            'total' => $this->calculerTotal($panier),
             'nombre_articles' => $this->calculerNombreArticles($panier),
-            'is_empty'        => empty($items),
+            'is_empty' => empty($items),
         ];
     }
 
@@ -563,64 +564,64 @@ public function viderPanier(Request $request): Response
     // FORMATAGE BDD
     // ======================================================
 
-   private function formatPanierBDD(User $user): array
-{
-    $panier = $this->panierRepository->findByUser($user);
+    private function formatPanierBDD(User $user): array
+    {
+        $panier = $this->panierRepository->findByUser($user);
 
-    if (!$panier || $panier->isEmpty()) {
-        return [
-            'lignes'          => [],
-            'total'           => 0,
-            'nombre_articles' => 0,
-            'is_empty'        => true,
-        ];
-    }
-
-    $items = [];
-    foreach ($panier->getLignesPanier() as $ligne) {
-        $taille = $ligne->getTailleBox();
-        $item = [
-            'id'            => $ligne->getId(),
-            'nom'           => $ligne->getNomArticle(),
-            'quantite'      => $ligne->getQuantite(),
-            'prix_unitaire' => $ligne->getPrixUnitaire(),
-            'sous_total'    => $ligne->getSousTotal(),
-            'image'         => null,
-            'type'          => 'Cookie',
-            'taille'        => $taille,
-            'composition'   => [],
-        ];
-
-        if ($ligne->getProduit()) {
-            $item['image'] = $ligne->getProduit()->getImage();
+        if (!$panier || $panier->isEmpty()) {
+            return [
+                'lignes' => [],
+                'total' => 0,
+                'nombre_articles' => 0,
+                'is_empty' => true,
+            ];
         }
 
-        if ($ligne->getBox()) {
-            $item['image'] = $ligne->getBox()->getImage();
-            $item['type']  = $ligne->isBoxPersonnalisable()
-                ? ($taille ? "Box Personnalisée — {$taille} cookies" : 'Box Personnalisée')
-                : 'Box ' . ucfirst($ligne->getBox()->getType());
-        }
+        $items = [];
+        foreach ($panier->getLignesPanier() as $ligne) {
+            $taille = $ligne->getTailleBox();
+            $item = [
+                'id' => $ligne->getId(),
+                'nom' => $ligne->getNomArticle(),
+                'quantite' => $ligne->getQuantite(),
+                'prix_unitaire' => $ligne->getPrixUnitaire(),
+                'sous_total' => $ligne->getSousTotal(),
+                'image' => null,
+                'type' => 'Cookie',
+                'taille' => $taille,
+                'composition' => [],
+            ];
 
-        if ($ligne->isBoxPersonnalisable()) {
-            foreach ($ligne->getCompositionsPanier() as $compo) {
-                $item['composition'][] = [
-                    'nom'      => $compo->getProduit()->getName(),
-                    'quantite' => $compo->getQuantite(),
-                ];
+            if ($ligne->getProduit()) {
+                $item['image'] = $ligne->getProduit()->getImage();
             }
+
+            if ($ligne->getBox()) {
+                $item['image'] = $ligne->getBox()->getImage();
+                $item['type'] = $ligne->isBoxPersonnalisable()
+                    ? ($taille ? "Box Personnalisée — {$taille} cookies" : 'Box Personnalisée')
+                    : 'Box '.ucfirst($ligne->getBox()->getType());
+            }
+
+            if ($ligne->isBoxPersonnalisable()) {
+                foreach ($ligne->getCompositionsPanier() as $compo) {
+                    $item['composition'][] = [
+                        'nom' => $compo->getProduit()->getName(),
+                        'quantite' => $compo->getQuantite(),
+                    ];
+                }
+            }
+
+            $items[] = $item;
         }
 
-        $items[] = $item;
+        return [
+            'lignes' => $items,
+            'total' => $panier->getTotal(),
+            'nombre_articles' => $panier->getNombreArticles(),
+            'is_empty' => false,
+        ];
     }
-
-    return [
-        'lignes'          => $items,
-        'total'           => $panier->getTotal(),
-        'nombre_articles' => $panier->getNombreArticles(),
-        'is_empty'        => false,
-    ];
-}
 
     // ======================================================
     // CALCULS SESSION

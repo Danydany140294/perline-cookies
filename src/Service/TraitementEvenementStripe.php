@@ -3,8 +3,8 @@
 namespace App\Service;
 
 use App\Entity\Commande;
-use App\Entity\Facture;
 use App\Entity\CommandeHistorique;
+use App\Entity\Facture;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -37,7 +37,7 @@ class TraitementEvenementStripe
         private Facturation $facturation,
         private AlertesAdmin $alertes,
         private EntityManagerInterface $em,
-        private UrlGeneratorInterface $urls
+        private UrlGeneratorInterface $urls,
     ) {
     }
 
@@ -46,17 +46,17 @@ class TraitementEvenementStripe
     {
         $session = $event->data->object ?? null;
         $reference = $session->client_reference_id ?? null;
-        $aUneReference = $reference !== null && ctype_digit((string) $reference);
+        $aUneReference = null !== $reference && ctype_digit((string) $reference);
 
         // Session expirée : la commande « En attente » passe « Annulée » (jamais supprimée)
-        if ($event->type === 'checkout.session.expired') {
+        if ('checkout.session.expired' === $event->type) {
             if (!$aUneReference) {
                 return self::SESSION_EXPIREE_SANS_REFERENCE;
             }
 
             [$resultat, $commandeAnnulee] = $this->paiementCommandeService->annulerSessionExpiree((int) $reference, (string) $session->id, $source);
             // Échec réel du paiement : le client est prévenu par e-mail (aucun montant débité)
-            if ($resultat === PaiementCommandeService::ANNULEE && $commandeAnnulee?->getEmailClient()) {
+            if (PaiementCommandeService::ANNULEE === $resultat && $commandeAnnulee?->getEmailClient()) {
                 $this->envoyerPaiementNonAbouti($commandeAnnulee);
             }
 
@@ -64,9 +64,9 @@ class TraitementEvenementStripe
         }
 
         // Remboursement (fait dans le tableau de bord Stripe) : total -> « Remboursée », partiel -> note + montant
-        if ($event->type === 'charge.refunded') {
+        if ('charge.refunded' === $event->type) {
             $paiement = (string) ($session->payment_intent ?? '');
-            if ($paiement === '') {
+            if ('' === $paiement) {
                 $this->logger->critical('Webhook Stripe : remboursement sans identifiant de paiement.', ['charge' => $session->id ?? null]);
 
                 return self::SANS_REFERENCE;
@@ -78,11 +78,11 @@ class TraitementEvenementStripe
             [$resultat, $commandeRemboursee] = $this->remboursementService->enregistrer($paiement, $rembourse, $total, $source);
 
             // Avoir (référence la facture) pour la part remboursée ; un échec ne doit jamais faire échouer le webhook
-            if ($commandeRemboursee !== null && in_array($resultat, [RemboursementCommandeService::REMBOURSEE, RemboursementCommandeService::REMBOURSEMENT_PARTIEL], true)) {
+            if (null !== $commandeRemboursee && in_array($resultat, [RemboursementCommandeService::REMBOURSEE, RemboursementCommandeService::REMBOURSEMENT_PARTIEL], true)) {
                 try {
                     $avoir = $this->facturation->emettreAvoir($commandeRemboursee);
-                    if ($avoir !== null) {
-                        $this->envoyerDocument($commandeRemboursee, $avoir, 'Avoir ' . $avoir->getNumero() . ' pour votre commande ' . $commandeRemboursee->getNumeroCommande(), 'Un remboursement a été effectué sur votre commande. Vous trouverez l\'avoir en pièce jointe.');
+                    if (null !== $avoir) {
+                        $this->envoyerDocument($commandeRemboursee, $avoir, 'Avoir '.$avoir->getNumero().' pour votre commande '.$commandeRemboursee->getNumeroCommande(), 'Un remboursement a été effectué sur votre commande. Vous trouverez l\'avoir en pièce jointe.');
                     }
                 } catch (\Throwable $e) {
                     $this->logger->critical('Émission de l\'avoir impossible, à traiter à la main.', ['commande_id' => $commandeRemboursee->getId(), 'erreur' => $e->getMessage()]);
@@ -92,7 +92,7 @@ class TraitementEvenementStripe
             return $resultat;
         }
 
-        if ($event->type !== 'checkout.session.completed') {
+        if ('checkout.session.completed' !== $event->type) {
             return self::IGNORE;
         }
 
@@ -108,7 +108,7 @@ class TraitementEvenementStripe
                 isset($session->payment_intent) ? (string) $session->payment_intent : null
             );
 
-            if ($resultat === PaiementCommandeService::PAYEE && $commande !== null) {
+            if (PaiementCommandeService::PAYEE === $resultat && null !== $commande) {
                 // Facture émise au paiement (une seule fois) ; un échec est journalisé (commande "app:factures:emettre" pour rattraper)
                 $facture = null;
                 try {
@@ -160,10 +160,10 @@ class TraitementEvenementStripe
             $email = (new Email())
                 ->from($this->boutique->expediteur())
                 ->to((string) $commande->getEmailClient())
-                ->subject('Confirmation de votre commande ' . $commande->getNumeroCommande())
+                ->subject('Confirmation de votre commande '.$commande->getNumeroCommande())
                 ->html($html);
-            if ($facture !== null && ($chemin = $this->facturation->cheminPdf($facture)) !== null) {
-                $email->attachFromPath($chemin, $facture->getNumero() . '.pdf', 'application/pdf');
+            if (null !== $facture && ($chemin = $this->facturation->cheminPdf($facture)) !== null) {
+                $email->attachFromPath($chemin, $facture->getNumero().'.pdf', 'application/pdf');
             }
             $this->mailer->send($email);
         } catch (\Throwable $e) {
@@ -182,7 +182,7 @@ class TraitementEvenementStripe
                 (new Email())
                     ->from($this->boutique->expediteur())
                     ->to((string) $commande->getEmailClient())
-                    ->subject('Votre paiement n\'a pas abouti (commande ' . $commande->getNumeroCommande() . ')')
+                    ->subject('Votre paiement n\'a pas abouti (commande '.$commande->getNumeroCommande().')')
                     ->html($this->twig->render('emails/paiement_non_abouti.html.twig', ['commande' => $commande]))
             );
         } catch (\Throwable $e) {
@@ -204,7 +204,7 @@ class TraitementEvenementStripe
                     ->subject($sujet)
                     ->text($texte)
                     ->html($this->twig->render('emails/remboursement_commande.html.twig', ['commande' => $commande, 'avoir' => $document]))
-                    ->attachFromPath($chemin, $document->getNumero() . '.pdf', 'application/pdf')
+                    ->attachFromPath($chemin, $document->getNumero().'.pdf', 'application/pdf')
             );
         } catch (\Throwable $e) {
             $this->logger->error('Échec de l\'envoi du document.', ['numero' => $document->getNumero(), 'erreur' => $e->getMessage()]);

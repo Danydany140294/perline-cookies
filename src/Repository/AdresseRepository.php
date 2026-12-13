@@ -18,8 +18,8 @@ class AdresseRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère toutes les adresses d'un utilisateur
-     * 
+     * Récupère toutes les adresses d'un utilisateur.
+     *
      * @return Adresse[]
      */
     public function findByUser(User $user): array
@@ -34,7 +34,7 @@ class AdresseRepository extends ServiceEntityRepository
     }
 
     /**
-     * Compte le nombre d'adresses d'un utilisateur
+     * Compte le nombre d'adresses d'un utilisateur.
      */
     public function countByUser(User $user): int
     {

@@ -2,18 +2,15 @@
 
 namespace App\Controller;
 
-use App\Entity\CompositionBoxPersonnalisable;
 use App\Entity\User;
-use App\Entity\LigneCommande;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
 use App\Repository\AdresseRepository;
 use App\Repository\CommandeRepository;
-use App\Repository\PanierRepository;
 use App\Repository\LignePanierRepository;
+use App\Repository\PanierRepository;
 use App\Security\JetonPanier;
 use App\Service\CommandeService;
-use App\Service\CalculTva;
 use App\Service\DelaisLivraison;
 use App\Service\FraisLivraisonService;
 use App\Service\LancementPaiement;
@@ -28,7 +25,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
 final class PaiementController extends AbstractController
@@ -41,9 +37,8 @@ final class PaiementController extends AbstractController
         private FraisLivraisonService $fraisLivraisonService,
         private ZoneLivraison $zoneLivraison,
         private DelaisLivraison $delaisLivraison,
-        #[Autowire(expression: 'service("parametres_boutique").retrait()')] private array $retrait
-    )
-    {
+        #[Autowire(expression: 'service("parametres_boutique").retrait()')] private array $retrait,
+    ) {
         $this->stripeSecretKey = $_ENV['STRIPE_SECRET_KEY'] ?? '';
         \Stripe\Stripe::setApiKey($this->stripeSecretKey);
     }
@@ -56,72 +51,71 @@ final class PaiementController extends AbstractController
 
     #[Route('/paiement', name: 'app_paiement')]
     public function index(
-    PanierRepository $panierRepo,
-    LignePanierRepository $lignePanierRepo,
-    AdresseRepository $adresseRepo,
-    Request $request,
-    \App\Service\PanierService $panierService
-): Response
-    {
-       if (!$this->getUser() instanceof User) {
-    // Visiteur : la page de paiement s'ouvre sur l'étape « Mes informations » (créer son compte ici, ou se
-    // connecter) ; la suite (adresse, paiement) n'apparaît qu'une fois connecté. Panier vide : retour au panier.
-    if ($panierService->estVide()) {
-        $this->addFlash('warning', 'Votre panier est vide !');
-        return $this->redirectToRoute('app_panier_index');
-    }
-    // Après une connexion depuis cette page, retour au paiement (le panier de la session est repris)
-    $this->saveTargetPath($request->getSession(), 'main', $this->generateUrl('app_paiement'));
+        PanierRepository $panierRepo,
+        LignePanierRepository $lignePanierRepo,
+        AdresseRepository $adresseRepo,
+        Request $request,
+        \App\Service\PanierService $panierService,
+    ): Response {
+        if (!$this->getUser() instanceof User) {
+            // Visiteur : la page de paiement s'ouvre sur l'étape « Mes informations » (créer son compte ici, ou se
+            // connecter) ; la suite (adresse, paiement) n'apparaît qu'une fois connecté. Panier vide : retour au panier.
+            if ($panierService->estVide()) {
+                $this->addFlash('warning', 'Votre panier est vide !');
 
-    return $this->render('Page/paiement.html.twig', [
-        'show_success_modal' => false,
-        'anonyme' => true,
-        'modes_disponibles' => $this->fraisLivraisonService->modesDisponibles(),
-        'transporteur' => $this->fraisLivraisonService->transporteur(),
-        'retrait' => $this->retrait,
-        'livraison_estimee' => $this->delaisLivraison->phrase(new \DateTimeImmutable()),
-        'jours_expedition' => $this->delaisLivraison->joursExpeditionTexte(),
-    ]);
-}
-    $user = $this->getUser();
-    $panierService->migrerSessionVersBDD($user);
+                return $this->redirectToRoute('app_panier_index');
+            }
+            // Après une connexion depuis cette page, retour au paiement (le panier de la session est repris)
+            $this->saveTargetPath($request->getSession(), 'main', $this->generateUrl('app_paiement'));
+
+            return $this->render('Page/paiement.html.twig', [
+                'show_success_modal' => false,
+                'anonyme' => true,
+                'modes_disponibles' => $this->fraisLivraisonService->modesDisponibles(),
+                'transporteur' => $this->fraisLivraisonService->transporteur(),
+                'retrait' => $this->retrait,
+                'livraison_estimee' => $this->delaisLivraison->phrase(new \DateTimeImmutable()),
+                'jours_expedition' => $this->delaisLivraison->joursExpeditionTexte(),
+            ]);
+        }
+        $user = $this->getUser();
+        $panierService->migrerSessionVersBDD($user);
 
         $session = $this->container->get('request_stack')->getSession();
-       
+
         $sousTotalCentimes = 0;
         $panierData = [
             'lignes' => [],
             'total' => 0,
             'nombre_articles' => 0,
-            'is_empty' => true
+            'is_empty' => true,
         ];
 
-        {
-            $panier = $panierRepo->findOneBy(['user' => $user]);
+        $panier = $panierRepo->findOneBy(['user' => $user]);
 
-            if ($panier) {
-                $lignes = $lignePanierRepo->findBy(['panier' => $panier]);
-                $total = 0;
-                $nbArticles = 0;
-                $sousTotalCentimes = 0;
+        if ($panier) {
+            $lignes = $lignePanierRepo->findBy(['panier' => $panier]);
+            $total = 0;
+            $nbArticles = 0;
+            $sousTotalCentimes = 0;
 
-                foreach ($lignes as $ligne) {
-                    $total += $ligne->getSousTotal();
-                    $nbArticles += $ligne->getQuantite();
-                    $sousTotalCentimes += $this->enCentimes($ligne->getPrixUnitaire()) * $ligne->getQuantite();
-                }
-
-                $panierData = [
-                    'lignes' => $lignes,
-                    'total' => $total,
-                    'nombre_articles' => $nbArticles,
-                    'is_empty' => empty($lignes)
-                ];
+            foreach ($lignes as $ligne) {
+                $total += $ligne->getSousTotal();
+                $nbArticles += $ligne->getQuantite();
+                $sousTotalCentimes += $this->enCentimes($ligne->getPrixUnitaire()) * $ligne->getQuantite();
             }
+
+            $panierData = [
+                'lignes' => $lignes,
+                'total' => $total,
+                'nombre_articles' => $nbArticles,
+                'is_empty' => empty($lignes),
+            ];
         }
 
         if ($panierData['is_empty']) {
             $this->addFlash('warning', 'Votre panier est vide !');
+
             return $this->redirectToRoute('app_panier_index');
         }
 
@@ -143,7 +137,7 @@ final class PaiementController extends AbstractController
         $adressesNonDesservies = [];
         foreach ($adresses as $adresse) {
             $message = $this->zoneLivraison->messageNonDesservie($adresse->getCodePostal(), $adresse->getPays());
-            if ($message !== null) {
+            if (null !== $message) {
                 $adressesNonDesservies[$adresse->getId()] = $message;
             }
         }
@@ -188,9 +182,8 @@ final class PaiementController extends AbstractController
         LoggerInterface $logger,
         JetonPanier $jetonPanier,
         RateLimiterFactory $paiementSessionLimiter,
-        LancementPaiement $lancement
-    ): JsonResponse
-    {
+        LancementPaiement $lancement,
+    ): JsonResponse {
         // Jeton anti-CSRF (envoyé par paiement.js) : sans lui, rien n'est créé
         if (!$jetonPanier->estValide($request)) {
             return $jetonPanier->refus($request);
@@ -208,7 +201,7 @@ final class PaiementController extends AbstractController
         }
 
         // Limite de débit par client : chaque appel crée une commande « En attente » et une session Stripe
-        $limite = $paiementSessionLimiter->create('client-' . $user->getId())->consume();
+        $limite = $paiementSessionLimiter->create('client-'.$user->getId())->consume();
         if (!$limite->isAccepted()) {
             return new JsonResponse(
                 ['error' => 'Trop de tentatives de paiement en peu de temps. Merci de patienter quelques minutes avant de réessayer.'],
@@ -220,7 +213,7 @@ final class PaiementController extends AbstractController
         // Mode choisi par le client (jamais fait confiance à autre chose que les deux valeurs connues)
         $donnees = json_decode($request->getContent(), true);
         $mode = ModeLivraison::tryFrom((string) ($donnees['mode'] ?? ModeLivraison::LIVRAISON->value));
-        if ($mode === null) {
+        if (null === $mode) {
             return new JsonResponse(['error' => 'Mode de livraison invalide'], 400);
         }
 
@@ -236,17 +229,17 @@ final class PaiementController extends AbstractController
 
         // Livraison : une adresse du client est obligatoire. Retrait : aucune adresse.
         $adresse = null;
-        if ($mode === ModeLivraison::LIVRAISON) {
+        if (ModeLivraison::LIVRAISON === $mode) {
             $adresseId = $request->getSession()->get('adresse_livraison_id');
             $adresse = $adresseId ? $adresseRepo->find($adresseId) : null;
 
-            if ($adresse === null || $adresse->getUser()?->getId() !== $user->getId()) {
+            if (null === $adresse || $adresse->getUser()?->getId() !== $user->getId()) {
                 return new JsonResponse(['error' => 'Veuillez choisir une adresse de livraison.'], 400);
             }
 
             // Zone desservie : France métropolitaine hors Corse (vérifié ICI, jamais seulement dans le navigateur)
             $nonDesservie = $this->zoneLivraison->messageNonDesservie($adresse->getCodePostal(), $adresse->getPays());
-            if ($nonDesservie !== null) {
+            if (null !== $nonDesservie) {
                 return new JsonResponse(['error' => $nonDesservie, 'adresse_non_desservie' => true], 400);
             }
         }
@@ -271,7 +264,7 @@ final class PaiementController extends AbstractController
                 ...$stockCookies->verifierBoxes($lignes),
                 ...$stockCookies->verifier($stockCookies->besoinsDepuisPanier($lignes)),
             ];
-            if ($problemesStock !== []) {
+            if ([] !== $problemesStock) {
                 return new JsonResponse([
                     'error' => implode("\n", $problemesStock),
                     'stock_insuffisant' => $problemesStock,
@@ -287,12 +280,11 @@ final class PaiementController extends AbstractController
                 $mode,
                 $adresse,
                 $user->getNomComplet(),
-                $adresse !== null ? ($adresse->getTelephone() ?: $user->getTelephone()) : null,
+                null !== $adresse ? ($adresse->getTelephone() ?: $user->getTelephone()) : null,
                 (string) $user->getEmail()
             );
 
             return new JsonResponse(['sessionId' => $checkoutSession->id]);
-
         } catch (\Exception $e) {
             // Le détail technique (SQL, Stripe...) va dans les logs, jamais au navigateur du client
             $logger->error('Création de la session de paiement en échec.', ['erreur' => $e->getMessage(), 'classe' => $e::class]);
@@ -307,13 +299,13 @@ final class PaiementController extends AbstractController
         Request $request,
         CommandeRepository $commandeRepo,
         EntityManagerInterface $em,
-        \App\Service\PaiementCommandeService $paiementCommandeService
-    ): Response
-    {
+        \App\Service\PaiementCommandeService $paiementCommandeService,
+    ): Response {
         $sessionId = $request->query->get('session_id');
 
         if (!$sessionId) {
             $this->addFlash('error', 'Session de paiement invalide');
+
             return $this->redirectToRoute('app_home');
         }
 
@@ -322,13 +314,13 @@ final class PaiementController extends AbstractController
 
         // Attendre au plus 2 secondes que le webhook confirme (la page se met ensuite à jour toute seule)
         $commande = null;
-        for ($i = 0; $i < 2; $i++) {
+        for ($i = 0; $i < 2; ++$i) {
             $commande = $commandeRepo->findOneBy(['stripeSessionId' => $sessionId]);
             if ($commande) {
                 // La commande « En attente » existe dès la création du paiement : on attend
                 // que le webhook l'ait fait passer à « Payée » (ou « À vérifier »).
                 $em->refresh($commande);
-                if ($commande->getStatut() !== CommandeStatut::EN_ATTENTE) {
+                if (CommandeStatut::EN_ATTENTE !== $commande->getStatut()) {
                     break;
                 }
             }
@@ -337,8 +329,9 @@ final class PaiementController extends AbstractController
 
         // Une commande n'est visible que par son propriétaire, ou (commande sans compte) par la session
         // du navigateur qui l'a passée. Toute autre commande est refusée.
-        if ($commande !== null && !$this->peutVoir($commande, $request)) {
+        if (null !== $commande && !$this->peutVoir($commande, $request)) {
             $this->addFlash('error', 'Cette commande ne vous appartient pas.');
+
             return $this->redirectToRoute('app_home');
         }
 
@@ -349,7 +342,7 @@ final class PaiementController extends AbstractController
         // reçu » n'apparaît que lorsque Stripe l'a vraiment confirmé (la page interroge l'état toute seule).
         if ($commande) {
             // Les articles de la commande quittent le panier dès le retour (le webhook ne les retirera pas une 2e fois)
-            if ($commande->getStatut() === CommandeStatut::EN_ATTENTE) {
+            if (CommandeStatut::EN_ATTENTE === $commande->getStatut()) {
                 $paiementCommandeService->retirerDuPanierAuRetour($commande);
             }
 
@@ -384,7 +377,7 @@ final class PaiementController extends AbstractController
     public function etat(Request $request, CommandeRepository $commandeRepo): JsonResponse
     {
         $commande = $commandeRepo->findOneBy(['stripeSessionId' => (string) $request->query->get('session_id')]);
-        if ($commande === null || !$this->peutVoir($commande, $request)) {
+        if (null === $commande || !$this->peutVoir($commande, $request)) {
             return new JsonResponse(['etat' => 'inconnu'], 404);
         }
 
@@ -394,7 +387,7 @@ final class PaiementController extends AbstractController
     /** Le client connecté propriétaire, ou, pour une commande sans compte, la session qui vient de la passer. */
     private function peutVoir(\App\Entity\Commande $commande, Request $request): bool
     {
-        if ($commande->getUser() !== null) {
+        if (null !== $commande->getUser()) {
             return $commande->getUser() === $this->getUser();
         }
 
@@ -407,6 +400,7 @@ final class PaiementController extends AbstractController
     {
         $session = $this->container->get('request_stack')->getSession();
         $session->remove('commande_success');
+
         return new JsonResponse(['success' => true]);
     }
 
@@ -427,7 +421,7 @@ final class PaiementController extends AbstractController
 
         // L'adresse doit appartenir au client connecté et se trouver dans la zone desservie
         $adresse = $adresseRepo->find($adresseId);
-        if ($adresse === null || $adresse->getUser() !== $this->getUser()) {
+        if (null === $adresse || $adresse->getUser() !== $this->getUser()) {
             return new JsonResponse(['error' => 'Adresse invalide'], 400);
         }
         if (($nonDesservie = $this->zoneLivraison->messageNonDesservie($adresse->getCodePostal(), $adresse->getPays())) !== null) {

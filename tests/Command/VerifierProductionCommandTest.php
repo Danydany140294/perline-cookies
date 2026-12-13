@@ -22,7 +22,7 @@ final class VerifierProductionCommandTest extends KernelTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
-        $this->definir($this->valeurInitiale === false ? null : $this->valeurInitiale);
+        $this->definir(false === $this->valeurInitiale ? null : $this->valeurInitiale);
     }
 
     public function testInscriptionsOuvertesRefusees(): void
@@ -43,14 +43,14 @@ final class VerifierProductionCommandTest extends KernelTestCase
 
     private function definir(?string $valeur): void
     {
-        if ($valeur === null) {
+        if (null === $valeur) {
             unset($_SERVER['DEMO_INSCRIPTIONS_OUVERTES'], $_ENV['DEMO_INSCRIPTIONS_OUVERTES']);
             putenv('DEMO_INSCRIPTIONS_OUVERTES');
 
             return;
         }
         $_SERVER['DEMO_INSCRIPTIONS_OUVERTES'] = $_ENV['DEMO_INSCRIPTIONS_OUVERTES'] = $valeur;
-        putenv('DEMO_INSCRIPTIONS_OUVERTES=' . $valeur);
+        putenv('DEMO_INSCRIPTIONS_OUVERTES='.$valeur);
     }
 
     /** La ligne du tableau consacrée à la création de compte en démonstration */
@@ -63,6 +63,6 @@ final class VerifierProductionCommandTest extends KernelTestCase
                 return $ligne;
             }
         }
-        $this->fail('Ligne « ' . self::LIGNE . ' » absente de la vérification.');
+        $this->fail('Ligne « '.self::LIGNE.' » absente de la vérification.');
     }
 }

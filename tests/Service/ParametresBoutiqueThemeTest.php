@@ -33,11 +33,11 @@ class ParametresBoutiqueThemeTest extends TestCase
             if ('perline' === $theme) {
                 continue;
             }
-            $fichier = $racine . '/public/css/site/themes/' . $theme . '.css';
+            $fichier = $racine.'/public/css/site/themes/'.$theme.'.css';
             $this->assertFileExists($fichier);
-            $this->assertStringContainsString('html[data-theme="' . $theme . '"]', (string) file_get_contents($fichier));
+            $this->assertStringContainsString('html[data-theme="'.$theme.'"]', (string) file_get_contents($fichier));
         }
-        $gabarit = (string) file_get_contents($racine . '/templates/base.html.twig');
+        $gabarit = (string) file_get_contents($racine.'/templates/base.html.twig');
         $this->assertStringContainsString('data-theme="{{ theme }}"', $gabarit);
         $this->assertStringContainsString("css/site/themes/' ~ theme ~ '.css", $gabarit);
     }

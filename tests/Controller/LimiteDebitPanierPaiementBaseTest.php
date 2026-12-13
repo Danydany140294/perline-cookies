@@ -22,18 +22,18 @@ class LimiteDebitPanierPaiementBaseTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->marque = 'lim' . bin2hex(random_bytes(4));
-        $this->ip = '10.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(1, 254); // adresse unique : le compteur est conservé entre deux exécutions
+        $this->marque = 'lim'.bin2hex(random_bytes(4));
+        $this->ip = '10.'.random_int(0, 255).'.'.random_int(0, 255).'.'.random_int(1, 254); // adresse unique : le compteur est conservé entre deux exécutions
     }
 
     protected function tearDown(): void
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->getConnection()->executeStatement('DELETE lp FROM ligne_panier lp JOIN produit p ON p.id = lp.produit_id WHERE p.name LIKE ?', [$this->marque . '%']);
-        $em->createQuery('DELETE FROM ' . Commande::class . ' c WHERE c.user IN (SELECT u.id FROM ' . User::class . ' u WHERE u.email LIKE :m)')->setParameter('m', $this->marque . '%')->execute();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :m')->setParameter('m', $this->marque . '%')->execute();
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :m')->setParameter('m', $this->marque . '%')->execute();
+        $em->getConnection()->executeStatement('DELETE lp FROM ligne_panier lp JOIN produit p ON p.id = lp.produit_id WHERE p.name LIKE ?', [$this->marque.'%']);
+        $em->createQuery('DELETE FROM '.Commande::class.' c WHERE c.user IN (SELECT u.id FROM '.User::class.' u WHERE u.email LIKE :m)')->setParameter('m', $this->marque.'%')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :m')->setParameter('m', $this->marque.'%')->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :m')->setParameter('m', $this->marque.'%')->execute();
         parent::tearDown();
     }
 
@@ -48,7 +48,7 @@ class LimiteDebitPanierPaiementBaseTest extends WebTestCase
     {
         $this->assertSame(60, (int) static::getContainer()->getParameter('env(PANIER_LIMITE)'), 'limite par défaut : 60 ajouts par minute');
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $p = (new Produit())->setName($this->marque . ' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock(9)->setIsActive(true);
+        $p = (new Produit())->setName($this->marque.' Cookie')->setPrix(3.5)->setDescription('Essai')->setImage('essai.png')->setStock(9)->setIsActive(true);
         $em->persist($p);
         $em->flush();
         $jeton = $this->jeton();
@@ -56,21 +56,21 @@ class LimiteDebitPanierPaiementBaseTest extends WebTestCase
 
         // 60 demandes (acceptées ou refusées pour le stock : 409 au-delà de 9 cookies) : jamais 429
         for ($i = 1; $i <= 60; ++$i) {
-            $this->client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], $serveur);
-            $this->assertNotSame(429, $this->client->getResponse()->getStatusCode(), 'demande n° ' . $i);
+            $this->client->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => 1], [], $serveur);
+            $this->assertNotSame(429, $this->client->getResponse()->getStatusCode(), 'demande n° '.$i);
         }
 
-        $this->client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], $serveur);
+        $this->client->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => 1], [], $serveur);
         $this->assertResponseStatusCodeSame(429);
         $this->assertResponseHasHeader('Retry-After');
         $this->assertStringContainsString('Trop d\'ajouts', json_decode((string) $this->client->getResponse()->getContent(), true)['message']);
 
         // Box personnalisée : même compteur
-        $this->client->request('POST', '/panier/ajouter-box-personnalisable', [], [], $serveur + ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['cookies' => ['produit_' . $p->getId() => 6], 'taille' => 6]));
+        $this->client->request('POST', '/panier/ajouter-box-personnalisable', [], [], $serveur + ['CONTENT_TYPE' => 'application/json'], (string) json_encode(['cookies' => ['produit_'.$p->getId() => 6], 'taille' => 6]));
         $this->assertResponseStatusCodeSame(429);
 
         // Une autre adresse IP n'est pas concernée
-        $this->client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], ['REMOTE_ADDR' => '10.255.255.' . random_int(1, 254)] + $serveur);
+        $this->client->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => 1], [], ['REMOTE_ADDR' => '10.255.255.'.random_int(1, 254)] + $serveur);
         $this->assertNotSame(429, $this->client->getResponse()->getStatusCode());
     }
 
@@ -78,7 +78,7 @@ class LimiteDebitPanierPaiementBaseTest extends WebTestCase
     {
         $this->assertSame(10, (int) static::getContainer()->getParameter('env(PAIEMENT_SESSION_LIMITE)'));
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $user = (new User())->setEmail($this->marque . '@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
+        $user = (new User())->setEmail($this->marque.'@exemple.invalid')->setNom('Essai')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('!');
         $em->persist($user);
         $em->flush();
         $this->client->loginUser($user);
@@ -91,11 +91,11 @@ class LimiteDebitPanierPaiementBaseTest extends WebTestCase
         };
 
         for ($i = 1; $i <= 10; ++$i) {
-            $this->assertNotSame(429, $envoyer(), 'demande n° ' . $i);
+            $this->assertNotSame(429, $envoyer(), 'demande n° '.$i);
         }
         $this->assertSame(429, $envoyer());
         $this->assertResponseHasHeader('Retry-After');
         $this->assertStringContainsString('Trop de tentatives de paiement', json_decode((string) $this->client->getResponse()->getContent(), true)['error']);
-        $this->assertSame(0, (int) $em->createQuery('SELECT COUNT(c.id) FROM ' . Commande::class . ' c WHERE c.user = :u')->setParameter('u', $user)->getSingleScalarResult());
+        $this->assertSame(0, (int) $em->createQuery('SELECT COUNT(c.id) FROM '.Commande::class.' c WHERE c.user = :u')->setParameter('u', $user)->getSingleScalarResult());
     }
 }

@@ -69,7 +69,7 @@ class VerificationEmail
     /** La signature est valide ET le lien n'a pas expiré. */
     public function verifier(string $urlComplete, ?int $expires, ?int $maintenant = null): bool
     {
-        return $expires !== null && $expires >= ($maintenant ?? time()) && $this->signataire->check($urlComplete);
+        return null !== $expires && $expires >= ($maintenant ?? time()) && $this->signataire->check($urlComplete);
     }
 
     private function envoyer(string $a, string $sujet, string $gabarit, array $contexte): void

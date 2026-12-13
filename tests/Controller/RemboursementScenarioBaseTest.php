@@ -51,14 +51,14 @@ class RemboursementScenarioBaseTest extends WebTestCase
 
     private function paiement(): string
     {
-        return 'pi_' . $this->marque;
+        return 'pi_'.$this->marque;
     }
 
     /** charge.refunded tel que Stripe l'envoie : montant CUMULÉ remboursé sur la charge. */
     private function rembourser(int $cumulCentimes): ?string
     {
         [$code, $statut] = $this->evenementStripe('charge.refunded', [
-            'id' => 'ch_' . $this->marque, 'object' => 'charge', 'payment_intent' => $this->paiement(),
+            'id' => 'ch_'.$this->marque, 'object' => 'charge', 'payment_intent' => $this->paiement(),
             'amount' => self::TOTAL_CENTIMES, 'amount_refunded' => $cumulCentimes, 'refunded' => $cumulCentimes >= self::TOTAL_CENTIMES,
             'currency' => 'eur', 'paid' => true, 'status' => 'succeeded',
         ]);
@@ -88,7 +88,7 @@ class RemboursementScenarioBaseTest extends WebTestCase
     public function testRemboursementPartielPuisTotal(): void
     {
         [$commandeId, $produitId] = $this->commandePayee();
-        $email = $this->marque . '@exemple.invalid';
+        $email = $this->marque.'@exemple.invalid';
         [$facture] = $this->documents($commandeId);
         $this->assertNotNull($facture, 'Facture émise au paiement');
         $this->assertEqualsWithDelta(10.5, $facture->getTotalTtc(), 0.001);
@@ -136,7 +136,7 @@ class RemboursementScenarioBaseTest extends WebTestCase
         [$commandeId, $produitId] = $this->commandePayee();
 
         $this->assertSame(RemboursementCommandeService::REMBOURSEE, $this->rembourser(self::TOTAL_CENTIMES));
-        $this->assertCount(1, $this->emailsAuClient($this->marque . '@exemple.invalid'));
+        $this->assertCount(1, $this->emailsAuClient($this->marque.'@exemple.invalid'));
         $this->assertSame(RemboursementCommandeService::DEJA_TRAITEE, $this->rembourser(self::TOTAL_CENTIMES), 'Rejeu sans effet');
         [$facture, $avoirs] = $this->documents($commandeId);
         $this->assertCount(1, $avoirs);

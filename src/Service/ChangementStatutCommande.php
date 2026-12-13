@@ -17,7 +17,7 @@ class ChangementStatutCommande
 {
     public function __construct(
         private Registry $workflows,
-        private ContexteChangementStatut $contexte
+        private ContexteChangementStatut $contexte,
     ) {
     }
 
@@ -32,12 +32,8 @@ class ChangementStatutCommande
         }
 
         $transition = $this->transition($commande, $de, $vers);
-        if ($transition === null) {
-            throw new \LogicException(sprintf(
-                'Changement de statut interdit : « %s » → « %s ».',
-                $de?->getLibelle() ?? '?',
-                $vers->getLibelle()
-            ));
+        if (null === $transition) {
+            throw new \LogicException(sprintf('Changement de statut interdit : « %s » → « %s ».', $de?->getLibelle() ?? '?', $vers->getLibelle()));
         }
 
         $this->contexte->definir($source, $auteur, $note);
@@ -60,12 +56,13 @@ class ChangementStatutCommande
      */
     public function avertissementAnnulation(?CommandeStatut $de, CommandeStatut $vers): ?string
     {
-        if ($vers !== CommandeStatut::ANNULEE || $de === null || !in_array($de, self::STATUTS_ARGENT_ENCAISSE, true)) {
+        if (CommandeStatut::ANNULEE !== $vers || null === $de || !in_array($de, self::STATUTS_ARGENT_ENCAISSE, true)) {
             return null;
         }
 
         return 'Cette commande est payée : pense à la rembourser dans Stripe.';
     }
+
     /** Ce changement est-il autorisé par le workflow ? (même statut = rien à faire = autorisé) */
     /**
      * Statuts que SEUL le système peut poser (webhook Stripe, commande de rattrapage `app:stripe-rejouer-evenement`) :
@@ -79,7 +76,7 @@ class ChangementStatutCommande
     {
         return match ($vers) {
             CommandeStatut::REMBOURSEE, CommandeStatut::A_VERIFIER => true,
-            CommandeStatut::PAYEE => $de === CommandeStatut::EN_ATTENTE,
+            CommandeStatut::PAYEE => CommandeStatut::EN_ATTENTE === $de,
             default => false,
         };
     }
@@ -87,15 +84,16 @@ class ChangementStatutCommande
     /** Message à afficher si la transition demandée par l'administrateur exige une note, sinon null. */
     public function noteObligatoire(?CommandeStatut $de, CommandeStatut $vers): ?string
     {
-        if ($vers === CommandeStatut::RETOURNEE && $de !== $vers) {
+        if (CommandeStatut::RETOURNEE === $vers && $de !== $vers) {
             return 'indiquez le motif du retour dans « Note du changement de statut ».';
         }
-        if ($de === CommandeStatut::A_VERIFIER && $vers === CommandeStatut::PAYEE) {
+        if (CommandeStatut::A_VERIFIER === $de && CommandeStatut::PAYEE === $vers) {
             return 'indiquez dans « Note du changement de statut » comment le paiement a été vérifié (Stripe, montant, écart).';
         }
 
         return null;
     }
+
     /** Statuts que l'administrateur peut choisir depuis $de` : atteignables par le workflow ET non réservés au système. */
     public function statutsChoisissablesParAdmin(Commande $commande): array
     {
@@ -109,7 +107,7 @@ class ChangementStatutCommande
 
     public function peutAller(Commande $commande, ?CommandeStatut $de, CommandeStatut $vers): bool
     {
-        return $de === $vers || ($de !== null && $this->transition($commande, $de, $vers) !== null);
+        return $de === $vers || (null !== $de && null !== $this->transition($commande, $de, $vers));
     }
 
     /** @return list<CommandeStatut> les statuts atteignables depuis le statut actuel */
@@ -137,7 +135,7 @@ class ChangementStatutCommande
     private function transition(Commande $commande, ?CommandeStatut $de, CommandeStatut $vers): ?Transition
     {
         // Retrait sur place : jamais « Expédiée » ni « Livrée » ; livraison : jamais « Prête à retirer » ni « Retirée »
-        if ($de === null || !$vers->convientAuMode($commande->getModeLivraison())) {
+        if (null === $de || !$vers->convientAuMode($commande->getModeLivraison())) {
             return null;
         }
 

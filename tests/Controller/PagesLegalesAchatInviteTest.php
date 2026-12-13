@@ -15,7 +15,7 @@ class PagesLegalesAchatInviteTest extends WebTestCase
 
     protected function tearDown(): void
     {
-        if ($this->avant === null) {
+        if (null === $this->avant) {
             unset($_SERVER['BOUTIQUE_FONCTION_ACHAT_INVITE'], $_ENV['BOUTIQUE_FONCTION_ACHAT_INVITE']);
         } else {
             $_SERVER['BOUTIQUE_FONCTION_ACHAT_INVITE'] = $_ENV['BOUTIQUE_FONCTION_ACHAT_INVITE'] = $this->avant;

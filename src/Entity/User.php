@@ -37,7 +37,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     // ⭐ INFORMATIONS PERSONNELLES
-    
+
     #[ORM\Column(length: 255)]
     private ?string $nom = null;
 
@@ -54,7 +54,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeInterface $dateNaissance = null;
 
     // ⭐ FIDÉLITÉ & DATES
-    
+
     #[ORM\Column(options: ['default' => 0])]
     private int $pointsFidelite = 0;
 
@@ -62,7 +62,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?\DateTimeInterface $dateInscription = null;
 
     // ⭐ STRIPE (pour les paiements)
-    
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $stripeCustomerId = null;
 
@@ -133,6 +133,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setEmail(string $email): static
     {
         $this->email = $email;
+
         return $this;
     }
 
@@ -145,12 +146,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $roles = $this->roles;
         $roles[] = 'ROLE_USER';
+
         return array_unique($roles);
     }
 
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
+
         return $this;
     }
 
@@ -162,6 +165,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPassword(string $password): static
     {
         $this->password = $password;
+
         return $this;
     }
 
@@ -182,6 +186,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setNom(string $nom): static
     {
         $this->nom = $nom;
+
         return $this;
     }
 
@@ -193,6 +198,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPrenom(string $prenom): static
     {
         $this->prenom = $prenom;
+
         return $this;
     }
 
@@ -204,6 +210,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setTelephone(?string $telephone): static
     {
         $this->telephone = $telephone;
+
         return $this;
     }
 
@@ -215,6 +222,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setAvatar(?string $avatar): static
     {
         $this->avatar = $avatar;
+
         return $this;
     }
 
@@ -226,19 +234,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDateNaissance(?\DateTimeInterface $dateNaissance): static
     {
         $this->dateNaissance = $dateNaissance;
+
         return $this;
     }
 
     /**
-     * Retourne l'âge de l'utilisateur
+     * Retourne l'âge de l'utilisateur.
      */
     public function getAge(): ?int
     {
         if (!$this->dateNaissance) {
             return null;
         }
-        
+
         $now = new \DateTime();
+
         return $now->diff($this->dateNaissance)->y;
     }
 
@@ -254,18 +264,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPointsFidelite(int $pointsFidelite): static
     {
         $this->pointsFidelite = $pointsFidelite;
+
         return $this;
     }
 
     public function ajouterPoints(int $points): static
     {
         $this->pointsFidelite += $points;
+
         return $this;
     }
 
     public function retirerPoints(int $points): static
     {
         $this->pointsFidelite = max(0, $this->pointsFidelite - $points);
+
         return $this;
     }
 
@@ -277,15 +290,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDateInscription(\DateTimeInterface $dateInscription): static
     {
         $this->dateInscription = $dateInscription;
+
         return $this;
     }
 
     /**
-     * Retourne le nombre de jours depuis l'inscription
+     * Retourne le nombre de jours depuis l'inscription.
      */
     public function getJoursDepuisInscription(): int
     {
         $now = new \DateTime();
+
         return $now->diff($this->dateInscription)->days;
     }
 
@@ -301,6 +316,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setStripeCustomerId(?string $stripeCustomerId): static
     {
         $this->stripeCustomerId = $stripeCustomerId;
+
         return $this;
     }
 
@@ -322,6 +338,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->commandes->add($commande);
             $commande->setUser($this);
         }
+
         return $this;
     }
 
@@ -332,22 +349,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $commande->setUser(null);
             }
         }
+
         return $this;
     }
 
     /**
-     * Récupère la dernière commande de l'utilisateur
+     * Récupère la dernière commande de l'utilisateur.
      */
     public function getDerniereCommande(): ?Commande
     {
         if ($this->commandes->isEmpty()) {
             return null;
         }
+
         return $this->commandes->first() ?: null;
     }
 
     /**
-     * Retourne le nombre total de commandes
+     * Retourne le nombre total de commandes.
      */
     public function getNombreCommandes(): int
     {
@@ -355,7 +374,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * Retourne le montant total dépensé
+     * Retourne le montant total dépensé.
      */
     public function getMontantTotalDepense(): float
     {
@@ -363,6 +382,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         foreach ($this->commandes as $commande) {
             $total += $commande->getTotalTTC();
         }
+
         return $total;
     }
 
@@ -384,6 +404,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->adresses->add($adresse);
             $adresse->setUser($this);
         }
+
         return $this;
     }
 
@@ -394,11 +415,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $adresse->setUser(null);
             }
         }
+
         return $this;
     }
 
     /**
-     * Retourne l'adresse par défaut de l'utilisateur
+     * Retourne l'adresse par défaut de l'utilisateur.
      */
     public function getAdresseParDefaut(): ?Adresse
     {
@@ -407,11 +429,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 return $adresse;
             }
         }
+
         return $this->adresses->first() ?: null;
     }
 
     /**
-     * Retourne le nombre d'adresses enregistrées
+     * Retourne le nombre d'adresses enregistrées.
      */
     public function getNombreAdresses(): int
     {
@@ -436,6 +459,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             $this->avis->add($avi);
             $avi->setUser($this);
         }
+
         return $this;
     }
 
@@ -446,6 +470,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $avi->setUser(null);
             }
         }
+
         return $this;
     }
 
@@ -466,12 +491,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         if (!$this->favoris->contains($favori)) {
             $this->favoris->add($favori);
         }
+
         return $this;
     }
 
     public function removeFavori(Produit $favori): static
     {
         $this->favoris->removeElement($favori);
+
         return $this;
     }
 
@@ -485,44 +512,48 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     // ========================================
 
     /**
-     * Retourne le nom complet de l'utilisateur
+     * Retourne le nom complet de l'utilisateur.
      */
     public function getNomComplet(): string
     {
-        return trim($this->prenom . ' ' . $this->nom);
+        return trim($this->prenom.' '.$this->nom);
     }
 
     /**
-     * Retourne les initiales de l'utilisateur
+     * Retourne les initiales de l'utilisateur.
      */
     public function getInitiales(): string
     {
         $prenom = $this->prenom ? substr($this->prenom, 0, 1) : '';
         $nom = $this->nom ? substr($this->nom, 0, 1) : '';
-        return strtoupper($prenom . $nom);
+
+        return strtoupper($prenom.$nom);
     }
 
     /**
-     * Vérifie si l'utilisateur a complété son profil
+     * Vérifie si l'utilisateur a complété son profil.
      */
     public function isProfilComplet(): bool
     {
-        return $this->nom !== null 
-            && $this->prenom !== null 
-            && $this->telephone !== null 
-            && $this->dateNaissance !== null
+        return null !== $this->nom
+            && null !== $this->prenom
+            && null !== $this->telephone
+            && null !== $this->dateNaissance
             && $this->adresses->count() > 0;
     }
 
     /**
-     * Représentation string de l'utilisateur
+     * Représentation string de l'utilisateur.
      */
     public function __toString(): string
     {
-        return $this->getNomComplet() . ' (' . $this->email . ')';
+        return $this->getNomComplet().' ('.$this->email.')';
     }
 
-    public function getAnonymiseLe(): ?\DateTimeImmutable { return $this->anonymiseLe; }
+    public function getAnonymiseLe(): ?\DateTimeImmutable
+    {
+        return $this->anonymiseLe;
+    }
 
     public function setAnonymiseLe(?\DateTimeImmutable $anonymiseLe): static
     {
@@ -531,9 +562,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function isAnonymise(): bool { return $this->anonymiseLe !== null; }
+    public function isAnonymise(): bool
+    {
+        return null !== $this->anonymiseLe;
+    }
 
-    public function isEmailVerifie(): bool { return $this->emailVerifie; }
+    public function isEmailVerifie(): bool
+    {
+        return $this->emailVerifie;
+    }
 
     public function setEmailVerifie(bool $emailVerifie): static
     {
@@ -542,7 +579,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getEmailEnAttente(): ?string { return $this->emailEnAttente; }
+    public function getEmailEnAttente(): ?string
+    {
+        return $this->emailEnAttente;
+    }
 
     public function setEmailEnAttente(?string $emailEnAttente): static
     {

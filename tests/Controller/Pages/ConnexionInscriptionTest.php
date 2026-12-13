@@ -15,11 +15,11 @@ class ConnexionInscriptionTest extends WebTestCase
         $this->assertSelectorExists('header#entete'); // dans la barre du site (plus de page à part)
         $form = $crawler->filter('.connexion form[action="/login"]');
         foreach (['email', 'password', '_csrf_token'] as $nom) {
-            $this->assertCount(1, $form->filter('[name="' . $nom . '"]'), $nom);
+            $this->assertCount(1, $form->filter('[name="'.$nom.'"]'), $nom);
         }
         $this->assertSame('current-password', $form->filter('#password')->attr('autocomplete'));
         foreach (['/reset-password', '/register'] as $lien) {
-            $this->assertSelectorExists('.connexion a[href="' . $lien . '"]');
+            $this->assertSelectorExists('.connexion a[href="'.$lien.'"]');
         }
         $this->assertStringNotContainsString('tailwind.css', (string) $client->getResponse()->getContent());
     }
@@ -30,8 +30,8 @@ class ConnexionInscriptionTest extends WebTestCase
         $crawler = $client->request('GET', '/register');
         $this->assertResponseIsSuccessful();
         foreach (['Nom', 'Prenom', 'email', 'Telephone', 'plainPassword'] as $champ) {
-            $id = $crawler->filter('[name="registration_form[' . $champ . ']"]')->attr('id');
-            $this->assertCount(1, $crawler->filter('label[for="' . $id . '"]'), 'étiquette de ' . $champ);
+            $id = $crawler->filter('[name="registration_form['.$champ.']"]')->attr('id');
+            $this->assertCount(1, $crawler->filter('label[for="'.$id.'"]'), 'étiquette de '.$champ);
         }
         $this->assertSelectorExists('[data-montre-mdp]');
 

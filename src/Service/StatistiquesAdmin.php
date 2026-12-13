@@ -47,7 +47,7 @@ class StatistiquesAdmin
     {
         $qb = $this->em->createQueryBuilder()->select('COUNT(c.id)')->from(Commande::class, 'c')->where('c.statut IN (:statuts)')
             ->setParameter('statuts', array_map(static fn (string $s) => CommandeStatut::from($s), $statuts));
-        if ($depuis !== null) {
+        if (null !== $depuis) {
             $qb->andWhere('c.dateCommande >= :depuis')->setParameter('depuis', $depuis);
         }
 
@@ -57,7 +57,7 @@ class StatistiquesAdmin
     /** Commandes payées depuis cette date : la date de PAIEMENT est la date d'émission de la facture. */
     private function commandesPayeesDepuis(\DateTimeImmutable $depuis): int
     {
-        $statuts = "'" . implode("','", self::STATUTS_PAYES) . "'";
+        $statuts = "'".implode("','", self::STATUTS_PAYES)."'";
 
         return (int) $this->em->getConnection()->fetchOne(
             "SELECT COUNT(*) FROM commande WHERE statut IN ($statuts)
@@ -69,7 +69,7 @@ class StatistiquesAdmin
     /** @return array{ttc: float, ht: float, commandes: int, sans_ht: int} */
     private function chiffreAffaires(\DateTimeImmutable $depuis): array
     {
-        $statuts = "'" . implode("','", self::STATUTS_PAYES) . "'";
+        $statuts = "'".implode("','", self::STATUTS_PAYES)."'";
         $ligne = $this->em->getConnection()->fetchAssociative(
             "SELECT COALESCE(SUM(total_ttc - montant_rembourse), 0) AS ttc,
                     COALESCE(SUM(CASE WHEN total_ht IS NOT NULL AND total_ttc > 0 THEN total_ht * (total_ttc - montant_rembourse) / total_ttc ELSE 0 END), 0) AS ht,

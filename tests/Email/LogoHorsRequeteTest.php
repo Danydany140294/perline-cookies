@@ -25,7 +25,7 @@ final class LogoHorsRequeteTest extends KernelTestCase
     public function testLeLogoUtiliseDefaultUriHorsRequete(): void
     {
         $_SERVER['DEFAULT_URI'] = $_ENV['DEFAULT_URI'] = self::ADRESSE;
-        putenv('DEFAULT_URI=' . self::ADRESSE);
+        putenv('DEFAULT_URI='.self::ADRESSE);
         self::bootKernel();
         $this->assertNull(self::getContainer()->get(RequestStack::class)->getMainRequest(), 'Rendu hors requête, comme le worker.');
 
@@ -36,7 +36,7 @@ final class LogoHorsRequeteTest extends KernelTestCase
         self::getContainer()->get(BodyRendererInterface::class)->render($email);
 
         $this->assertSame(1, preg_match('/<img src="([^"]*)"/', (string) $email->getHtmlBody(), $trouve), 'Logo présent dans l\'e-mail.');
-        $this->assertStringStartsWith(self::ADRESSE . '/', $trouve[1]);
+        $this->assertStringStartsWith(self::ADRESSE.'/', $trouve[1]);
         $this->assertStringEndsWith('perline-email-240.png', $trouve[1]);
     }
 }

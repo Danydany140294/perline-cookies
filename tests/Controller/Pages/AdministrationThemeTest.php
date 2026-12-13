@@ -13,7 +13,7 @@ class AdministrationThemeTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'theme-admin-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', 'theme-admin-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -21,7 +21,7 @@ class AdministrationThemeTest extends WebTestCase
     {
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $admin = (new User())->setEmail('theme-admin-' . bin2hex(random_bytes(4)) . '@exemple.invalid')->setNom('Test')->setPrenom('Admin')->setRoles(['ROLE_ADMIN'])->setPassword('x');
+        $admin = (new User())->setEmail('theme-admin-'.bin2hex(random_bytes(4)).'@exemple.invalid')->setNom('Test')->setPrenom('Admin')->setRoles(['ROLE_ADMIN'])->setPassword('x');
         $em->persist($admin);
         $em->flush();
         $client->loginUser($admin);
@@ -34,7 +34,7 @@ class AdministrationThemeTest extends WebTestCase
             // Aucune feuille de la boutique dans l'administration (identité distincte)
             $this->assertStringNotContainsString('css/site/', $html, $url);
         }
-        $css = (string) file_get_contents(\dirname(__DIR__, 3) . '/public/css/admin/perline-admin.css');
+        $css = (string) file_get_contents(\dirname(__DIR__, 3).'/public/css/admin/perline-admin.css');
         $this->assertStringContainsString('.ea-dark-scheme', $css);
         $this->assertStringNotContainsString('#5A1E3A', $css); // pas la couleur de la boutique
     }

@@ -16,7 +16,11 @@ class AccueilTest extends WebTestCase
 
     public function testCookiesALaUneDAbordPuisEnVentePuisEpuises(): void
     {
-        $a = $this->produit('A'); $b = $this->produit('B'); $c = $this->produit('C', 0); $d = $this->produit('D'); $e = $this->produit('E');
+        $a = $this->produit('A');
+        $b = $this->produit('B');
+        $c = $this->produit('C', 0);
+        $d = $this->produit('D');
+        $e = $this->produit('E');
         // B est à la une : il passe devant ; C (épuisé) passe après les cookies en vente ; 3 cookies au plus, sans doublon
         $this->assertSame([$b, $a, $d], HomeController::cookiesAccueil([$b], [$a, $b, $c, $d, $e]));
         $this->assertSame([$a, $d, $c], HomeController::cookiesAccueil([], [$a, $c, $d]));

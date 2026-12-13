@@ -40,7 +40,7 @@ class EnTetesSecuriteListener
                 $reponse->headers->set($nom, $valeur);
             }
         }
-        if ($this->environnement === 'prod' && $evenement->getRequest()->isSecure() && !$reponse->headers->has('Strict-Transport-Security')) {
+        if ('prod' === $this->environnement && $evenement->getRequest()->isSecure() && !$reponse->headers->has('Strict-Transport-Security')) {
             $reponse->headers->set('Strict-Transport-Security', 'max-age=15552000'); // 180 jours, sans includeSubDomains ni preload
         }
     }

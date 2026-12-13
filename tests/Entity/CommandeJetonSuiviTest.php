@@ -36,7 +36,7 @@ class CommandeJetonSuiviTest extends TestCase
         self::assertTrue($commande->jetonSuiviValide($jeton, $maintenant));
         self::assertTrue($commande->jetonSuiviValide($jeton, $maintenant->modify('+59 days')));
         self::assertFalse($commande->jetonSuiviValide($jeton, $maintenant->modify('+60 days +1 second')), 'Expiré');
-        self::assertFalse($commande->jetonSuiviValide($jeton . 'x', $maintenant));
+        self::assertFalse($commande->jetonSuiviValide($jeton.'x', $maintenant));
         self::assertFalse($commande->jetonSuiviValide('', $maintenant));
         self::assertFalse($this->invite()->jetonSuiviValide($jeton, $maintenant), 'Le jeton d\'une commande n\'ouvre pas une autre');
     }

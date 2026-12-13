@@ -75,7 +75,7 @@ class PanierQuantitesTest extends TestCase
 
             return $repo;
         });
-        $em->method('flush')->willReturnCallback(function (): void { $this->flushs++; });
+        $em->method('flush')->willReturnCallback(function (): void { ++$this->flushs; });
         $em->method('remove')->willReturnCallback(function (object $o): void { $this->supprimes[] = $o; });
 
         $paniers = $this->createMock(PanierRepository::class);
@@ -140,13 +140,13 @@ class PanierQuantitesTest extends TestCase
         foreach ([0, -3] as $quantite) {
             try {
                 $this->service()->ajouterProduit($this->a, $quantite);
-                $this->fail('Quantité ' . $quantite . ' acceptée');
+                $this->fail('Quantité '.$quantite.' acceptée');
             } catch (\Exception $e) {
                 $this->assertSame('Quantité invalide', $e->getMessage());
             }
             try {
                 $this->service()->ajouterBox($this->boxClassique, $quantite);
-                $this->fail('Quantité de box ' . $quantite . ' acceptée');
+                $this->fail('Quantité de box '.$quantite.' acceptée');
             } catch (\Exception $e) {
                 $this->assertSame('Quantité invalide', $e->getMessage());
             }
@@ -228,7 +228,7 @@ class PanierQuantitesTest extends TestCase
         foreach ([0, 1000, -1000] as $variation) {
             try {
                 $this->service()->modifierQuantiteLigne($this->user, $ligne->getId(), $variation);
-                $this->fail('Variation ' . $variation . ' acceptée');
+                $this->fail('Variation '.$variation.' acceptée');
             } catch (\InvalidArgumentException) {
                 $this->addToAssertionCount(1);
             }

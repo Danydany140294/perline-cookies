@@ -27,10 +27,10 @@ class ParametresBoutiqueType extends AbstractType
     {
         foreach (P::CHAMPS as $cle => $champ) {
             $requis = $champ['requis'] ?? false;
-            $contraintes = $requis && $champ['type'] !== P::TYPE_BOOLEEN ? [new Assert\NotBlank(message: 'Ce champ est obligatoire.')] : [];
+            $contraintes = $requis && P::TYPE_BOOLEEN !== $champ['type'] ? [new Assert\NotBlank(message: 'Ce champ est obligatoire.')] : [];
             $options = [
                 'label' => $champ['label'],
-                'required' => $requis && $champ['type'] !== P::TYPE_BOOLEEN,
+                'required' => $requis && P::TYPE_BOOLEEN !== $champ['type'],
                 'help' => $champ['aide'] ?? null,
                 'attr' => ['data-groupe' => $champ['groupe']],
                 'constraints' => $contraintes,

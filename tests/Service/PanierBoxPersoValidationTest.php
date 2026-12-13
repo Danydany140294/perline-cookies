@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Security;
 
 /**
  * Box personnalisable : le serveur ne doit JAMAIS faire confiance à la composition envoyée par le navigateur.
- * (Faille reproduite : {"1": 10, "2": -4} pour une box de 6 a une somme de 6 et passait.)
+ * (Faille reproduite : {"1": 10, "2": -4} pour une box de 6 a une somme de 6 et passait.).
  */
 class PanierBoxPersoValidationTest extends TestCase
 {
@@ -72,7 +72,7 @@ class PanierBoxPersoValidationTest extends TestCase
     {
         try {
             $this->service()->ajouterBoxPersonnalisable($this->box, $cookies, $taille);
-            $this->fail('La composition aurait dû être refusée : ' . json_encode($cookies));
+            $this->fail('La composition aurait dû être refusée : '.json_encode($cookies));
         } catch (\Exception $e) {
             $this->assertStringContainsString($messageContient, $e->getMessage());
         }

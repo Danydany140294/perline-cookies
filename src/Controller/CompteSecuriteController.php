@@ -50,7 +50,7 @@ class CompteSecuriteController extends AbstractController
             $nouvelle = mb_strtolower(trim((string) $form->get('nouvelEmail')->getData()));
             if ($nouvelle === mb_strtolower((string) $user->getEmail())) {
                 $form->get('nouvelEmail')->addError(new \Symfony\Component\Form\FormError('C\'est déjà votre adresse actuelle.'));
-            } elseif ($em->getRepository(User::class)->findOneBy(['email' => $nouvelle]) !== null) {
+            } elseif (null !== $em->getRepository(User::class)->findOneBy(['email' => $nouvelle])) {
                 // Même message de succès que ci-dessous : on ne révèle pas qu'une adresse est déjà utilisée
                 $this->addFlash('success', 'Un e-mail de confirmation vient d\'être envoyé à la nouvelle adresse. Votre adresse actuelle reste valable tant qu\'elle n\'est pas confirmée.');
 

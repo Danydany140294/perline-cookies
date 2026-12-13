@@ -41,14 +41,14 @@ final class CreerAdminCommand extends Command
 
             return Command::FAILURE;
         }
-        if ($this->utilisateurs->findOneBy(['email' => $email]) !== null) {
+        if (null !== $this->utilisateurs->findOneBy(['email' => $email])) {
             $io->error('Un compte existe déjà avec cette adresse (pour lui donner le rôle : app:promote-admin).');
 
             return Command::FAILURE;
         }
         $prenom = trim((string) $io->ask('Prénom'));
         $nom = trim((string) $io->ask('Nom'));
-        if ($prenom === '' || $nom === '') {
+        if ('' === $prenom || '' === $nom) {
             $io->error('Le prénom et le nom sont obligatoires.');
 
             return Command::FAILURE;
@@ -72,7 +72,7 @@ final class CreerAdminCommand extends Command
         $admin->setPassword($this->hacheur->hashPassword($admin, $motDePasse));
         $this->em->persist($admin);
         $this->em->flush();
-        $this->journal->journaliser('console', JournalAdmin::ACTION_ROLES, 'User', $admin->getId(), 'Compte administrateur ' . $email . ' créé en ligne de commande', ['Rôles' => []], ['Rôles' => $admin->getRoles()]);
+        $this->journal->journaliser('console', JournalAdmin::ACTION_ROLES, 'User', $admin->getId(), 'Compte administrateur '.$email.' créé en ligne de commande', ['Rôles' => []], ['Rôles' => $admin->getRoles()]);
 
         $io->success(sprintf('Compte administrateur %s créé : connectez-vous sur le site avec cette adresse.', $email));
 
@@ -83,8 +83,8 @@ final class CreerAdminCommand extends Command
     public static function motDePasseSolide(string $motDePasse): bool
     {
         return mb_strlen($motDePasse) >= 12
-            && preg_match('/[a-z]/', $motDePasse) === 1
-            && preg_match('/[A-Z]/', $motDePasse) === 1
-            && preg_match('/\d/', $motDePasse) === 1;
+            && 1 === preg_match('/[a-z]/', $motDePasse)
+            && 1 === preg_match('/[A-Z]/', $motDePasse)
+            && 1 === preg_match('/\d/', $motDePasse);
     }
 }

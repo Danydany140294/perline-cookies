@@ -87,7 +87,7 @@ class RestitutionStockServiceTest extends TestCase
             $this->commande->setStatut($statut);
             try {
                 $this->service()->restituer($this->commande);
-                $this->fail('Remise en stock acceptée pour ' . $statut->value);
+                $this->fail('Remise en stock acceptée pour '.$statut->value);
             } catch (\DomainException $e) {
                 $this->assertStringContainsString('annulée ou remboursée', $e->getMessage());
             }

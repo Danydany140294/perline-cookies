@@ -17,7 +17,7 @@ class CommandeService
     }
 
     /**
-     * Crée une nouvelle commande
+     * Crée une nouvelle commande.
      */
     public function creerCommande(User $user): Commande
     {

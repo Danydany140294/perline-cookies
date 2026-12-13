@@ -5,15 +5,13 @@ namespace App\Tests\Service;
 use App\Service\LiensDeDeveloppement;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 /** Sécurité : un lien de réinitialisation ou de confirmation n'est JAMAIS affiché en production. */
 class LiensDeDeveloppementTest extends TestCase
 {
     private function requete(string $hote): Request
     {
-        return Request::create('http://' . $hote . '/reset-password');
+        return Request::create('http://'.$hote.'/reset-password');
     }
 
     /** @dataProvider casRefuses */
@@ -45,7 +43,7 @@ class LiensDeDeveloppementTest extends TestCase
     /** La page « Email envoyé ! » ne rend jamais le bloc du lien hors développement, même si la session en contient un. */
     public function testLeGabaritNeMontreLeLienQuEnDeveloppement(): void
     {
-        $source = (string) file_get_contents(__DIR__ . '/../../templates/reset_password/check_email.html.twig');
+        $source = (string) file_get_contents(__DIR__.'/../../templates/reset_password/check_email.html.twig');
 
         $this->assertMatchesRegularExpression('/\{% if app\.environment == \'dev\' %\}\s*\{% for message in app\.flashes\(\'reset_link\'\) %\}/', $source);
         $this->assertSame(1, substr_count($source, "app.flashes('reset_link')"));
@@ -54,7 +52,7 @@ class LiensDeDeveloppementTest extends TestCase
     /** Aucun autre gabarit n'affiche de lien secret : le lien de confirmation d'adresse n'existe que dans l'e-mail. */
     public function testAucunGabaritDeSiteNAfficheLeLienDeConfirmation(): void
     {
-        $racine = __DIR__ . '/../../templates';
+        $racine = __DIR__.'/../../templates';
         $fichiers = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($racine, \FilesystemIterator::SKIP_DOTS));
         foreach ($fichiers as $fichier) {
             $chemin = str_replace('\\', '/', $fichier->getPathname());

@@ -10,11 +10,11 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
-use Symfony\Component\Validator\Constraints\Image;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\NumberField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use Symfony\Component\Validator\Constraints\Image;
 
 class BoxCrudController extends AbstractCrudController
 {
@@ -69,7 +69,7 @@ class BoxCrudController extends AbstractCrudController
                     mimeTypesMessage: 'Format d\'image non autorisé : JPEG, PNG ou WebP uniquement.',
                 ))
                 ->setFormTypeOption('allow_delete', false)
-                ->setRequired($pageName === \EasyCorp\Bundle\EasyAdminBundle\Config\Crud::PAGE_NEW) // à la modification, on peut garder l'image actuelle
+                ->setRequired(\EasyCorp\Bundle\EasyAdminBundle\Config\Crud::PAGE_NEW === $pageName) // à la modification, on peut garder l'image actuelle
                 ->setHelp('JPEG, PNG ou WebP, 2 Mo maximum. Le fichier est renommé automatiquement.')
                 ->hideOnIndex(),
             ChoiceField::new('type', 'Type')->setChoices([

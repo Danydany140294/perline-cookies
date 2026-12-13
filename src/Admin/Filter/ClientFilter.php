@@ -30,13 +30,13 @@ final class ClientFilter implements FilterInterface
         $alias = $filterDataDto->getEntityAlias();
         $parametre = $filterDataDto->getParameterName();
         $texte = trim((string) $filterDataDto->getValue(), '% ');
-        if ($texte === '') {
+        if ('' === $texte) {
             return;
         }
 
         $queryBuilder
-            ->join($alias . '.user', 'filtre_client')
+            ->join($alias.'.user', 'filtre_client')
             ->andWhere(sprintf('(filtre_client.email LIKE :%1$s OR filtre_client.nom LIKE :%1$s OR filtre_client.prenom LIKE :%1$s)', $parametre))
-            ->setParameter($parametre, '%' . $texte . '%');
+            ->setParameter($parametre, '%'.$texte.'%');
     }
 }

@@ -66,8 +66,9 @@ class Avis
         if ($note < 1 || $note > 5) {
             throw new \InvalidArgumentException('La note doit être entre 1 et 5');
         }
-        
+
         $this->note = $note;
+
         return $this;
     }
 
@@ -79,6 +80,7 @@ class Avis
     public function setCommentaire(?string $commentaire): static
     {
         $this->commentaire = $commentaire;
+
         return $this;
     }
 
@@ -90,6 +92,7 @@ class Avis
     public function setDateAvis(\DateTimeInterface $dateAvis): static
     {
         $this->dateAvis = $dateAvis;
+
         return $this;
     }
 
@@ -101,6 +104,7 @@ class Avis
     public function setApprouve(bool $approuve): static
     {
         $this->approuve = $approuve;
+
         return $this;
     }
 
@@ -112,6 +116,7 @@ class Avis
     public function setVisible(bool $visible): static
     {
         $this->visible = $visible;
+
         return $this;
     }
 
@@ -127,6 +132,7 @@ class Avis
     public function setUser(?User $user): static
     {
         $this->user = $user;
+
         return $this;
     }
 
@@ -138,6 +144,7 @@ class Avis
     public function setProduit(?Produit $produit): static
     {
         $this->produit = $produit;
+
         return $this;
     }
 
@@ -149,6 +156,7 @@ class Avis
     public function setCommande(?Commande $commande): static
     {
         $this->commande = $commande;
+
         return $this;
     }
 
@@ -157,35 +165,35 @@ class Avis
     // ========================================
 
     /**
-     * Retourne le nom complet de l'utilisateur qui a laissé l'avis
+     * Retourne le nom complet de l'utilisateur qui a laissé l'avis.
      */
     public function getNomUtilisateur(): string
     {
         if (!$this->user) {
             return 'Utilisateur inconnu';
         }
-        
-        return $this->user->getPrenom() . ' ' . substr($this->user->getNom(), 0, 1) . '.';
+
+        return $this->user->getPrenom().' '.substr($this->user->getNom(), 0, 1).'.';
     }
 
     /**
-     * Retourne les initiales de l'utilisateur
+     * Retourne les initiales de l'utilisateur.
      */
     public function getInitialesUtilisateur(): string
     {
         if (!$this->user) {
             return 'XX';
         }
-        
+
         $prenom = $this->user->getPrenom();
         $nom = $this->user->getNom();
-        
-        return strtoupper(substr($prenom, 0, 1) . substr($nom, 0, 1));
+
+        return strtoupper(substr($prenom, 0, 1).substr($nom, 0, 1));
     }
 
     /**
-     * Retourne un tableau d'étoiles pleines/vides pour l'affichage
-     * 
+     * Retourne un tableau d'étoiles pleines/vides pour l'affichage.
+     *
      * @return array ['full' => 4, 'empty' => 1]
      */
     public function getEtoiles(): array
@@ -197,23 +205,23 @@ class Avis
     }
 
     /**
-     * Retourne le commentaire tronqué
+     * Retourne le commentaire tronqué.
      */
     public function getCommentaireCourt(int $longueur = 100): string
     {
         if (!$this->commentaire) {
             return '';
         }
-        
+
         if (mb_strlen($this->commentaire) <= $longueur) {
             return $this->commentaire;
         }
-        
-        return mb_substr($this->commentaire, 0, $longueur) . '...';
+
+        return mb_substr($this->commentaire, 0, $longueur).'...';
     }
 
     /**
-     * Vérifie si l'avis a un commentaire
+     * Vérifie si l'avis a un commentaire.
      */
     public function hasCommentaire(): bool
     {
@@ -221,57 +229,57 @@ class Avis
     }
 
     /**
-     * Retourne une date relative (il y a X jours)
+     * Retourne une date relative (il y a X jours).
      */
     public function getDateRelative(): string
     {
         if (!$this->dateAvis) {
             return '';
         }
-        
+
         $maintenant = new \DateTime();
         $diff = $maintenant->diff($this->dateAvis);
-        
+
         if ($diff->y > 0) {
             return sprintf('Il y a %d an%s', $diff->y, $diff->y > 1 ? 's' : '');
         }
-        
+
         if ($diff->m > 0) {
             return sprintf('Il y a %d mois', $diff->m);
         }
-        
+
         if ($diff->d > 0) {
             return sprintf('Il y a %d jour%s', $diff->d, $diff->d > 1 ? 's' : '');
         }
-        
+
         if ($diff->h > 0) {
             return sprintf('Il y a %d heure%s', $diff->h, $diff->h > 1 ? 's' : '');
         }
-        
+
         return "Aujourd'hui";
     }
 
     /**
-     * Vérifie si l'avis est récent (moins de 7 jours)
+     * Vérifie si l'avis est récent (moins de 7 jours).
      */
     public function isRecent(): bool
     {
         if (!$this->dateAvis) {
             return false;
         }
-        
+
         $maintenant = new \DateTime();
         $diff = $maintenant->diff($this->dateAvis);
-        
+
         return $diff->days < 7;
     }
 
     /**
-     * Retourne la classe CSS de la note pour l'affichage
+     * Retourne la classe CSS de la note pour l'affichage.
      */
     public function getNoteClass(): string
     {
-        return match($this->note) {
+        return match ($this->note) {
             5 => 'note-excellent',
             4 => 'note-bien',
             3 => 'note-moyen',
@@ -282,11 +290,11 @@ class Avis
     }
 
     /**
-     * Retourne le libellé de la note
+     * Retourne le libellé de la note.
      */
     public function getNoteLabel(): string
     {
-        return match($this->note) {
+        return match ($this->note) {
             5 => 'Excellent',
             4 => 'Très bien',
             3 => 'Bien',
@@ -297,22 +305,22 @@ class Avis
     }
 
     /**
-     * Vérifie si l'avis peut être modifié (moins de 48h)
+     * Vérifie si l'avis peut être modifié (moins de 48h).
      */
     public function isModifiable(): bool
     {
         if (!$this->dateAvis) {
             return false;
         }
-        
+
         $maintenant = new \DateTime();
         $diff = $maintenant->diff($this->dateAvis);
-        
+
         return $diff->days < 2 && !$diff->invert;
     }
 
     /**
-     * Vérifie si l'avis peut être affiché publiquement
+     * Vérifie si l'avis peut être affiché publiquement.
      */
     public function isAffichable(): bool
     {
@@ -320,13 +328,13 @@ class Avis
     }
 
     /**
-     * Pour l'affichage dans EasyAdmin
+     * Pour l'affichage dans EasyAdmin.
      */
     public function __toString(): string
     {
         $produitNom = $this->produit ? $this->produit->getName() : 'Produit inconnu';
         $userName = $this->user ? $this->user->getPrenom() : 'Utilisateur inconnu';
-        
+
         return sprintf('Avis de %s sur %s (%d/5)', $userName, $produitNom, $this->note ?? 0);
     }
 }

@@ -20,7 +20,7 @@ class ProduitFicheBaseTest extends KernelTestCase
     protected function tearDown(): void
     {
         $this->em->clear();
-        $this->em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name LIKE :n')->setParameter('n', 'F-%')->execute();
+        $this->em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :n')->setParameter('n', 'F-%')->execute();
         parent::tearDown();
     }
 
@@ -52,7 +52,7 @@ class ProduitFicheBaseTest extends KernelTestCase
         $this->em->flush();
         $this->em->clear();
         $p = $this->em->find(Produit::class, $id);
-        $this->assertSame([ 'Farine', 85, '5 jours', 'Tiède'], [$p->getIngredients(), $p->getPoidsGrammes(), $p->getConservation(), $p->getConseils()]);
+        $this->assertSame(['Farine', 85, '5 jours', 'Tiède'], [$p->getIngredients(), $p->getPoidsGrammes(), $p->getConservation(), $p->getConseils()]);
 
         $p->setIngredients('  ')->setPoidsGrammes(null)->setConservation('')->setConseils(null);
         $this->em->flush();

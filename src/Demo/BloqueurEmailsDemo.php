@@ -56,11 +56,11 @@ class BloqueurEmailsDemo
     {
         $adresses = array_map(static fn ($a): string => strtolower($a->getAddress()), $evenement->getEnvelope()->getRecipients());
         foreach ($adresses as $adresse) {
-            if (!str_ends_with($adresse, '@' . self::DOMAINE_FICTIF) && !$this->comptes->estCompteDemo($adresse)) {
+            if (!str_ends_with($adresse, '@'.self::DOMAINE_FICTIF) && !$this->comptes->estCompteDemo($adresse)) {
                 return false;
             }
         }
 
-        return $adresses !== [];
+        return [] !== $adresses;
     }
 }

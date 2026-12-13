@@ -40,7 +40,7 @@ class UserCrudController extends AbstractCrudController
     {
         $requete = parent::createIndexQueryBuilder($searchDto, $entityDto, $fields, $filters);
         if ($this->isGranted(GardeDemo::ROLE_ADMIN_DEMO)) {
-            $requete->andWhere('entity.email LIKE :fictif')->setParameter('fictif', '%@' . BloqueurEmailsDemo::DOMAINE_FICTIF);
+            $requete->andWhere('entity.email LIKE :fictif')->setParameter('fictif', '%@'.BloqueurEmailsDemo::DOMAINE_FICTIF);
         }
 
         return $requete;

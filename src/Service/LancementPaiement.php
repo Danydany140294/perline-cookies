@@ -50,10 +50,10 @@ class LancementPaiement
     ): object {
         $lineItems = [];
         $commande->setModeLivraison($mode);
-        if ($adresse !== null) {
+        if (null !== $adresse) {
             // Adresse COPIÉE dans la commande : la modifier ou la supprimer plus tard ne l'affecte jamais
             $commande->figerAdresse($adresse, $destinataire, $telephone);
-            if ($adresse->getId() === null) {
+            if (null === $adresse->getId()) {
                 $commande->setAdresseLivraison(null); // commande sans compte : seule la copie existe, aucune adresse enregistrée
             }
 
@@ -90,7 +90,7 @@ class LancementPaiement
                     $compoBox->setQuantite($compo->getQuantite());
                     $ligneCommande->addCompositionBox($compoBox);
                 }
-            } elseif ($ligne->getBox() !== null) {
+            } elseif (null !== $ligne->getBox()) {
                 foreach ($ligne->getBox()->getCompositions() as $composition) {
                     $compoBox = new CompositionBoxPersonnalisable();
                     $compoBox->setProduit($composition->getProduit());
@@ -110,7 +110,7 @@ class LancementPaiement
 
         $fraisCentimes = $this->fraisLivraisonService->calculer(
             $sousTotalCentimes,
-            $mode === ModeLivraison::RETRAIT ? FraisLivraisonService::MODE_RETRAIT : FraisLivraisonService::MODE_LIVRAISON
+            ModeLivraison::RETRAIT === $mode ? FraisLivraisonService::MODE_RETRAIT : FraisLivraisonService::MODE_LIVRAISON
         );
 
         if ($fraisCentimes > 0) {
@@ -146,7 +146,7 @@ class LancementPaiement
             'payment_method_types' => ['card'],
             'line_items' => $lineItems,
             'mode' => 'payment',
-            'success_url' => $this->urls->generate('app_paiement_success_stripe', [], UrlGeneratorInterface::ABSOLUTE_URL) . '?session_id={CHECKOUT_SESSION_ID}',
+            'success_url' => $this->urls->generate('app_paiement_success_stripe', [], UrlGeneratorInterface::ABSOLUTE_URL).'?session_id={CHECKOUT_SESSION_ID}',
             'cancel_url' => $retourAnnulation ?? $this->urls->generate('app_panier_index', [], UrlGeneratorInterface::ABSOLUTE_URL),
             'customer_email' => $email,
             'client_reference_id' => (string) $commande->getId(),

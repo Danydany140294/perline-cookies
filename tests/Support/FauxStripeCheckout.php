@@ -13,8 +13,8 @@ class FauxStripeCheckout extends StripeCheckout
     public function creer(array $parametres): object
     {
         self::$sessions[] = $parametres;
-        $id = 'cs_test_faux_' . bin2hex(random_bytes(8));
+        $id = 'cs_test_faux_'.bin2hex(random_bytes(8));
 
-        return (object) ['id' => $id, 'url' => 'https://checkout.stripe.test/c/pay/' . $id];
+        return (object) ['id' => $id, 'url' => 'https://checkout.stripe.test/c/pay/'.$id];
     }
 }

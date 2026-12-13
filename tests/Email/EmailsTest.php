@@ -33,11 +33,11 @@ class EmailsTest extends KernelTestCase
             'securite' => $this->rendre('emails/notification_securite.html.twig', ['titre' => 'Mot de passe modifié', 'texte' => 'Votre mot de passe vient d\'être modifié.']),
         ];
         foreach ($courriers as $nom => $html) {
-            $this->assertStringContainsString('role="presentation"', $html, $nom . ' : mise en page en tableaux');
-            $this->assertStringContainsString('text-align:center', $html, $nom . ' : contenu centré');
+            $this->assertStringContainsString('role="presentation"', $html, $nom.' : mise en page en tableaux');
+            $this->assertStringContainsString('text-align:center', $html, $nom.' : contenu centré');
             $this->assertStringContainsString('max-width:600px', $html, $nom);
-            $this->assertStringNotContainsString('display:flex', $html, $nom . ' : pas de flex (Outlook)');
-            $this->assertStringNotContainsString('var(--', $html, $nom . ' : pas de variable CSS (Gmail, Outlook)');
+            $this->assertStringNotContainsString('display:flex', $html, $nom.' : pas de flex (Outlook)');
+            $this->assertStringNotContainsString('var(--', $html, $nom.' : pas de variable CSS (Gmail, Outlook)');
             $this->assertStringContainsString('Chaque bouchée est une promesse.', $html, $nom);
         }
     }
@@ -63,9 +63,20 @@ class EmailsTest extends KernelTestCase
     public function testLEmailDeRemboursementAffichesLeMontantDeLAvoirEtLesCoordonnees(): void
     {
         $avoir = new class {
-            public function __get(string $n): mixed { return null; }
-            public function getNumero(): string { return 'A-0001'; }
-            public function getTotalTtc(): float { return -8.5; }
+            public function __get(string $n): mixed
+            {
+                return null;
+            }
+
+            public function getNumero(): string
+            {
+                return 'A-0001';
+            }
+
+            public function getTotalTtc(): float
+            {
+                return -8.5;
+            }
         };
         $html = $this->rendre('emails/remboursement_commande.html.twig', ['commande' => $this->commande(), 'avoir' => $avoir]);
 

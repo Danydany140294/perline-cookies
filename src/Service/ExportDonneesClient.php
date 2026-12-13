@@ -49,7 +49,7 @@ class ExportDonneesClient
             'lignes' => array_map(static function ($l): array {
                 $compo = [];
                 foreach ($l->getCompositionsBox() as $x) {
-                    $compo[] = $x->getQuantite() . ' × ' . $x->getProduit()?->getName();
+                    $compo[] = $x->getQuantite().' × '.$x->getProduit()?->getName();
                 }
 
                 return [
