@@ -97,6 +97,7 @@ les gabarits, les migrations et le schéma, puis lance PHPUnit et PHPStan.
 | restaurer | `bin/restaurer restauration/<archive>.tar.gz.age restauration/cle-privee.txt` |
 | mettre à jour | voir [Mettre à jour le site](#mettre-à-jour-le-site) (migrations essayées sur une copie d'abord) |
 | revenir à la version précédente | voir [Revenir en arrière](#revenir-en-arrière) |
+| rembourser une commande | voir [Rembourser une commande](#rembourser-une-commande) |
 | vérifier avant la mise en ligne | `docker compose exec app php bin/console app:verifier-production` |
 
 ### Mettre à jour le site
@@ -139,6 +140,31 @@ servira en cas de retour arrière).
 
    Ne jamais lancer `doctrine:migrations:migrate <version précédente>` en production pour « défaire » une migration :
    les méthodes `down()` ne sont pas testées. La sauvegarde est la seule voie sûre.
+
+### Rembourser une commande
+
+Le remboursement se fait **dans le tableau de bord Stripe** (seules les personnes qui y ont accès peuvent rembourser) ;
+le site l'enregistre tout seul grâce à l'événement `charge.refunded` reçu par le webhook.
+
+1. Administration, Commandes : ouvrir la commande et noter son numéro (`PER-…`) et son montant.
+2. Tableau de bord Stripe, **Paiements** : rechercher le paiement par l'e-mail du client et le montant
+   (même date, même total TTC). Vérifier que le montant et l'e-mail correspondent à la commande.
+3. **Rembourser** : montant total, ou montant partiel (par exemple un article abîmé ou les frais de livraison).
+   Choisir un motif, valider.
+4. Le site, en quelques secondes :
+   - **total** : la commande passe « Remboursée » (historique : source webhook, montant) ;
+   - **partiel** : le statut ne change pas, le montant remboursé et une note sont ajoutés à l'historique ;
+     un second remboursement partiel s'ajoute au premier, et quand le cumul atteint le total la commande passe « Remboursée » ;
+   - un **avoir** PDF numéroté (lié à la facture) est émis pour la part remboursée et envoyé au client par e-mail.
+5. **Stock** : jamais remis automatiquement (un cookie rendu n'est pas forcément revendable). S'il peut être revendu,
+   cocher « Stock remis en vente » sur la commande remboursée (possible une seule fois, tracé dans l'historique).
+6. Vérifier : statut et historique de la commande, avoir visible dans la fiche (et dans l'espace client), e-mail parti
+   (`docker compose logs worker`). Si rien n'a bougé après une minute : Stripe, Développeurs, Webhooks, l'événement
+   `charge.refunded` doit être en 200 ; sinon le renvoyer depuis Stripe ou lancer
+   `docker compose exec app php bin/console app:stripe-rejouer-evenement <evt_…>` (identifiant lu dans Stripe).
+
+Une commande « À vérifier » (montant différent, dernière unité vendue deux fois) se rembourse de la même façon :
+le remboursement total la fait passer « Remboursée » si le workflow le permet, sinon une alerte est journalisée.
 
 ## Services Docker
 
