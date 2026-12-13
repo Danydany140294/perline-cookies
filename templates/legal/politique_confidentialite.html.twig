@@ -19,7 +19,7 @@
     <ul class="legal-list">
         <li><strong>Société :</strong> {{ boutique.raison_sociale }}</li>
         <li><strong>Adresse :</strong> {{ boutique.adresse_rue }}, {{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}</li>
-        <li><strong>Email :</strong> <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a></li>
+        <li><strong>E-mail :</strong> <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a></li>
     </ul>
 </div>
 
@@ -30,6 +30,7 @@
         <li><strong>Données d'identification :</strong> nom, prénom, adresse e-mail, mot de passe (stocké sous forme chiffrée irréversible, jamais en clair)</li>
         <li><strong>Données de contact :</strong> adresses de livraison (rue, complément, code postal, ville, pays) et numéro de téléphone facultatif</li>
         <li><strong>Données de commande :</strong> articles commandés, montants, TVA, mode de réception, adresse de livraison de la commande, suivi, factures et avoirs</li>
+        {% if achat_invite_ouvert() %}<li><strong>Commande sans compte :</strong> adresse e-mail, nom, prénom, téléphone facultatif et adresse de livraison, utilisés uniquement pour cette commande ; le lien de suivi envoyé par e-mail est personnel et expire au bout de 60 jours</li>{% endif %}
         <li><strong>Données de paiement :</strong> nous ne recevons ni ne conservons aucun numéro de carte bancaire : la carte est saisie sur la page sécurisée de Stripe, qui nous communique seulement la confirmation du paiement et les références de la transaction</li>
         <li><strong>Données techniques :</strong> adresse IP et journaux de connexion enregistrés par le serveur à des fins de sécurité et de diagnostic ; cookie de session (voir la <a href="{{ path('app_gestion_cookies') }}">page cookies</a>)</li>
     </ul>
@@ -80,7 +81,7 @@
         <li>Notre expert-comptable, le cas échéant, pour la tenue de la comptabilité (factures).</li>
     </ul>
     <p>Ces prestataires sont tenus de respecter la confidentialité et la sécurité de vos données.</p>
-    <p>Pour son affichage, le site charge actuellement des polices et des bibliothèques depuis des serveurs de tiers (Google Fonts, Cloudflare cdnjs, jsDelivr, Tailwind CSS) : votre navigateur leur transmet alors votre adresse IP. Ces éléments seront hébergés directement sur notre serveur lors d'une prochaine mise à jour du site.</p>
+    <p>Les polices et les scripts du site sont hébergés sur notre propre serveur : l'affichage des pages ne transmet votre adresse IP à aucun tiers, à une exception près : la page de paiement charge le script de Stripe (js.stripe.com), qui reçoit alors votre adresse IP.</p>
 </div>
 
 <div class="legal-section">

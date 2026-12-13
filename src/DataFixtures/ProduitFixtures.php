@@ -16,7 +16,7 @@ class ProduitFixtures extends Fixture
         // Cookie 1 : Pistache Cannelle
         $cookie1 = new Produit();
         $cookie1->setName('Cookie Pistache Cannelle');
-        $cookie1->setDescription('Un délicieux cookie aux éclats de pistache et une touche de cannelle pour une saveur raffinée et épicée');
+        $cookie1->setDescription('Un délicieux cookie aux éclats de pistache, relevé d\'une touche de cannelle, pour une saveur raffinée et épicée');
         $cookie1->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie1->setStock($faker->numberBetween(20, 80));
         $cookie1->setImage('cookie-pistache-cannelle.jpg');
@@ -38,7 +38,7 @@ class ProduitFixtures extends Fixture
         // Cookie 3 : Noisette Vanille
         $cookie3 = new Produit();
         $cookie3->setName('Cookie Noisette Vanille');
-        $cookie3->setDescription('Un cookie classique et réconfortant aux éclats de noisettes torréfiées et une douce vanille bourbon');
+        $cookie3->setDescription('Un cookie classique et réconfortant aux éclats de noisettes torréfiées et à la douce vanille Bourbon');
         $cookie3->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie3->setStock($faker->numberBetween(20, 80));
         $cookie3->setImage('cookie-noisette-vanille.jpg');
@@ -71,7 +71,7 @@ class ProduitFixtures extends Fixture
         // Cookie 6 : Cookies & Cream (nom générique, sans marque déposée)
         $cookie6 = new Produit();
         $cookie6->setName('Cookie Cookies & Cream');
-        $cookie6->setDescription('Un cookie généreux qui marie la douceur du chocolat blanc aux brisures croquantes du cacao');
+        $cookie6->setDescription('Un cookie généreux qui marie la douceur du chocolat blanc aux brisures croquantes de cacao');
         $cookie6->setPrix(4.5);
         $cookie6->setStock($faker->numberBetween(20, 80));
         $cookie6->setImage('cookie-cookies-cream.jpg');

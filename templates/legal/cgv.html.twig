@@ -30,12 +30,16 @@
 <div class="legal-section">
     <h2 class="legal-section-title">3. Prix, TVA et facturation</h2>
     <p>Les prix sont indiqués en euros (€) toutes taxes comprises (TTC). La TVA est incluse dans ces prix ; son taux (par exemple 5,5 % pour les produits alimentaires, ou le taux en vigueur pour chaque article) et son montant sont détaillés sur la facture. Les frais de livraison éventuels sont indiqués avant la validation de la commande. {{ boutique.raison_sociale }} se réserve le droit de modifier ses prix à tout moment ; les produits sont facturés sur la base des tarifs en vigueur au moment de la validation de la commande.</p>
-    <p>Une <strong>facture au format PDF</strong> est établie à la confirmation du paiement : elle est jointe à l'e-mail de confirmation de commande et téléchargeable depuis votre espace client (« Mon compte », puis le détail de la commande). En cas de remboursement, un <strong>avoir</strong> est établi et disponible au même endroit. Les factures sont conservées 10 ans.</p>
+    <p>Une <strong>facture au format PDF</strong> est établie à la confirmation du paiement : elle est jointe à l'e-mail de confirmation de commande et téléchargeable depuis votre espace client (« Mon compte », puis le détail de la commande). En cas de remboursement, un <strong>avoir</strong> est établi et disponible au même endroit.{% if achat_invite_ouvert() %} Pour une commande sans compte, la facture et les avoirs sont envoyés par e-mail.{% endif %} Les factures sont conservées 10 ans.</p>
 </div>
 
 <div class="legal-section">
     <h2 class="legal-section-title">4. Compte client et commandes</h2>
-    <p>La commande nécessite un compte client, dont l'adresse e-mail doit être confirmée. Le Client passe commande directement sur le site. La commande est définitivement validée après :</p>
+    {% if achat_invite_ouvert() %}
+    <p>Le Client commande avec un compte client, dont l'adresse e-mail doit être confirmée, ou sans compte, en indiquant une adresse e-mail valide : la confirmation, la facture et un lien de suivi personnel de la commande y sont envoyés. Le Client passe commande directement sur le site.
+    {% else %}
+    <p>La commande nécessite un compte client, dont l'adresse e-mail doit être confirmée. Le Client passe commande directement sur le site.
+    {% endif %} La commande est définitivement validée après :</p>
     <ul class="legal-list">
         <li>Sélection des produits et ajout au panier</li>
         <li>Choix du mode de réception{% if livraison.modes.livraison %} (livraison à l'adresse indiquée{% if livraison.modes.retrait %} ou retrait sur place{% endif %}){% elseif livraison.modes.retrait %} (retrait sur place){% endif %}</li>
@@ -53,7 +57,7 @@
 <div class="legal-section">
     <h2 class="legal-section-title">6. Livraison et retrait</h2>
     {% if livraison.modes.livraison %}
-    <p>Les commandes sont livrées en <strong>France continentale (hors Corse)</strong> (la Corse et l'outre-mer ne sont pas desservis pour le moment), par {{ livraison.transporteur }} avec suivi.{% if livraison.modes.retrait %} Un retrait gratuit à l'atelier est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
+    <p>Les commandes sont livrées en <strong>France continentale (hors Corse)</strong>, par {{ livraison.transporteur }} avec suivi ; la Corse et l'outre-mer ne sont pas desservis pour le moment.{% if livraison.modes.retrait %} Un retrait gratuit à l'atelier est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
     <ul class="legal-list">
         <li><strong>Préparation :</strong> {{ livraison.delais.preparation_jours_ouvres * 24 }} heures ouvrées</li>
         <li><strong>Expédition :</strong> le {{ jours_expedition() }} (produits frais : le colis ne passe pas le week-end en entrepôt)</li>
@@ -79,7 +83,7 @@
     <h2 class="legal-section-title">8. Service client</h2>
     <p>Pour toute question relative à votre commande, notre service client est disponible :</p>
     <ul class="legal-list">
-        <li><strong>Email :</strong> <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a></li>
+        <li><strong>E-mail :</strong> <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a></li>
         {% if boutique.telephone %}<li><strong>Téléphone :</strong> {{ boutique.telephone }}</li>{% endif %}
         <li><strong>Horaires :</strong> {{ boutique.horaires_service_client }}</li>
     </ul>
