@@ -57,6 +57,15 @@ class PaiementCheckoutRefusTest extends TestCase
         return $adresse;
     }
 
+    /** Jetons anti-CSRF acceptés (le refus sans jeton est testé dans JetonPanierBaseTest). */
+    private function jetonsToujoursValides(): \Symfony\Component\Security\Csrf\CsrfTokenManagerInterface
+    {
+        $jetons = $this->createMock(\Symfony\Component\Security\Csrf\CsrfTokenManagerInterface::class);
+        $jetons->method('isTokenValid')->willReturn(true);
+
+        return $jetons;
+    }
+
     /** Appelle le contrôleur ; renvoie [statut HTTP, charge utile JSON]. */
     private function appeler(string $corps, ?int $adresseEnSession, ?Adresse $adresseTrouvee = null, array $lignes = [], ?\Throwable $echecCreation = null, ?FraisLivraisonService $frais = null): array
     {
@@ -70,7 +79,7 @@ class PaiementCheckoutRefusTest extends TestCase
 
         // Case « allergènes vérifiés » cochée, sauf si le test dit le contraire
         $corps = (string) json_encode((array) json_decode($corps, true) + ['allergenes_verifies' => true]);
-        $request = Request::create('/paiement/create-checkout-session', 'POST', [], [], [], [], $corps);
+        $request = Request::create('/paiement/create-checkout-session', 'POST', [], [], [], ['HTTP_X-CSRF-TOKEN' => 'jeton'], $corps);
         $session = new Session(new MockArraySessionStorage());
         if ($adresseEnSession !== null) {
             $session->set('adresse_livraison_id', $adresseEnSession);
@@ -104,7 +113,8 @@ class PaiementCheckoutRefusTest extends TestCase
             $adresses,
             new StockCookiesService(),
             $em,
-            new NullLogger()
+            new NullLogger(),
+            new \App\Security\JetonPanier($this->jetonsToujoursValides())
         );
 
         return [$reponse->getStatusCode(), json_decode($reponse->getContent(), true)];

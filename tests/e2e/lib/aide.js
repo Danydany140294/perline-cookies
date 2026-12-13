@@ -4,20 +4,26 @@ import { lignes, valeur } from './db.js';
 
 const XHR = { 'X-Requested-With': 'XMLHttpRequest' };
 
+/** Jeton anti-CSRF des actions du panier et du paiement (comme panier.js) : en-tête X-CSRF-TOKEN à ajouter aux POST. */
+export async function jeton(request, base = '') {
+  const r = await request.get(`${base}/panier/jeton`);
+  return { 'X-CSRF-TOKEN': (await r.json()).token };
+}
+
 export async function ajouterCookie(request, id, quantite = 1) {
-  const r = await request.post(`/panier/ajouter-produit/${id}`, { form: { quantite: String(quantite) }, headers: XHR });
+  const r = await request.post(`/panier/ajouter-produit/${id}`, { form: { quantite: String(quantite) }, headers: { ...XHR, ...(await jeton(request)) } });
   return { statut: r.status(), json: await r.json() };
 }
 
 export async function ajouterBox(request, id, quantite = 1) {
-  const r = await request.post(`/panier/ajouter-box/${id}`, { form: { quantite: String(quantite) }, headers: XHR });
+  const r = await request.post(`/panier/ajouter-box/${id}`, { form: { quantite: String(quantite) }, headers: { ...XHR, ...(await jeton(request)) } });
   return { statut: r.status(), json: await r.json() };
 }
 
 /** @param cookies ex. { 1: 6, 2: 6 } (id du cookie -> quantité) */
 export async function ajouterBoxPerso(request, cookies, taille) {
   const donnees = { cookies: Object.fromEntries(Object.entries(cookies).map(([id, q]) => [`produit_${id}`, q])), taille };
-  const r = await request.post('/panier/ajouter-box-personnalisable', { data: donnees });
+  const r = await request.post('/panier/ajouter-box-personnalisable', { data: donnees, headers: await jeton(request) });
   return { statut: r.status(), json: await r.json() };
 }
 

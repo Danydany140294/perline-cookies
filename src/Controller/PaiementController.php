@@ -11,6 +11,7 @@ use App\Repository\AdresseRepository;
 use App\Repository\CommandeRepository;
 use App\Repository\PanierRepository;
 use App\Repository\LignePanierRepository;
+use App\Security\JetonPanier;
 use App\Service\CommandeService;
 use App\Service\CalculTva;
 use App\Service\DelaisLivraison;
@@ -183,9 +184,15 @@ final class PaiementController extends AbstractController
         AdresseRepository $adresseRepo,
         StockCookiesService $stockCookies,
         EntityManagerInterface $em,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        JetonPanier $jetonPanier
     ): JsonResponse
     {
+        // Jeton anti-CSRF (envoyé par paiement.js) : sans lui, rien n'est créé
+        if (!$jetonPanier->estValide($request)) {
+            return $jetonPanier->refus($request);
+        }
+
         // Compte obligatoire pour payer (achat invité : prévu plus tard, avec e-mail et lien de suivi).
         $user = $this->getUser();
         if (!$user instanceof User) {
@@ -495,8 +502,12 @@ final class PaiementController extends AbstractController
 
     // ✅ Sauvegarder l'adresse choisie en session
     #[Route('/paiement/choisir-adresse', name: 'app_paiement_choisir_adresse', methods: ['POST'])]
-    public function choisirAdresse(Request $request, AdresseRepository $adresseRepo): JsonResponse
+    public function choisirAdresse(Request $request, AdresseRepository $adresseRepo, JetonPanier $jetonPanier): JsonResponse
     {
+        if (!$jetonPanier->estValide($request)) {
+            return $jetonPanier->refus($request);
+        }
+
         $data = json_decode($request->getContent(), true);
         $adresseId = $data['adresse_id'] ?? null;
 

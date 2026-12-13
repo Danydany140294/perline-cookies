@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Repository\BoxRepository;
 use App\Repository\PanierRepository;
 use App\Repository\ProduitRepository;
+use App\Security\JetonPanier;
 use App\Service\DelaisLivraison;
 use App\Service\FraisLivraisonService;
 use App\Service\PanierService;
@@ -28,8 +29,19 @@ class PanierController extends AbstractController
         private readonly PanierRepository $panierRepository,
         private readonly Security $security,
         private readonly FraisLivraisonService $fraisLivraisonService,
-        private readonly DelaisLivraison $delaisLivraison
+        private readonly DelaisLivraison $delaisLivraison,
+        private readonly JetonPanier $jetonPanier
     ) {}
+
+    /** Jeton anti-CSRF des actions du panier et du paiement, demandé par le JavaScript avant la première action (voir JetonPanier). */
+    #[Route('/jeton', name: 'app_panier_jeton', methods: ['GET'])]
+    public function jeton(): JsonResponse
+    {
+        $reponse = new JsonResponse(['token' => $this->jetonPanier->valeur()]);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
+    }
 
     /**
      * Ajoute à un résumé de panier les montants issus du service de livraison
@@ -150,6 +162,9 @@ public function getPanierApi(): JsonResponse
     #[Route('/vider', name: 'app_panier_vider', methods: ['POST'])]
 public function viderPanier(Request $request): Response
 {
+    if (!$this->jetonPanier->estValide($request)) {
+        return $this->jetonPanier->refus($request);
+    }
     $user = $this->security->getUser();
 
     if ($user instanceof \App\Entity\User) {
@@ -175,6 +190,10 @@ public function viderPanier(Request $request): Response
     #[Route('/ajouter-produit/{id}', name: 'app_panier_ajouter_produit', methods: ['POST'])]
     public function ajouterProduit(Produit $produit, Request $request): Response
     {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
+
         $quantite = max(1, (int) $request->request->get('quantite', 1));
 
         try {
@@ -199,6 +218,10 @@ public function viderPanier(Request $request): Response
     #[Route('/ajouter-box/{id}', name: 'app_panier_ajouter_box', methods: ['POST'])]
     public function ajouterBox(Box $box, Request $request): Response
     {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
+
         $quantite = max(1, (int) $request->request->get('quantite', 1));
 
         try {
@@ -229,6 +252,10 @@ public function viderPanier(Request $request): Response
     #[Route('/ajouter-box-personnalisable', name: 'app_panier_ajouter_box_personnalisable', methods: ['POST'])]
     public function ajouterBoxPersonnalisable(Request $request): JsonResponse
     {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
+
         $data = json_decode($request->getContent(), true);
 
         if (!$data || empty($data['cookies'])) {
@@ -293,6 +320,10 @@ public function viderPanier(Request $request): Response
     #[Route('/update-quantity', name: 'app_panier_update_quantity', methods: ['POST'])]
     public function updateQuantity(Request $request): JsonResponse
     {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
+
         $data = json_decode($request->getContent(), true);
         $id = $data['id'] ?? null;
         $type = $data['type'] ?? null;
@@ -327,6 +358,10 @@ public function viderPanier(Request $request): Response
     #[Route('/remove', name: 'app_panier_remove', methods: ['POST'])]
     public function remove(Request $request): JsonResponse
     {
+        if (!$this->jetonPanier->estValide($request)) {
+            return $this->jetonPanier->refus($request);
+        }
+
         try {
             $data = json_decode($request->getContent(), true);
             $id   = $data['id']   ?? null;

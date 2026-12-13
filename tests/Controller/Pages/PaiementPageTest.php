@@ -31,7 +31,9 @@ class PaiementPageTest extends WebTestCase
         $p = (new Produit())->setName('Cookie Essai Paiement')->setPrix(3.5)->setDescription('Essai.')->setImage('essai.jpg')->setStock(9)->setIsActive(true);
         $em->persist($p);
         $em->flush();
-        $client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
+        $client->request('GET', '/panier/jeton');
+        $jeton = json_decode((string) $client->getResponse()->getContent(), true)['token'];
+        $client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_X-CSRF-TOKEN' => $jeton]);
         $this->assertResponseIsSuccessful();
 
         $crawler = $client->request('GET', '/paiement');

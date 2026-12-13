@@ -39,6 +39,7 @@
             <a class="btn btn--primary mp-payer" href="{{ path('app_paiement') }}">Passer au paiement</a>
             <a class="btn btn--ghost mp-continuer" href="{{ path('app_produits') }}">Continuer mes achats</a>
             <form method="POST" action="{{ path('app_panier_vider') }}" onsubmit="return confirm('Vider tout le panier ?')" class="panier-page__vider">
+                <input type="hidden" name="_token" value="{{ csrf_token('panier') }}">
                 <button type="submit" class="mp-retirer">{{ i.icone('corbeille') }}Vider le panier</button>
             </form>
         </aside>
