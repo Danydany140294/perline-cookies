@@ -493,8 +493,6 @@ final class PaiementController extends AbstractController
         return new JsonResponse(['success' => true]);
     }
 
-    #[Route('/paiement/cancel', name: 'app_paiement_cancel')]
-
     // ✅ Sauvegarder l'adresse choisie en session
     #[Route('/paiement/choisir-adresse', name: 'app_paiement_choisir_adresse', methods: ['POST'])]
     public function choisirAdresse(Request $request, AdresseRepository $adresseRepo): JsonResponse
