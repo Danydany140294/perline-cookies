@@ -46,7 +46,7 @@ class RemboursementCommandeServiceTest extends KernelTestCase
         $repository = $this->createMock(EntityRepository::class);
         $repository->method('findOneBy')->willReturnCallback(function (array $criteres) use ($parPaymentIntent) {
             if (isset($criteres['stripePaymentIntentId'])) {
-                return $parPaymentIntent && $criteres['stripePaymentIntentId'] === self::PI ? $this->commande : null;
+                return $parPaymentIntent && self::PI === $criteres['stripePaymentIntentId'] ? $this->commande : null;
             }
 
             return ($criteres['stripeSessionId'] ?? null) === 'cs_1' ? $this->commande : null;
@@ -56,10 +56,10 @@ class RemboursementCommandeServiceTest extends KernelTestCase
         $em->method('wrapInTransaction')->willReturnCallback(static fn (callable $f) => $f());
         $em->method('getRepository')->willReturn($repository);
         $em->method('persist')->willReturnCallback(function (object $o): void { $this->persistes[] = $o; });
-        $em->method('flush')->willReturnCallback(function (): void { $this->flushs++; });
+        $em->method('flush')->willReturnCallback(function (): void { ++$this->flushs; });
 
         $logger = $this->createMock(LoggerInterface::class);
-        $logger->method('critical')->willReturnCallback(function (): void { $this->critiques++; });
+        $logger->method('critical')->willReturnCallback(function (): void { ++$this->critiques; });
 
         /** @var StripeEvenements&MockObject $stripe */
         $stripe = $this->createMock(StripeEvenements::class);

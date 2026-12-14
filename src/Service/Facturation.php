@@ -34,8 +34,8 @@ class Facturation
     /** Une commande n'est facturable que si elle est payée et si sa TVA a été figée (anciennes commandes exclues). */
     public function estFacturable(Commande $commande): bool
     {
-        return $commande->getTotalHt() !== null
-            && $commande->getTvaDetail() !== []
+        return null !== $commande->getTotalHt()
+            && [] !== $commande->getTvaDetail()
             && in_array($commande->getStatut(), [
                 CommandeStatut::PAYEE, CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE,
                 CommandeStatut::LIVREE, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETIREE, CommandeStatut::RETOURNEE, CommandeStatut::REMBOURSEE,
@@ -63,7 +63,7 @@ class Facturation
             foreach ($commande->getLignesCommande() as $ligne) {
                 $compo = [];
                 foreach ($ligne->getCompositionsBox() as $c) {
-                    $compo[] = $c->getQuantite() . ' × ' . $c->getProduit()?->getName();
+                    $compo[] = $c->getQuantite().' × '.$c->getProduit()?->getName();
                 }
                 $lignes[] = [
                     'designation' => $ligne->getProduit()?->getName() ?? $ligne->getBox()?->getNom() ?? 'Article',
@@ -77,9 +77,9 @@ class Facturation
             if ($commande->getFraisLivraison() > 0) {
                 // Un seul taux parmi les articles : les frais suivent ce taux (affiché). Taux mélangés : « — » et mention du prorata.
                 $tauxArticles = array_values(array_unique(array_map(static fn (array $l): string => (string) $l['taux'], $lignes)));
-                $tauxFrais = count($tauxArticles) === 1 && $tauxArticles[0] !== '' ? (float) $tauxArticles[0] : null;
+                $tauxFrais = 1 === count($tauxArticles) && '' !== $tauxArticles[0] ? (float) $tauxArticles[0] : null;
                 $lignes[] = ['designation' => 'Frais de livraison',
-                    'detail' => $tauxFrais === null ? 'TVA au taux des articles, répartie au prorata de leur valeur HT' : '',
+                    'detail' => null === $tauxFrais ? 'TVA au taux des articles, répartie au prorata de leur valeur HT' : '',
                     'quantite' => 1, 'prix_unitaire_ttc' => $commande->getFraisLivraison(), 'taux' => $tauxFrais, 'total_ttc' => $commande->getFraisLivraison()];
             }
 
@@ -106,7 +106,7 @@ class Facturation
             $this->em->refresh($commande);
 
             $origine = $this->factures->factureDeLaCommande($commande);
-            if ($origine === null) {
+            if (null === $origine) {
                 return null; // commande sans facture (antérieure au 1.4) : pas d'avoir
             }
 
@@ -142,8 +142,8 @@ class Facturation
                 -$calcul['ht'] / 100, -$calcul['tva'] / 100, -$calcul['ttc'] / 100,
                 array_map(static fn (array $d): array => ['taux' => $d['taux'], 'ht' => -$d['ht'] / 100, 'tva' => -$d['tva'] / 100, 'ttc' => -$d['ttc'] / 100], $calcul['detail']),
                 [[
-                    'designation' => ($total && $dejaAvoirCentimes === 0 ? 'Remboursement total' : 'Remboursement') . ' de la commande ' . $commande->getNumeroCommande(),
-                    'detail' => 'Se rapporte à la facture ' . $origine->getNumero(), 'quantite' => 1,
+                    'designation' => ($total && 0 === $dejaAvoirCentimes ? 'Remboursement total' : 'Remboursement').' de la commande '.$commande->getNumeroCommande(),
+                    'detail' => 'Se rapporte à la facture '.$origine->getNumero(), 'quantite' => 1,
                     'prix_unitaire_ttc' => -$calcul['ttc'] / 100, 'taux' => null, 'total_ttc' => -$calcul['ttc'] / 100,
                 ]],
                 $origine->getEmetteur(), $origine->getClient(), $this->boutique->modeDemo()
@@ -158,10 +158,10 @@ class Facturation
     /** Chemin absolu du PDF stocké, ou null s'il a disparu. */
     public function cheminPdf(Facture $facture): ?string
     {
-        if ($facture->getCheminPdf() === null) {
+        if (null === $facture->getCheminPdf()) {
             return null;
         }
-        $chemin = rtrim($this->dossier, '/\\') . '/' . $facture->getCheminPdf();
+        $chemin = rtrim($this->dossier, '/\\').'/'.$facture->getCheminPdf();
 
         return is_file($chemin) ? $chemin : null;
     }
@@ -171,11 +171,11 @@ class Facturation
         // Le PDF est généré avec le numéro déjà réservé, puis écrit sur disque ; si l'écriture échoue, la transaction est annulée
         // (donc le numéro aussi : pas de trou).
         $contenu = $this->pdf->generer($facture, $origine);
-        $relatif = $facture->getAnnee() . '/' . $facture->getNumero() . '.pdf';
-        $chemin = rtrim($this->dossier, '/\\') . '/' . $relatif;
+        $relatif = $facture->getAnnee().'/'.$facture->getNumero().'.pdf';
+        $chemin = rtrim($this->dossier, '/\\').'/'.$relatif;
         $systeme = new Filesystem();
         if (is_file($chemin)) {
-            throw new \RuntimeException('Un fichier existe déjà pour ' . $facture->getNumero() . ' : refus de l\'écraser.');
+            throw new \RuntimeException('Un fichier existe déjà pour '.$facture->getNumero().' : refus de l\'écraser.');
         }
         $systeme->mkdir(dirname($chemin), 0750);
         $systeme->dumpFile($chemin, $contenu);
@@ -219,11 +219,10 @@ class Facturation
     private function client(Commande $commande): array
     {
         $adresse = $commande->getAdresseLivraisonFigee();
-        $user = $commande->getUser();
 
         return [
-            'nom' => (string) ($adresse['destinataire'] ?? null ?: $user?->getNomComplet()),
-            'email' => (string) $user?->getEmail(),
+            'nom' => (string) ($adresse['destinataire'] ?? null ?: $commande->getNomClient()),
+            'email' => (string) $commande->getEmailClient(),
             'rue' => (string) ($adresse['rue'] ?? ''),
             'complement' => (string) ($adresse['complement'] ?? ''),
             'code_postal' => (string) ($adresse['codePostal'] ?? ''),

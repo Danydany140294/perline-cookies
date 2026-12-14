@@ -21,3 +21,13 @@ framework:
             policy: sliding_window
             limit: '%env(int:COMPTE_PAIEMENT_LIMITE_EMAIL)%'   # 3 par defaut ; releve uniquement pour les tests E2E
             interval: '1 hour'
+        # Ajouts au panier : par adresse IP (60 par minute : large pour un humain, coupe un robot qui remplit des paniers)
+        panier_ajout:
+            policy: sliding_window
+            limit: '%env(int:PANIER_LIMITE)%'   # 60 par defaut ; releve uniquement pour les tests E2E
+            interval: '1 minute'
+        # Creation d'une session de paiement Stripe (chaque appel cree une commande « En attente ») : par client
+        paiement_session:
+            policy: sliding_window
+            limit: '%env(int:PAIEMENT_SESSION_LIMITE)%'   # 10 par defaut ; releve uniquement pour les tests E2E
+            interval: '15 minutes'

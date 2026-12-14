@@ -37,6 +37,7 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
      * Trouve tous les utilisateurs qui ont un rôle donné.
      *
      * @param string $role Exemple : 'ROLE_ADMIN'
+     *
      * @return User[]
      */
     public function findByRole(string $role): array

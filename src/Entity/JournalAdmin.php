@@ -72,15 +72,50 @@ class JournalAdmin
         $this->apres = $apres;
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getDateAction(): \DateTimeImmutable { return $this->dateAction; }
-    public function getAuteur(): string { return $this->auteur; }
-    public function getAction(): string { return $this->action; }
-    public function getEntite(): string { return $this->entite; }
-    public function getEntiteId(): ?int { return $this->entiteId; }
-    public function getLibelle(): string { return $this->libelle; }
-    public function getAvant(): ?array { return $this->avant; }
-    public function getApres(): ?array { return $this->apres; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getDateAction(): \DateTimeImmutable
+    {
+        return $this->dateAction;
+    }
+
+    public function getAuteur(): string
+    {
+        return $this->auteur;
+    }
+
+    public function getAction(): string
+    {
+        return $this->action;
+    }
+
+    public function getEntite(): string
+    {
+        return $this->entite;
+    }
+
+    public function getEntiteId(): ?int
+    {
+        return $this->entiteId;
+    }
+
+    public function getLibelle(): string
+    {
+        return $this->libelle;
+    }
+
+    public function getAvant(): ?array
+    {
+        return $this->avant;
+    }
+
+    public function getApres(): ?array
+    {
+        return $this->apres;
+    }
 
     /** Lisible dans l'administration : « Prix : 4,86 → 5,20 ». */
     public function getResume(): string

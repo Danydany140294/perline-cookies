@@ -13,7 +13,7 @@ class PaiementPageTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name = :n')->setParameter('n', 'Cookie Essai Paiement')->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name = :n')->setParameter('n', 'Cookie Essai Paiement')->execute();
         parent::tearDown();
     }
 
@@ -31,7 +31,9 @@ class PaiementPageTest extends WebTestCase
         $p = (new Produit())->setName('Cookie Essai Paiement')->setPrix(3.5)->setDescription('Essai.')->setImage('essai.jpg')->setStock(9)->setIsActive(true);
         $em->persist($p);
         $em->flush();
-        $client->request('POST', '/panier/ajouter-produit/' . $p->getId(), ['quantite' => 1], [], ['HTTP_X-Requested-With' => 'XMLHttpRequest']);
+        $client->request('GET', '/panier/jeton');
+        $jeton = json_decode((string) $client->getResponse()->getContent(), true)['token'];
+        $client->request('POST', '/panier/ajouter-produit/'.$p->getId(), ['quantite' => 1], [], ['HTTP_X-Requested-With' => 'XMLHttpRequest', 'HTTP_X-CSRF-TOKEN' => $jeton]);
         $this->assertResponseIsSuccessful();
 
         $crawler = $client->request('GET', '/paiement');
@@ -41,7 +43,7 @@ class PaiementPageTest extends WebTestCase
         $this->assertSame('/paiement/creer-compte', $form->attr('action'));
         $this->assertNotEmpty($form->attr('data-jeton'));
         foreach (['prenom', 'nom', 'email', 'mot_de_passe', 'telephone'] as $champ) {
-            $this->assertCount(1, $form->filter('input[name="' . $champ . '"]'), $champ);
+            $this->assertCount(1, $form->filter('input[name="'.$champ.'"]'), $champ);
         }
         // Pas de paiement possible avant d'être connecté ; lien de connexion proposé
         $this->assertSelectorNotExists('#checkout-btn');

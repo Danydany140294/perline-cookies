@@ -80,7 +80,7 @@
     if (btn.disabled) { return; }
     var cookies = {}; Object.keys(qte).forEach(function (k) { if (qte[k] > 0) { cookies['produit_' + k] = qte[k]; } });
     envoiEnCours = true; btn.setAttribute('aria-busy', 'true'); maj();
-    fetch(racine.dataset.envoi, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ cookies: cookies, taille: taille }) })
+    window.perlinePoster(racine.dataset.envoi, { headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ cookies: cookies, taille: taille }) })
       .then(function (r) { return r.json().catch(function () { return { success: false }; }); })
       .then(function (d) {
         if (d && d.success) {

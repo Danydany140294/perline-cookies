@@ -26,7 +26,7 @@ class IdentiteBoutiqueTest extends TestCase
 
     public function testLeFichierDeConfigurationContientToutesLesInformationsLegalesEtResteFictif(): void
     {
-        $config = Yaml::parseFile(dirname(__DIR__, 2) . '/config/boutique.yaml')['parameters']['boutique'];
+        $config = Yaml::parseFile(dirname(__DIR__, 2).'/config/boutique.yaml')['parameters']['boutique'];
 
         foreach (['mode_demo', 'nom_marque', 'raison_sociale', 'forme_juridique', 'capital', 'siret', 'rcs', 'tva_intracommunautaire',
             'adresse_rue', 'adresse_code_postal', 'adresse_ville', 'email_contact', 'email_expediteur', 'nom_expediteur', 'directeur_publication'] as $cle) {

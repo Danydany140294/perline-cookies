@@ -8,11 +8,12 @@ use Doctrine\ORM\EntityManagerInterface;
 class AdresseService
 {
     public function __construct(
-        private EntityManagerInterface $em
-    ) {}
+        private EntityManagerInterface $em,
+    ) {
+    }
 
     /**
-     * Retire le statut "par défaut" de toutes les adresses de l'utilisateur
+     * Retire le statut "par défaut" de toutes les adresses de l'utilisateur.
      */
     public function removeDefaultFromOtherAddresses(User $user): void
     {

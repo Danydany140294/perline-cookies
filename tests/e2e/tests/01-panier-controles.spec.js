@@ -4,7 +4,7 @@ import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
 import {
   expect, ajouterCookie, ajouterBox, ajouterBoxPerso, quantiteEnPanier, stock, nombreDeCommandes,
-  surveillerFenetresNatives, bandeau, cliquerSurPayer, derniereCommande,
+  surveillerFenetresNatives, bandeau, cliquerSurPayer, derniereCommande, jeton,
 } from '../lib/aide.js';
 import { paiement, poster } from '../lib/stripe.js';
 
@@ -91,7 +91,7 @@ test('variation de quantité absurde refusée par le serveur', async ({ page }) 
   await ajouterCookie(page.request, COOKIE.pistache, 1);
   const ligneId = valeur(`SELECT id FROM ligne_panier WHERE produit_id = ${COOKIE.pistache}`);
 
-  const r = await page.request.post('/panier/update-quantity', { data: { id: Number(ligneId), type: 'Cookie', change: 1000 } });
+  const r = await page.request.post('/panier/update-quantity', { data: { id: Number(ligneId), type: 'Cookie', change: 1000 }, headers: await jeton(page.request) });
 
   expect(r.status()).toBe(400);
   expect(quantiteEnPanier(COOKIE.pistache)).toBe(1);

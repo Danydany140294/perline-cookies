@@ -16,10 +16,10 @@ final class AnciennesPagesUserTest extends WebTestCase
         self::bootKernel();
         $routes = static::getContainer()->get(RouterInterface::class)->getRouteCollection();
         foreach (['app_user_index', 'app_user_new', 'app_user_show', 'app_user_edit', 'app_user_delete'] as $nom) {
-            self::assertNull($routes->get($nom), $nom . ' ne doit plus exister');
+            self::assertNull($routes->get($nom), $nom.' ne doit plus exister');
         }
         foreach (['app_user_dashboard', 'app_user_update_profil', 'app_user_update_avatar'] as $nom) {
-            self::assertNotNull($routes->get($nom), $nom . ' doit rester');
+            self::assertNotNull($routes->get($nom), $nom.' doit rester');
         }
     }
 
@@ -27,9 +27,9 @@ final class AnciennesPagesUserTest extends WebTestCase
     {
         $racine = dirname(__DIR__, 2);
         foreach (['index', 'new', 'show', 'edit', '_form', '_delete_form'] as $gabarit) {
-            self::assertFileDoesNotExist($racine . '/templates/user/' . $gabarit . '.html.twig');
+            self::assertFileDoesNotExist($racine.'/templates/user/'.$gabarit.'.html.twig');
         }
-        $iterateur = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($racine . '/templates', \FilesystemIterator::SKIP_DOTS));
+        $iterateur = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($racine.'/templates', \FilesystemIterator::SKIP_DOTS));
         foreach ($iterateur as $fichier) {
             $contenu = (string) file_get_contents((string) $fichier);
             self::assertDoesNotMatchRegularExpression('/app_user_(index|new|show|edit|delete)\b/', $contenu, (string) $fichier);

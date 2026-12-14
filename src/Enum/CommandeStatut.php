@@ -34,7 +34,7 @@ enum CommandeStatut: string
 
     public function getLibelle(): string
     {
-        return match($this) {
+        return match ($this) {
             self::EN_ATTENTE => 'En attente',
             self::PAYEE => 'Payée',
             self::CONFIRMEE => 'Confirmée',
@@ -52,7 +52,7 @@ enum CommandeStatut: string
 
     public function getBadgeClass(): string
     {
-        return match($this) {
+        return match ($this) {
             self::EN_ATTENTE => 'badge-warning',
             self::PAYEE => 'badge-success',
             self::CONFIRMEE => 'badge-info',

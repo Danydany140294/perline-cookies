@@ -48,16 +48,16 @@ class MigrerUploadsCommand extends Command
         $deplaces = $ignores = 0;
 
         foreach (self::CORRESPONDANCES as $ancien => [$nouveau, $motif]) {
-            $source = $this->racine . '/public/' . $ancien;
+            $source = $this->racine.'/public/'.$ancien;
             if (!is_dir($source)) {
                 continue;
             }
             foreach (scandir($source) ?: [] as $nom) {
-                $fichier = $source . '/' . $nom;
+                $fichier = $source.'/'.$nom;
                 if (!is_file($fichier) || !preg_match($motif, $nom)) {
                     continue;
                 }
-                $cible = $this->racine . '/public/' . $nouveau . '/' . $nom;
+                $cible = $this->racine.'/public/'.$nouveau.'/'.$nom;
                 if (is_file($cible)) {
                     ++$ignores;
                     continue;
@@ -72,7 +72,7 @@ class MigrerUploadsCommand extends Command
         }
 
         $message = sprintf('%d fichier(s) %s, %d déjà présent(s) à l\'arrivée (laissés en place).', $deplaces, $executer ? 'déplacé(s)' : 'à déplacer', $ignores);
-        $executer ? $io->success($message) : $io->note($message . ' Relancez avec --executer pour les déplacer.');
+        $executer ? $io->success($message) : $io->note($message.' Relancez avec --executer pour les déplacer.');
 
         return Command::SUCCESS;
     }

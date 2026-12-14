@@ -99,12 +99,17 @@ class ParametresBoutique implements ResetInterface
         // Stock
         'boutique.stock_seuil_global' => ['groupe' => 'Stock', 'label' => 'Seuil d\'alerte de stock (global)', 'type' => self::TYPE_ENTIER, 'requis' => true, 'aide' => 'Une alerte est envoyée une fois quand le stock devient égal ou inférieur à ce seuil. Modifiable par cookie dans sa fiche.'],
 
+        // Fiche produit
+        'boutique.fiche.afficher_poids' => ['groupe' => 'Fiche produit', 'label' => 'Afficher le poids sur les fiches produits', 'type' => self::TYPE_BOOLEEN, 'aide' => 'Désactivé par défaut. Le poids se saisit dans la fiche de chaque cookie ; il n\'est montré aux clients que si cette case est cochée.'],
+        'boutique.fiche.mention_fabrication' => ['groupe' => 'Fiche produit', 'label' => 'Mention de fabrication', 'type' => self::TYPE_TEXTE, 'aide' => 'Phrase affichée sous le bouton d\'achat de chaque fiche (ex. « Fabrication artisanale en France. »). Vide = phrase masquée. N\'indiquez qu\'une origine ou un mode de fabrication que vous pouvez prouver.'],
+
         // Fonctions optionnelles
         'livraison.modes.livraison' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Livraison à domicile', 'type' => self::TYPE_BOOLEEN],
         'livraison.modes.retrait' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Retrait sur place', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.favoris' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Favoris', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.avis' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Avis clients', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.points_fidelite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Points de fidélité', 'type' => self::TYPE_BOOLEEN],
+        'boutique.fonctions.achat_invite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Commande sans compte (achat invité)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'E-mail obligatoire ; le client reçoit un lien de suivi sécurisé. Toujours fermée en mode démonstration.'],
 
         // Mode démo
         'boutique.theme' => ['groupe' => 'Apparence', 'label' => 'Thème du site (couleurs et polices)', 'type' => self::TYPE_CHOIX, 'choix' => self::THEMES, 'requis' => true, 'aide' => 'Change les couleurs et les polices de tout le site, d\'un seul réglage. Aucune donnée n\'est touchée. Créer un thème : voir le guide de la marque blanche.'],
@@ -210,7 +215,7 @@ class ParametresBoutique implements ResetInterface
      */
     public function enregistrer(array $saisie, string $auteur, JournalAdminService $journal): array
     {
-        if ($this->connexion === null) {
+        if (null === $this->connexion) {
             throw new \LogicException('Aucune connexion à la base : paramètres non enregistrables.');
         }
 
@@ -245,7 +250,7 @@ class ParametresBoutique implements ResetInterface
         }
         $this->reset();
 
-        if ($changements !== []) {
+        if ([] !== $changements) {
             $journal->journaliser(
                 $auteur,
                 JournalAdmin::ACTION_PARAMETRES,
@@ -281,7 +286,7 @@ class ParametresBoutique implements ResetInterface
         $liste = [];
         foreach ((array) $valeur as $element) {
             $element = trim((string) $element);
-            if ($element !== '') {
+            if ('' !== $element) {
                 $liste[] = $element;
             }
         }
@@ -292,11 +297,11 @@ class ParametresBoutique implements ResetInterface
     /** @return array<string, mixed> */
     private function surchargesEnBase(): array
     {
-        if ($this->surcharges !== null) {
+        if (null !== $this->surcharges) {
             return $this->surcharges;
         }
         $this->surcharges = [];
-        if ($this->connexion === null) {
+        if (null === $this->connexion) {
             return $this->surcharges;
         }
         try {
@@ -316,7 +321,7 @@ class ParametresBoutique implements ResetInterface
     private function appliquer(array $base, string $parametre): array
     {
         foreach ($this->surchargesEnBase() as $cle => $valeur) {
-            if (!str_starts_with($cle, $parametre . '.')) {
+            if (!str_starts_with($cle, $parametre.'.')) {
                 continue;
             }
             $chemin = explode('.', substr($cle, strlen($parametre) + 1));

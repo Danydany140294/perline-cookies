@@ -15,7 +15,7 @@ class RestitutionStockService
 {
     public function __construct(
         private StockCookiesService $stockCookies,
-        private \Doctrine\ORM\EntityManagerInterface $em
+        private \Doctrine\ORM\EntityManagerInterface $em,
     ) {
     }
 
@@ -46,7 +46,7 @@ class RestitutionStockService
             $statut,
             CommandeHistorique::SOURCE_ADMIN,
             $auteur,
-            'Stock remis en vente : ' . ($resume === [] ? 'aucun article' : implode(', ', $resume)) . '.'
+            'Stock remis en vente : '.([] === $resume ? 'aucun article' : implode(', ', $resume)).'.'
         ));
     }
 }

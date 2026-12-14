@@ -2,34 +2,33 @@
 
 namespace App\Controller\Admin;
 
+use App\Admin\Filter\ClientFilter;
 use App\Entity\Commande;
 use App\Entity\CommandeHistorique;
-use App\Admin\Filter\ClientFilter;
-use App\Service\ChangementStatutCommande;
-use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
-use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
-use App\Service\EmailExpeditionService;
-use App\Service\ContexteChangementStatut;
-use App\Service\RestitutionStockService;
-use App\Service\FraisLivraisonService;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
+use App\Service\ChangementStatutCommande;
+use App\Service\ContexteChangementStatut;
+use App\Service\EmailExpeditionService;
+use App\Service\FraisLivraisonService;
+use App\Service\RestitutionStockService;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\CollectionField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\DateTimeFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 
 class CommandeCrudController extends AbstractCrudController
 {
@@ -38,7 +37,7 @@ class CommandeCrudController extends AbstractCrudController
         private ContexteChangementStatut $contexte,
         private RestitutionStockService $restitutionStock,
         private EmailExpeditionService $emailExpedition,
-        private FraisLivraisonService $frais
+        private FraisLivraisonService $frais,
     ) {
     }
 
@@ -76,7 +75,7 @@ class CommandeCrudController extends AbstractCrudController
             // Seuls les statuts atteignables depuis le statut actuel sont proposés, et jamais « Payée » depuis « En attente » :
             // tous les paiements passent par Stripe (webhook ou commande de rattrapage), jamais à la main.
             $commande = $this->getContext()?->getEntity()->getInstance();
-            $proposes = $commande instanceof Commande && $commande->getStatut() !== null
+            $proposes = $commande instanceof Commande && null !== $commande->getStatut()
                 ? [$commande->getStatut(), ...$this->statuts->statutsChoisissablesParAdmin($commande)]
                 : CommandeStatut::cases();
             $statut = ChoiceField::new('statut', 'Statut')
@@ -124,7 +123,7 @@ class CommandeCrudController extends AbstractCrudController
         $choixTransporteurs = array_combine($noms, $noms);
         $actuel = $courante?->getTransporteur();
         if (null !== $actuel && !in_array($actuel, $noms, true)) {
-            $choixTransporteurs[$actuel . ' (ancienne saisie)'] = $actuel; // la fiche reste modifiable : choisissez le bon nom dans la liste
+            $choixTransporteurs[$actuel.' (ancienne saisie)'] = $actuel; // la fiche reste modifiable : choisissez le bon nom dans la liste
         }
         $transporteur = ChoiceField::new('transporteur', 'Transporteur')->setChoices($choixTransporteurs)->setRequired(false)->hideOnIndex()->renderAsNativeWidget()
             ->setHelp('Liste modifiable dans les Paramètres de la boutique (Livraison > Transporteurs proposés). Le lien de suivi n\'apparaît que pour le transporteur par défaut.');
@@ -140,17 +139,22 @@ class CommandeCrudController extends AbstractCrudController
 
         return [
             IdField::new('id')->hideOnForm(),
-            
+
             TextField::new('numeroCommande', 'N° Commande'),
-            
+
             // C'est "user" et non "utilisateur"
             AssociationField::new('user', 'Client'),
-            
+
+            // Commande sans compte : e-mail et nom saisis au paiement (lecture seule)
+            TextField::new('emailInvite', 'E-mail (sans compte)')->hideOnForm()->hideOnIndex(),
+            TextField::new('nomInvite', 'Nom (sans compte)')->hideOnForm()->hideOnIndex(),
+            TextField::new('telephoneInvite', 'Téléphone (sans compte)')->hideOnForm()->hideOnIndex(),
+
             $statut,
-            
+
             // total_ttc est stocké en euros (pas en centimes) : pas de division par 100
             MoneyField::new('totalTTC', 'Total TTC')->setCurrency('EUR')->setStoredAsCents(false),
-            
+
             ChoiceField::new('modeLivraison', 'Mode')
                 ->setChoices([
                     'Livraison à domicile' => ModeLivraison::LIVRAISON,
@@ -171,7 +175,6 @@ class CommandeCrudController extends AbstractCrudController
             TextareaField::new('noteChangementStatut', 'Note du changement de statut')->onlyOnForms()->setRequired(false)
                 ->setHelp('Obligatoire pour « Retournée » (motif du retour) et pour « À vérifier » → « Payée » (comment le paiement a été vérifié). Inscrite dans l\'historique.'),
 
-            
             MoneyField::new('montantRembourse', 'Remboursé (Stripe)')->setCurrency('EUR')->setStoredAsCents(false)
                 ->setFormTypeOption('disabled', true)
                 ->setHelp('Renseigné automatiquement par Stripe (événement charge.refunded). Le remboursement se fait dans le tableau de bord Stripe.')
@@ -204,7 +207,7 @@ class CommandeCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         $masquerSiAVerifier = static fn (Action $action): Action => $action->displayIf(
-            static fn (Commande $commande): bool => $commande->getStatut() !== CommandeStatut::A_VERIFIER
+            static fn (Commande $commande): bool => CommandeStatut::A_VERIFIER !== $commande->getStatut()
         );
 
         return $actions
@@ -229,7 +232,7 @@ class CommandeCrudController extends AbstractCrudController
             $nouveau = $entityInstance->getStatut();
 
             // Jamais « Payée » à la main (requête forgée comprise) : seuls le webhook Stripe et la commande de rattrapage le font
-            if ($original instanceof CommandeStatut && $nouveau !== null && $nouveau !== $original
+            if ($original instanceof CommandeStatut && null !== $nouveau && $nouveau !== $original
                 && $this->statuts->reserveAuSysteme($original, $nouveau)) {
                 $entityInstance->setStatut($original);
                 $this->addFlash('danger', sprintf(
@@ -240,7 +243,7 @@ class CommandeCrudController extends AbstractCrudController
                 return;
             }
 
-            if ($original instanceof CommandeStatut && $nouveau !== null && $nouveau !== $original
+            if ($original instanceof CommandeStatut && null !== $nouveau && $nouveau !== $original
                 && !$this->statuts->peutAller($entityInstance, $original, $nouveau)) {
                 $possibles = array_map(static fn (CommandeStatut $s) => $s->getLibelle(), $this->statutsDepuis($entityInstance, $original));
                 $entityInstance->setStatut($original); // le changement interdit n'est pas enregistré
@@ -249,7 +252,7 @@ class CommandeCrudController extends AbstractCrudController
                     'Changement de statut refusé : « %s » → « %s ». Statuts possibles : %s.',
                     $original->getLibelle(),
                     $nouveau->getLibelle(),
-                    $possibles === [] ? 'aucun (statut final)' : implode(', ', $possibles)
+                    [] === $possibles ? 'aucun (statut final)' : implode(', ', $possibles)
                 ));
 
                 return;
@@ -257,23 +260,23 @@ class CommandeCrudController extends AbstractCrudController
 
             // Note obligatoire pour certains changements (« Retournée » : motif du retour ; « À vérifier » -> « Payée » : vérification du paiement)
             $note = trim((string) $entityInstance->getNoteChangementStatut());
-            $messageNote = ($original instanceof CommandeStatut && $nouveau !== null) ? $this->statuts->noteObligatoire($original, $nouveau) : null;
-            if ($messageNote !== null && $note === '') {
+            $messageNote = ($original instanceof CommandeStatut && null !== $nouveau) ? $this->statuts->noteObligatoire($original, $nouveau) : null;
+            if (null !== $messageNote && '' === $note) {
                 $entityInstance->setStatut($original);
-                $this->addFlash('danger', 'Changement refusé : ' . $messageNote);
+                $this->addFlash('danger', 'Changement refusé : '.$messageNote);
 
                 return;
             }
 
             // Annuler une commande payée n'annule pas le paiement : avertissement + trace dans l'historique
-            $avertissement = ($original instanceof CommandeStatut && $nouveau !== null)
+            $avertissement = ($original instanceof CommandeStatut && null !== $nouveau)
                 ? $this->statuts->avertissementAnnulation($original, $nouveau)
                 : null;
-            if ($avertissement !== null) {
+            if (null !== $avertissement) {
                 $this->addFlash('warning', $avertissement);
             }
 
-            $this->contexte->definir(CommandeHistorique::SOURCE_ADMIN, $this->getUser()?->getUserIdentifier(), trim($avertissement . ' ' . $note) ?: null);
+            $this->contexte->definir(CommandeHistorique::SOURCE_ADMIN, $this->getUser()?->getUserIdentifier(), trim($avertissement.' '.$note) ?: null);
 
             // Remise en stock : décision de l'administrateur (case à cocher), une seule fois, jamais défaite
             $dejaRestitue = (bool) ($entityManager->getUnitOfWork()->getOriginalEntityData($entityInstance)['stockRestitue'] ?? false);
@@ -286,10 +289,11 @@ class CommandeCrudController extends AbstractCrudController
                         $this->restitutionStock->restituer($entityInstance, $this->getUser()?->getUserIdentifier());
                         $this->addFlash('success', 'Stock remis en vente.');
                     } catch (\DomainException $e) {
-                        $this->addFlash('danger', 'Remise en stock refusée : ' . $e->getMessage());
+                        $this->addFlash('danger', 'Remise en stock refusée : '.$e->getMessage());
                     }
                 }
-            }        }
+            }
+        }
 
         parent::updateEntity($entityManager, $entityInstance);
 

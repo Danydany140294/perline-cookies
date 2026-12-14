@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Liste de contrôle AUTOMATIQUE avant (et après) une mise en ligne : chaque point est OK, À VOIR (conseil) ou REFUS
  * (à corriger avant d'ouvrir). La commande échoue s'il reste un REFUS. Elle n'affiche jamais un secret.
- *   docker compose exec app php bin/console app:verifier-production
+ *   docker compose exec app php bin/console app:verifier-production.
  */
 #[AsCommand(name: 'app:verifier-production', description: 'Vérifie la configuration du serveur avant la mise en ligne (secrets, base, limites, e-mails, Stripe, sauvegardes)')]
 class VerifierProductionCommand extends Command
@@ -23,6 +23,8 @@ class VerifierProductionCommand extends Command
     public const LOGIN_MAX = 10;               // par 15 minutes et par adresse IP
     public const COMPTE_PAIEMENT_IP_MAX = 20;  // par heure et par adresse IP
     public const COMPTE_PAIEMENT_EMAIL_MAX = 5;
+    public const PANIER_MAX = 300;             // ajouts au panier par minute et par adresse IP
+    public const PAIEMENT_SESSION_MAX = 30;    // sessions de paiement par 15 minutes et par client
 
     /** Empreintes (sha256) de secrets publiés par erreur dans l'historique Git : à ne jamais réutiliser */
     private const SECRETS_GRILLES = ['833f262ebcfe801191af4921e46f1744564358d53da7ba1d1bf864c65880f5e6'];
@@ -41,6 +43,8 @@ class VerifierProductionCommand extends Command
         #[Autowire('%env(int:LOGIN_LIMITE)%')] private int $limiteConnexion,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_IP)%')] private int $limiteCompteIp,
         #[Autowire('%env(int:COMPTE_PAIEMENT_LIMITE_EMAIL)%')] private int $limiteCompteEmail,
+        #[Autowire('%env(int:PANIER_LIMITE)%')] private int $limitePanier,
+        #[Autowire('%env(int:PAIEMENT_SESSION_LIMITE)%')] private int $limitePaiement,
         #[Autowire('%env(bool:DEMO_INSCRIPTIONS_OUVERTES)%')] private bool $inscriptionsDemoOuvertes,
         #[Autowire('%env(default::MAILER_DSN)%')] private ?string $mailer,
         #[Autowire('%env(default::MESSENGER_TRANSPORT_DSN)%')] private ?string $messenger,
@@ -63,7 +67,7 @@ class VerifierProductionCommand extends Command
         $io->title(sprintf('Vérification de la mise en ligne (%s)', $reel ? 'boutique RÉELLE' : 'mode démonstration'));
 
         // Application
-        $this->point('Environnement', $this->environnement === 'prod' && !$this->debug, 'APP_ENV=prod et APP_DEBUG=0 (les erreurs ne sont jamais affichées aux visiteurs)');
+        $this->point('Environnement', 'prod' === $this->environnement && !$this->debug, 'APP_ENV=prod et APP_DEBUG=0 (les erreurs ne sont jamais affichées aux visiteurs)');
         $secret = (string) $this->secret;
         $this->point('Secret de l\'application', strlen($secret) >= 32 && !in_array($secret, self::MOTS_DE_PASSE_FAIBLES, true) && !in_array(hash('sha256', $secret), self::SECRETS_GRILLES, true),
             'APP_SECRET : au moins 32 caractères, propre à ce serveur, jamais un ancien secret publié (openssl rand -hex 32)');
@@ -78,7 +82,7 @@ class VerifierProductionCommand extends Command
             $this->connexion->fetchOne('SELECT 1');
             $this->point('Base : connexion', true, 'la base répond');
         } catch (\Throwable $e) {
-            $this->point('Base : connexion', false, 'la base ne répond pas : ' . $e->getMessage());
+            $this->point('Base : connexion', false, 'la base ne répond pas : '.$e->getMessage());
         }
 
         // Limites de tentatives : refus si désactivées (0 ou moins) ou trop permissives
@@ -86,15 +90,17 @@ class VerifierProductionCommand extends Command
             sprintf('%d tentative(s) par 15 minutes et par adresse IP (autorisé : 1 à %d ; défaut 5)', $this->limiteConnexion, self::LOGIN_MAX));
         $this->point('Limite des créations de compte', self::limiteAcceptable($this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX) && self::limiteAcceptable($this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX),
             sprintf('%d par heure et par IP (1 à %d), %d par heure et par e-mail (1 à %d)', $this->limiteCompteIp, self::COMPTE_PAIEMENT_IP_MAX, $this->limiteCompteEmail, self::COMPTE_PAIEMENT_EMAIL_MAX));
+        $this->point('Limite du panier et du paiement', self::limiteAcceptable($this->limitePanier, self::PANIER_MAX) && self::limiteAcceptable($this->limitePaiement, self::PAIEMENT_SESSION_MAX),
+            sprintf('%d ajouts par minute et par IP (1 à %d), %d sessions de paiement par 15 minutes et par client (1 à %d)', $this->limitePanier, self::PANIER_MAX, $this->limitePaiement, self::PAIEMENT_SESSION_MAX));
         $this->point('Création de compte en démonstration', !$this->inscriptionsDemoOuvertes, $this->inscriptionsDemoOuvertes
             ? 'DEMO_INSCRIPTIONS_OUVERTES=1 : réservé aux tests de bout en bout, à retirer du .env (la démo publique ne doit collecter aucune donnée réelle)'
             : 'fermée en mode démonstration (DEMO_INSCRIPTIONS_OUVERTES absente ou à 0)');
 
         // E-mails
         $mailer = (string) $this->mailer;
-        $this->point('Envoi des e-mails', !str_starts_with($mailer, 'null://') && $mailer !== '', 'MAILER_DSN : un vrai service d\'envoi (aujourd\'hui : ' . (str_starts_with($mailer, 'null://') ? 'aucun e-mail ne part' : 'configuré') . ')', $reel);
+        $this->point('Envoi des e-mails', !str_starts_with($mailer, 'null://') && '' !== $mailer, 'MAILER_DSN : un vrai service d\'envoi (aujourd\'hui : '.(str_starts_with($mailer, 'null://') ? 'aucun e-mail ne part' : 'configuré').')', $reel);
         $this->point('E-mails par le worker', !str_starts_with((string) $this->messenger, 'sync://'), 'les e-mails passent par le worker (nouvel essai automatique en cas de panne du service d\'envoi)', false);
-        $this->point('Destinataire des alertes', (string) $this->alerteEmail !== '' || $this->boutique->emailAlertes() !== '', 'ALERTE_EMAIL ou « E-mail des alertes » des Paramètres');
+        $this->point('Destinataire des alertes', '' !== (string) $this->alerteEmail || '' !== $this->boutique->emailAlertes(), 'ALERTE_EMAIL ou « E-mail des alertes » des Paramètres');
 
         // Stripe
         $publique = (string) $this->stripePublique;
@@ -108,13 +114,13 @@ class VerifierProductionCommand extends Command
 
         // Adresse du site
         $domaine = (string) $this->domaine;
-        $this->point('Nom de domaine', $domaine !== '' && !str_contains($domaine, 'localhost') && !str_starts_with($domaine, 'http://'), 'DOMAINE : le vrai nom de domaine (HTTPS automatique)', $reel);
+        $this->point('Nom de domaine', '' !== $domaine && !str_contains($domaine, 'localhost') && !str_starts_with($domaine, 'http://'), 'DOMAINE : le vrai nom de domaine (HTTPS automatique)', $reel);
         $this->point('Adresse du site (liens des e-mails)', self::adresseSiteAcceptable((string) $this->adresseSite),
             'DEFAULT_URI : l\'adresse publique en https:// (ex. https://perlinecookies.com), sinon les liens des e-mails envoyés par le worker pointent vers localhost');
 
         // Sauvegardes
-        $this->point('Copie hors du serveur', (string) $this->destination !== '', 'SAUVEGARDE_DESTINATION : sans elle, la perte du serveur emporte aussi les sauvegardes', $reel);
-        if ((string) $this->destination !== '') {
+        $this->point('Copie hors du serveur', '' !== (string) $this->destination, 'SAUVEGARDE_DESTINATION : sans elle, la perte du serveur emporte aussi les sauvegardes', $reel);
+        if ('' !== (string) $this->destination) {
             $this->point('Chiffrement des sauvegardes', str_starts_with((string) $this->clePublique, 'age1'), 'SAUVEGARDE_CLE_PUBLIQUE (age1...) : jamais de sauvegarde en clair hors du serveur');
         } else {
             $this->point('Chiffrement des sauvegardes', str_starts_with((string) $this->clePublique, 'age1'), 'SAUVEGARDE_CLE_PUBLIQUE (age1...) conseillée', false);
@@ -126,8 +132,8 @@ class VerifierProductionCommand extends Command
         $comptesTest = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%\"ROLE_ADMIN\"%' AND (email LIKE '%@perline.test' OR email LIKE '%@exemple.%' OR email = 'admin@creaself.com')");
         $comptesDemo = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN_DEMO%' OR roles LIKE '%ROLE_CLIENT_DEMO%'");
         $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:creer-admin)', $admins), false);
-        $this->point('Comptes de test', $comptesTest === 0, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
-        $this->point('Comptes de démonstration', !$reel || $comptesDemo === 0, $reel
+        $this->point('Comptes de test', 0 === $comptesTest, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
+        $this->point('Comptes de démonstration', !$reel || 0 === $comptesDemo, $reel
             ? sprintf('%d compte(s) de démonstration à supprimer dans une vraie boutique (et DEMO_*_MDP à vider dans .env)', $comptesDemo)
             : sprintf('%d compte(s) de démonstration (site vitrine, remis à neuf chaque nuit)', $comptesDemo), $reel);
         $this->point('Mode', true, $reel ? 'boutique réelle (BOUTIQUE_MODE_DEMO=0)' : 'démonstration : bandeau, filigrane, site non indexé (BOUTIQUE_MODE_DEMO=1)', false);
@@ -154,7 +160,7 @@ class VerifierProductionCommand extends Command
     {
         $adresse = trim($adresse);
 
-        return $adresse !== '' && !str_contains(strtolower($adresse), 'localhost') && str_starts_with($adresse, 'https://');
+        return '' !== $adresse && !str_contains(strtolower($adresse), 'localhost') && str_starts_with($adresse, 'https://');
     }
 
     /** @param bool $bloquant faux : un échec n'est qu'un conseil (« À VOIR ») */

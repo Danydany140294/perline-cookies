@@ -114,8 +114,8 @@ class ParametresBoutiqueTest extends TestCase
 
     public function testAucunSecretNEstModifiableEtToutChampExisteDansLesFichiersDeConfiguration(): void
     {
-        $config = Yaml::parseFile(dirname(__DIR__, 2) . '/config/boutique.yaml')['parameters']['boutique'];
-        $services = Yaml::parseFile(dirname(__DIR__, 2) . '/config/services.yaml')['parameters'];
+        $config = Yaml::parseFile(dirname(__DIR__, 2).'/config/boutique.yaml')['parameters']['boutique'];
+        $services = Yaml::parseFile(dirname(__DIR__, 2).'/config/services.yaml')['parameters'];
         $p = new ParametresBoutique(null, $config, $services['livraison'], $services['retrait']);
 
         foreach (array_keys(ParametresBoutique::CHAMPS) as $cle) {

@@ -35,8 +35,8 @@ class ComptesDemoTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', self::MOTIF)->execute();
-        $em->createQuery('DELETE FROM ' . Produit::class . ' p WHERE p.name = :n')->setParameter('n', self::COOKIE)->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', self::MOTIF)->execute();
+        $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name = :n')->setParameter('n', self::COOKIE)->execute();
         parent::tearDown();
     }
 
@@ -115,7 +115,7 @@ class ComptesDemoTest extends WebTestCase
     {
         $client = $this->adminDemo();
         $produit = $this->cookie();
-        $client->request('POST', '/admin/produit/' . $produit->getId() . '/delete', [], [], ['HTTP_REFERER' => 'http://localhost/admin/produit']);
+        $client->request('POST', '/admin/produit/'.$produit->getId().'/delete', [], [], ['HTTP_REFERER' => 'http://localhost/admin/produit']);
         $this->assertRefuseAvecMessage($client);
         static::getContainer()->get(EntityManagerInterface::class)->clear();
         $this->assertNotNull(static::getContainer()->get(EntityManagerInterface::class)->find(Produit::class, $produit->getId()));
@@ -125,7 +125,7 @@ class ComptesDemoTest extends WebTestCase
     {
         $client = $this->adminDemo();
         $autre = $this->compte(['ROLE_USER']);
-        $client->request('POST', '/admin/user/' . $autre->getId() . '/edit', ['User' => ['roles' => ['ROLE_ADMIN']]]);
+        $client->request('POST', '/admin/user/'.$autre->getId().'/edit', ['User' => ['roles' => ['ROLE_ADMIN']]]);
         $this->assertRefuseAvecMessage($client);
     }
 
@@ -212,7 +212,7 @@ class ComptesDemoTest extends WebTestCase
             $this->assertStringContainsString('rien à faire', $testeur->getDisplay());
             $this->assertSame(1, (int) static::getContainer()->get(Connection::class)->fetchOne('SELECT COUNT(*) FROM produit WHERE id = ?', [$produit->getId()]));
         } finally {
-            if ($avant === null) {
+            if (null === $avant) {
                 unset($_SERVER['BOUTIQUE_MODE_DEMO']);
             } else {
                 $_SERVER['BOUTIQUE_MODE_DEMO'] = $avant;

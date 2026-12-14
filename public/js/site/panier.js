@@ -26,8 +26,32 @@
     return lecture
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); });
   }
+  /* Jeton anti-CSRF des actions du panier et du paiement : demandé au serveur juste avant la première action (les pages
+     publiques n'ouvrent pas de session), puis envoyé dans l'en-tête X-CSRF-TOKEN. Un refus 403 (session expirée,
+     reconnexion) redemande un jeton et renvoie la requête une fois. Utilisé aussi par box.js et paiement.js. */
+  var jeton = null;
+  window.perlineJeton = function (nouveau) {
+    if (!jeton || nouveau) {
+      jeton = fetch(base + '/jeton', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { return (d && d.token) || ''; })
+        .catch(function () { jeton = null; return ''; });
+    }
+    return jeton;
+  };
+  window.perlinePoster = function (url, options) {
+    var essai = function (nouveau) {
+      return window.perlineJeton(nouveau).then(function (t) {
+        var o = Object.assign({ method: 'POST', credentials: 'same-origin' }, options || {});
+        o.headers = Object.assign({}, (options && options.headers) || {}, { 'X-CSRF-TOKEN': t });
+        return fetch(url, o);
+      });
+    };
+    return essai(false).then(function (r) { return r.status === 403 ? essai(true) : r; });
+  };
+
   function envoyer(chemin, donnees) {
-    return fetch(base + chemin, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(donnees) })
+    return window.perlinePoster(base + chemin, { headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify(donnees) })
       .then(function (r) { return r.json().catch(function () { return { success: false }; }); });
   }
 
@@ -146,7 +170,7 @@
     if (bouton) { bouton.disabled = true; bouton.setAttribute('aria-busy', 'true'); }
     var donnees = new FormData(f);
     var q = parseInt(donnees.get('quantite') || '1', 10) || 1;
-    fetch(f.action, { method: 'POST', body: donnees, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+    window.perlinePoster(f.action, { body: donnees, headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
       .then(function (r) { return r.json().catch(function () { return { success: false, message: 'Ajout impossible pour le moment. Réessayez.' }; }); })
       .then(function (d) {
         if (d && d.success) {

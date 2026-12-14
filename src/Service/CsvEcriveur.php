@@ -16,8 +16,8 @@ class CsvEcriveur
     public static function texte(mixed $valeur): string
     {
         $texte = (string) ($valeur ?? '');
-        if ($texte !== '' && in_array($texte[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "'" . $texte;
+        if ('' !== $texte && in_array($texte[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$texte;
         }
 
         return $texte;
@@ -26,7 +26,7 @@ class CsvEcriveur
     /** Nombre au format français (virgule décimale, sans séparateur de milliers) : jamais pris pour une formule. */
     public static function nombre(float|int|string|null $valeur, int $decimales = 2): string
     {
-        return $valeur === null || $valeur === '' ? '' : number_format((float) $valeur, $decimales, ',', '');
+        return null === $valeur || '' === $valeur ? '' : number_format((float) $valeur, $decimales, ',', '');
     }
 
     public static function date(?\DateTimeInterface $date, string $format = 'd/m/Y H:i'): string
@@ -40,9 +40,9 @@ class CsvEcriveur
         $sortie = [];
         foreach ($cellules as $cellule) {
             $cellule = (string) $cellule;
-            $sortie[] = preg_match('/[;"\r\n]/', $cellule) ? '"' . str_replace('"', '""', $cellule) . '"' : $cellule;
+            $sortie[] = preg_match('/[;"\r\n]/', $cellule) ? '"'.str_replace('"', '""', $cellule).'"' : $cellule;
         }
 
-        return implode(self::SEPARATEUR, $sortie) . "\r\n";
+        return implode(self::SEPARATEUR, $sortie)."\r\n";
     }
 }

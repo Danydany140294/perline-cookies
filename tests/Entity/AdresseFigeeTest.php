@@ -80,7 +80,7 @@ class AdresseFigeeTest extends TestCase
 
         $erreurs = $validateur->validateProperty($adresse, 'telephone');
 
-        $this->assertSame($valide, count($erreurs) === 0, (string) $valeur);
+        $this->assertSame($valide, 0 === count($erreurs), (string) $valeur);
     }
 
     public static function telephones(): iterable

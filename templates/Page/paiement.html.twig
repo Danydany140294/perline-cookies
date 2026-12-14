@@ -98,6 +98,13 @@
                             <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnCompte">Créer mon compte et continuer</button></p>
                         </form>
                         </div>
+                        {% if achat_invite_ouvert() %}
+                            <div class="carte-info" id="bloc-invite" style="margin-top:1.2rem">
+                                <h3>Pas envie de créer un compte ?</h3>
+                                <p class="aide">Commandez avec votre seule adresse e-mail : vous recevrez la confirmation et un lien de suivi personnel.</p>
+                                <p class="pay-actions"><a class="btn btn--secondary" href="{{ path('app_paiement_invite') }}" id="lien-invite">Commander sans compte</a></p>
+                            </div>
+                        {% endif %}
                     {% endif %}
                 </div>
             </section>

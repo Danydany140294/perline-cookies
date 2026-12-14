@@ -5,7 +5,6 @@ namespace App\Tests\Service;
 use App\Entity\Box;
 use App\Entity\LignePanier;
 use App\Entity\Produit;
-use App\Entity\User;
 use App\Repository\PanierRepository;
 use App\Service\PanierService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -109,10 +108,10 @@ class BoxPersoPrixTest extends TestCase
             $this->assertArrayNotHasKey('PRIX_BOX_PERSO', (new \ReflectionClass($classe))->getConstants(), $classe);
         }
 
-        $racine = dirname(__DIR__, 2) . '/src';
+        $racine = dirname(__DIR__, 2).'/src';
         $iterateur = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($racine, \FilesystemIterator::SKIP_DOTS));
         foreach ($iterateur as $fichier) {
-            if ($fichier->getExtension() === 'php') {
+            if ('php' === $fichier->getExtension()) {
                 $this->assertStringNotContainsString('PRIX_BOX_PERSO', file_get_contents($fichier->getPathname()), $fichier->getPathname());
             }
         }
@@ -123,7 +122,7 @@ class BoxPersoPrixTest extends TestCase
     private function service(Box $boxEnBase, Session $session): PanierService
     {
         $repo = $this->createMock(EntityRepository::class);
-        $repo->method('find')->willReturnCallback(fn ($id) => $id === 4 ? $boxEnBase : (new Produit())->setName('C')->setPrix(3.0)->setStock(50));
+        $repo->method('find')->willReturnCallback(fn ($id) => 4 === $id ? $boxEnBase : (new Produit())->setName('C')->setPrix(3.0)->setStock(50));
         $em = $this->createMock(EntityManagerInterface::class);
         $em->method('getRepository')->willReturn($repo);
 

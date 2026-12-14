@@ -28,11 +28,11 @@ class VerificationEmailController extends AbstractController
         $user = $em->find(User::class, (int) $request->query->get('id'));
         $type = (string) $request->query->get('type');
         $email = mb_strtolower((string) $request->query->get('email'));
-        if ($user === null) {
+        if (null === $user) {
             throw $this->createNotFoundException();
         }
 
-        if ($type === VerificationEmail::TYPE_INSCRIPTION && mb_strtolower((string) $user->getEmail()) === $email) {
+        if (VerificationEmail::TYPE_INSCRIPTION === $type && mb_strtolower((string) $user->getEmail()) === $email) {
             $user->setEmailVerifie(true);
             $em->flush();
             $this->addFlash('success', 'Votre adresse e-mail est confirmée : vous pouvez vous connecter.');
@@ -40,8 +40,8 @@ class VerificationEmailController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        if ($type === VerificationEmail::TYPE_CHANGEMENT && $user->getEmailEnAttente() !== null && mb_strtolower($user->getEmailEnAttente()) === $email) {
-            if ($em->getRepository(User::class)->findOneBy(['email' => $email]) !== null) {
+        if (VerificationEmail::TYPE_CHANGEMENT === $type && null !== $user->getEmailEnAttente() && mb_strtolower($user->getEmailEnAttente()) === $email) {
+            if (null !== $em->getRepository(User::class)->findOneBy(['email' => $email])) {
                 $user->setEmailEnAttente(null);
                 $em->flush();
                 $this->addFlash('error', 'Cette adresse est déjà utilisée par un autre compte.');
@@ -82,7 +82,7 @@ class VerificationEmailController extends AbstractController
             }
 
             $user = $em->getRepository(User::class)->findOneBy(['email' => mb_strtolower(trim($request->request->getString('email')))]);
-            if ($user !== null && !$user->isEmailVerifie()) {
+            if (null !== $user && !$user->isEmailVerifie()) {
                 $verification->envoyerInscription($user);
             }
             // Même réponse dans tous les cas : on ne révèle pas si l'adresse a un compte

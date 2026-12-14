@@ -21,7 +21,7 @@ class ValidationProfil
 
         foreach (['nom' => 'Le nom', 'prenom' => 'Le prénom'] as $champ => $libelle) {
             $v = $this->texte($donnees[$champ] ?? null);
-            if ($v === '') {
+            if ('' === $v) {
                 $erreurs[$champ] = "$libelle est obligatoire.";
             } elseif (!preg_match(self::NOM, $v)) {
                 $erreurs[$champ] = "$libelle contient des caractères non autorisés ou dépasse 100 caractères.";
@@ -30,7 +30,7 @@ class ValidationProfil
         }
 
         $tel = $this->texte($donnees['telephone'] ?? null);
-        if ($tel !== '') {
+        if ('' !== $tel) {
             if (!preg_match(self::TELEPHONE, $tel)) {
                 $erreurs['telephone'] = 'Numéro de téléphone français invalide (ex. 06 12 34 56 78).';
             }
@@ -38,9 +38,9 @@ class ValidationProfil
         }
 
         $date = $this->texte($donnees['dateNaissance'] ?? null);
-        if ($date !== '') {
+        if ('' !== $date) {
             $d = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-            if ($d === false || $d->format('Y-m-d') !== $date) {
+            if (false === $d || $d->format('Y-m-d') !== $date) {
                 $erreurs['dateNaissance'] = 'Date de naissance invalide.';
             } elseif ($d > $maintenant || $d < new \DateTimeImmutable('1900-01-01')) {
                 $erreurs['dateNaissance'] = 'La date de naissance doit être comprise entre 1900 et aujourd\'hui.';

@@ -27,12 +27,12 @@ class AlertesAdmin
     {
         $lien = $this->lienAdmin('admin_dashboard_commande_detail', $commande->getId());
         $this->envoyer(
-            'Commande payée ' . $commande->getNumeroCommande(),
+            'Commande payée '.$commande->getNumeroCommande(),
             sprintf(
                 "Une commande vient d'être payée.\n\nNuméro : %s\nClient : %s (%s)\nArticles : %d\nTotal TTC : %s €\nMode : %s\n\nVoir la commande : %s\n",
                 $commande->getNumeroCommande(),
-                $commande->getUser()?->getNomComplet() ?? '—',
-                $commande->getUser()?->getEmail() ?? '—',
+                $commande->getNomClient() ?? '—',
+                $commande->getEmailClient() ?? '—',
                 $commande->getNombreTotalArticles(),
                 number_format((float) $commande->getTotalTTC(), 2, ',', ' '),
                 $commande->isRetrait() ? 'retrait sur place' : 'livraison à domicile',
@@ -67,11 +67,11 @@ class AlertesAdmin
     private function envoyer(string $sujet, string $texte): void
     {
         $destinataire = $this->boutique->emailAlertes();
-        if ($destinataire === '') {
+        if ('' === $destinataire) {
             return;
         }
         try {
-            $this->mailer->send((new Email())->from($this->boutique->expediteur())->to($destinataire)->subject('[Alerte] ' . $sujet)->text($texte));
+            $this->mailer->send((new Email())->from($this->boutique->expediteur())->to($destinataire)->subject('[Alerte] '.$sujet)->text($texte));
         } catch (\Throwable $e) {
             $this->logger->error('Alerte administration : e-mail non envoyé.', ['sujet' => $sujet, 'erreur' => $e->getMessage()]);
         }

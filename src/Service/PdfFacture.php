@@ -2,10 +2,10 @@
 
 namespace App\Service;
 
+use App\Entity\Facture;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Twig\Environment;
-use App\Entity\Facture;
 
 /** Génère le PDF d'une facture ou d'un avoir (une seule fois, à l'émission) à partir du template facture/document. */
 class PdfFacture

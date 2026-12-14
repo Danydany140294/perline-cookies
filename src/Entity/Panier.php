@@ -83,7 +83,7 @@ class Panier
     public const DUREE_VIE = '+30 days';
 
     /**
-     * Rafraîchit la date d'expiration (30 jours après la dernière activité)
+     * Rafraîchit la date d'expiration (30 jours après la dernière activité).
      */
     public function rafraichirExpiration(): void
     {
@@ -91,7 +91,7 @@ class Panier
     }
 
     /**
-     * Vérifie si le panier est expiré
+     * Vérifie si le panier est expiré.
      */
     public function isExpire(): bool
     {
@@ -128,7 +128,7 @@ class Panier
     }
 
     /**
-     * Calcule le total du panier
+     * Calcule le total du panier.
      */
     public function getTotal(): float
     {
@@ -136,11 +136,12 @@ class Panier
         foreach ($this->lignesPanier as $ligne) {
             $total += $ligne->getSousTotal();
         }
+
         return $total;
     }
 
     /**
-     * Compte le nombre total d'articles dans le panier
+     * Compte le nombre total d'articles dans le panier.
      */
     public function getNombreArticles(): int
     {
@@ -148,11 +149,12 @@ class Panier
         foreach ($this->lignesPanier as $ligne) {
             $total += $ligne->getQuantite();
         }
+
         return $total;
     }
 
     /**
-     * Vérifie si le panier est vide
+     * Vérifie si le panier est vide.
      */
     public function isEmpty(): bool
     {

@@ -15,7 +15,7 @@ class BoxesDouzeCookiesTest extends TestCase
         foreach (DonneesDemo::BOXES as $nom => [, , $description, $recette]) {
             $this->assertSame(12, array_sum($recette), $nom);
             foreach (array_keys($recette) as $cookie) {
-                $this->assertContains($cookie, $gamme, $nom . ' : ' . $cookie);
+                $this->assertContains($cookie, $gamme, $nom.' : '.$cookie);
             }
             $this->assertStringNotContainsStringIgnoringCase('six cookies', $description, $nom);
         }

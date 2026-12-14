@@ -5,8 +5,8 @@ namespace App\DataFixtures;
 use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Faker\Factory;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Comptes des données de TEST (base jetable des tests, base locale de développement).
@@ -29,7 +29,7 @@ class UserFixtures extends Fixture
         $faker = Factory::create('fr_FR');
         $mdpClients = self::motDePasse('FIXTURES_MDP_CLIENTS');
 
-        for ($i = 0; $i < 15; $i++) {
+        for ($i = 0; $i < 15; ++$i) {
             $user = new User();
             $user->setEmail(sprintf('client%02d@exemple.fr', $i + 1));
             $user->setNom($faker->lastName);
@@ -39,12 +39,12 @@ class UserFixtures extends Fixture
             $user->setPointsFidelite($faker->numberBetween(0, 2000));
             $user->setDateNaissance($faker->dateTimeBetween('-60 years', '-18 years'));
             if ($faker->boolean(50)) {
-                $user->setAvatar('avatar' . $faker->numberBetween(1, 10) . '.jpg');
+                $user->setAvatar('avatar'.$faker->numberBetween(1, 10).'.jpg');
             }
             $user->setPassword($this->passwordHasher->hashPassword($user, $mdpClients));
 
             $manager->persist($user);
-            $this->addReference('user_' . $i, $user);
+            $this->addReference('user_'.$i, $user);
         }
 
         // Compte administrateur des TESTS uniquement (jamais en production)
@@ -69,6 +69,6 @@ class UserFixtures extends Fixture
     {
         $valeur = $_SERVER[$variable] ?? $_ENV[$variable] ?? getenv($variable);
 
-        return is_string($valeur) && $valeur !== '' ? $valeur : bin2hex(random_bytes(24));
+        return is_string($valeur) && '' !== $valeur ? $valeur : bin2hex(random_bytes(24));
     }
 }

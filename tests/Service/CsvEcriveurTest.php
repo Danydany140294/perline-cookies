@@ -10,7 +10,7 @@ class CsvEcriveurTest extends TestCase
     /** @dataProvider formules */
     public function testProtectionContreLInjectionDeFormules(string $valeur): void
     {
-        $this->assertSame("'" . $valeur, CsvEcriveur::texte($valeur));
+        $this->assertSame("'".$valeur, CsvEcriveur::texte($valeur));
     }
 
     /** @return iterable<string, array{string}> */

@@ -19,9 +19,8 @@ final class BoxController extends AbstractController
     #[Route('/box', name: 'app_box')]
     public function index(
         BoxRepository $boxRepository,
-        ProduitRepository $produitRepository
-    ): Response
-    {
+        ProduitRepository $produitRepository,
+    ): Response {
         // ========== BOXES FIXES ==========
         // Récupère toutes les boxes fixes (non personnalisables)
         // avec leurs produits associés (jointure pour éviter N+1)

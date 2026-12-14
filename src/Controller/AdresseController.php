@@ -17,8 +17,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class AdresseController extends AbstractController
 {
     public function __construct(
-        private AdresseService $adresseService
-    ) {}
+        private AdresseService $adresseService,
+    ) {
+    }
 
     #[Route('', name: 'app_adresses_index')]
     public function index(Request $request, EntityManagerInterface $em): Response
@@ -39,7 +40,7 @@ class AdresseController extends AbstractController
                 $this->adresseService->removeDefaultFromOtherAddresses($user);
             }
 
-            if ($user->getAdresses()->count() === 0) {
+            if (0 === $user->getAdresses()->count()) {
                 $adresse->setParDefaut(true);
             }
 
@@ -47,6 +48,7 @@ class AdresseController extends AbstractController
             $em->flush();
 
             $this->addFlash('success', 'Adresse ajoutée avec succès.');
+
             return $this->retour($request);
         }
 
@@ -72,6 +74,7 @@ class AdresseController extends AbstractController
             $em->flush();
 
             $this->addFlash('success', 'Adresse modifiée avec succès.');
+
             return $this->retour($request);
         }
 
@@ -84,7 +87,7 @@ class AdresseController extends AbstractController
         if ($adresse->getUser() !== $this->getUser()) {
             throw $this->createNotFoundException();
         }
-        if (!$this->isCsrfTokenValid('adresse_supprimer_' . $adresse->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('adresse_supprimer_'.$adresse->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', 'Action refusée (jeton de sécurité invalide). Merci de réessayer.');
 
             return $this->retour($request);
@@ -97,6 +100,7 @@ class AdresseController extends AbstractController
                 return $this->json(['success' => false, 'message' => $message], 400);
             }
             $this->addFlash('warning', $message);
+
             return $this->retour($request);
         }
 
@@ -120,6 +124,7 @@ class AdresseController extends AbstractController
         }
 
         $this->addFlash('success', $message);
+
         return $this->retour($request);
     }
 
@@ -129,7 +134,7 @@ class AdresseController extends AbstractController
         if ($adresse->getUser() !== $this->getUser()) {
             throw $this->createNotFoundException();
         }
-        if (!$this->isCsrfTokenValid('adresse_defaut_' . $adresse->getId(), $request->request->getString('_token'))) {
+        if (!$this->isCsrfTokenValid('adresse_defaut_'.$adresse->getId(), $request->request->getString('_token'))) {
             $this->addFlash('error', 'Action refusée (jeton de sécurité invalide). Merci de réessayer.');
 
             return $this->retour($request);
@@ -146,22 +151,23 @@ class AdresseController extends AbstractController
         }
 
         $this->addFlash('success', $message);
+
         return $this->retour($request);
     }
 
     /** Vue demandée depuis l'onglet « Mes Adresses » du tableau de bord (?depuis=compte) : mêmes contrôles, retour dans l'onglet. */
     private function depuisCompte(Request $request): bool
     {
-        return $request->query->get('depuis') === 'compte';
+        return 'compte' === $request->query->get('depuis');
     }
 
     /** Retour après une action : la page des adresses, l'onglet « Mes Adresses » du tableau de bord, ou la page de paiement (?depuis=paiement). */
     private function retour(Request $request): Response
     {
         if ($this->depuisCompte($request)) {
-            return $this->redirect($this->generateUrl('app_user_dashboard') . '#adresses');
+            return $this->redirect($this->generateUrl('app_user_dashboard').'#adresses');
         }
-        if ($request->query->get('depuis') === 'paiement') {
+        if ('paiement' === $request->query->get('depuis')) {
             return $this->redirectToRoute('app_paiement');
         }
 
@@ -173,7 +179,7 @@ class AdresseController extends AbstractController
     {
         $statut = $form->isSubmitted() && !$form->isValid() ? 422 : 200;
         if ($this->depuisCompte($request)) {
-            $reponse = $this->forward(UserController::class . '::dashboard', [
+            $reponse = $this->forward(UserController::class.'::dashboard', [
                 'adresse_form' => $form->createView(),
                 'adresse_edition' => $edition,
                 'adresse_a_modifier' => $adresse,

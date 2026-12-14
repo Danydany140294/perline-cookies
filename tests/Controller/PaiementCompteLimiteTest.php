@@ -18,14 +18,14 @@ class PaiementCompteLimiteTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->ip = '10.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(1, 254);
+        $this->ip = '10.'.random_int(0, 255).'.'.random_int(0, 255).'.'.random_int(1, 254);
     }
 
     protected function tearDown(): void
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-limite-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', 'compte-paiement-limite-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -55,7 +55,7 @@ class PaiementCompteLimiteTest extends WebTestCase
 
     private function email(): string
     {
-        return 'compte-paiement-limite-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        return 'compte-paiement-limite-'.bin2hex(random_bytes(4)).'@exemple.invalid';
     }
 
     public function testLaMemeAdresseEmailEstLimiteeATroisTentativesParHeure(): void
@@ -72,7 +72,7 @@ class PaiementCompteLimiteTest extends WebTestCase
     public function testUneAdresseIpEstLimiteeADixTentativesParHeure(): void
     {
         for ($i = 0; $i < 10; ++$i) {
-            $this->assertNotSame(429, $this->poster($this->email(), 'court'), 'tentative ' . ($i + 1));
+            $this->assertNotSame(429, $this->poster($this->email(), 'court'), 'tentative '.($i + 1));
         }
 
         $this->assertSame(429, $this->poster($this->email()));
@@ -84,7 +84,7 @@ class PaiementCompteLimiteTest extends WebTestCase
         for ($i = 0; $i < 11; ++$i) {
             $this->poster($this->email(), 'court');
         }
-        $this->ip = '172.' . random_int(16, 31) . '.' . random_int(0, 255) . '.' . random_int(1, 254);
+        $this->ip = '172.'.random_int(16, 31).'.'.random_int(0, 255).'.'.random_int(1, 254);
 
         $this->assertSame(201, $this->poster($this->email()));
     }

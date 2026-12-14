@@ -4,7 +4,6 @@ namespace App\Tests\Service;
 
 use App\Entity\Adresse;
 use App\Entity\Commande;
-use App\Entity\LigneCommande;
 use App\Entity\User;
 use App\Enum\CommandeStatut;
 use App\Service\AnonymisationCompte;

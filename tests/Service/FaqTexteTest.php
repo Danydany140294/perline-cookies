@@ -15,7 +15,7 @@ class FaqTexteTest extends TestCase
 
     public function testGrasEtSautsDeLigne(): void
     {
-        $this->assertSame('Un <strong>bon</strong> cookie<br>' . "\n" . 'ligne 2', $this->html("Un **bon** cookie\nligne 2"));
+        $this->assertSame('Un <strong>bon</strong> cookie<br>'."\n".'ligne 2', $this->html("Un **bon** cookie\nligne 2"));
     }
 
     public function testLiensHttpsEtInternesAutorises(): void

@@ -18,7 +18,7 @@ class VerificationEmailTest extends TestCase
     private function service(): VerificationEmail
     {
         $urls = $this->createMock(UrlGeneratorInterface::class);
-        $urls->method('generate')->willReturnCallback(static fn (string $route, array $p): string => 'https://boutique.test/verification-email?' . http_build_query($p));
+        $urls->method('generate')->willReturnCallback(static fn (string $route, array $p): string => 'https://boutique.test/verification-email?'.http_build_query($p));
 
         return new VerificationEmail(new UriSigner('secret-de-test'), $urls, $this->createMock(MailerInterface::class), $this->createMock(Environment::class), new IdentiteBoutique([]));
     }

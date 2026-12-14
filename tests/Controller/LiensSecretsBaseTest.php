@@ -14,7 +14,7 @@ class LiensSecretsBaseTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $em->getConnection()->executeStatement("DELETE r FROM reset_password_request r JOIN user u ON u.id = r.user_id WHERE u.email LIKE 'liens-%@exemple.invalid'");
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'liens-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', 'liens-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -22,7 +22,7 @@ class LiensSecretsBaseTest extends WebTestCase
     {
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $email = 'liens-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        $email = 'liens-'.bin2hex(random_bytes(4)).'@exemple.invalid';
         $user = (new User())->setEmail($email)->setNom('Exemple')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('x');
         $em->persist($user);
         $em->flush();
@@ -43,17 +43,17 @@ class LiensSecretsBaseTest extends WebTestCase
     public function testLInscriptionNAfficheAucunLienDeConfirmation(): void
     {
         $client = static::createClient();
-        $email = 'liens-' . bin2hex(random_bytes(4)) . '@exemple.invalid';
+        $email = 'liens-'.bin2hex(random_bytes(4)).'@exemple.invalid';
 
         $crawler = $client->request('GET', '/register');
         $formulaire = $crawler->filter('.connexion form')->form(); // le premier formulaire de la page est la recherche de la barre
         $nom = $formulaire->getName();
-        $formulaire[$nom . '[Nom]'] = 'Exemple';
-        $formulaire[$nom . '[Prenom]'] = 'Camille';
-        $formulaire[$nom . '[email]'] = $email;
-        $formulaire[$nom . '[plainPassword]'] = 'Perline-Test-2026';
-        if (isset($formulaire[$nom . '[agreeTerms]'])) {
-            $formulaire[$nom . '[agreeTerms]'] = '1';
+        $formulaire[$nom.'[Nom]'] = 'Exemple';
+        $formulaire[$nom.'[Prenom]'] = 'Camille';
+        $formulaire[$nom.'[email]'] = $email;
+        $formulaire[$nom.'[plainPassword]'] = 'Perline-Test-2026';
+        if (isset($formulaire[$nom.'[agreeTerms]'])) {
+            $formulaire[$nom.'[agreeTerms]'] = '1';
         }
         $client->submit($formulaire);
         $this->assertResponseRedirects();

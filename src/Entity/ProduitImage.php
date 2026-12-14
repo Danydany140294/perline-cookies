@@ -40,9 +40,15 @@ class ProduitImage
     #[ORM\Column(options: ['default' => false])]
     private bool $principale = false;
 
-    public function getId(): ?int { return $this->id; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
-    public function getProduit(): ?Produit { return $this->produit; }
+    public function getProduit(): ?Produit
+    {
+        return $this->produit;
+    }
 
     public function setProduit(?Produit $produit): static
     {
@@ -51,7 +57,10 @@ class ProduitImage
         return $this;
     }
 
-    public function getFichier(): ?string { return $this->fichier; }
+    public function getFichier(): ?string
+    {
+        return $this->fichier;
+    }
 
     public function setFichier(?string $fichier): static
     {
@@ -61,11 +70,20 @@ class ProduitImage
     }
 
     /** Même nom que Produit::getImage() : permet de réutiliser la génération des variantes AVIF/WebP de l'administration. */
-    public function getImage(): ?string { return $this->fichier; }
+    public function getImage(): ?string
+    {
+        return $this->fichier;
+    }
 
-    public function setImage(?string $fichier): static { return $this->setFichier($fichier); }
+    public function setImage(?string $fichier): static
+    {
+        return $this->setFichier($fichier);
+    }
 
-    public function getTexteAlternatif(): ?string { return $this->texteAlternatif; }
+    public function getTexteAlternatif(): ?string
+    {
+        return $this->texteAlternatif;
+    }
 
     public function setTexteAlternatif(?string $texteAlternatif): static
     {
@@ -74,7 +92,10 @@ class ProduitImage
         return $this;
     }
 
-    public function getOrdre(): int { return $this->ordre; }
+    public function getOrdre(): int
+    {
+        return $this->ordre;
+    }
 
     public function setOrdre(int $ordre): static
     {
@@ -83,7 +104,10 @@ class ProduitImage
         return $this;
     }
 
-    public function isPrincipale(): bool { return $this->principale; }
+    public function isPrincipale(): bool
+    {
+        return $this->principale;
+    }
 
     public function setPrincipale(bool $principale): static
     {
@@ -94,6 +118,6 @@ class ProduitImage
 
     public function __toString(): string
     {
-        return ($this->produit?->getName() ?? 'Cookie') . ' : ' . ($this->texteAlternatif ?? 'photo');
+        return ($this->produit?->getName() ?? 'Cookie').' : '.($this->texteAlternatif ?? 'photo');
     }
 }

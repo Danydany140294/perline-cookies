@@ -127,11 +127,11 @@ final class DonneesDemo
 
     /** FAQ de démonstration : [rubrique (FaqEntree::RUBRIQUES), question, réponse]. */
     public const FAQ = [
-        ['livraison', 'Quels sont les délais de livraison ?', 'Les commandes sont préparées en 2 jours ouvrés, expédiées du lundi au mercredi, puis livrées en 2 à 5 jours ouvrés. ' . self::MENTION],
-        ['livraison', 'Puis-je retirer ma commande sur place ?', 'Oui, gratuitement : vous recevez un e-mail dès que votre commande est prête, avec l\'adresse et les horaires. ' . self::MENTION],
-        ['conservation', 'Combien de temps se conservent les cookies ?', '5 jours dans une boîte hermétique, à l\'abri de la chaleur. ' . self::MENTION],
-        ['allergenes', 'Où trouver les allergènes ?', 'Sur la fiche de chaque cookie et dans le récapitulatif avant le paiement. ' . self::MENTION],
-        ['commandes', 'Comment suivre ma commande ?', 'Dans « Mon compte », rubrique Commandes : statut, suivi du colis et factures. ' . self::MENTION],
-        ['paiement', 'Le paiement est-il sécurisé ?', 'Oui : il passe par Stripe, la boutique ne voit jamais votre numéro de carte. ' . self::MENTION],
+        ['livraison', 'Quels sont les délais de livraison ?', 'Les commandes sont préparées en 2 jours ouvrés, expédiées du lundi au mercredi, puis livrées en 2 à 5 jours ouvrés. '.self::MENTION],
+        ['livraison', 'Puis-je retirer ma commande sur place ?', 'Oui, gratuitement : vous recevez un e-mail dès que votre commande est prête, avec l\'adresse et les horaires. '.self::MENTION],
+        ['conservation', 'Combien de temps se conservent les cookies ?', '5 jours dans une boîte hermétique, à l\'abri de la chaleur. '.self::MENTION],
+        ['allergenes', 'Où trouver les allergènes ?', 'Sur la fiche de chaque cookie et dans le récapitulatif avant le paiement. '.self::MENTION],
+        ['commandes', 'Comment suivre ma commande ?', 'Dans « Mon compte », rubrique Commandes : statut, suivi du colis et factures. '.self::MENTION],
+        ['paiement', 'Le paiement est-il sécurisé ?', 'Oui : il passe par Stripe, la boutique ne voit jamais votre numéro de carte. '.self::MENTION],
     ];
 }

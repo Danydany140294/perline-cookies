@@ -81,6 +81,26 @@ class Commande
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $livraisonTelephone = null;
 
+    // ── Commande SANS COMPTE (achat invité) : coordonnées saisies au paiement (user = null).
+    #[ORM\Column(length: 180, nullable: true)]
+    private ?string $emailInvite = null;
+
+    #[ORM\Column(length: 150, nullable: true)]
+    private ?string $nomInvite = null;
+
+    #[ORM\Column(length: 20, nullable: true)]
+    private ?string $telephoneInvite = null;
+
+    /**
+     * Lien de suivi d'une commande sans compte : seule l'EMPREINTE (SHA-256) du jeton est enregistrée ; le jeton lui-même
+     * (256 bits aléatoires) n'existe que dans l'e-mail envoyé au client. Une fuite de la base ne donne donc aucun lien valide.
+     */
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
+    private ?string $jetonSuiviEmpreinte = null;
+
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $jetonSuiviExpireLe = null;
+
     /** Période de livraison ANNONCÉE au client au moment de la commande (jours ouvrés, voir DelaisLivraison). */
     #[ORM\Column(type: 'date_immutable', nullable: true)]
     private ?\DateTimeImmutable $livraisonEstimeeDebut = null;
@@ -181,6 +201,7 @@ class Commande
     public function setNumeroCommande(string $numeroCommande): static
     {
         $this->numeroCommande = $numeroCommande;
+
         return $this;
     }
 
@@ -192,6 +213,7 @@ class Commande
     public function setDateCommande(\DateTimeInterface $dateCommande): static
     {
         $this->dateCommande = $dateCommande;
+
         return $this;
     }
 
@@ -203,6 +225,7 @@ class Commande
     public function setStatut(CommandeStatut $statut): static
     {
         $this->statut = $statut;
+
         return $this;
     }
 
@@ -228,11 +251,12 @@ class Commande
     public function setTotalTTC(float $totalTTC): static
     {
         $this->totalTTC = $totalTTC;
+
         return $this;
     }
 
     /**
-     * Alias pour compatibilité
+     * Alias pour compatibilité.
      */
     public function getMontantTotal(): ?float
     {
@@ -247,6 +271,7 @@ class Commande
     public function setDateLivraison(?\DateTimeInterface $dateLivraison): static
     {
         $this->dateLivraison = $dateLivraison;
+
         return $this;
     }
 
@@ -258,6 +283,7 @@ class Commande
     public function setDateExpedition(?\DateTimeInterface $dateExpedition): static
     {
         $this->dateExpedition = $dateExpedition;
+
         return $this;
     }
 
@@ -273,6 +299,7 @@ class Commande
     public function setUser(?User $user): static
     {
         $this->user = $user;
+
         return $this;
     }
 
@@ -290,6 +317,7 @@ class Commande
             $this->lignesCommande->add($ligneCommande);
             $ligneCommande->setCommande($this);
         }
+
         return $this;
     }
 
@@ -300,6 +328,7 @@ class Commande
                 $ligneCommande->setCommande(null);
             }
         }
+
         return $this;
     }
 
@@ -311,6 +340,7 @@ class Commande
     public function setAdresseLivraison(?Adresse $adresseLivraison): static
     {
         $this->adresseLivraison = $adresseLivraison;
+
         return $this;
     }
 
@@ -329,9 +359,91 @@ class Commande
         return $this;
     }
 
+    // ── Commande sans compte (achat invité)
+
+    public function setInvite(string $email, string $nom, ?string $telephone): static
+    {
+        $this->user = null;
+        $this->emailInvite = mb_strtolower(trim($email));
+        $this->nomInvite = trim($nom);
+        $this->telephoneInvite = null !== $telephone && '' !== trim($telephone) ? trim($telephone) : null;
+
+        return $this;
+    }
+
+    public function isInvite(): bool
+    {
+        return null === $this->user && null !== $this->emailInvite;
+    }
+
+    public function getEmailInvite(): ?string
+    {
+        return $this->emailInvite;
+    }
+
+    public function getNomInvite(): ?string
+    {
+        return $this->nomInvite;
+    }
+
+    public function getTelephoneInvite(): ?string
+    {
+        return $this->telephoneInvite;
+    }
+
+    /** Adresse e-mail du client : celle du compte, sinon celle saisie pour une commande sans compte. */
+    public function getEmailClient(): ?string
+    {
+        return $this->user?->getEmail() ?? $this->emailInvite;
+    }
+
+    /** Nom du client : celui du compte, sinon celui saisi pour une commande sans compte. */
+    public function getNomClient(): ?string
+    {
+        return $this->user?->getNomComplet() ?? $this->nomInvite;
+    }
+
+    /**
+     * Crée le lien de suivi (commande sans compte) et renvoie le jeton EN CLAIR, à mettre dans l'e-mail : il n'est pas
+     * conservé. Un nouvel appel remplace le précédent (l'ancien lien cesse de fonctionner).
+     */
+    public function creerJetonSuivi(\DateTimeImmutable $maintenant, int $joursDeValidite): string
+    {
+        $jeton = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $this->jetonSuiviEmpreinte = self::empreinteJeton($jeton);
+        $this->jetonSuiviExpireLe = $maintenant->modify(sprintf('+%d days', max(1, $joursDeValidite)));
+
+        return $jeton;
+    }
+
+    public static function empreinteJeton(string $jeton): string
+    {
+        return hash('sha256', $jeton);
+    }
+
+    /** Empreinte SHA-256 du jeton de suivi (le jeton lui-même n'est jamais stocké). */
+    public function getJetonSuiviEmpreinte(): ?string
+    {
+        return $this->jetonSuiviEmpreinte;
+    }
+
+    public function getJetonSuiviExpireLe(): ?\DateTimeImmutable
+    {
+        return $this->jetonSuiviExpireLe;
+    }
+
+    /** Le jeton présenté ouvre-t-il CETTE commande, maintenant ? (comparaison à temps constant) */
+    public function jetonSuiviValide(string $jeton, \DateTimeImmutable $maintenant): bool
+    {
+        return null !== $this->jetonSuiviEmpreinte
+            && null !== $this->jetonSuiviExpireLe
+            && $maintenant < $this->jetonSuiviExpireLe
+            && hash_equals($this->jetonSuiviEmpreinte, self::empreinteJeton($jeton));
+    }
+
     public function hasAdresseFigee(): bool
     {
-        return $this->livraisonRue !== null;
+        return null !== $this->livraisonRue;
     }
 
     /**
@@ -355,7 +467,7 @@ class Commande
         }
 
         $a = $this->adresseLivraison;
-        if ($a === null) {
+        if (null === $a) {
             return null;
         }
 
@@ -374,7 +486,7 @@ class Commande
     public function getAdresseLivraisonTexte(): string
     {
         $a = $this->getAdresseLivraisonFigee();
-        if ($a === null) {
+        if (null === $a) {
             return $this->isRetrait() ? 'Retrait sur place (pas d\'adresse)' : 'Aucune adresse enregistrée';
         }
 
@@ -382,9 +494,9 @@ class Commande
             $a['destinataire'],
             $a['rue'],
             $a['complement'],
-            trim(($a['codePostal'] ?? '') . ' ' . ($a['ville'] ?? '')),
+            trim(($a['codePostal'] ?? '').' '.($a['ville'] ?? '')),
             $a['pays'],
-            $a['telephone'] ? 'Tél. ' . $a['telephone'] : null,
+            $a['telephone'] ? 'Tél. '.$a['telephone'] : null,
         ]));
     }
 
@@ -396,22 +508,31 @@ class Commande
         return $this;
     }
 
-    public function getLivraisonEstimeeDebut(): ?\DateTimeImmutable { return $this->livraisonEstimeeDebut; }
+    public function getLivraisonEstimeeDebut(): ?\DateTimeImmutable
+    {
+        return $this->livraisonEstimeeDebut;
+    }
 
-    public function getLivraisonEstimeeFin(): ?\DateTimeImmutable { return $this->livraisonEstimeeFin; }
+    public function getLivraisonEstimeeFin(): ?\DateTimeImmutable
+    {
+        return $this->livraisonEstimeeFin;
+    }
 
     /** « Livraison estimée entre le vendredi 13 novembre et le mercredi 18 novembre » (null si aucune estimation enregistrée). */
     public function getLivraisonEstimeeTexte(): ?string
     {
-        if ($this->livraisonEstimeeDebut === null || $this->livraisonEstimeeFin === null) {
+        if (null === $this->livraisonEstimeeDebut || null === $this->livraisonEstimeeFin) {
             return null;
         }
 
-        return 'Livraison estimée ' . \App\Service\FormatDateFr::periode($this->livraisonEstimeeDebut, $this->livraisonEstimeeFin);
+        return 'Livraison estimée '.\App\Service\FormatDateFr::periode($this->livraisonEstimeeDebut, $this->livraisonEstimeeFin);
     }
 
     /** @return Collection<int, Facture> */
-    public function getFactures(): Collection { return $this->factures; }
+    public function getFactures(): Collection
+    {
+        return $this->factures;
+    }
 
     /** Lignes de la commande en texte (articles, quantités, prix et TVA figés, composition des boxes) : pour l'administration. */
     public function getLignesTexte(): string
@@ -419,11 +540,11 @@ class Commande
         $blocs = [];
         foreach ($this->lignesCommande as $ligne) {
             $texte = sprintf('%d × %s — %s € TTC', $ligne->getQuantite(), $ligne->getDesignation(), number_format((float) $ligne->getPrixUnitaire(), 2, ',', ' '));
-            if ($ligne->getTauxTva() !== null) {
+            if (null !== $ligne->getTauxTva()) {
                 $texte .= sprintf(' (TVA %s %%)', number_format($ligne->getTauxTva(), 2, ',', ' '));
             }
             if (($compo = $ligne->getCompositionTexte()) !== '') {
-                $texte .= "\n      " . str_replace("\n", "\n      ", $compo);
+                $texte .= "\n      ".str_replace("\n", "\n      ", $compo);
             }
             $blocs[] = $texte;
         }
@@ -431,12 +552,21 @@ class Commande
         return implode("\n", $blocs);
     }
 
-    public function getTotalHt(): ?float { return $this->totalHt === null ? null : (float) $this->totalHt; }
+    public function getTotalHt(): ?float
+    {
+        return null === $this->totalHt ? null : (float) $this->totalHt;
+    }
 
-    public function getTotalTva(): ?float { return $this->totalTva === null ? null : (float) $this->totalTva; }
+    public function getTotalTva(): ?float
+    {
+        return null === $this->totalTva ? null : (float) $this->totalTva;
+    }
 
     /** @return list<array{taux: float, ht: float, tva: float, ttc: float}> */
-    public function getTvaDetail(): array { return $this->tvaDetail ?? []; }
+    public function getTvaDetail(): array
+    {
+        return $this->tvaDetail ?? [];
+    }
 
     /** Fige la ventilation de la TVA (calculée par CalculTva) : une facture ne doit jamais dépendre d'un taux modifié plus tard. */
     public function figerTva(float $totalHt, float $totalTva, array $detail): static
@@ -448,28 +578,37 @@ class Commande
         return $this;
     }
 
-    public function getTransporteur(): ?string { return $this->transporteur; }
+    public function getTransporteur(): ?string
+    {
+        return $this->transporteur;
+    }
 
     public function setTransporteur(?string $transporteur): static
     {
-        $transporteur = $transporteur !== null ? trim($transporteur) : null;
-        $this->transporteur = $transporteur === '' ? null : $transporteur;
+        $transporteur = null !== $transporteur ? trim($transporteur) : null;
+        $this->transporteur = '' === $transporteur ? null : $transporteur;
 
         return $this;
     }
 
-    public function getNumeroSuivi(): ?string { return $this->numeroSuivi; }
+    public function getNumeroSuivi(): ?string
+    {
+        return $this->numeroSuivi;
+    }
 
     /** Normalisé : espaces retirés, majuscules (« 6a 123 456 » → « 6A123456 »). */
     public function setNumeroSuivi(?string $numeroSuivi): static
     {
-        $numeroSuivi = $numeroSuivi !== null ? strtoupper(preg_replace('/\s+/', '', $numeroSuivi)) : null;
-        $this->numeroSuivi = $numeroSuivi === '' ? null : $numeroSuivi;
+        $numeroSuivi = null !== $numeroSuivi ? strtoupper(preg_replace('/\s+/', '', $numeroSuivi)) : null;
+        $this->numeroSuivi = '' === $numeroSuivi ? null : $numeroSuivi;
 
         return $this;
     }
 
-    public function getEmailExpeditionEnvoyeLe(): ?\DateTimeImmutable { return $this->emailExpeditionEnvoyeLe; }
+    public function getEmailExpeditionEnvoyeLe(): ?\DateTimeImmutable
+    {
+        return $this->emailExpeditionEnvoyeLe;
+    }
 
     public function setEmailExpeditionEnvoyeLe(?\DateTimeImmutable $date): static
     {
@@ -478,7 +617,10 @@ class Commande
         return $this;
     }
 
-    public function getNoteChangementStatut(): ?string { return $this->noteChangementStatut; }
+    public function getNoteChangementStatut(): ?string
+    {
+        return $this->noteChangementStatut;
+    }
 
     public function setNoteChangementStatut(?string $note): static
     {
@@ -495,6 +637,7 @@ class Commande
     public function setFraisLivraison(float $fraisLivraison): static
     {
         $this->fraisLivraison = $fraisLivraison;
+
         return $this;
     }
 
@@ -505,15 +648,16 @@ class Commande
     }
 
     public function getStripeSessionId(): ?string
-{
-    return $this->stripeSessionId;
-}
+    {
+        return $this->stripeSessionId;
+    }
 
-public function setStripeSessionId(?string $stripeSessionId): static
-{
-    $this->stripeSessionId = $stripeSessionId;
-    return $this;
-}
+    public function setStripeSessionId(?string $stripeSessionId): static
+    {
+        $this->stripeSessionId = $stripeSessionId;
+
+        return $this;
+    }
 
     public function getModeLivraison(): ModeLivraison
     {
@@ -523,43 +667,60 @@ public function setStripeSessionId(?string $stripeSessionId): static
     public function setModeLivraison(ModeLivraison $modeLivraison): static
     {
         $this->modeLivraison = $modeLivraison;
+
         return $this;
     }
 
     public function isRetrait(): bool
     {
-        return $this->modeLivraison === ModeLivraison::RETRAIT;
+        return ModeLivraison::RETRAIT === $this->modeLivraison;
     }
 
-    public function getStripePaymentIntentId(): ?string { return $this->stripePaymentIntentId; }
+    public function getStripePaymentIntentId(): ?string
+    {
+        return $this->stripePaymentIntentId;
+    }
 
     public function setStripePaymentIntentId(?string $id): static
     {
         $this->stripePaymentIntentId = $id;
+
         return $this;
     }
 
-    public function getMontantRembourse(): float { return $this->montantRembourse; }
+    public function getMontantRembourse(): float
+    {
+        return $this->montantRembourse;
+    }
 
     public function setMontantRembourse(float $montant): static
     {
         $this->montantRembourse = $montant;
+
         return $this;
     }
 
-    public function isStockRetire(): bool { return $this->stockRetire; }
+    public function isStockRetire(): bool
+    {
+        return $this->stockRetire;
+    }
 
     public function setStockRetire(bool $stockRetire): static
     {
         $this->stockRetire = $stockRetire;
+
         return $this;
     }
 
-    public function isStockRestitue(): bool { return $this->stockRestitue; }
+    public function isStockRestitue(): bool
+    {
+        return $this->stockRestitue;
+    }
 
     public function setStockRestitue(bool $stockRestitue): static
     {
         $this->stockRestitue = $stockRestitue;
+
         return $this;
     }
 
@@ -584,7 +745,7 @@ public function setStripeSessionId(?string $stripeSessionId): static
     // ========================================
 
     /**
-     * Calcule le total TTC de la commande à partir des lignes
+     * Calcule le total TTC de la commande à partir des lignes.
      */
     public function calculerTotal(): float
     {
@@ -592,11 +753,12 @@ public function setStripeSessionId(?string $stripeSessionId): static
         foreach ($this->lignesCommande as $ligne) {
             $total += $ligne->getSousTotal();
         }
+
         return $total;
     }
 
     /**
-     * Compte le nombre total d'articles dans la commande
+     * Compte le nombre total d'articles dans la commande.
      */
     public function getNombreTotalArticles(): int
     {
@@ -604,11 +766,12 @@ public function setStripeSessionId(?string $stripeSessionId): static
         foreach ($this->lignesCommande as $ligne) {
             $total += $ligne->getQuantite();
         }
+
         return $total;
     }
 
     /**
-     * Retourne le nombre de lignes différentes dans la commande
+     * Retourne le nombre de lignes différentes dans la commande.
      */
     public function getNombreLignes(): int
     {
@@ -616,49 +779,50 @@ public function setStripeSessionId(?string $stripeSessionId): static
     }
 
     /**
-     * Retourne les premières images de produits (pour l'affichage)
-     * 
+     * Retourne les premières images de produits (pour l'affichage).
+     *
      * @param int $limit Nombre maximum d'images à retourner
+     *
      * @return array<string>
      */
     public function getImagesPreview(int $limit = 3): array
     {
         $images = [];
         $count = 0;
-        
+
         foreach ($this->lignesCommande as $ligne) {
             if ($count >= $limit) {
                 break;
             }
-            
+
             $produit = $ligne->getProduit();
             if ($produit && $produit->getImage()) {
                 $images[] = $produit->getImage();
-                $count++;
+                ++$count;
             }
         }
-        
+
         return $images;
     }
 
     /**
-     * Retourne le nombre d'images restantes (pour afficher "+X")
+     * Retourne le nombre d'images restantes (pour afficher "+X").
      */
     public function getNombreImagesRestantes(int $displayed = 3): int
     {
         $total = 0;
-        
+
         foreach ($this->lignesCommande as $ligne) {
             if ($ligne->getProduit() && $ligne->getProduit()->getImage()) {
-                $total++;
+                ++$total;
             }
         }
-        
+
         return max(0, $total - $displayed);
     }
 
     /**
-     * Vérifie si la commande est en cours (ni livrée, ni annulée)
+     * Vérifie si la commande est en cours (ni livrée, ni annulée).
      */
     public function isEnCours(): bool
     {
@@ -671,18 +835,18 @@ public function setStripeSessionId(?string $stripeSessionId): static
     }
 
     /**
-     * Vérifie si la commande peut être annulée
+     * Vérifie si la commande peut être annulée.
      */
     public function isAnnulable(): bool
     {
         return in_array($this->statut, [
             CommandeStatut::EN_ATTENTE,
-            CommandeStatut::EN_PREPARATION
+            CommandeStatut::EN_PREPARATION,
         ]);
     }
 
     /**
-     * Retourne un libellé lisible du statut
+     * Retourne un libellé lisible du statut.
      */
     /** Libellé du statut : source unique = l'énumération CommandeStatut (tous les statuts sont couverts). */
     public function getStatutLabel(): string
@@ -691,29 +855,31 @@ public function setStripeSessionId(?string $stripeSessionId): static
     }
 
     /**
-     * Retourne la classe CSS du badge selon le statut (source unique = l'énumération CommandeStatut)
+     * Retourne la classe CSS du badge selon le statut (source unique = l'énumération CommandeStatut).
      */
     public function getStatutBadgeClass(): string
     {
         return $this->statut?->getBadgeClass() ?? 'badge-secondary';
     }
+
     /**
-     * Retourne un nom descriptif pour la commande
+     * Retourne un nom descriptif pour la commande.
      */
     public function getNomCommande(): string
     {
         $nombreProduits = $this->getNombreLignes();
-        
-        if ($nombreProduits === 0) {
+
+        if (0 === $nombreProduits) {
             return 'Commande vide';
         }
-        
-        if ($nombreProduits === 1) {
+
+        if (1 === $nombreProduits) {
             $ligne = $this->lignesCommande->first();
             $produit = $ligne->getProduit();
+
             return $produit ? $produit->getName() : 'Produit inconnu';
         }
-        
+
         // Construire un nom à partir des premiers produits
         $noms = [];
         $count = 0;
@@ -724,21 +890,21 @@ public function setStripeSessionId(?string $stripeSessionId): static
             $produit = $ligne->getProduit();
             if ($produit) {
                 $noms[] = $produit->getName();
-                $count++;
+                ++$count;
             }
         }
-        
+
         $nom = implode(' & ', $noms);
-        
+
         if ($nombreProduits > 2) {
-            $nom .= ' (+' . ($nombreProduits - 2) . ')';
+            $nom .= ' (+'.($nombreProduits - 2).')';
         }
-        
+
         return $nom;
     }
 
     /**
-     * Retourne la date de livraison prévue ou estimée
+     * Retourne la date de livraison prévue ou estimée.
      */
     public function getDateLivraisonPrevue(): ?\DateTimeInterface
     {
@@ -746,23 +912,23 @@ public function setStripeSessionId(?string $stripeSessionId): static
         if ($this->dateLivraison) {
             return $this->dateLivraison;
         }
-        
+
         // Sinon, estimer selon le statut
         if ($this->dateExpedition) {
             // Livraison prévue 3 jours après expédition
             return \DateTime::createFromInterface($this->dateExpedition)->modify('+3 days');
         }
-        
-        if ($this->statut === CommandeStatut::EN_PREPARATION && $this->dateCommande !== null) {
+
+        if (CommandeStatut::EN_PREPARATION === $this->statut && null !== $this->dateCommande) {
             // Livraison prévue 5 jours après la commande
             return \DateTime::createFromInterface($this->dateCommande)->modify('+5 days');
         }
-        
+
         return null;
     }
 
     /**
-     * Retourne un message de livraison convivial
+     * Retourne un message de livraison convivial.
      */
     public function getMessageLivraison(): string
     {
@@ -776,39 +942,39 @@ public function setStripeSessionId(?string $stripeSessionId): static
         }
 
         // Date annoncée au moment de la commande (nouvelles commandes) : c'est elle qui fait foi
-        if ($this->getLivraisonEstimeeTexte() !== null) {
+        if (null !== $this->getLivraisonEstimeeTexte()) {
             return $this->getLivraisonEstimeeTexte();
         }
 
         $datePrevue = $this->getDateLivraisonPrevue();
-        
+
         if (!$datePrevue) {
             return 'Date de livraison à confirmer';
         }
-        
+
         $maintenant = new \DateTime();
         $diff = $maintenant->diff($datePrevue);
-        
+
         if ($diff->invert) {
             return 'Livraison en retard';
         }
-        
-        if ($diff->days === 0) {
+
+        if (0 === $diff->days) {
             return 'Livraison prévue aujourd\'hui';
         }
-        
-        if ($diff->days === 1) {
+
+        if (1 === $diff->days) {
             return 'Livraison prévue demain';
         }
-        
+
         return sprintf('Livraison prévue dans %d jours', $diff->days);
     }
 
     /**
-     * Pour l'affichage dans EasyAdmin et les formulaires
+     * Pour l'affichage dans EasyAdmin et les formulaires.
      */
     public function __toString(): string
     {
-        return $this->numeroCommande ?? 'Commande #' . $this->id;
+        return $this->numeroCommande ?? 'Commande #'.$this->id;
     }
 }

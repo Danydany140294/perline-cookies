@@ -37,7 +37,7 @@ class DemoReinitialiserCommand extends Command
     {
         $valeur = $_SERVER['BOUTIQUE_MODE_DEMO'] ?? $_ENV['BOUTIQUE_MODE_DEMO'] ?? getenv('BOUTIQUE_MODE_DEMO');
 
-        return \is_string($valeur) && trim($valeur) === '1';
+        return \is_string($valeur) && '1' === trim($valeur);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -55,7 +55,7 @@ class DemoReinitialiserCommand extends Command
         $io->writeln(sprintf('Données d\'essai effacées : %d compte(s) effacé(s), %d compte(s) de l\'équipe gardé(s).', $resume['comptes'], $resume['equipe']));
 
         $installation = $this->getApplication()?->find('app:demo:installer');
-        if ($installation === null) {
+        if (null === $installation) {
             $io->error('Commande app:demo:installer introuvable.');
 
             return Command::FAILURE;

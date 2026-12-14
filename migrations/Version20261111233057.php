@@ -33,5 +33,3 @@ final class Version20261111233057 extends AbstractMigration
         SQL);
     }
 }
-
-

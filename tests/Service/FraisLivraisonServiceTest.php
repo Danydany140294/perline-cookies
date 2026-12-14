@@ -96,7 +96,7 @@ class FraisLivraisonServiceTest extends TestCase
 
     public function testLaConfigurationRealeDuProjetEstCelleDecidee(): void
     {
-        $conf = \Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__, 2) . '/config/services.yaml')['parameters']['livraison'];
+        $conf = \Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__, 2).'/config/services.yaml')['parameters']['livraison'];
 
         $this->assertSame(450, $conf['frais_forfait_centimes']);
         $this->assertSame(5000, $conf['seuil_gratuite_centimes']);

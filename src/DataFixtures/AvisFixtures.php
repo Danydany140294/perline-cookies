@@ -3,8 +3,8 @@
 namespace App\DataFixtures;
 
 use App\Entity\Avis;
-use App\Entity\User;
 use App\Entity\Produit;
+use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -17,23 +17,23 @@ class AvisFixtures extends Fixture implements DependentFixtureInterface
         $faker = Factory::create('fr_FR');
 
         // Créer des avis pour les produits
-        
-        for ($i = 0; $i < 50; $i++) {
+
+        for ($i = 0; $i < 50; ++$i) {
             $avis = new Avis();
-            
+
             // Utilisateur aléatoire
             $userIndex = $faker->numberBetween(0, 14);
-            $user = $this->getReference('user_' . $userIndex, User::class);
+            $user = $this->getReference('user_'.$userIndex, User::class);
             $avis->setUser($user);
-            
+
             // Produit aléatoire (0 à 4 = 5 produits)
             $produitIndex = $faker->numberBetween(0, 4); // ✅ CORRIGÉ : 5 produits
-            $produit = $this->getReference('produit_' . $produitIndex, Produit::class);
+            $produit = $this->getReference('produit_'.$produitIndex, Produit::class);
             $avis->setProduit($produit);
-            
+
             // Note entre 1 et 5
             $avis->setNote($faker->numberBetween(1, 5));
-            
+
             // Commentaire (80% de chance d'avoir un commentaire)
             if ($faker->boolean(80)) {
                 $commentaires = [
@@ -50,14 +50,14 @@ class AvisFixtures extends Fixture implements DependentFixtureInterface
                 ];
                 $avis->setCommentaire($faker->randomElement($commentaires));
             }
-            
+
             // Date aléatoire dans les 6 derniers mois
             $avis->setDateAvis($faker->dateTimeBetween('-6 months', 'now'));
-            
+
             // 90% des avis sont approuvés
             $avis->setApprouve($faker->boolean(90));
             $avis->setVisible(true);
-            
+
             $manager->persist($avis);
         }
 

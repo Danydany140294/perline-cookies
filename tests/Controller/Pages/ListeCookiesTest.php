@@ -16,7 +16,9 @@ class ListeCookiesTest extends WebTestCase
 
     public function testCarrouselALaUnePuisNouveautesPuisVentesSansDoublon(): void
     {
-        $a = $this->produit('A'); $b = $this->produit('B'); $c = $this->produit('C');
+        $a = $this->produit('A');
+        $b = $this->produit('B');
+        $c = $this->produit('C');
         $v = ProduitsController::vitrine([$a], [$a, $b], [$c, $b]);
         $this->assertSame([$a, $b, $c], array_column($v, 'p'));
         $this->assertSame(['Vedette', 'Nouveauté', 'Meilleure vente'], array_column($v, 'tag'));

@@ -20,7 +20,7 @@ class StripeWebhookControllerTest extends TestCase
     private function requete(string $payload, ?string $signature): Request
     {
         $request = Request::create('/webhook/stripe', 'POST', [], [], [], [], $payload);
-        if ($signature !== null) {
+        if (null !== $signature) {
             $request->headers->set('stripe-signature', $signature);
         }
 
@@ -31,7 +31,7 @@ class StripeWebhookControllerTest extends TestCase
     {
         $t = time();
 
-        return sprintf('t=%d,v1=%s', $t, hash_hmac('sha256', $t . '.' . $payload, $secret));
+        return sprintf('t=%d,v1=%s', $t, hash_hmac('sha256', $t.'.'.$payload, $secret));
     }
 
     public function testSignatureInvalideEstRefuseeEtRienNestTraite(): void
@@ -55,7 +55,7 @@ class StripeWebhookControllerTest extends TestCase
         $logger = $this->createMock(\Psr\Log\LoggerInterface::class);
         $logger->expects($this->once())->method('error')->with(
             $this->stringContains('STRIPE_WEBHOOK_SECRET'),
-            $this->callback(static fn (array $contexte): bool => $contexte['en_tete_present'] === true && $contexte['secret_configure'] === true)
+            $this->callback(static fn (array $contexte): bool => true === $contexte['en_tete_present'] && true === $contexte['secret_configure'])
         );
         $payload = '{"id":"evt_1","object":"event","type":"checkout.session.completed","data":{"object":{}}}';
 

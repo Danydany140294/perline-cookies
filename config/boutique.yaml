@@ -16,6 +16,8 @@ parameters:
     env(BOUTIQUE_FONCTION_FAVORIS): '0'
     env(BOUTIQUE_FONCTION_AVIS): '0'
     env(BOUTIQUE_FONCTION_POINTS_FIDELITE): '0'
+    # Commande sans compte (achat invité) : e-mail obligatoire, lien de suivi sécurisé envoyé par e-mail
+    env(BOUTIQUE_FONCTION_ACHAT_INVITE): '0'
 
     boutique:
         # Quand mode_demo est actif : bandeau « Version de démonstration » sur le site et filigrane
@@ -29,6 +31,12 @@ parameters:
             disposition: 'a'
             photos: 'mixte'
 
+        # Fiche produit : le poids (saisi dans la fiche de chaque cookie) n'est affiché que si ce réglage est activé ;
+        # mention de fabrication sous le bouton d'achat (vide = masquée ; n'indiquer qu'une origine que l'on peut prouver)
+        fiche:
+            afficher_poids: false
+            mention_fabrication: 'Fabrication artisanale en France.'
+
         # Thème du site (couleurs et polices) : perline (de base) ou pistache ; modifiable dans les Paramètres de la boutique
         theme: 'perline'
 
@@ -36,6 +44,7 @@ parameters:
             favoris: '%env(bool:BOUTIQUE_FONCTION_FAVORIS)%'
             avis: '%env(bool:BOUTIQUE_FONCTION_AVIS)%'
             points_fidelite: '%env(bool:BOUTIQUE_FONCTION_POINTS_FIDELITE)%'
+            achat_invite: '%env(bool:BOUTIQUE_FONCTION_ACHAT_INVITE)%'
 
         nom_marque: 'Perline Cookies'
         # Description courte du site : balise « description » des moteurs de recherche et aperçu au partage (environ 150 caractères)

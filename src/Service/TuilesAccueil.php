@@ -55,7 +55,7 @@ class TuilesAccueil
         $position = 0;
         foreach (self::DEFAUTS as $role => $defaut) {
             $p = $personnalisees[$role] ?? null;
-            $position++;
+            ++$position;
             if ('nouveaute' === $role && !$nouveauteExiste) {
                 continue; // pas de vraie nouveauté : la tuile n'existe pas
             }

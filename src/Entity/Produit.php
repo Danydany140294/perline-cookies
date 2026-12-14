@@ -50,7 +50,6 @@ class Produit
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $conseils = null;
 
-
     /** Nouveauté, édition limitée, disponibilité par dates : tout est facultatif et vide au départ. */
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $nouveauteJusquAu = null;
@@ -100,7 +99,6 @@ class Produit
     // RELATIONS
     // ========================================
 
-
     /**
      * @var Collection<int, Avis>
      */
@@ -118,7 +116,7 @@ class Produit
 
     /**
      * @var Collection<int, User>
-     * Utilisateurs qui ont mis ce produit en favori
+     *                            Utilisateurs qui ont mis ce produit en favori
      */
     #[ORM\ManyToMany(targetEntity: User::class, mappedBy: 'favoris')]
     private Collection $utilisateursFavoris;
@@ -149,6 +147,7 @@ class Produit
     {
         $this->name = $name;
         $this->dateModification = new \DateTime();
+
         return $this;
     }
 
@@ -161,6 +160,7 @@ class Produit
     {
         $this->prix = $prix;
         $this->dateModification = new \DateTime();
+
         return $this;
     }
 
@@ -169,7 +169,10 @@ class Produit
         return $this->description;
     }
 
-    public function getIngredients(): ?string { return $this->ingredients; }
+    public function getIngredients(): ?string
+    {
+        return $this->ingredients;
+    }
 
     public function setIngredients(?string $ingredients): static
     {
@@ -179,7 +182,10 @@ class Produit
         return $this;
     }
 
-    public function getPoidsGrammes(): ?int { return $this->poidsGrammes; }
+    public function getPoidsGrammes(): ?int
+    {
+        return $this->poidsGrammes;
+    }
 
     public function setPoidsGrammes(?int $poidsGrammes): static
     {
@@ -189,7 +195,10 @@ class Produit
         return $this;
     }
 
-    public function getConservation(): ?string { return $this->conservation; }
+    public function getConservation(): ?string
+    {
+        return $this->conservation;
+    }
 
     public function setConservation(?string $conservation): static
     {
@@ -199,7 +208,10 @@ class Produit
         return $this;
     }
 
-    public function getConseils(): ?string { return $this->conseils; }
+    public function getConseils(): ?string
+    {
+        return $this->conseils;
+    }
 
     public function setConseils(?string $conseils): static
     {
@@ -223,7 +235,10 @@ class Produit
         return '' === $texte ? null : $texte;
     }
 
-    public function getNouveauteJusquAu(): ?\DateTimeInterface { return $this->nouveauteJusquAu; }
+    public function getNouveauteJusquAu(): ?\DateTimeInterface
+    {
+        return $this->nouveauteJusquAu;
+    }
 
     public function setNouveauteJusquAu(?\DateTimeInterface $date): static
     {
@@ -233,7 +248,10 @@ class Produit
         return $this;
     }
 
-    public function isEditionLimitee(): bool { return $this->editionLimitee; }
+    public function isEditionLimitee(): bool
+    {
+        return $this->editionLimitee;
+    }
 
     public function setEditionLimitee(bool $editionLimitee): static
     {
@@ -243,7 +261,10 @@ class Produit
         return $this;
     }
 
-    public function getDisponibleDu(): ?\DateTimeInterface { return $this->disponibleDu; }
+    public function getDisponibleDu(): ?\DateTimeInterface
+    {
+        return $this->disponibleDu;
+    }
 
     public function setDisponibleDu(?\DateTimeInterface $date): static
     {
@@ -253,7 +274,10 @@ class Produit
         return $this;
     }
 
-    public function getDisponibleJusquAu(): ?\DateTimeInterface { return $this->disponibleJusquAu; }
+    public function getDisponibleJusquAu(): ?\DateTimeInterface
+    {
+        return $this->disponibleJusquAu;
+    }
 
     public function setDisponibleJusquAu(?\DateTimeInterface $date): static
     {
@@ -292,8 +316,12 @@ class Produit
 
         return $m->setTimezone(new \DateTimeZone('Europe/Paris'))->format('Y-m-d');
     }
+
     /** @return Collection<int, ProduitImage> */
-    public function getImages(): Collection { return $this->images; }
+    public function getImages(): Collection
+    {
+        return $this->images;
+    }
 
     /**
      * Galerie du cookie : sa photo principale d'abord, puis les autres dans l'ordre saisi. Sans photo supplémentaire :
@@ -324,7 +352,10 @@ class Produit
         return \count($this->getGalerie()) >= 2;
     }
 
-    public function isMisEnAvant(): bool { return $this->misEnAvant; }
+    public function isMisEnAvant(): bool
+    {
+        return $this->misEnAvant;
+    }
 
     public function setMisEnAvant(?bool $misEnAvant): static
     {
@@ -334,7 +365,10 @@ class Produit
         return $this;
     }
 
-    public function getOrdreMiseEnAvant(): ?int { return $this->ordreMiseEnAvant; }
+    public function getOrdreMiseEnAvant(): ?int
+    {
+        return $this->ordreMiseEnAvant;
+    }
 
     public function setOrdreMiseEnAvant(?int $ordre): static
     {
@@ -348,6 +382,7 @@ class Produit
     {
         $this->description = $description;
         $this->dateModification = new \DateTime();
+
         return $this;
     }
 
@@ -360,6 +395,7 @@ class Produit
     {
         $this->stock = $stock;
         $this->dateModification = new \DateTime();
+
         return $this;
     }
 
@@ -374,7 +410,7 @@ class Produit
      */
     public function setImage(?string $image): static
     {
-        if ($image !== null && $image !== '') {
+        if (null !== $image && '' !== $image) {
             $this->image = $image;
             $this->dateModification = new \DateTime();
         }
@@ -398,7 +434,6 @@ class Produit
         return $this->isActive && (int) $this->stock <= 0;
     }
 
-
     public function isActive(): bool
     {
         return $this->isActive;
@@ -408,6 +443,7 @@ class Produit
     {
         $this->isActive = $isActive;
         $this->dateModification = new \DateTime();
+
         return $this;
     }
 
@@ -419,6 +455,7 @@ class Produit
     public function setDateCreation(\DateTimeInterface $dateCreation): static
     {
         $this->dateCreation = $dateCreation;
+
         return $this;
     }
 
@@ -430,6 +467,7 @@ class Produit
     public function setDateModification(?\DateTimeInterface $dateModification): static
     {
         $this->dateModification = $dateModification;
+
         return $this;
     }
 
@@ -451,6 +489,7 @@ class Produit
             $this->avis->add($avi);
             $avi->setProduit($this);
         }
+
         return $this;
     }
 
@@ -461,47 +500,48 @@ class Produit
                 $avi->setProduit(null);
             }
         }
+
         return $this;
     }
 
     /**
-     * Compte le nombre d'avis approuvés
+     * Compte le nombre d'avis approuvés.
      */
     public function getNombreAvis(): int
     {
-        return $this->avis->filter(function($avis) {
+        return $this->avis->filter(function ($avis) {
             return $avis->isApprouve() && $avis->isVisible();
         })->count();
     }
 
     /**
-     * Retourne les avis approuvés uniquement
-     * 
+     * Retourne les avis approuvés uniquement.
+     *
      * @return Collection<int, Avis>
      */
     public function getAvisApprouves(): Collection
     {
-        return $this->avis->filter(function($avis) {
+        return $this->avis->filter(function ($avis) {
             return $avis->isApprouve() && $avis->isVisible();
         });
     }
 
     /**
-     * Calcule la note moyenne du produit
+     * Calcule la note moyenne du produit.
      */
     public function getNoteMoyenne(): float
     {
         $avisApprouves = $this->getAvisApprouves();
-        
+
         if ($avisApprouves->isEmpty()) {
             return 0;
         }
-        
+
         $total = 0;
         foreach ($avisApprouves as $avis) {
             $total += $avis->getNote();
         }
-        
+
         return round($total / $avisApprouves->count(), 1);
     }
 
@@ -523,6 +563,7 @@ class Produit
             $this->utilisateursFavoris->add($utilisateur);
             $utilisateur->addFavori($this);
         }
+
         return $this;
     }
 
@@ -531,11 +572,12 @@ class Produit
         if ($this->utilisateursFavoris->removeElement($utilisateur)) {
             $utilisateur->removeFavori($this);
         }
+
         return $this;
     }
 
     /**
-     * Compte le nombre d'utilisateurs ayant mis ce produit en favori
+     * Compte le nombre d'utilisateurs ayant mis ce produit en favori.
      */
     public function getNombreFavoris(): int
     {
@@ -543,7 +585,7 @@ class Produit
     }
 
     /**
-     * Vérifie si un utilisateur a mis ce produit en favori
+     * Vérifie si un utilisateur a mis ce produit en favori.
      */
     public function isFavoriPar(User $utilisateur): bool
     {
@@ -555,15 +597,15 @@ class Produit
     // ========================================
 
     /**
-     * Retourne le prix formaté avec devise
+     * Retourne le prix formaté avec devise.
      */
     public function getPrixFormatte(): string
     {
-        return number_format($this->prix, 2, ',', ' ') . ' €';
+        return number_format($this->prix, 2, ',', ' ').' €';
     }
 
     /**
-     * Vérifie si le produit est en stock
+     * Vérifie si le produit est en stock.
      */
     public function isEnStock(): bool
     {
@@ -571,15 +613,15 @@ class Produit
     }
 
     /**
-     * Vérifie si le produit est en rupture de stock
+     * Vérifie si le produit est en rupture de stock.
      */
     public function isRuptureStock(): bool
     {
-        return $this->stock === 0;
+        return 0 === $this->stock;
     }
 
     /**
-     * Vérifie si le stock est faible (moins de 10)
+     * Vérifie si le stock est faible (moins de 10).
      */
     public function isStockFaible(): bool
     {
@@ -587,7 +629,7 @@ class Produit
     }
 
     /**
-     * Vérifie si le produit peut être acheté
+     * Vérifie si le produit peut être acheté.
      */
     public function isAchetable(): bool
     {
@@ -595,7 +637,7 @@ class Produit
     }
 
     /**
-     * Retourne le message de disponibilité
+     * Retourne le message de disponibilité.
      */
     public function getMessageDisponibilite(): string
     {
@@ -610,52 +652,52 @@ class Produit
         if ($this->isRuptureStock()) {
             return 'Rupture de stock';
         }
-        
+
         if ($this->isStockFaible()) {
             return sprintf('Plus que %d en stock !', $this->stock);
         }
-        
+
         return 'En stock';
     }
 
     /**
-     * Retourne la classe CSS du badge de disponibilité
+     * Retourne la classe CSS du badge de disponibilité.
      */
     public function getBadgeDisponibiliteClass(): string
     {
         if (!$this->isActive) {
             return 'badge-danger';
         }
-        
+
         if ($this->isRuptureStock()) {
             return 'badge-danger';
         }
-        
+
         if ($this->isStockFaible()) {
             return 'badge-warning';
         }
-        
+
         return 'badge-success';
     }
 
     /**
-     * Retourne une description courte (100 caractères max)
+     * Retourne une description courte (100 caractères max).
      */
     public function getDescriptionCourte(int $longueur = 100): string
     {
         if (!$this->description) {
             return '';
         }
-        
+
         if (mb_strlen($this->description) <= $longueur) {
             return $this->description;
         }
-        
-        return mb_substr($this->description, 0, $longueur) . '...';
+
+        return mb_substr($this->description, 0, $longueur).'...';
     }
 
     /**
-     * Décrémente le stock (lors d'un achat)
+     * Décrémente le stock (lors d'un achat).
      */
     public function decrémenterStock(int $quantite = 1): static
     {
@@ -673,7 +715,7 @@ class Produit
     }
 
     /**
-     * Incrémente le stock (lors d'un réapprovisionnement)
+     * Incrémente le stock (lors d'un réapprovisionnement).
      */
     public function incrementerStock(int $quantite = 1): static
     {
@@ -687,22 +729,22 @@ class Produit
     }
 
     /**
-     * Vérifie si le produit est nouveau (moins de 30 jours)
+     * Vérifie si le produit est nouveau (moins de 30 jours).
      */
     public function isNouveau(): bool
     {
         if (!$this->dateCreation) {
             return false;
         }
-        
+
         $maintenant = new \DateTime();
         $diff = $maintenant->diff($this->dateCreation);
-        
+
         return $diff->days < 30;
     }
 
     /**
-     * Vérifie si le produit est populaire (plus de 10 favoris)
+     * Vérifie si le produit est populaire (plus de 10 favoris).
      */
     public function isPopulaire(): bool
     {
@@ -710,39 +752,39 @@ class Produit
     }
 
     /**
-     * Retourne les badges du produit (nouveau, populaire, etc.)
-     * 
+     * Retourne les badges du produit (nouveau, populaire, etc.).
+     *
      * @return array<string>
      */
     public function getBadges(): array
     {
         $badges = [];
-        
+
         if ($this->isNouveau()) {
             $badges[] = 'Nouveau';
         }
-        
+
         if ($this->isPopulaire()) {
             $badges[] = 'Populaire';
         }
-        
+
         if ($this->getNoteMoyenne() >= 4.5) {
             $badges[] = 'Excellent';
         }
-        
+
         if ($this->isStockFaible()) {
             $badges[] = 'Stock limité';
         }
-        
+
         return $badges;
     }
 
     /**
-     * Pour l'affichage dans EasyAdmin et les formulaires
+     * Pour l'affichage dans EasyAdmin et les formulaires.
      */
     public function __toString(): string
     {
-        return $this->name ?? 'Produit #' . $this->id;
+        return $this->name ?? 'Produit #'.$this->id;
     }
 
     public function getTauxTva(): float
@@ -766,7 +808,7 @@ class Produit
     /** @param array<string>|null $allergenes */
     public function setAllergenes(?array $allergenes): static
     {
-        if ($allergenes !== null) {
+        if (null !== $allergenes) {
             $valides = array_map(static fn (\App\Enum\Allergene $a): string => $a->value, \App\Enum\Allergene::cases());
             $allergenes = array_values(array_intersect($valides, array_map('strval', $allergenes))); // ordre réglementaire, valeurs inconnues ignorées
         }
@@ -775,7 +817,10 @@ class Produit
         return $this;
     }
 
-    public function getSeuilAlerte(): ?int { return $this->seuilAlerte; }
+    public function getSeuilAlerte(): ?int
+    {
+        return $this->seuilAlerte;
+    }
 
     public function setSeuilAlerte(?int $seuilAlerte): static
     {
@@ -790,7 +835,10 @@ class Produit
         return $this->seuilAlerte ?? $seuilGlobal;
     }
 
-    public function isAlerteStockEnvoyee(): bool { return $this->alerteStockEnvoyee; }
+    public function isAlerteStockEnvoyee(): bool
+    {
+        return $this->alerteStockEnvoyee;
+    }
 
     public function setAlerteStockEnvoyee(bool $envoyee): static
     {

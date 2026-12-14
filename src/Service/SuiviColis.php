@@ -17,12 +17,12 @@ class SuiviColis
     {
         $numero = $commande->getNumeroSuivi();
         $modele = $this->livraison['suivi_url'] ?? null;
-        if ($numero === null || $modele === null) {
+        if (null === $numero || null === $modele) {
             return null;
         }
 
         $transporteur = $commande->getTransporteur();
-        if ($transporteur !== null && strcasecmp($transporteur, (string) ($this->livraison['transporteur'] ?? 'Colissimo')) !== 0) {
+        if (null !== $transporteur && 0 !== strcasecmp($transporteur, (string) ($this->livraison['transporteur'] ?? 'Colissimo'))) {
             return null; // autre transporteur : on n'invente pas de lien
         }
 

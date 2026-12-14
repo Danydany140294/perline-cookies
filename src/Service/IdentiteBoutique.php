@@ -17,6 +17,12 @@ class IdentiteBoutique
         return (string) ($this->boutique[$cle] ?? '');
     }
 
+    /** Fonction optionnelle activée (config/boutique.yaml, surchargée par l'écran Paramètres) ? */
+    public function fonction(string $nom): bool
+    {
+        return (bool) ($this->boutique['fonctions'][$nom] ?? false);
+    }
+
     public function modeDemo(): bool
     {
         return (bool) ($this->boutique['mode_demo'] ?? true);
@@ -30,7 +36,7 @@ class IdentiteBoutique
     /** Adresse des alertes d'administration : mail_alertes, ou l'e-mail de contact par défaut. */
     public function emailAlertes(): string
     {
-        return $this->get('email_alertes') !== '' ? $this->get('email_alertes') : $this->emailContact();
+        return '' !== $this->get('email_alertes') ? $this->get('email_alertes') : $this->emailContact();
     }
 
     /** Seuil global d'alerte de stock (cookies). */

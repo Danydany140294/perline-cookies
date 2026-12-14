@@ -23,7 +23,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *   mais ne peut ni enregistrer les paramètres de la boutique, ni modifier les utilisateurs, ni rien supprimer.
  * - Tout compte de démonstration (ROLE_ADMIN_DEMO ou ROLE_CLIENT_DEMO) garde son mot de passe et son e-mail, et ne peut
  *   pas supprimer son compte : sinon le visiteur suivant ne pourrait plus se connecter.
- * - En mode démo, personne ne peut créer de compte (page d'inscription, création de compte au paiement) : la démo
+ * - En mode démo, personne ne peut créer de compte (page d'inscription, création de compte au paiement) ni commander
+ *   sans compte (achat invité, qui collecte aussi un e-mail et une adresse) : la démo
  *   publique ne collecte aucune donnée réelle (minimisation des données, RGPD), donc l'admin démo ne peut jamais voir
  *   les données d'un vrai visiteur. Seuls les tests de bout en bout rouvrent l'inscription
  *   (DEMO_INSCRIPTIONS_OUVERTES=1, fixé par tests/e2e/run.mjs).
@@ -42,7 +43,11 @@ final class GardeDemo implements EventSubscriberInterface
     private const ROUTES_COMPTE = ['app_compte_mot_de_passe', 'app_compte_email', 'app_compte_donnees'];
 
     /** Création de compte, fermée à tous en mode démo : page d'inscription et création de compte au paiement. */
-    private const ROUTES_INSCRIPTION = ['app_register', 'app_paiement_creer_compte', 'app_paiement_creer_compte_jeton'];
+    private const ROUTES_INSCRIPTION = ['app_register', 'app_paiement_creer_compte', 'app_paiement_creer_compte_jeton', self::ROUTE_INVITE];
+
+    /** Commande sans compte (achat invité) : fermée en mode démo pour la même raison. */
+    public const ROUTE_INVITE = 'app_paiement_invite';
+    public const MESSAGE_INVITE = 'Commande sans compte désactivée en démonstration : connectez-vous avec le compte client de démonstration.';
 
     public function __construct(
         private Security $securite,
@@ -69,7 +74,9 @@ final class GardeDemo implements EventSubscriberInterface
         // Création de compte : fermée à tous (visiteur ou connecté) en mode démo. Le mode démo n'est lu que pour ces routes.
         if (\in_array($route, self::ROUTES_INSCRIPTION, true)
             && self::inscriptionFermee($route, $this->identite->modeDemo(), $this->inscriptionsOuvertes)) {
-            $evenement->setResponse($this->refuser($requete, self::MESSAGE_INSCRIPTION, '/login'));
+            $evenement->setResponse(self::ROUTE_INVITE === $route
+                ? $this->refuser($requete, self::MESSAGE_INVITE, '/paiement')
+                : $this->refuser($requete, self::MESSAGE_INSCRIPTION, '/login'));
 
             return;
         }
@@ -100,6 +107,13 @@ final class GardeDemo implements EventSubscriberInterface
         return !self::inscriptionFermee('app_register', $this->identite->modeDemo(), $this->inscriptionsOuvertes);
     }
 
+    /** Commande sans compte proposée ? Fonction activée ET pas fermée par le mode démo. */
+    public function achatInviteOuvert(): bool
+    {
+        return $this->identite->fonction('achat_invite')
+            && !self::inscriptionFermee(self::ROUTE_INVITE, $this->identite->modeDemo(), $this->inscriptionsOuvertes);
+    }
+
     /** Règle seule, sans requête : testée directement. */
     public static function estInterdit(string $route, string $methode, bool $adminDemo): bool
     {
@@ -114,14 +128,14 @@ final class GardeDemo implements EventSubscriberInterface
             return true;
         }
 
-        return $envoi && ($route === 'admin_parametres' || str_starts_with($route, 'admin_dashboard_user_'));
+        return $envoi && ('admin_parametres' === $route || str_starts_with($route, 'admin_dashboard_user_'));
     }
 
     private function refuser(Request $requete, string $message = self::MESSAGE, ?string $retourImpose = null): Response
     {
         $attendJson = $requete->isXmlHttpRequest()
             || str_contains((string) $requete->headers->get('Accept'), 'application/json')
-            || $requete->getContentTypeFormat() === 'json';
+            || 'json' === $requete->getContentTypeFormat();
         if ($attendJson) {
             return new JsonResponse(['success' => false, 'message' => $message, 'error' => $message], Response::HTTP_FORBIDDEN);
         }
@@ -130,11 +144,11 @@ final class GardeDemo implements EventSubscriberInterface
         if ($session instanceof FlashBagAwareSessionInterface) {
             $session->getFlashBag()->add('warning', $message);
         }
-        if ($retourImpose !== null) {
+        if (null !== $retourImpose) {
             return new RedirectResponse($retourImpose);
         }
         $retour = (string) $requete->headers->get('referer');
-        if ($retour === '' || !str_starts_with($retour, $requete->getSchemeAndHttpHost() . '/')) {
+        if ('' === $retour || !str_starts_with($retour, $requete->getSchemeAndHttpHost().'/')) {
             $retour = str_starts_with($requete->getPathInfo(), '/admin') ? '/admin' : '/';
         }
 

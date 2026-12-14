@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\ChangePasswordForm;
 use App\Form\ResetPasswordRequestForm;
+use App\Service\IdentiteBoutique;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,7 +18,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use App\Service\IdentiteBoutique;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -31,7 +31,7 @@ class ResetPasswordController extends AbstractController
         private ResetPasswordHelperInterface $resetPasswordHelper,
         private EntityManagerInterface $entityManager,
         private IdentiteBoutique $boutique,
-        private \App\Service\LiensDeDeveloppement $liensDeDeveloppement
+        private \App\Service\LiensDeDeveloppement $liensDeDeveloppement,
     ) {
     }
 
@@ -176,16 +176,16 @@ class ResetPasswordController extends AbstractController
 
         // Mode démonstration (config/boutique.yaml) : message d'information visible, l'e-mail est bien envoyé
         if ($this->boutique->modeDemo()) {
-            $this->addFlash('demo', '🎭 Version de démonstration : un e-mail de réinitialisation vient d\'être envoyé à ' . $user->getEmail());
+            $this->addFlash('demo', '🎭 Version de démonstration : un e-mail de réinitialisation vient d\'être envoyé à '.$user->getEmail());
         }
-        
+
         // 🔗 Lien direct pour faciliter les essais : développement local UNIQUEMENT (jamais en production, mode démo ou non)
         if ($this->liensDeDeveloppement->autorises($request)) {
-            $resetLink = $this->generateUrl('app_reset_password', 
-                ['token' => $resetToken->getToken()], 
+            $resetLink = $this->generateUrl('app_reset_password',
+                ['token' => $resetToken->getToken()],
                 UrlGeneratorInterface::ABSOLUTE_URL
             );
-            $this->addFlash('reset_link', '🔗 Lien de réinitialisation (dev uniquement) : <a href="' . $resetLink . '" class="demo-link">' . $resetLink . '</a>');
+            $this->addFlash('reset_link', '🔗 Lien de réinitialisation (dev uniquement) : <a href="'.$resetLink.'" class="demo-link">'.$resetLink.'</a>');
         }
 
         // Store the token object in session for retrieval in check-email route.

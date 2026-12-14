@@ -9,8 +9,6 @@ use App\Entity\BoxProduit;
 use App\Entity\LignePanier;
 use App\Entity\Panier;
 use App\Entity\Produit;
-use App\Service\StockCookiesService;
-use App\Service\ZoneLivraison;
 use App\Entity\User;
 use App\Repository\AdresseRepository;
 use App\Repository\LignePanierRepository;
@@ -18,6 +16,8 @@ use App\Repository\PanierRepository;
 use App\Service\CommandeService;
 use App\Service\DelaisLivraison;
 use App\Service\FraisLivraisonService;
+use App\Service\StockCookiesService;
+use App\Service\ZoneLivraison;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -57,6 +57,26 @@ class PaiementCheckoutRefusTest extends TestCase
         return $adresse;
     }
 
+    /** Jetons anti-CSRF acceptés (le refus sans jeton est testé dans JetonPanierBaseTest). */
+    private function jetonsToujoursValides(): \Symfony\Component\Security\Csrf\CsrfTokenManagerInterface
+    {
+        $jetons = $this->createMock(\Symfony\Component\Security\Csrf\CsrfTokenManagerInterface::class);
+        $jetons->method('isTokenValid')->willReturn(true);
+
+        return $jetons;
+    }
+
+    /** Les refus arrivent avant le lancement du paiement (commande + session Stripe). */
+    private function lancementJamaisAppele(bool $peutEtreAtteint): \App\Service\LancementPaiement
+    {
+        $lancement = $this->createMock(\App\Service\LancementPaiement::class);
+        if (!$peutEtreAtteint) {
+            $lancement->expects($this->never())->method('lancer');
+        }
+
+        return $lancement;
+    }
+
     /** Appelle le contrôleur ; renvoie [statut HTTP, charge utile JSON]. */
     private function appeler(string $corps, ?int $adresseEnSession, ?Adresse $adresseTrouvee = null, array $lignes = [], ?\Throwable $echecCreation = null, ?FraisLivraisonService $frais = null): array
     {
@@ -65,14 +85,14 @@ class PaiementCheckoutRefusTest extends TestCase
         $conteneur = new Container();
         $conteneur->set('security.token_storage', $tokens);
 
-        $controleur = new PaiementController($frais ?? new FraisLivraisonService(), new ZoneLivraison(), new DelaisLivraison(), new \App\Service\CalculTva(), []);
+        $controleur = new PaiementController($frais ?? new FraisLivraisonService(), new ZoneLivraison(), new DelaisLivraison(), []);
         $controleur->setContainer($conteneur);
 
         // Case « allergènes vérifiés » cochée, sauf si le test dit le contraire
         $corps = (string) json_encode((array) json_decode($corps, true) + ['allergenes_verifies' => true]);
-        $request = Request::create('/paiement/create-checkout-session', 'POST', [], [], [], [], $corps);
+        $request = Request::create('/paiement/create-checkout-session', 'POST', [], [], [], ['HTTP_X-CSRF-TOKEN' => 'jeton'], $corps);
         $session = new Session(new MockArraySessionStorage());
-        if ($adresseEnSession !== null) {
+        if (null !== $adresseEnSession) {
             $session->set('adresse_livraison_id', $adresseEnSession);
         }
         $request->setSession($session);
@@ -82,7 +102,7 @@ class PaiementCheckoutRefusTest extends TestCase
 
         // Aucune commande ne doit être créée, ni enregistrée
         $commandes = $this->createMock(CommandeService::class);
-        if ($echecCreation !== null) {
+        if (null !== $echecCreation) {
             $commandes->method('creerCommande')->willThrowException($echecCreation);
         } else {
             $commandes->expects($this->never())->method('creerCommande');
@@ -92,7 +112,7 @@ class PaiementCheckoutRefusTest extends TestCase
         $em->expects($this->never())->method('flush');
 
         $paniers = $this->createMock(PanierRepository::class);
-        $paniers->method('findOneBy')->willReturn($lignes === [] ? null : new Panier());
+        $paniers->method('findOneBy')->willReturn([] === $lignes ? null : new Panier());
         $lignesRepo = $this->createMock(LignePanierRepository::class);
         $lignesRepo->method('findBy')->willReturn($lignes);
 
@@ -104,7 +124,10 @@ class PaiementCheckoutRefusTest extends TestCase
             $adresses,
             new StockCookiesService(),
             $em,
-            new NullLogger()
+            new NullLogger(),
+            new \App\Security\JetonPanier($this->jetonsToujoursValides()),
+            new \Symfony\Component\RateLimiter\RateLimiterFactory(['id' => 'essai', 'policy' => 'no_limit'], new \Symfony\Component\RateLimiter\Storage\InMemoryStorage()),
+            $this->lancementJamaisAppele(null !== $echecCreation)
         );
 
         return [$reponse->getStatusCode(), json_decode($reponse->getContent(), true)];

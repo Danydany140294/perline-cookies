@@ -31,7 +31,7 @@ class CompteDonneesController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($refus !== null) {
+            if (null !== $refus) {
                 $this->addFlash('error', $refus);
 
                 return $this->redirectToRoute('app_compte_donnees');

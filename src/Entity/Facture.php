@@ -95,7 +95,7 @@ class Facture
     public function __construct(
         string $type, string $numero, int $annee, int $sequence, Commande $commande, ?self $factureOrigine,
         \DateTimeImmutable $dateEmission, float $totalHt, float $totalTva, float $totalTtc,
-        array $tvaDetail, array $lignes, array $emetteur, array $client, bool $demo
+        array $tvaDetail, array $lignes, array $emetteur, array $client, bool $demo,
     ) {
         $this->type = $type;
         $this->numero = $numero;
@@ -117,31 +117,110 @@ class Facture
     /** Seul moment où le chemin et l'empreinte sont posés : l'émission, avant le premier enregistrement. */
     public function attacherPdf(string $chemin, string $empreinte): void
     {
-        if ($this->id !== null || $this->cheminPdf !== null) {
+        if (null !== $this->id || null !== $this->cheminPdf) {
             throw new \LogicException('Le PDF d\'une facture émise ne peut plus être changé.');
         }
         $this->cheminPdf = $chemin;
         $this->empreinte = $empreinte;
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getType(): string { return $this->type; }
-    public function estAvoir(): bool { return $this->type === self::TYPE_AVOIR; }
-    public function isAvoir(): bool { return $this->estAvoir(); }
-    public function getNumero(): string { return $this->numero; }
-    public function getAnnee(): int { return $this->annee; }
-    public function getSequence(): int { return $this->sequence; }
-    public function getCommande(): Commande { return $this->commande; }
-    public function getFactureOrigine(): ?self { return $this->factureOrigine; }
-    public function getDateEmission(): \DateTimeImmutable { return $this->dateEmission; }
-    public function getTotalHt(): float { return (float) $this->totalHt; }
-    public function getTotalTva(): float { return (float) $this->totalTva; }
-    public function getTotalTtc(): float { return (float) $this->totalTtc; }
-    public function getTvaDetail(): array { return $this->tvaDetail; }
-    public function getLignes(): array { return $this->lignes; }
-    public function getEmetteur(): array { return $this->emetteur; }
-    public function getClient(): array { return $this->client; }
-    public function isDemo(): bool { return $this->demo; }
-    public function getCheminPdf(): ?string { return $this->cheminPdf; }
-    public function getEmpreinte(): ?string { return $this->empreinte; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    public function estAvoir(): bool
+    {
+        return self::TYPE_AVOIR === $this->type;
+    }
+
+    public function isAvoir(): bool
+    {
+        return $this->estAvoir();
+    }
+
+    public function getNumero(): string
+    {
+        return $this->numero;
+    }
+
+    public function getAnnee(): int
+    {
+        return $this->annee;
+    }
+
+    public function getSequence(): int
+    {
+        return $this->sequence;
+    }
+
+    public function getCommande(): Commande
+    {
+        return $this->commande;
+    }
+
+    public function getFactureOrigine(): ?self
+    {
+        return $this->factureOrigine;
+    }
+
+    public function getDateEmission(): \DateTimeImmutable
+    {
+        return $this->dateEmission;
+    }
+
+    public function getTotalHt(): float
+    {
+        return (float) $this->totalHt;
+    }
+
+    public function getTotalTva(): float
+    {
+        return (float) $this->totalTva;
+    }
+
+    public function getTotalTtc(): float
+    {
+        return (float) $this->totalTtc;
+    }
+
+    public function getTvaDetail(): array
+    {
+        return $this->tvaDetail;
+    }
+
+    public function getLignes(): array
+    {
+        return $this->lignes;
+    }
+
+    public function getEmetteur(): array
+    {
+        return $this->emetteur;
+    }
+
+    public function getClient(): array
+    {
+        return $this->client;
+    }
+
+    public function isDemo(): bool
+    {
+        return $this->demo;
+    }
+
+    public function getCheminPdf(): ?string
+    {
+        return $this->cheminPdf;
+    }
+
+    public function getEmpreinte(): ?string
+    {
+        return $this->empreinte;
+    }
 }

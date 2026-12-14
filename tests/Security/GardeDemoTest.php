@@ -14,6 +14,7 @@ final class GardeDemoTest extends TestCase
         yield "page d'inscription" => ['app_register'];
         yield 'création de compte au paiement' => ['app_paiement_creer_compte'];
         yield 'jeton de création de compte au paiement' => ['app_paiement_creer_compte_jeton'];
+        yield 'commande sans compte (achat invité)' => ['app_paiement_invite'];
     }
 
     /** @dataProvider routesInscription */

@@ -44,13 +44,13 @@ class SurveillanceVerifierCommand extends Command
 
         $libre = @disk_free_space($this->sauvegardes->dossier()) ?: @disk_free_space('.');
         $total = @disk_total_space('.');
-        if ($libre !== false && $total && 100 * $libre / $total < self::DISQUE_ALERTE_POURCENT) {
+        if (false !== $libre && $total && 100 * $libre / $total < self::DISQUE_ALERTE_POURCENT) {
             $problemes['Le disque du serveur est presque plein'] = sprintf('%.1f Go libres sur %.1f Go. Supprimez d\'anciennes images Docker (docker image prune) ou agrandissez le disque.', $libre / 1e9, $total / 1e9);
         }
 
         $probleme = $this->etatSauvegarde();
-        if ($probleme !== null) {
-            $problemes['Sauvegarde : ' . $probleme[0]] = $probleme[1];
+        if (null !== $probleme) {
+            $problemes['Sauvegarde : '.$probleme[0]] = $probleme[1];
         }
 
         if ($base) {
@@ -70,9 +70,9 @@ class SurveillanceVerifierCommand extends Command
 
         foreach ($problemes as $sujet => $detail) {
             $this->alerte->envoyer($sujet, $detail);
-            $io->warning($sujet . ' : ' . $detail);
+            $io->warning($sujet.' : '.$detail);
         }
-        if ($problemes === []) {
+        if ([] === $problemes) {
             $io->success('Tout va bien.');
         }
 
@@ -83,11 +83,11 @@ class SurveillanceVerifierCommand extends Command
     private function etatSauvegarde(): ?array
     {
         $dossier = $this->sauvegardes->dossier();
-        $fichier = $dossier . '/derniere.json';
+        $fichier = $dossier.'/derniere.json';
         if (!is_file($fichier)) {
             // Aucune sauvegarde encore : normal juste après l'installation, anormal au-delà d'un jour
             $installe = is_dir($dossier) ? filemtime($dossier) : false;
-            if ($installe !== false && time() - $installe > self::SAUVEGARDE_HEURES_MAX * 3600) {
+            if (false !== $installe && time() - $installe > self::SAUVEGARDE_HEURES_MAX * 3600) {
                 return ['aucune sauvegarde n\'a jamais réussi', 'Lancez bin/sauvegarder et lisez le message d\'erreur.'];
             }
 
@@ -95,8 +95,8 @@ class SurveillanceVerifierCommand extends Command
         }
         $etat = (array) json_decode((string) file_get_contents($fichier), true);
         $reussie = isset($etat['derniere_reussie']) ? strtotime((string) $etat['derniere_reussie']) : false;
-        if ($reussie === false || time() - $reussie > self::SAUVEGARDE_HEURES_MAX * 3600) {
-            return ['la dernière sauvegarde réussie date de plus d\'un jour', ($etat['ok'] ?? true) === false ? 'Dernière erreur : ' . ($etat['erreur'] ?? '?') : 'La tâche de nuit ne s\'est pas lancée : docker compose ps (le service « taches » doit tourner).'];
+        if (false === $reussie || time() - $reussie > self::SAUVEGARDE_HEURES_MAX * 3600) {
+            return ['la dernière sauvegarde réussie date de plus d\'un jour', ($etat['ok'] ?? true) === false ? 'Dernière erreur : '.($etat['erreur'] ?? '?') : 'La tâche de nuit ne s\'est pas lancée : docker compose ps (le service « taches » doit tourner).'];
         }
         if (($etat['ok'] ?? true) === false) {
             return ['la dernière tentative a échoué', (string) ($etat['erreur'] ?? '?')];

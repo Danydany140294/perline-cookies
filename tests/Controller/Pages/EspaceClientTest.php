@@ -13,7 +13,7 @@ class EspaceClientTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $em->createQuery('DELETE FROM ' . User::class . ' u WHERE u.email LIKE :e')->setParameter('e', 'espace-%@exemple.invalid')->execute();
+        $em->createQuery('DELETE FROM '.User::class.' u WHERE u.email LIKE :e')->setParameter('e', 'espace-%@exemple.invalid')->execute();
         parent::tearDown();
     }
 
@@ -21,7 +21,7 @@ class EspaceClientTest extends WebTestCase
     {
         $client = static::createClient();
         $em = static::getContainer()->get(EntityManagerInterface::class);
-        $user = (new User())->setEmail('espace-' . bin2hex(random_bytes(4)) . '@exemple.invalid')->setNom('Exemple')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('x');
+        $user = (new User())->setEmail('espace-'.bin2hex(random_bytes(4)).'@exemple.invalid')->setNom('Exemple')->setPrenom('Camille')->setRoles(['ROLE_USER'])->setPassword('x');
         $em->persist($user);
         $em->flush();
         $client->loginUser($user);
@@ -35,7 +35,7 @@ class EspaceClientTest extends WebTestCase
         $this->assertCount(4, $onglets);
         $onglets->each(function ($o): void {
             $this->assertCount(1, $o->filter('svg'));
-            $this->assertSelectorExists('#' . $o->attr('aria-controls') . '[role="tabpanel"]');
+            $this->assertSelectorExists('#'.$o->attr('aria-controls').'[role="tabpanel"]');
         });
         // Fonctions conservées : informations modifiables, sécurité, adresses (formulaire réel), déconnexion protégée
         foreach (['#btn-modifier', '#edit-prenom', '#lien-mot-de-passe', '#lien-email', '#lien-donnees', '#tab-adresses form[name="adresse"]', '#input-avatar'] as $s) {

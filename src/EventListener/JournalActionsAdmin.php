@@ -4,8 +4,8 @@ namespace App\EventListener;
 
 use App\Entity\Box;
 use App\Entity\Commande;
-use App\Entity\JournalAdmin;
 use App\Entity\FaqEntree;
+use App\Entity\JournalAdmin;
 use App\Entity\Produit;
 use App\Entity\ProduitImage;
 use App\Entity\TuileAccueil;
@@ -71,7 +71,7 @@ class JournalActionsAdmin
     public function onFlush(OnFlushEventArgs $args): void
     {
         $auteur = $this->auteur();
-        if ($auteur === null) {
+        if (null === $auteur) {
             return;
         }
 
@@ -83,7 +83,7 @@ class JournalActionsAdmin
 
         foreach ($uow->getScheduledEntityUpdates() as $entite) {
             $suivi = self::SUIVI[$entite::class] ?? null;
-            if ($suivi === null) {
+            if (null === $suivi) {
                 continue;
             }
             $avant = $apres = [];
@@ -101,7 +101,7 @@ class JournalActionsAdmin
                 $avant[$suivi[$champ]] = $this->normaliser($ancien);
                 $apres[$suivi[$champ]] = $this->normaliser($nouveau);
             }
-            if ($avant === []) {
+            if ([] === $avant) {
                 continue;
             }
             $lignes[] = new JournalAdmin($auteur, $this->action($avant, $apres), $this->nomEntite($entite), $entite->getId(), $this->libelle($entite), $avant, $apres);
@@ -133,7 +133,7 @@ class JournalActionsAdmin
         $requete = $this->requetes->getMainRequest();
         // Le chemin d'abord : hors administration (webhook Stripe, site), on ne touche JAMAIS à la session ni à l'utilisateur
         // (sinon une requête portant un cookie de session attend le verrou de cette session pendant une transaction).
-        if ($requete === null || !str_starts_with($requete->getPathInfo(), '/admin')) {
+        if (null === $requete || !str_starts_with($requete->getPathInfo(), '/admin')) {
             return null;
         }
         $utilisateur = $this->security->getUser();
@@ -150,8 +150,8 @@ class JournalActionsAdmin
         if (isset($apres['Rôles'])) {
             return JournalAdmin::ACTION_ROLES;
         }
-        if (count($apres) === 1 && isset($apres['Actif'])) {
-            return $apres['Actif'] === true ? JournalAdmin::ACTION_REACTIVATION : JournalAdmin::ACTION_DESACTIVATION;
+        if (1 === count($apres) && isset($apres['Actif'])) {
+            return true === $apres['Actif'] ? JournalAdmin::ACTION_REACTIVATION : JournalAdmin::ACTION_DESACTIVATION;
         }
 
         return JournalAdmin::ACTION_MODIFICATION;
@@ -192,13 +192,13 @@ class JournalActionsAdmin
     private function libelle(object $entite): string
     {
         return match (true) {
-            $entite instanceof Produit => 'Cookie « ' . $entite->getName() . ' »',
-            $entite instanceof Box => 'Box « ' . $entite->getNom() . ' »',
-            $entite instanceof User => 'Utilisateur ' . $entite->getEmail(),
-            $entite instanceof Commande => 'Commande ' . $entite->getNumeroCommande(),
-            $entite instanceof FaqEntree => 'Question « ' . $entite->getQuestion() . ' »',
-            $entite instanceof TuileAccueil => 'Tuile de l\'accueil « ' . $entite->getRole() . ' »',
-            $entite instanceof ProduitImage => 'Photo « ' . $entite->getFichier() . ' »',
+            $entite instanceof Produit => 'Cookie « '.$entite->getName().' »',
+            $entite instanceof Box => 'Box « '.$entite->getNom().' »',
+            $entite instanceof User => 'Utilisateur '.$entite->getEmail(),
+            $entite instanceof Commande => 'Commande '.$entite->getNumeroCommande(),
+            $entite instanceof FaqEntree => 'Question « '.$entite->getQuestion().' »',
+            $entite instanceof TuileAccueil => 'Tuile de l\'accueil « '.$entite->getRole().' »',
+            $entite instanceof ProduitImage => 'Photo « '.$entite->getFichier().' »',
             default => $this->nomEntite($entite),
         };
     }

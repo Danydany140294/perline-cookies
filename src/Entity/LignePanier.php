@@ -137,25 +137,25 @@ class LignePanier
     }
 
     /**
-     * Calcule le sous-total de cette ligne
+     * Calcule le sous-total de cette ligne.
      */
-   public function getSousTotal(): float
-{
-    return $this->quantite * $this->getPrixUnitaire();
-}
-
-    /**
-     * Vérifie si cette ligne est une box personnalisable
-     */
-    public function isBoxPersonnalisable(): bool
+    public function getSousTotal(): float
     {
-        return $this->box !== null &&
-               $this->box->getType() === 'personnalisable' &&
-               !$this->compositionsPanier->isEmpty();
+        return $this->quantite * $this->getPrixUnitaire();
     }
 
     /**
-     * Récupère le nom de l'article
+     * Vérifie si cette ligne est une box personnalisable.
+     */
+    public function isBoxPersonnalisable(): bool
+    {
+        return null !== $this->box
+               && 'personnalisable' === $this->box->getType()
+               && !$this->compositionsPanier->isEmpty();
+    }
+
+    /**
+     * Récupère le nom de l'article.
      */
     public function getNomArticle(): string
     {
@@ -184,8 +184,8 @@ class LignePanier
         }
 
         if ($this->box) {
-            if ($this->box->getType() === 'personnalisable') {
-                return $this->tailleBox !== null ? ($this->box->getPrixPourTaille($this->tailleBox) ?? 0.0) : 0.0;
+            if ('personnalisable' === $this->box->getType()) {
+                return null !== $this->tailleBox ? ($this->box->getPrixPourTaille($this->tailleBox) ?? 0.0) : 0.0;
             }
 
             return $this->box->getPrix();

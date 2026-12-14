@@ -23,6 +23,8 @@ parameters:
     env(LOGIN_LIMITE): '5'
     env(COMPTE_PAIEMENT_LIMITE_IP): '10'
     env(COMPTE_PAIEMENT_LIMITE_EMAIL): '3'
+    env(PANIER_LIMITE): '60'
+    env(PAIEMENT_SESSION_LIMITE): '10'
     # Mode démo : création de compte fermée (la démo publique ne collecte aucune donnée réelle). Rouverte UNIQUEMENT par tests/e2e/run.mjs.
     env(DEMO_INSCRIPTIONS_OUVERTES): '0'
     env(LIVRAISON_DOMICILE_ACTIF): '1'
@@ -102,3 +104,9 @@ services:
     App\Service\PdfFacture:
         arguments:
             $dossierTemporaire: '%kernel.cache_dir%/dompdf'
+
+# Tests PHPUnit : aucune session Stripe réelle (voir tests/Support/FauxStripeCheckout.php)
+when@test:
+    services:
+        App\Service\StripeCheckout:
+            class: App\Tests\Support\FauxStripeCheckout

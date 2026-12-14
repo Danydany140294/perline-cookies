@@ -44,7 +44,7 @@ class ParametresAccueilTest extends TestCase
     {
         $this->assertSame('choix', ParametresBoutique::CHAMPS['boutique.accueil.disposition']['type']);
         $this->assertSame(array_keys(ParametresBoutique::ACCUEIL_PHOTOS), ['mixte', 'photos', 'couleurs']);
-        $yaml = Yaml::parseFile(\dirname(__DIR__, 2) . '/config/boutique.yaml');
+        $yaml = Yaml::parseFile(\dirname(__DIR__, 2).'/config/boutique.yaml');
         $this->assertSame(['disposition' => 'a', 'photos' => 'mixte'], $yaml['parameters']['boutique']['accueil']);
     }
 }

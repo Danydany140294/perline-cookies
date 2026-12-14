@@ -15,10 +15,10 @@ class CompteCommandeController extends AbstractController
     public function detail(int $id, CommandeRepository $commandes, #[Autowire(expression: 'service("parametres_boutique").retrait()')] array $retrait): Response
     {
         $utilisateur = $this->getUser();
-        $commande = $utilisateur !== null ? $commandes->find($id) : null;
+        $commande = null !== $utilisateur ? $commandes->find($id) : null;
 
         // 404 et non 403 : on ne révèle pas l'existence de la commande d'un autre client
-        if ($commande === null || $commande->getUser() !== $utilisateur) {
+        if (null === $commande || $commande->getUser() !== $utilisateur) {
             throw $this->createNotFoundException();
         }
 

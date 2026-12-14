@@ -65,7 +65,7 @@ class PaiementCompteController extends AbstractController
         }
 
         $user = new User();
-        $form =$this->createForm(RegistrationForm::class, $user, ['csrf_protection' => false]);
+        $form = $this->createForm(RegistrationForm::class, $user, ['csrf_protection' => false]);
         $form->submit([
             'Nom' => $donnees['nom'] ?? '',
             'Prenom' => $donnees['prenom'] ?? '',

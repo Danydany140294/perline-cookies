@@ -2,7 +2,7 @@
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
-import { expect } from '../lib/aide.js';
+import { expect, jeton } from '../lib/aide.js';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(() => { reinitialiser(); });
@@ -37,9 +37,9 @@ test('un produit hors de sa période est masqué et refusé au panier ; dans sa 
   await expect(page.locator(`#product-${COOKIE.peche}`)).toHaveCount(0);
   await expect(page.locator(`#product-${COOKIE.noisette}`)).toHaveCount(1);
 
-  const refuse = await page.request.post(`/panier/ajouter-produit/${COOKIE.pistache}`, { form: { quantite: '1' }, headers: XHR });
-  expect(refuse.ok()).toBe(false);
-  const accepte = await page.request.post(`/panier/ajouter-produit/${COOKIE.noisette}`, { form: { quantite: '1' }, headers: XHR });
+  const refuse = await page.request.post(`/panier/ajouter-produit/${COOKIE.pistache}`, { form: { quantite: '1' }, headers: { ...XHR, ...(await jeton(page.request)) } });
+  expect(refuse.status()).toBe(409); // refus métier (hors période), pas un refus de jeton
+  const accepte = await page.request.post(`/panier/ajouter-produit/${COOKIE.noisette}`, { form: { quantite: '1' }, headers: { ...XHR, ...(await jeton(page.request)) } });
   expect(accepte.ok()).toBe(true);
 });
 

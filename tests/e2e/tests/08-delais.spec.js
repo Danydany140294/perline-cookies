@@ -84,7 +84,8 @@ test('les jours de fermeture ne comptent pas : serveur configuré fermé pendant
 test('les CGV et la FAQ annoncent les mêmes délais que la configuration', async ({ page }) => {
   await page.goto('/conditions-generales-de-vente');
   const cgv = await page.locator('body').innerText();
-  expect(cgv).toContain('48 heures ouvrées');
+  expect(cgv).toContain('Préparation : 2 jours ouvrés');
+  expect(cgv).not.toContain('heures ouvrées');
   expect(cgv).toContain('le lundi, mardi et mercredi');
   expect(cgv).toContain('2 à 5 jours ouvrés');
 

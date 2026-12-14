@@ -17,7 +17,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class NettoyerPaniersCommand extends Command
 {
     public function __construct(
-        private PanierService $panierService
+        private PanierService $panierService,
     ) {
         parent::__construct();
     }
@@ -42,13 +42,13 @@ class NettoyerPaniersCommand extends Command
             } elseif ($nombrePaniersSupprimes > 0) {
                 $io->success("✅ {$nombrePaniersSupprimes} panier(s) expiré(s) supprimé(s)");
             } else {
-                $io->info("ℹ️  Aucun panier expiré à supprimer");
+                $io->info('ℹ️  Aucun panier expiré à supprimer');
             }
 
             return Command::SUCCESS;
-
         } catch (\Exception $e) {
-            $io->error("❌ Erreur lors du nettoyage : " . $e->getMessage());
+            $io->error('❌ Erreur lors du nettoyage : '.$e->getMessage());
+
             return Command::FAILURE;
         }
     }

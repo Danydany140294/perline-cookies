@@ -1,6 +1,6 @@
 # Intégration continue : à chaque push et pull request.
 # Lance : composer audit, validation du conteneur et de Twig, migrations + doctrine:schema:validate (MySQL de test),
-# tests unitaires (PHPUnit) et PHPStan. Les tests de bout en bout (Playwright, ~20 min, Docker + Stripe en mode test)
+# tests unitaires (PHPUnit), PHPStan et mise en forme du code (PHP-CS-Fixer). Les tests de bout en bout (Playwright, ~20 min, Docker + Stripe en mode test)
 # restent à lancer en local avant chaque livraison : `cd tests/e2e && npm run e2e`.
 name: CI
 
@@ -80,3 +80,6 @@ jobs:
         run: |
           php bin/console cache:clear
           vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Mise en forme du code (PHP-CS-Fixer, règles @Symfony)
+        run: vendor/bin/php-cs-fixer check --diff --show-progress=none

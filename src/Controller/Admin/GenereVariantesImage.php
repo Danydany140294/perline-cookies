@@ -33,11 +33,11 @@ trait GenereVariantesImage
     private function genererVariantes(object $entite): void
     {
         $image = method_exists($entite, 'getImage') ? $entite->getImage() : null;
-        if (!is_string($image) || $image === '') {
+        if (!is_string($image) || '' === $image) {
             return;
         }
-        $dossier = $this->imagesResponsives->racinePublique() . '/uploads/' . $this->dossierImages();
-        $fichier = $dossier . '/' . basename($image);
+        $dossier = $this->imagesResponsives->racinePublique().'/uploads/'.$this->dossierImages();
+        $fichier = $dossier.'/'.basename($image);
         if (is_file($fichier)) {
             try {
                 $this->imagesResponsives->generer($fichier, $dossier, pathinfo($image, PATHINFO_FILENAME));

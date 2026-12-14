@@ -22,7 +22,7 @@ class FraisLivraisonService
     ];
 
     public function __construct(
-        #[Autowire(expression: 'service("parametres_boutique").livraison()')] private array $livraison = self::CONFIG_PAR_DEFAUT
+        #[Autowire(expression: 'service("parametres_boutique").livraison()')] private array $livraison = self::CONFIG_PAR_DEFAUT,
     ) {
     }
 
@@ -100,7 +100,7 @@ class FraisLivraisonService
         }
 
         // Retrait sur place, ou panier vide : rien à livrer, rien à facturer
-        if ($mode === self::MODE_RETRAIT || $sousTotalCentimes === 0) {
+        if (self::MODE_RETRAIT === $mode || 0 === $sousTotalCentimes) {
             return 0;
         }
 

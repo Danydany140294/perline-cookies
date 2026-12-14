@@ -159,9 +159,14 @@
 .fiche__badges { margin: 0 0 .5rem; min-height: 1.6rem; }
 .fiche__prix { font: 700 1.7rem var(--police-texte); margin: 0 0 .8rem; }
 .fiche__description { color: var(--brun-2); font-size: 1.05rem; }
-.allergenes-fiche { border: 2px solid var(--brun); border-radius: 20px; padding: 1rem 1.2rem; background: #fff; margin: 1.2rem 0; }
-.allergenes-fiche h2 { display: flex; align-items: center; gap: .5rem; font: 800 1rem var(--police-texte); margin: 0 0 .5rem; }
-.allergenes-fiche h2 svg { width: 1.3rem; height: 1.3rem; }
+.allergenes-fiche { border: 2px solid var(--brun); border-radius: 20px; padding: 0 1.2rem; background: #fff; margin: 1.2rem 0; }
+.allergenes-fiche summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; min-height: 3rem; font: 800 1rem var(--police-texte); }
+.allergenes-fiche summary::-webkit-details-marker { display: none; }
+.allergenes-fiche summary span { flex: 1; }
+.allergenes-fiche summary::after { content: "+"; font-size: 1.4rem; }
+.allergenes-fiche[open] summary::after { content: "–"; }
+.allergenes-fiche summary svg { width: 1.3rem; height: 1.3rem; }
+.allergenes-fiche__contenu { padding: 0 0 .8rem; }
 .allergenes-fiche p { margin: 0 0 .4rem; }
 .allergenes-fiche__liste span { display: inline-block; margin: .15rem .3rem .15rem 0; padding: .2em .8em; border-radius: var(--r-pilule); background: var(--or-clair); font-weight: 700; }
 .allergenes-fiche__traces { font-size: .85rem; color: var(--brun-2); }
@@ -208,6 +213,7 @@ html.mode-mobile .achat-barre:not([hidden]) { display: flex; position: fixed; z-
 .box-carte__corps h3 { font-size: 1.4rem; margin-bottom: .3rem; }
 .box-carte__desc { color: var(--brun-2); font-size: .95rem; }
 .box-carte__compo { margin-bottom: 1rem; }
+.box-carte__compo + .box-carte__allergenes { margin-top: -.9rem; }
 .box-carte__compo summary { cursor: pointer; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; color: var(--choco-fonce); }
 .box-carte__compo ul { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
 .box-carte__compo li { display: flex; align-items: center; gap: .6rem; font-size: .92rem; }

@@ -96,6 +96,7 @@ class Adresse
     public function setNom(string $nom): static
     {
         $this->nom = $nom;
+
         return $this;
     }
 
@@ -107,6 +108,7 @@ class Adresse
     public function setRue(string $rue): static
     {
         $this->rue = $rue;
+
         return $this;
     }
 
@@ -118,6 +120,7 @@ class Adresse
     public function setComplement(?string $complement): static
     {
         $this->complement = $complement;
+
         return $this;
     }
 
@@ -129,6 +132,7 @@ class Adresse
     public function setCodePostal(string $codePostal): static
     {
         $this->codePostal = $codePostal;
+
         return $this;
     }
 
@@ -140,6 +144,7 @@ class Adresse
     public function setVille(string $ville): static
     {
         $this->ville = $ville;
+
         return $this;
     }
 
@@ -151,6 +156,7 @@ class Adresse
     public function setPays(string $pays): static
     {
         $this->pays = $pays;
+
         return $this;
     }
 
@@ -161,8 +167,9 @@ class Adresse
 
     public function setTelephone(?string $telephone): static
     {
-        $telephone = $telephone !== null ? trim($telephone) : null;
-        $this->telephone = $telephone === '' ? null : $telephone;
+        $telephone = null !== $telephone ? trim($telephone) : null;
+        $this->telephone = '' === $telephone ? null : $telephone;
+
         return $this;
     }
 
@@ -174,6 +181,7 @@ class Adresse
     public function setParDefaut(bool $parDefaut): static
     {
         $this->parDefaut = $parDefaut;
+
         return $this;
     }
 
@@ -185,6 +193,7 @@ class Adresse
     public function setUser(?User $user): static
     {
         $this->user = $user;
+
         return $this;
     }
 
@@ -196,6 +205,7 @@ class Adresse
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
+
         return $this;
     }
 
@@ -207,6 +217,7 @@ class Adresse
     public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
+
         return $this;
     }
 
@@ -215,52 +226,52 @@ class Adresse
     // ========================================
 
     /**
-     * Retourne l'adresse complète formatée sur une ligne
+     * Retourne l'adresse complète formatée sur une ligne.
      */
     public function getAdresseComplete(): string
     {
         $adresse = $this->rue;
-        
+
         if ($this->complement) {
-            $adresse .= ', ' . $this->complement;
+            $adresse .= ', '.$this->complement;
         }
-        
-        $adresse .= ', ' . $this->codePostal . ' ' . $this->ville;
-        $adresse .= ', ' . $this->pays;
-        
+
+        $adresse .= ', '.$this->codePostal.' '.$this->ville;
+        $adresse .= ', '.$this->pays;
+
         return $adresse;
     }
 
     /**
-     * Retourne l'adresse formatée en plusieurs lignes (pour affichage)
+     * Retourne l'adresse formatée en plusieurs lignes (pour affichage).
      */
     public function getAdresseFormatee(): array
     {
         $lignes = [$this->rue];
-        
+
         if ($this->complement) {
             $lignes[] = $this->complement;
         }
-        
-        $lignes[] = $this->codePostal . ' ' . $this->ville;
+
+        $lignes[] = $this->codePostal.' '.$this->ville;
         $lignes[] = $this->pays;
-        
+
         return $lignes;
     }
 
     /**
-     * Retourne une version courte de l'adresse
+     * Retourne une version courte de l'adresse.
      */
     public function getAdresseCourte(): string
     {
-        return $this->ville . ' (' . $this->codePostal . ')';
+        return $this->ville.' ('.$this->codePostal.')';
     }
 
     /**
-     * Représentation string de l'adresse
+     * Représentation string de l'adresse.
      */
     public function __toString(): string
     {
-        return $this->nom . ' - ' . $this->getAdresseCourte();
+        return $this->nom.' - '.$this->getAdresseCourte();
     }
 }

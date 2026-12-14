@@ -49,14 +49,14 @@ class AdresseOngletTest extends TestCase
 
     public function testUneSeuleVueAdressesPartageeParLaPageEtLOnglet(): void
     {
-        $racine = dirname(__DIR__, 2) . '/templates';
-        $vue = file_get_contents($racine . '/compte/_adresses_vue.html.twig');
-        $page = file_get_contents($racine . '/compte/adresses.html.twig');
-        $onglet = file_get_contents($racine . '/user/mon_compte.html.twig');
+        $racine = dirname(__DIR__, 2).'/templates';
+        $vue = file_get_contents($racine.'/compte/_adresses_vue.html.twig');
+        $page = file_get_contents($racine.'/compte/adresses.html.twig');
+        $onglet = file_get_contents($racine.'/user/mon_compte.html.twig');
 
         $this->assertStringContainsString('form_start(addressForm', $vue, 'Le formulaire est dans la vue partagée');
         foreach (['page' => $page, 'onglet' => $onglet] as $nom => $source) {
-            $this->assertStringContainsString("compte/_adresses_vue.html.twig", $source, "La $nom inclut la vue partagée");
+            $this->assertStringContainsString('compte/_adresses_vue.html.twig', $source, "La $nom inclut la vue partagée");
             $this->assertStringNotContainsString('form_start(', $source, "La $nom ne contient aucune copie du formulaire");
             $this->assertStringNotContainsString('adresses-list', $source, "La $nom ne contient aucune copie de la liste");
         }

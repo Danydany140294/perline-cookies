@@ -6,18 +6,18 @@ use App\Demo\BloqueurEmailsDemo;
 use App\Demo\ComptesDemo;
 use App\Demo\DonneesDemo;
 use App\Demo\PurgeDemo;
-use App\Entity\FaqEntree;
-use App\Security\GardeDemo;
 use App\Entity\Adresse;
 use App\Entity\Box;
 use App\Entity\Commande;
 use App\Entity\CommandeHistorique;
 use App\Entity\CompositionBoxPersonnalisable;
+use App\Entity\FaqEntree;
 use App\Entity\LigneCommande;
 use App\Entity\Produit;
 use App\Entity\User;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
+use App\Security\GardeDemo;
 use App\Service\CalculTva;
 use App\Service\ChangementStatutCommande;
 use App\Service\CommandeService;
@@ -97,7 +97,7 @@ class DemoInstallerCommand extends Command
         }
         $equipe = count($this->purge->equipe()); // les comptes de l'équipe (vrai administrateur...) peuvent déjà exister
         foreach ([Produit::class, Box::class, User::class, Commande::class] as $classe) {
-            if ($this->em->getRepository($classe)->count([]) > ($classe === User::class ? $equipe : 0)) {
+            if ($this->em->getRepository($classe)->count([]) > (User::class === $classe ? $equipe : 0)) {
                 $io->error('La base contient déjà des données : la démonstration ne s\'installe que sur une base vide (rien n\'a été modifié).');
 
                 return Command::FAILURE;
@@ -127,7 +127,7 @@ class DemoInstallerCommand extends Command
         }
 
         $io->table(['Statut', 'Commandes'], array_map(null, array_keys($resume), array_values($resume)));
-        if ($comptes === []) {
+        if ([] === $comptes) {
             $io->note('Aucun compte de démonstration : DEMO_CLIENT_EMAIL / DEMO_CLIENT_MDP et DEMO_ADMIN_EMAIL / DEMO_ADMIN_MDP sont vides dans .env.');
         }
         $io->success(sprintf(
@@ -135,7 +135,7 @@ class DemoInstallerCommand extends Command
             count($clients),
             array_sum($resume),
             $bloques,
-            $comptes === [] ? 'aucun' : implode(', ', $comptes)
+            [] === $comptes ? 'aucun' : implode(', ', $comptes)
         ));
 
         return Command::SUCCESS;
@@ -151,9 +151,9 @@ class DemoInstallerCommand extends Command
             [['boxs', DonneesDemo::BOX_PERSONNALISABLE[1]]],
         );
         foreach ($sources as [$dossier, $fichier]) {
-            $source = $this->racine . '/public/asset/originales/' . $dossier . '/' . $fichier;
-            $sortie = $this->racine . '/public/uploads/' . $dossier;
-            $fs->copy($source, $sortie . '/' . $fichier); // l'original, pour l'administration
+            $source = $this->racine.'/public/asset/originales/'.$dossier.'/'.$fichier;
+            $sortie = $this->racine.'/public/uploads/'.$dossier;
+            $fs->copy($source, $sortie.'/'.$fichier); // l'original, pour l'administration
             $this->images->generer($source, $sortie);
             ++$total;
         }
@@ -169,8 +169,8 @@ class DemoInstallerCommand extends Command
                 ->setName($nom)->setDescription($description)->setPrix($prix)->setStock($stock)->setImage($image)
                 ->setAllergenes($allergenes)->setTauxTva(5.5)->setPoidsGrammes($poids)
                 ->setIngredients($ingredients)
-                ->setConservation('À déguster dans les 5 jours, dans une boîte hermétique, à l\'abri de la chaleur. ' . DonneesDemo::MENTION)
-                ->setMisEnAvant($ordreUne !== false)->setOrdreMiseEnAvant($ordreUne !== false ? $ordreUne + 1 : null);
+                ->setConservation('À déguster dans les 5 jours, dans une boîte hermétique, à l\'abri de la chaleur. '.DonneesDemo::MENTION)
+                ->setMisEnAvant(false !== $ordreUne)->setOrdreMiseEnAvant(false !== $ordreUne ? $ordreUne + 1 : null);
             $this->em->persist($cookie);
             $this->cookies[$nom] = $cookie;
         }
@@ -224,7 +224,7 @@ class DemoInstallerCommand extends Command
     private function creerCommandes(array $clients, ?User $clientDemo): array
     {
         $liste = array_map(static fn (array $c): array => [$clients[$c[0]], ...\array_slice($c, 1)], DonneesDemo::COMMANDES);
-        if ($clientDemo !== null) { // le client de démonstration a déjà un historique à consulter
+        if (null !== $clientDemo) { // le client de démonstration a déjà un historique à consulter
             foreach (DonneesDemo::COMMANDES_CLIENT_DEMO as $c) {
                 $liste[] = [$clientDemo, ...$c];
             }
@@ -238,7 +238,7 @@ class DemoInstallerCommand extends Command
             $this->em->flush();
 
             $final = CommandeStatut::from($statutFinal);
-            if ($final === CommandeStatut::ANNULEE) { // jamais payée : le client a quitté le paiement
+            if (CommandeStatut::ANNULEE === $final) { // jamais payée : le client a quitté le paiement
                 $this->statuts->appliquer($commande, CommandeStatut::ANNULEE, self::SOURCE, null, 'Paiement abandonné (démonstration)');
             } else {
                 $this->payer($commande, $session, sprintf('pi_demo_%03d', $n + 1));
@@ -257,7 +257,7 @@ class DemoInstallerCommand extends Command
         $commande = $this->commandes->creerCommande($client);
         $commande->setDateCommande(\DateTime::createFromImmutable($date));
         $commande->setModeLivraison($mode);
-        if ($mode === ModeLivraison::LIVRAISON) {
+        if (ModeLivraison::LIVRAISON === $mode) {
             $adresse = $client->getAdresses()->first();
             $commande->figerAdresse($adresse, $client->getNomComplet(), $adresse->getTelephone());
             $estimation = $this->delais->estimer($date);
@@ -266,10 +266,10 @@ class DemoInstallerCommand extends Command
 
         foreach ($lignes as [$type, $quoi, $detail]) {
             $ligne = new LigneCommande();
-            if ($type === 'cookie') {
+            if ('cookie' === $type) {
                 $produit = $this->cookies[$quoi];
                 $ligne->setProduit($produit)->setQuantite($detail)->setPrixUnitaire($produit->getPrix())->setTauxTva($produit->getTauxTva());
-            } elseif ($type === 'box') {
+            } elseif ('box' === $type) {
                 $box = $this->boxes[$quoi];
                 $ligne->setBox($box)->setQuantite($detail)->setPrixUnitaire($box->getPrix())->setTauxTva($box->getTauxTva());
                 foreach ($box->getCompositions() as $composition) {
@@ -290,7 +290,7 @@ class DemoInstallerCommand extends Command
         foreach ($commande->getLignesCommande() as $ligne) {
             $sousTotal += (int) round($ligne->getPrixUnitaire() * 100) * $ligne->getQuantite();
         }
-        $frais = $this->frais->calculer($sousTotal, $mode === ModeLivraison::RETRAIT ? FraisLivraisonService::MODE_RETRAIT : FraisLivraisonService::MODE_LIVRAISON);
+        $frais = $this->frais->calculer($sousTotal, ModeLivraison::RETRAIT === $mode ? FraisLivraisonService::MODE_RETRAIT : FraisLivraisonService::MODE_LIVRAISON);
         $commande->setTotalTTC(($sousTotal + $frais) / 100)->setFraisLivraison($frais / 100);
         $tva = $this->tva->calculer(array_map(
             static fn (LigneCommande $l): array => ['ttc' => (int) round($l->getPrixUnitaire() * 100) * $l->getQuantite(), 'taux' => $l->getTauxTva() ?? 5.5],
@@ -308,7 +308,7 @@ class DemoInstallerCommand extends Command
     private function payer(Commande $commande, string $session, string $paiement): void
     {
         [$resultat] = $this->paiements->finaliser((int) $commande->getId(), $session, 'paid', 'eur', (int) round($commande->getTotalTTC() * 100), self::SOURCE, $paiement);
-        if ($resultat !== PaiementCommandeService::PAYEE) {
+        if (PaiementCommandeService::PAYEE !== $resultat) {
             throw new \RuntimeException(sprintf('Commande de démonstration %s : paiement simulé refusé (%s).', $commande->getNumeroCommande(), $resultat));
         }
         $this->facturation->emettreFacture($commande);
@@ -316,7 +316,7 @@ class DemoInstallerCommand extends Command
 
     private function avancer(Commande $commande, CommandeStatut $final, \DateTimeImmutable $date, int $n): void
     {
-        $retrait = $commande->getModeLivraison() === ModeLivraison::RETRAIT;
+        $retrait = ModeLivraison::RETRAIT === $commande->getModeLivraison();
         $chemin = match ($final) {
             CommandeStatut::PAYEE => [],
             CommandeStatut::CONFIRMEE => [CommandeStatut::CONFIRMEE],
@@ -325,26 +325,26 @@ class DemoInstallerCommand extends Command
             CommandeStatut::LIVREE, CommandeStatut::REMBOURSEE => [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::EXPEDIEE, CommandeStatut::LIVREE],
             CommandeStatut::PRETE_A_RETIRER => [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::PRETE_A_RETIRER],
             CommandeStatut::RETIREE => [CommandeStatut::CONFIRMEE, CommandeStatut::EN_PREPARATION, CommandeStatut::PRETE_A_RETIRER, CommandeStatut::RETIREE],
-            default => throw new \LogicException('Statut de démonstration non prévu : ' . $final->value),
+            default => throw new \LogicException('Statut de démonstration non prévu : '.$final->value),
         };
         if ($retrait && in_array(CommandeStatut::EXPEDIEE, $chemin, true)) {
             throw new \LogicException('Une commande en retrait n\'est jamais expédiée.');
         }
 
         foreach ($chemin as $statut) {
-            if ($statut === CommandeStatut::EXPEDIEE) {
+            if (CommandeStatut::EXPEDIEE === $statut) {
                 $commande->setTransporteur('Colissimo');
                 $commande->setNumeroSuivi(sprintf('DEMO%09d', 100 + $n));
                 $commande->setDateExpedition(\DateTime::createFromImmutable($date->modify('+1 day')));
             }
-            if ($statut === CommandeStatut::LIVREE) {
+            if (CommandeStatut::LIVREE === $statut) {
                 $commande->setDateLivraison(\DateTime::createFromImmutable($date->modify('+3 days')));
             }
             $this->statuts->appliquer($commande, $statut, self::SOURCE);
             $this->em->flush();
         }
 
-        if ($final === CommandeStatut::REMBOURSEE) {
+        if (CommandeStatut::REMBOURSEE === $final) {
             $this->remboursements->enregistrer((string) $commande->getStripePaymentIntentId(), (int) round($commande->getTotalTTC() * 100), true, self::SOURCE);
             $this->facturation->emettreAvoir($commande);
         }
@@ -363,7 +363,7 @@ class DemoInstallerCommand extends Command
             $utilisateur = (new User())->setEmail($compte['email'])->setPrenom($compte['prenom'])->setNom('Démo')
                 ->setRoles([$compte['role']])->setEmailVerifie(true)->setDateInscription(new \DateTime('-60 days'));
             $utilisateur->setPassword($this->hacheur->hashPassword($utilisateur, $compte['motDePasse']));
-            if ($compte['role'] === GardeDemo::ROLE_CLIENT_DEMO) {
+            if (GardeDemo::ROLE_CLIENT_DEMO === $compte['role']) {
                 $adresse = (new Adresse())->setNom('Domicile')->setRue('1 rue de la Démonstration')->setCodePostal('69002')
                     ->setVille('Lyon')->setPays('France')->setTelephone('0639980999')->setParDefaut(true);
                 $utilisateur->addAdresse($adresse);

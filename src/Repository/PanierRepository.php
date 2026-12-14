@@ -18,7 +18,7 @@ class PanierRepository extends ServiceEntityRepository
     }
 
     /**
-     * Trouve le panier d'un utilisateur
+     * Trouve le panier d'un utilisateur.
      */
     public function findByUser(User $user): ?Panier
     {
@@ -30,7 +30,7 @@ class PanierRepository extends ServiceEntityRepository
     }
 
     /**
-     * Trouve tous les paniers expirés
+     * Trouve tous les paniers expirés.
      */
     public function findExpired(): array
     {
@@ -42,7 +42,7 @@ class PanierRepository extends ServiceEntityRepository
     }
 
     /**
-     * Supprime tous les paniers expirés
+     * Supprime tous les paniers expirés.
      */
     public function deleteExpired(): int
     {

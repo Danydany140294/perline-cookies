@@ -33,8 +33,8 @@ class ExportCsv
                 CsvEcriveur::texte($c->getNumeroCommande()),
                 CsvEcriveur::date($c->getDateCommande()),
                 CsvEcriveur::texte($c->getStatutLabel()),
-                CsvEcriveur::texte($c->getUser()?->getNomComplet()),
-                CsvEcriveur::texte($c->getUser()?->getEmail()),
+                CsvEcriveur::texte($c->getNomClient()),
+                CsvEcriveur::texte($c->getEmailClient()),
                 CsvEcriveur::texte($c->isRetrait() ? 'Retrait' : 'Livraison'),
                 (string) $c->getNombreTotalArticles(),
                 CsvEcriveur::nombre($c->getTotalHt()),
@@ -63,12 +63,12 @@ class ExportCsv
                     CsvEcriveur::date($c->getDateCommande()),
                     CsvEcriveur::texte($c->getStatutLabel()),
                     CsvEcriveur::texte($l->getDesignation()),
-                    CsvEcriveur::texte($l->getBox() !== null ? 'Box' : 'Cookie'),
+                    CsvEcriveur::texte(null !== $l->getBox() ? 'Box' : 'Cookie'),
                     (string) $l->getQuantite(),
                     CsvEcriveur::nombre($l->getPrixUnitaire()),
                     CsvEcriveur::nombre($taux),
                     CsvEcriveur::nombre($total),
-                    $taux !== null ? CsvEcriveur::nombre($total / (1 + $taux / 100)) : '',
+                    null !== $taux ? CsvEcriveur::nombre($total / (1 + $taux / 100)) : '',
                 ]);
             }
         }
@@ -81,10 +81,10 @@ class ExportCsv
         if (!$toutes) {
             $qb->andWhere('c.statut IN (:payees)')->setParameter('payees', array_map(static fn (string $s) => CommandeStatut::from($s), StatistiquesAdmin::STATUTS_PAYES));
         }
-        if ($debut !== null) {
+        if (null !== $debut) {
             $qb->andWhere('c.dateCommande >= :debut')->setParameter('debut', $debut->setTime(0, 0));
         }
-        if ($fin !== null) {
+        if (null !== $fin) {
             $qb->andWhere('c.dateCommande < :fin')->setParameter('fin', $fin->setTime(0, 0)->modify('+1 day')); // jour de fin INCLUS
         }
 

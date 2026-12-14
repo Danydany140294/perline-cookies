@@ -61,33 +61,64 @@ class CommandeHistorique
         $this->date = new \DateTimeImmutable();
     }
 
-    public function getId(): ?int { return $this->id; }
-    public function getCommande(): ?Commande { return $this->commande; }
-    public function getAncienStatut(): ?string { return $this->ancienStatut; }
-    public function getNouveauStatut(): string { return $this->nouveauStatut; }
-    public function getDate(): \DateTimeImmutable { return $this->date; }
-    public function getSource(): string { return $this->source; }
-    public function getAuteur(): ?string { return $this->auteur; }
-    public function getNote(): ?string { return $this->note; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getCommande(): ?Commande
+    {
+        return $this->commande;
+    }
+
+    public function getAncienStatut(): ?string
+    {
+        return $this->ancienStatut;
+    }
+
+    public function getNouveauStatut(): string
+    {
+        return $this->nouveauStatut;
+    }
+
+    public function getDate(): \DateTimeImmutable
+    {
+        return $this->date;
+    }
+
+    public function getSource(): string
+    {
+        return $this->source;
+    }
+
+    public function getAuteur(): ?string
+    {
+        return $this->auteur;
+    }
+
+    public function getNote(): ?string
+    {
+        return $this->note;
+    }
 
     private static function libelle(?string $statut): string
     {
-        return $statut === null ? 'création' : (CommandeStatut::tryFrom($statut)?->getLibelle() ?? $statut);
+        return null === $statut ? 'création' : (CommandeStatut::tryFrom($statut)?->getLibelle() ?? $statut);
     }
 
     public function __toString(): string
     {
         $changement = $this->ancienStatut === $this->nouveauStatut
-            ? self::libelle($this->nouveauStatut) . ' (note)'
-            : self::libelle($this->ancienStatut) . ' → ' . self::libelle($this->nouveauStatut);
+            ? self::libelle($this->nouveauStatut).' (note)'
+            : self::libelle($this->ancienStatut).' → '.self::libelle($this->nouveauStatut);
 
         return sprintf(
             '%s — %s — %s%s%s',
             $this->date->setTimezone(new \DateTimeZone('Europe/Paris'))->format('d/m/Y H:i'),
             $changement,
             $this->source,
-            $this->auteur ? ' (' . $this->auteur . ')' : '',
-            $this->note ? ' : ' . $this->note : ''
+            $this->auteur ? ' ('.$this->auteur.')' : '',
+            $this->note ? ' : '.$this->note : ''
         );
     }
 }

@@ -17,7 +17,7 @@ trait AvecWorkflow
 
     protected function changementStatut(): ChangementStatutCommande
     {
-        /** @var KernelTestCase $this */
+        /* @var KernelTestCase $this */
         if (!static::$booted) {
             static::bootKernel();
         }

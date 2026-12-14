@@ -6,7 +6,6 @@ use App\Entity\User;
 use App\Repository\CommandeRepository;
 use App\Service\CommandeService;
 use App\Service\NumeroCommandeGenerator;
-use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
 class NumeroCommandeGeneratorTest extends TestCase
@@ -43,7 +42,7 @@ class NumeroCommandeGeneratorTest extends TestCase
         $vus = [];
         $numeros = [];
 
-        for ($i = 0; $i < 600; $i++) {
+        for ($i = 0; $i < 600; ++$i) {
             $numero = $generateur->generer();
             $this->assertMatchesRegularExpression('/^PER-\d{8}-[2-9A-HJKMNP-Z]{6}$/', $numero);
             $numeros[$numero] = true;
@@ -60,7 +59,7 @@ class NumeroCommandeGeneratorTest extends TestCase
     {
         $generateur = $this->generateur();
         $suite = [];
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 20; ++$i) {
             $suite[] = substr($generateur->generer(), -6);
         }
         $trie = $suite;

@@ -26,6 +26,15 @@ class VerifierProductionTest extends TestCase
         yield 'valeur des tests de bout en bout (1000)' => [1000, false];
     }
 
+    public function testLimitesDuPanierEtDuPaiementParDefautAccepteesValeurE2ERefusee(): void
+    {
+        $this->assertTrue(VerifierProductionCommand::limiteAcceptable(60, VerifierProductionCommand::PANIER_MAX));
+        $this->assertTrue(VerifierProductionCommand::limiteAcceptable(10, VerifierProductionCommand::PAIEMENT_SESSION_MAX));
+        $this->assertFalse(VerifierProductionCommand::limiteAcceptable(1000, VerifierProductionCommand::PANIER_MAX));
+        $this->assertFalse(VerifierProductionCommand::limiteAcceptable(1000, VerifierProductionCommand::PAIEMENT_SESSION_MAX));
+        $this->assertFalse(VerifierProductionCommand::limiteAcceptable(0, VerifierProductionCommand::PANIER_MAX));
+    }
+
     /** @dataProvider adresses */
     public function testAdresseDuSite(string $adresse, bool $acceptee): void
     {

@@ -43,10 +43,10 @@ class AllergenesExtension extends AbstractExtension
     /** @return array{connus: bool, liste: list<string>, selection: bool} */
     private function ligne(LignePanier $ligne): array
     {
-        if ($ligne->getProduit() !== null) {
+        if (null !== $ligne->getProduit()) {
             return $this->formater(Allergene::union([$ligne->getProduit()]));
         }
-        if ($ligne->getBox() !== null) {
+        if (null !== $ligne->getBox()) {
             if ($ligne->getCompositionsPanier()->isEmpty()) {
                 return $this->box($ligne->getBox());
             }
@@ -61,7 +61,7 @@ class AllergenesExtension extends AbstractExtension
     private function formater(?array $allergenes): array
     {
         return [
-            'connus' => $allergenes !== null,
+            'connus' => null !== $allergenes,
             'liste' => array_map(static fn (Allergene $a): string => $a->court(), $allergenes ?? []),
             'selection' => false,
         ];

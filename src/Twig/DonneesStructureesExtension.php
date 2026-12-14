@@ -14,7 +14,7 @@ use Twig\TwigFunction;
 /**
  * Données produits pour les moteurs de recherche (schema.org, format JSON-LD) : nom, photo, description, prix,
  * disponibilité. Uniquement des données réelles du catalogue : JAMAIS d'avis ni de note (aucun avis vérifié n'existe).
- *   {{ donnees_structurees_catalogue(produits, 'app_produits') }}
+ *   {{ donnees_structurees_catalogue(produits, 'app_produits') }}.
  */
 class DonneesStructureesExtension extends AbstractExtension
 {
@@ -38,7 +38,7 @@ class DonneesStructureesExtension extends AbstractExtension
         $position = 0;
         foreach ($articles as $article) {
             $produit = $this->produit($article, $page);
-            if ($produit !== null) {
+            if (null !== $produit) {
                 $elements[] = ['@type' => 'ListItem', 'position' => ++$position, 'item' => $produit];
             }
         }
@@ -66,10 +66,10 @@ class DonneesStructureesExtension extends AbstractExtension
         if ($article instanceof Produit) {
             [$nom, $prix, $image, $dossier, $disponible] = [$article->getName(), $article->getPrix(), $article->getImage(), 'produits', $article->isDisponible()];
         } else {
-            $perso = $article->getType() === 'personnalisable';
+            $perso = 'personnalisable' === $article->getType();
             [$nom, $prix, $image, $dossier, $disponible] = [$article->getNom(), $perso ? $article->getPrixMinimum() : $article->getPrix(), $article->getImage(), 'boxs', $article->isActive() && ($perso || $article->getStockDisponible() > 0)];
         }
-        if (!$nom || $prix === null || $prix <= 0) {
+        if (!$nom || null === $prix || $prix <= 0) {
             return null;
         }
 
@@ -77,7 +77,7 @@ class DonneesStructureesExtension extends AbstractExtension
             '@type' => 'Product',
             'name' => $nom,
             'description' => $article->getDescription() ?: null,
-            'image' => $image ? $this->absolue('uploads/' . $dossier . '/' . $image, $page) : null,
+            'image' => $image ? $this->absolue('uploads/'.$dossier.'/'.$image, $page) : null,
             'brand' => ['@type' => 'Brand', 'name' => $this->boutique->get('nom_marque')],
             'offers' => [
                 '@type' => 'Offer',
@@ -93,7 +93,7 @@ class DonneesStructureesExtension extends AbstractExtension
     {
         $parties = parse_url($base);
 
-        return sprintf('%s://%s%s%s', $parties['scheme'] ?? 'https', $parties['host'] ?? 'localhost', isset($parties['port']) ? ':' . $parties['port'] : '', $this->assets->getUrl($chemin));
+        return sprintf('%s://%s%s%s', $parties['scheme'] ?? 'https', $parties['host'] ?? 'localhost', isset($parties['port']) ? ':'.$parties['port'] : '', $this->assets->getUrl($chemin));
     }
 
     /** @param array<string, mixed> $donnees */
@@ -102,6 +102,6 @@ class DonneesStructureesExtension extends AbstractExtension
         // JSON_HEX_TAG : un texte contenant « </script> » ne peut pas sortir de la balise
         $json = json_encode($donnees, \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_HEX_TAG | \JSON_HEX_AMP | \JSON_THROW_ON_ERROR);
 
-        return new Markup('<script type="application/ld+json">' . $json . '</script>', 'UTF-8');
+        return new Markup('<script type="application/ld+json">'.$json.'</script>', 'UTF-8');
     }
 }

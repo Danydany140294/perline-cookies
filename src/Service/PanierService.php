@@ -23,8 +23,9 @@ class PanierService
         private PanierRepository $panierRepository,
         private RequestStack $requestStack,
         private Security $security,
-        private StockCookiesService $stockCookies = new StockCookiesService()
-    ) {}
+        private StockCookiesService $stockCookies = new StockCookiesService(),
+    ) {
+    }
 
     // ======================================================
     // PANIER GLOBAL
@@ -57,9 +58,9 @@ class PanierService
         $session = $this->requestStack->getSession();
 
         $panier = $session->get(self::SESSION_KEY, [
-            'produits'        => [],
-            'boxes'           => [],
-            'boxes_perso'     => [],
+            'produits' => [],
+            'boxes' => [],
+            'boxes_perso' => [],
             'date_expiration' => new \DateTime('+10 minutes'),
         ]);
 
@@ -67,9 +68,9 @@ class PanierService
             $this->viderPanierSession();
 
             return [
-                'produits'        => [],
-                'boxes'           => [],
-                'boxes_perso'     => [],
+                'produits' => [],
+                'boxes' => [],
+                'boxes_perso' => [],
                 'date_expiration' => new \DateTime('+10 minutes'),
             ];
         }
@@ -90,7 +91,7 @@ class PanierService
             $box = isset($item['box']) ? $this->entityManager->getRepository(Box::class)->find($item['box']->getId()) : null;
             $prix = $box?->getPrixPourTaille((int) ($item['taille'] ?? 0));
 
-            if ($prix === null) {
+            if (null === $prix) {
                 unset($boxesPerso[$cle]);
                 continue;
             }
@@ -123,28 +124,27 @@ class PanierService
         $lignes = [];
 
         foreach ($panier->getLignesPanier() as $ligne) {
-
             $data = [
-                'id'            => $ligne->getId(),
-                'quantite'      => $ligne->getQuantite(),
+                'id' => $ligne->getId(),
+                'quantite' => $ligne->getQuantite(),
                 'prix_unitaire' => $ligne->getPrixUnitaire(),
-                'sous_total'    => $ligne->getSousTotal(),
-                'is_box_perso'  => $ligne->isBoxPersonnalisable(),
-                'taille_box'    => $ligne->getTailleBox(),
+                'sous_total' => $ligne->getSousTotal(),
+                'is_box_perso' => $ligne->isBoxPersonnalisable(),
+                'taille_box' => $ligne->getTailleBox(),
             ];
 
             if ($ligne->getProduit()) {
                 $data['produit'] = [
-                    'id'    => $ligne->getProduit()->getId(),
-                    'name'  => $ligne->getProduit()->getName(),
-                    'prix'  => $ligne->getProduit()->getPrix(),
+                    'id' => $ligne->getProduit()->getId(),
+                    'name' => $ligne->getProduit()->getName(),
+                    'prix' => $ligne->getProduit()->getPrix(),
                 ];
             }
 
             if ($ligne->getBox()) {
                 $data['box'] = [
-                    'id'   => $ligne->getBox()->getId(),
-                    'nom'  => $ligne->getBox()->getNom(),
+                    'id' => $ligne->getBox()->getId(),
+                    'nom' => $ligne->getBox()->getNom(),
                     'prix' => $ligne->getBox()->getPrix(),
                 ];
             }
@@ -155,7 +155,7 @@ class PanierService
                 foreach ($ligne->getCompositionsPanier() as $c) {
                     $compo[] = [
                         'produit' => [
-                            'id'   => $c->getProduit()->getId(),
+                            'id' => $c->getProduit()->getId(),
                             'name' => $c->getProduit()->getName(),
                             'prix' => $c->getProduit()->getPrix(),
                         ],
@@ -171,8 +171,8 @@ class PanierService
 
         return [
             'panier_id' => $panier->getId(),
-            'lignes'    => $lignes,
-            'total'     => $panier->getTotal(),
+            'lignes' => $lignes,
+            'total' => $panier->getTotal(),
         ];
     }
 
@@ -183,11 +183,11 @@ class PanierService
     public function ajouterProduit(Produit $produit, int $quantite = 1): void
     {
         if ($quantite <= 0) {
-            throw new \Exception("Quantité invalide");
+            throw new \Exception('Quantité invalide');
         }
 
         if (!$produit->isDisponible()) {
-            throw new \Exception("Produit indisponible");
+            throw new \Exception('Produit indisponible');
         }
 
         $user = $this->security->getUser();
@@ -212,7 +212,7 @@ class PanierService
     private function ajouterProduitSession(Produit $produit, int $quantite): void
     {
         $session = $this->requestStack->getSession();
-        $panier  = $this->getPanierSession();
+        $panier = $this->getPanierSession();
 
         $id = $produit->getId();
 
@@ -240,6 +240,7 @@ class PanierService
             if ($ligne->getProduit() && $ligne->getProduit() === $produit) {
                 $ligne->setQuantite($ligne->getQuantite() + $quantite);
                 $this->entityManager->flush();
+
                 return;
             }
         }
@@ -253,70 +254,70 @@ class PanierService
         $this->entityManager->flush();
     }
 
-
     public function ajouterBox(Box $box, int $quantite = 1): void
-{
-    if ($quantite <= 0) {
-        throw new \Exception("Quantité invalide");
-    }
-
-    $user = $this->security->getUser();
-    $dejaEnSession = $user instanceof User ? 0 : (int) ($this->getPanierSession()['boxes'][$box->getId()]['quantite'] ?? 0);
-
-    // Box inactive ou sans recette : pas vendable. Sinon, ses cookies doivent être en stock (cumulé avec le panier).
-    $this->verifierBoxVendable($box);
-    $this->verifierStockCumule(
-        $user instanceof User ? $this->panierRepository->findByUser($user) : null,
-        $this->besoinsDeLaBox($box, $quantite + $dejaEnSession)
-    );
-
-    $user instanceof User
-        ? $this->ajouterBoxBDD($user, $box, $quantite)
-        : $this->ajouterBoxSession($box, $quantite);
-}
-
-private function ajouterBoxSession(Box $box, int $quantite): void
-{
-    $session = $this->requestStack->getSession();
-    $panier  = $this->getPanierSession();
-
-    $id = $box->getId();
-
-    $panier['boxes'][$id]['quantite'] =
-        ($panier['boxes'][$id]['quantite'] ?? 0) + $quantite;
-
-    $panier['boxes'][$id]['box'] = $box;
-    $panier['date_expiration']   = new \DateTime('+10 minutes');
-
-    $session->set(self::SESSION_KEY, $panier);
-}
-
-private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
-{
-    $panier = $this->panierRepository->findByUser($user);
-
-    if (!$panier) {
-        $panier = new Panier();
-        $panier->setUser($user);
-        $this->entityManager->persist($panier);
-    }
-
-    foreach ($panier->getLignesPanier() as $ligne) {
-        if ($ligne->getBox() && $ligne->getBox() === $box && !$ligne->isBoxPersonnalisable()) {
-            $ligne->setQuantite($ligne->getQuantite() + $quantite);
-            $this->entityManager->flush();
-            return;
+    {
+        if ($quantite <= 0) {
+            throw new \Exception('Quantité invalide');
         }
+
+        $user = $this->security->getUser();
+        $dejaEnSession = $user instanceof User ? 0 : (int) ($this->getPanierSession()['boxes'][$box->getId()]['quantite'] ?? 0);
+
+        // Box inactive ou sans recette : pas vendable. Sinon, ses cookies doivent être en stock (cumulé avec le panier).
+        $this->verifierBoxVendable($box);
+        $this->verifierStockCumule(
+            $user instanceof User ? $this->panierRepository->findByUser($user) : null,
+            $this->besoinsDeLaBox($box, $quantite + $dejaEnSession)
+        );
+
+        $user instanceof User
+            ? $this->ajouterBoxBDD($user, $box, $quantite)
+            : $this->ajouterBoxSession($box, $quantite);
     }
 
-    $ligne = new LignePanier();
-    $ligne->setPanier($panier);
-    $ligne->setBox($box);
-    $ligne->setQuantite($quantite);
+    private function ajouterBoxSession(Box $box, int $quantite): void
+    {
+        $session = $this->requestStack->getSession();
+        $panier = $this->getPanierSession();
 
-    $this->entityManager->persist($ligne);
-    $this->entityManager->flush();
-}
+        $id = $box->getId();
+
+        $panier['boxes'][$id]['quantite'] =
+            ($panier['boxes'][$id]['quantite'] ?? 0) + $quantite;
+
+        $panier['boxes'][$id]['box'] = $box;
+        $panier['date_expiration'] = new \DateTime('+10 minutes');
+
+        $session->set(self::SESSION_KEY, $panier);
+    }
+
+    private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
+    {
+        $panier = $this->panierRepository->findByUser($user);
+
+        if (!$panier) {
+            $panier = new Panier();
+            $panier->setUser($user);
+            $this->entityManager->persist($panier);
+        }
+
+        foreach ($panier->getLignesPanier() as $ligne) {
+            if ($ligne->getBox() && $ligne->getBox() === $box && !$ligne->isBoxPersonnalisable()) {
+                $ligne->setQuantite($ligne->getQuantite() + $quantite);
+                $this->entityManager->flush();
+
+                return;
+            }
+        }
+
+        $ligne = new LignePanier();
+        $ligne->setPanier($panier);
+        $ligne->setBox($box);
+        $ligne->setQuantite($quantite);
+
+        $this->entityManager->persist($ligne);
+        $this->entityManager->flush();
+    }
     // ======================================================
     // BOX PERSONNALISÉE
     // ======================================================
@@ -324,18 +325,17 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
     public function ajouterBoxPersonnalisable(
         Box $box,
         array $cookies,
-        int $taille
+        int $taille,
     ): void {
-
         if (!in_array($taille, Box::TAILLES_PERSO, true)) {
-            throw new \Exception("Taille invalide");
+            throw new \Exception('Taille invalide');
         }
 
         $this->verifierBoxVendable($box);
 
         // Prix : uniquement celui de l'admin pour cette taille (aucun prix de repli)
         $prix = $box->getPrixPourTaille($taille);
-        if ($prix === null) {
+        if (null === $prix) {
             throw new \Exception(sprintf('La box de %d cookies n\'est pas disponible pour le moment.', $taille));
         }
 
@@ -375,7 +375,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         $besoins = [];
         foreach ($box->getCompositions() as $composition) {
             $produit = $composition->getProduit();
-            if ($produit !== null) {
+            if (null !== $produit) {
                 $besoins[$produit->getId()] = ['produit' => $produit, 'quantite' => $quantite * $composition->getQuantite()];
             }
         }
@@ -389,6 +389,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      * somme égale à la taille, stock suffisant (cumulé avec le reste du panier du client).
      *
      * @return array<int, int>
+     *
      * @throws \Exception avec un message affichable au client
      */
     private function validerCompositionBoxPerso(array $cookies, int $taille, ?Panier $panier): array
@@ -428,11 +429,12 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      * box perso), ne dépasse pas le stock des cookies concernés. Seuls les cookies de l'ajout sont signalés.
      *
      * @param array<int, array{produit: Produit, quantite: int}> $nouveauxBesoins
+     *
      * @throws \Exception
      */
     private function verifierStockCumule(?Panier $panier, array $nouveauxBesoins): void
     {
-        $cumul = $panier !== null ? $this->stockCookies->besoinsDepuisPanier($panier->getLignesPanier()) : [];
+        $cumul = null !== $panier ? $this->stockCookies->besoinsDepuisPanier($panier->getLignesPanier()) : [];
 
         foreach ($nouveauxBesoins as $cle => $besoin) {
             $cumul[$cle] ??= ['produit' => $besoin['produit'], 'quantite' => 0];
@@ -440,7 +442,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         }
 
         $messages = $this->stockCookies->verifier(array_intersect_key($cumul, $nouveauxBesoins));
-        if ($messages !== []) {
+        if ([] !== $messages) {
             throw new \Exception($messages[0]);
         }
     }
@@ -448,13 +450,13 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
     private function ajouterBoxPersoSession(Box $box, array $cookies, int $taille, float $prix): void
     {
         $session = $this->requestStack->getSession();
-        $panier  = $this->getPanierSession();
+        $panier = $this->getPanierSession();
 
         $panier['boxes_perso'][] = [
-            'box'      => $box,
-            'cookies'  => $cookies,
-            'taille'   => $taille,
-            'prix'     => $prix,
+            'box' => $box,
+            'cookies' => $cookies,
+            'taille' => $taille,
+            'prix' => $prix,
         ];
 
         $panier['date_expiration'] = new \DateTime('+10 minutes');
@@ -481,7 +483,9 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         foreach ($cookies as $id => $qte) {
             $produit = $this->entityManager->getRepository(Produit::class)->find($id);
 
-            if (!$produit) continue;
+            if (!$produit) {
+                continue;
+            }
 
             $compo = new CompositionPanierPersonnalisable();
             $compo->setLignePanier($ligne);
@@ -508,6 +512,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      * panier) ne suffit pas, ou si la box a été désactivée.
      *
      * @return int nouvelle quantité (0 = ligne supprimée)
+     *
      * @throws \InvalidArgumentException variation invalide
      * @throws \OutOfBoundsException     panier ou ligne introuvable
      * @throws \Exception                stock insuffisant ou box indisponible (message affichable)
@@ -561,10 +566,10 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         $session = $this->requestStack->getSession();
         $panier = $this->getPanierSession();
 
-        $cle = $type === 'Cookie' ? 'produits' : (str_starts_with($type, 'Box') ? 'boxes' : null);
-        $objet = $cle === 'produits' ? 'produit' : 'box';
+        $cle = 'Cookie' === $type ? 'produits' : (str_starts_with($type, 'Box') ? 'boxes' : null);
+        $objet = 'produits' === $cle ? 'produit' : 'box';
 
-        foreach ($cle !== null ? ($panier[$cle] ?? []) : [] as $ligneCle => $item) {
+        foreach (null !== $cle ? ($panier[$cle] ?? []) : [] as $ligneCle => $item) {
             if ($item[$objet]->getId() !== $id) {
                 continue;
             }
@@ -576,7 +581,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
             } else {
                 if ($variation > 0) {
                     // Entités relues en base : celles de la session peuvent être périmées
-                    if ($cle === 'produits') {
+                    if ('produits' === $cle) {
                         $produit = $this->entityManager->getRepository(Produit::class)->find($id);
                         $besoins = $produit ? [$id => ['produit' => $produit, 'quantite' => $nouvelle]] : [];
                     } else {
@@ -588,7 +593,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
                         $besoins = $this->besoinsDeLaBox($box, $nouvelle);
                     }
                     $messages = $this->stockCookies->verifier($besoins);
-                    if ($messages !== []) {
+                    if ([] !== $messages) {
                         throw new \Exception($messages[0]);
                     }
                 }
@@ -605,7 +610,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
 
     private function verifierVariation(int $variation): void
     {
-        if ($variation === 0 || abs($variation) > self::VARIATION_MAX) {
+        if (0 === $variation || abs($variation) > self::VARIATION_MAX) {
             throw new \InvalidArgumentException('Variation de quantité invalide.');
         }
     }
@@ -617,7 +622,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      */
     private function verifierHausseDeLigne(Panier $panier, LignePanier $ligne, int $nouvelle): void
     {
-        if ($ligne->getBox() !== null && !$ligne->getBox()->isActive()) {
+        if (null !== $ligne->getBox() && !$ligne->getBox()->isActive()) {
             throw new \Exception('Cette box n\'est plus disponible.');
         }
 
@@ -632,10 +637,11 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
             $ligne->setQuantite($ancienne);
         }
 
-        if ($messages !== []) {
+        if ([] !== $messages) {
             throw new \Exception($messages[0]);
         }
     }
+
     /**
      * Fusionne le panier de session (invité) dans le panier en base du client qui vient de se connecter.
      * - panier existant : les articles s'y ajoutent (quantités additionnées pour un même produit / une même box) ;
@@ -643,6 +649,51 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
      * - produits : jamais au-delà du stock disponible ;
      * - le panier de session est vidé à la fin.
      */
+    /**
+     * Commande sans compte : lignes du panier de SESSION, reconstituées en objets LignePanier NON enregistrés
+     * (les mêmes que ceux d'un panier en base), pour passer par exactement les mêmes contrôles (prix, box, stock)
+     * et le même calcul de montant que le client connecté. Produits et box sont RELUS en base : un objet resté
+     * en session ne décide jamais d'un prix. Le délai d'expiration du panier est prolongé (le client est en train de payer).
+     *
+     * @return list<LignePanier>
+     */
+    public function lignesSession(): array
+    {
+        $panier = $this->getPanierSession();
+        $depot = $this->entityManager;
+        $lignes = [];
+
+        foreach ($panier['produits'] ?? [] as $id => $item) {
+            $produit = $depot->getRepository(Produit::class)->find($id);
+            if (null !== $produit && (int) ($item['quantite'] ?? 0) > 0) {
+                $lignes[] = (new LignePanier())->setProduit($produit)->setQuantite((int) $item['quantite']);
+            }
+        }
+        foreach ($panier['boxes'] ?? [] as $id => $item) {
+            $box = $depot->getRepository(Box::class)->find($id);
+            if (null !== $box && (int) ($item['quantite'] ?? 0) > 0) {
+                $lignes[] = (new LignePanier())->setBox($box)->setQuantite((int) $item['quantite']);
+            }
+        }
+        foreach ($panier['boxes_perso'] ?? [] as $item) {
+            $ligne = (new LignePanier())->setBox($item['box'])->setQuantite(1)->setTailleBox((int) $item['taille']);
+            foreach ($item['cookies'] ?? [] as $id => $quantite) {
+                $produit = $depot->getRepository(Produit::class)->find($id);
+                if (null !== $produit && (int) $quantite > 0) {
+                    $ligne->addCompositionPanier((new CompositionPanierPersonnalisable())->setProduit($produit)->setQuantite((int) $quantite));
+                }
+            }
+            $lignes[] = $ligne;
+        }
+
+        if ([] !== $lignes) {
+            $panier['date_expiration'] = new \DateTime('+30 minutes');
+            $this->requestStack->getSession()->set(self::SESSION_KEY, $panier);
+        }
+
+        return $lignes;
+    }
+
     public function migrerSessionVersBDD(User $user): void
     {
         $session = $this->requestStack->getSession();
@@ -705,7 +756,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         foreach ($panierSession['boxes_perso'] ?? [] as $item) {
             $box = $this->entityManager->getRepository(Box::class)->find($item['box']->getId());
             // Box dont le prix de cette taille n'est plus défini : on ne la reprend pas
-            if (!$box || $box->getPrixPourTaille((int) $item['taille']) === null) {
+            if (!$box || null === $box->getPrixPourTaille((int) $item['taille'])) {
                 continue;
             }
             $this->ajouterBoxPersoBDD($user, $box, $item['cookies'], $item['taille']);
@@ -714,6 +765,7 @@ private function ajouterBoxBDD(User $user, Box $box, int $quantite): void
         // Vider la session après migration
         $this->viderPanierSession();
     }
+
     /**
      * Supprime les paniers (en base) dont la date d'expiration est dépassée.
      * Passe par l'ORM (et non un DELETE direct) pour que les lignes et compositions partent avec.

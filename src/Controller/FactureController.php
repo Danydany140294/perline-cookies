@@ -23,13 +23,13 @@ class FactureController extends AbstractController
         }
 
         $chemin = $facturation->cheminPdf($facture);
-        if ($chemin === null) {
+        if (null === $chemin) {
             throw $this->createNotFoundException('Document introuvable.');
         }
 
         $reponse = new BinaryFileResponse($chemin);
         $reponse->headers->set('Content-Type', 'application/pdf');
-        $reponse->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $facture->getNumero() . '.pdf');
+        $reponse->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, $facture->getNumero().'.pdf');
         $reponse->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $reponse;

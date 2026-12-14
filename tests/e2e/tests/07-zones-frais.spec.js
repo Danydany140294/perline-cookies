@@ -2,7 +2,7 @@
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
-import { expect, ajouterCookie, ajouterBox, cliquerSurPayer, colonneCommande, bandeau } from '../lib/aide.js';
+import { expect, ajouterCookie, ajouterBox, cliquerSurPayer, colonneCommande, bandeau, jeton } from '../lib/aide.js';
 
 test.beforeEach(() => reinitialiser());
 
@@ -39,11 +39,11 @@ test('le serveur refuse une adresse hors zone (même forgée), et accepte une ad
   const idCorse = ajouterAdresse('Corse2', '1 rue du Port', '20000', 'Ajaccio');
   const idOk = ajouterAdresse('Lyon', '5 place Bellecour', '69002', 'Lyon');
 
-  const refus = await page.request.post('/paiement/choisir-adresse', { data: { adresse_id: Number(idCorse) } });
+  const refus = await page.request.post('/paiement/choisir-adresse', { data: { adresse_id: Number(idCorse) }, headers: await jeton(page.request) });
   expect(refus.status()).toBe(400);
   expect((await refus.json()).error).toContain('nous ne livrons pas encore la Corse');
 
-  const ok = await page.request.post('/paiement/choisir-adresse', { data: { adresse_id: Number(idOk) } });
+  const ok = await page.request.post('/paiement/choisir-adresse', { data: { adresse_id: Number(idOk) }, headers: await jeton(page.request) });
   expect(ok.status()).toBe(200);
 });
 
@@ -104,7 +104,7 @@ test('réglage « retrait désactivé » : le retrait n\'est ni affiché ni acce
   await expect(page.locator('input[name="mode"][value="livraison"]')).toBeChecked();
   await expect(page.locator('input[name="mode"][value="retrait"]')).toHaveCount(0);
 
-  const refus = await page.request.post(`${serveurSansRetrait}/paiement/create-checkout-session`, { data: { mode: 'retrait' } });
+  const refus = await page.request.post(`${serveurSansRetrait}/paiement/create-checkout-session`, { data: { mode: 'retrait' }, headers: await jeton(page.request, serveurSansRetrait) });
   expect(refus.status()).toBe(400);
   expect((await refus.json()).error).toContain('mode de réception n\'est pas proposé');
 });

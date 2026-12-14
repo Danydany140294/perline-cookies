@@ -1,0 +1,92 @@
+{# Commande sans compte (achat invité) : formulaire complet, sans JavaScript ; envoi = redirection vers le paiement Stripe. #}
+{% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
+
+{% block title %}Commander sans compte - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block page %}paiement{% endblock %}
+{% block stylesheets %}{% endblock %}
+
+{% macro champ(f, type) %}
+    <div class="champ">
+        {{ form_label(f) }}
+        {{ form_widget(f, {attr: (f.vars.attr|default({}))|merge(f.vars.errors|length > 0 ? {'aria-invalid': 'true', 'aria-describedby': 'e-' ~ f.vars.id} : {})}) }}
+        {% for erreur in f.vars.errors %}<p class="erreur-champ" id="e-{{ f.vars.id }}">{{ erreur.message }}</p>{% endfor %}
+    </div>
+{% endmacro %}
+
+{% block body %}
+{% import _self as m %}
+{% set f = formulaire %}
+<div class="conteneur">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_panier_index') }}">Panier</a></li><li><a href="{{ path('app_paiement') }}">Paiement</a></li><li aria-current="page">Sans compte</li></ol></nav>
+    <h1>Commander <em>sans compte</em></h1>
+    <p class="aide">Vous recevrez la confirmation et un <strong>lien de suivi personnel</strong> par e-mail. Vous préférez un compte ?
+        <a href="{{ path('app_paiement') }}">Se connecter ou créer un compte</a>.</p>
+
+    <div class="pay" id="pay-invite">
+        <div class="pay__formulaire">
+            {% if erreur %}
+                <div class="message message--erreur" role="alert" id="erreur-invite" tabindex="-1">{{ i.icone('erreur') }}<div><strong>Paiement impossible</strong>{{ erreur|nl2br }}</div></div>
+            {% endif %}
+            {% if f.vars.errors|length > 0 %}
+                <div class="message message--erreur" role="alert">{{ i.icone('erreur') }}<div>{% for e in f.vars.errors %}{{ e.message }}{{ not loop.last ? ' ' : '' }}{% endfor %}</div></div>
+            {% endif %}
+
+            {{ form_start(f, {attr: {id: 'formInvite', novalidate: 'novalidate'}}) }}
+                <section class="carte-info" aria-labelledby="t-coordonnees">
+                    <h2 id="t-coordonnees">Mes coordonnées</h2>
+                    {{ m.champ(f.email) }}
+                    <div class="grille-2">{{ m.champ(f.prenom) }}{{ m.champ(f.nom) }}</div>
+                    {{ m.champ(f.telephone) }}
+                </section>
+
+                <section class="carte-info" aria-labelledby="t-reception">
+                    <h2 id="t-reception">Livraison ou retrait</h2>
+                    <fieldset class="champ" style="border:0;padding:0"><legend class="sr-only">Mode de réception</legend>
+                        {% for choix in f.mode %}
+                            <label class="choix">{{ form_widget(choix) }}<div><strong>{{ choix.vars.label }}</strong>
+                                {% if choix.vars.value == 'livraison' %}<span class="aide">{{ transporteur }}, avec suivi. {{ livraison_estimee }} Frais : {{ frais_livraison == 0 ? 'offerts' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}.</span>
+                                {% else %}<span class="aide">{{ retrait.lieu }}, {{ retrait.adresse }} ({{ retrait.horaires }}). Gratuit.</span>{% endif %}</div></label>
+                        {% endfor %}
+                        {% for erreur in f.mode.vars.errors %}<p class="erreur-champ">{{ erreur.message }}</p>{% endfor %}
+                    </fieldset>
+                    <div id="adresse-invite">
+                        <p class="aide">Adresse de livraison (France continentale, hors Corse) : à remplir seulement pour la livraison à domicile.</p>
+                        {{ m.champ(f.rue) }}
+                        {{ m.champ(f.complement) }}
+                        <div class="grille-2">{{ m.champ(f.codePostal) }}{{ m.champ(f.ville) }}</div>
+                    </div>
+                </section>
+
+                <section class="carte-info" aria-labelledby="t-paiement">
+                    <h2 id="t-paiement">Paiement</h2>
+                    <label class="case">{{ form_widget(f.cgv) }}<span>J'ai lu et j'accepte les <a href="{{ path('app_cgv') }}" target="_blank">conditions générales de vente</a> et la <a href="{{ path('app_politique_confidentialite') }}" target="_blank">politique de confidentialité</a>.</span></label>
+                    {% for erreur in f.cgv.vars.errors %}<p class="erreur-champ">{{ erreur.message }}</p>{% endfor %}
+                    <label class="case">{{ form_widget(f.allergenes) }}<span>J'ai vérifié les allergènes de mes articles (affichés dans le récapitulatif). <small>(obligatoire)</small></span></label>
+                    {% for erreur in f.allergenes.vars.errors %}<p class="erreur-champ">{{ erreur.message }}</p>{% endfor %}
+                    <p class="pay-secu">{{ i.icone('cadenas') }}Paiement sécurisé par carte bancaire (Stripe). Vos coordonnées bancaires ne passent jamais par ce site.</p>
+                    <p class="pay-actions"><button class="btn btn--primary" type="submit" id="btnPayerInvite">{{ i.icone('cadenas') }}Continuer vers le paiement</button></p>
+                </section>
+            {{ form_end(f) }}
+        </div>
+
+        <aside class="pay__resume" aria-labelledby="titreRecap">
+            <h2 id="titreRecap">Votre commande</h2>
+            <ul class="pay-lignes" id="recap-allergenes">
+                {% for ligne in lignes %}{% set al = allergenes_ligne(ligne) %}
+                <li><div><strong>{{ ligne.quantite }} × {{ ligne.nomArticle }}</strong>
+                    <span class="pay-allerg">Allergènes : {% include 'component/_allergenes.html.twig' with {info: al} only %}</span></div><span class="pay-prix">{{ ligne.sousTotal|number_format(2, ',', ' ') }} €</span></li>
+                {% endfor %}
+            </ul>
+            <dl class="pay-totaux">
+                <div><dt>Sous-total</dt><dd id="recap-sous-total">{{ sous_total|number_format(2, ',', ' ') }} €</dd></div>
+                <div><dt>Livraison à domicile</dt><dd>{{ frais_livraison == 0 ? 'Offerte' : frais_livraison|number_format(2, ',', ' ') ~ ' €' }}</dd></div>
+                <div><dt>Retrait sur place</dt><dd>Gratuit</dd></div>
+            </dl>
+            <p class="aide">Le montant exact (TVA incluse) est affiché sur la page de paiement, selon le mode choisi.</p>
+            <p class="aide" style="margin:.8rem 0 0"><a href="{{ path('app_panier_index') }}">Modifier mon panier</a></p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

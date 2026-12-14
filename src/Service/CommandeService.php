@@ -17,12 +17,25 @@ class CommandeService
     }
 
     /**
-     * Crée une nouvelle commande
+     * Crée une nouvelle commande.
      */
     public function creerCommande(User $user): Commande
     {
         $commande = new Commande();
         $commande->setUser($user);
+        $commande->setNumeroCommande($this->numeroCommandeGenerator->generer());
+        $commande->setStatut(CommandeStatut::EN_ATTENTE);
+        $commande->setDateCommande(new \DateTime());
+        $commande->setTotalTTC(0);
+
+        return $commande;
+    }
+
+    /** Commande sans compte (achat invité) : coordonnées saisies au paiement, aucun compte rattaché. */
+    public function creerCommandeInvite(string $email, string $nom, ?string $telephone): Commande
+    {
+        $commande = new Commande();
+        $commande->setInvite($email, $nom, $telephone);
         $commande->setNumeroCommande($this->numeroCommandeGenerator->generer());
         $commande->setStatut(CommandeStatut::EN_ATTENTE);
         $commande->setDateCommande(new \DateTime());

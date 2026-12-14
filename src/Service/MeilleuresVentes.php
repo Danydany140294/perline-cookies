@@ -45,7 +45,7 @@ class MeilleuresVentes
 
     /**
      * @param list<array{produit_id: mixed, vendus: mixed}> $lignes triées par quantité décroissante
-     * @param list<Produit> $actifs
+     * @param list<Produit>                                 $actifs
      *
      * @return list<Produit>
      */

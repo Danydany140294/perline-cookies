@@ -62,9 +62,15 @@ class FaqEntree
         $this->dateModification = new \DateTime();
     }
 
-    public function getId(): ?int { return $this->id; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
-    public function getRubrique(): string { return $this->rubrique; }
+    public function getRubrique(): string
+    {
+        return $this->rubrique;
+    }
 
     public function setRubrique(?string $rubrique): static
     {
@@ -74,9 +80,15 @@ class FaqEntree
         return $this;
     }
 
-    public function getLibelleRubrique(): string { return self::RUBRIQUES[$this->rubrique] ?? self::RUBRIQUES['autre']; }
+    public function getLibelleRubrique(): string
+    {
+        return self::RUBRIQUES[$this->rubrique] ?? self::RUBRIQUES['autre'];
+    }
 
-    public function getQuestion(): string { return $this->question; }
+    public function getQuestion(): string
+    {
+        return $this->question;
+    }
 
     public function setQuestion(?string $question): static
     {
@@ -86,7 +98,10 @@ class FaqEntree
         return $this;
     }
 
-    public function getReponse(): string { return $this->reponse; }
+    public function getReponse(): string
+    {
+        return $this->reponse;
+    }
 
     public function setReponse(?string $reponse): static
     {
@@ -96,7 +111,10 @@ class FaqEntree
         return $this;
     }
 
-    public function getOrdre(): int { return $this->ordre; }
+    public function getOrdre(): int
+    {
+        return $this->ordre;
+    }
 
     public function setOrdre(int $ordre): static
     {
@@ -106,7 +124,10 @@ class FaqEntree
         return $this;
     }
 
-    public function isPubliee(): bool { return $this->publiee; }
+    public function isPubliee(): bool
+    {
+        return $this->publiee;
+    }
 
     public function setPubliee(bool $publiee): static
     {
@@ -116,7 +137,10 @@ class FaqEntree
         return $this;
     }
 
-    public function isRelueParLaPatissiere(): bool { return $this->relueParLaPatissiere; }
+    public function isRelueParLaPatissiere(): bool
+    {
+        return $this->relueParLaPatissiere;
+    }
 
     public function setRelueParLaPatissiere(bool $relue): static
     {
@@ -126,9 +150,15 @@ class FaqEntree
         return $this;
     }
 
-    public function getDateModification(): \DateTimeInterface { return $this->dateModification; }
+    public function getDateModification(): \DateTimeInterface
+    {
+        return $this->dateModification;
+    }
 
-    public function __toString(): string { return $this->question; }
+    public function __toString(): string
+    {
+        return $this->question;
+    }
 
     private function toucher(): void
     {

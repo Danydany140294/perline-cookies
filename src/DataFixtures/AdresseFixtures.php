@@ -16,39 +16,39 @@ class AdresseFixtures extends Fixture implements DependentFixtureInterface
         $faker = Factory::create('fr_FR');
 
         // Créer 2-3 adresses pour chaque utilisateur
-        for ($i = 0; $i < 15; $i++) {
+        for ($i = 0; $i < 15; ++$i) {
             /** @var User $user */
-            $user = $this->getReference('user_' . $i, User::class); // ✅ DEUX PARAMÈTRES
-            
+            $user = $this->getReference('user_'.$i, User::class); // ✅ DEUX PARAMÈTRES
+
             // Nombre aléatoire d'adresses (1 à 3)
             $nombreAdresses = $faker->numberBetween(1, 3);
-            
-            for ($j = 0; $j < $nombreAdresses; $j++) {
+
+            for ($j = 0; $j < $nombreAdresses; ++$j) {
                 $adresse = new Adresse();
                 $adresse->setUser($user);
-                
+
                 // Types d'adresses
                 $types = ['Maison', 'Bureau', 'Chez mes parents', 'Résidence secondaire'];
-                $adresse->setNom($types[$j] ?? 'Adresse ' . ($j + 1));
-                
+                $adresse->setNom($types[$j] ?? 'Adresse '.($j + 1));
+
                 $adresse->setRue($faker->streetAddress);
                 $adresse->setCodePostal($faker->postcode);
                 $adresse->setVille($faker->city);
                 $adresse->setPays('France');
-                
+
                 // Complément optionnel
                 if ($faker->boolean(30)) {
                     $adresse->setComplement($faker->secondaryAddress);
                 }
-                
+
                 // La première adresse est par défaut
-                $adresse->setParDefaut($j === 0);
-                
+                $adresse->setParDefaut(0 === $j);
+
                 $manager->persist($adresse);
-                
+
                 // Référence pour les commandes
-                if ($j === 0) {
-                    $this->addReference('adresse_user_' . $i, $adresse);
+                if (0 === $j) {
+                    $this->addReference('adresse_user_'.$i, $adresse);
                 }
             }
         }
@@ -64,7 +64,7 @@ class AdresseFixtures extends Fixture implements DependentFixtureInterface
         $adresseAdmin->setVille('Paris');
         $adresseAdmin->setPays('France');
         $adresseAdmin->setParDefaut(true);
-        
+
         $manager->persist($adresseAdmin);
         $this->addReference('adresse_admin', $adresseAdmin);
 

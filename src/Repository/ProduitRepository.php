@@ -19,7 +19,7 @@ class ProduitRepository extends ServiceEntityRepository
     //    /**
     //     * @return Produit[] Returns an array of Produit objects
     //     */
-        /**
+    /**
      * Cookies vendables : actifs (réglage de l'administrateur) ET en stock. Même règle que Produit::isDisponible().
      *
      * @return list<Produit>
@@ -77,15 +77,15 @@ class ProduitRepository extends ServiceEntityRepository
             $qb->andWhere('p.stock > 0');
         }
         foreach ($ordre as $champ => $sens) {
-            $qb->addOrderBy('p.' . $champ, $sens);
+            $qb->addOrderBy('p.'.$champ, $sens);
         }
-        if ($limite !== null) {
+        if (null !== $limite) {
             $qb->setMaxResults($limite);
         }
 
         return $qb->getQuery()->getResult();
     }
-//    public function findByExampleField($value): array
+    //    public function findByExampleField($value): array
     //    {
     //        return $this->createQueryBuilder('p')
     //            ->andWhere('p.exampleField = :val')
