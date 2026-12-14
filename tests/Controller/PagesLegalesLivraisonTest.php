@@ -17,7 +17,8 @@ class PagesLegalesLivraisonTest extends WebTestCase
         $this->assertStringContainsString('forfait de 4,50 €', $texte);
         $this->assertStringContainsString('offerte à partir de 50 € d\'achat', $texte);
         $this->assertStringContainsString('hors Corse', $texte);
-        $this->assertStringContainsString('48 heures ouvrées', $texte);
+        $this->assertStringContainsString('Préparation : 2 jours ouvrés', $texte);
+        $this->assertStringNotContainsString('heures ouvrées', $texte);
         $this->assertStringContainsString('lundi, mardi et mercredi', $texte);
         $this->assertStringContainsString('2 à 5 jours ouvrés', $texte);
         $this->assertStringContainsString('Colissimo', $texte);
