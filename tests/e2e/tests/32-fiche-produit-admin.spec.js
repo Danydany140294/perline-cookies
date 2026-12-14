@@ -1,4 +1,5 @@
-// Fiche détaillée du produit (ingrédients, poids, conservation, conseils), saisie dans l'administration. Tout est vide au départ.
+// Fiche détaillée du produit (ingrédients, poids, conservation, conseils), saisie dans l'administration.
+// Fixtures de démonstration : ingrédients et conservation remplis ; poids et conseils vides (aucune valeur inventée).
 import { test } from '@playwright/test';
 import { reinitialiser, COOKIE } from '../lib/etat.js';
 import { executerSql, valeur } from '../lib/db.js';
@@ -16,9 +17,12 @@ async function connecterAdmin(page) {
 }
 const enregistrer = async (page) => { await page.locator('.action-saveAndReturn').first().click(); await page.waitForLoadState('networkidle'); };
 
-test('la fiche détaillée est vide au départ et se renseigne dans l\'administration', async ({ page }) => {
-  // vide au départ : aucune valeur inventée
-  for (const colonne of ['ingredients', 'poids_grammes', 'conservation', 'conseils']) {
+test('la fiche détaillée se renseigne dans l\'administration', async ({ page }) => {
+  // fixtures : ingrédients et conservation remplis pour chaque cookie ; poids et conseils vides
+  for (const colonne of ['ingredients', 'conservation']) {
+    expect(valeur(`SELECT COUNT(*) FROM produit WHERE ${colonne} IS NULL`), colonne).toBe('0');
+  }
+  for (const colonne of ['poids_grammes', 'conseils']) {
     expect(valeur(`SELECT COUNT(*) FROM produit WHERE ${colonne} IS NOT NULL`), colonne).toBe('0');
   }
   await connecterAdmin(page);
@@ -33,8 +37,8 @@ test('la fiche détaillée est vide au départ et se renseigne dans l\'administr
   expect(valeur(`SELECT ingredients FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('Farine, beurre, pistache');
   expect(valeur(`SELECT poids_grammes FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('85');
   expect(valeur(`SELECT conservation FROM produit WHERE id = ${COOKIE.pistache}`)).toBe('À consommer sous 5 jours');
-  // les autres produits restent vides
-  expect(valeur(`SELECT COUNT(*) FROM produit WHERE id <> ${COOKIE.pistache} AND (ingredients IS NOT NULL OR poids_grammes IS NOT NULL)`)).toBe('0');
+  // les autres produits n'ont toujours pas de poids
+  expect(valeur(`SELECT COUNT(*) FROM produit WHERE id <> ${COOKIE.pistache} AND poids_grammes IS NOT NULL`)).toBe('0');
 });
 
 test('un poids hors limites est refusé ; vider un champ le remet à « information à venir » (NULL)', async ({ page }) => {

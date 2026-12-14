@@ -147,7 +147,9 @@ try {
   r = lire('php', ['bin/console', 'security:hash-password', CONF.utilisateur.motDePasse, 'App\\Entity\\User', '--no-interaction'], { env: envCli });
   const hash = (r.sortie.match(/Password hash\s+(\$[^\s]+)/) ?? [])[1];
   if (!hash) throw new Error('Hash du mot de passe introuvable :\n' + r.sortie);
-  const sql = `INSERT INTO user (email, roles, password, nom, prenom, points_fidelite, date_inscription) VALUES ('${CONF.utilisateur.email}', '["ROLE_USER"]', '${hash}', 'E2E', 'Testeur', 0, NOW());`;
+  // + copie des fiches produits des fixtures (ingrédients, conservation) : reinitialiser() les remet entre deux scénarios
+  const sql = `INSERT INTO user (email, roles, password, nom, prenom, points_fidelite, date_inscription) VALUES ('${CONF.utilisateur.email}', '["ROLE_USER"]', '${hash}', 'E2E', 'Testeur', 0, NOW());
+    CREATE TABLE e2e_fiche_fixtures AS SELECT id, ingredients, conservation FROM produit;`;
   r = lire('docker', ['exec', CONF.mysql.conteneur, 'mysql', '-uroot', `-p${CONF.mysql.motDePasse}`, CONF.mysql.base, '-e', sql]);
   if (r.code !== 0 && !/Using a password/.test(r.sortie)) throw new Error('Création de l\'utilisateur en échec :\n' + r.sortie);
   }
