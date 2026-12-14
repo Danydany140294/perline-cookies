@@ -39,7 +39,11 @@
                             {% if b.compositions|length %}
                             <ul>{% for c in b.compositions %}<li>{% if c.produit.image %}{{ image('uploads/produits/' ~ (c.produit.photoPrincipale ?: c.produit.image), '', '40px', {}) }}{% endif %}<span>{{ c.quantite }} × {{ c.produit.name }}</span></li>{% endfor %}</ul>
                             {% else %}<p>Composition à venir.</p>{% endif %}
-                            <p class="box-carte__allerg"><b>Allergènes :</b> {% if not albox.connus %}information à venir{% elseif albox.liste is empty %}aucun des 14 allergènes{% else %}{{ albox.liste|join(', ') }}{% endif %}</p>
+                        </details>
+                        {# Allergènes : bloc repliable natif FERMÉ par défaut (clavier, sans JavaScript) ; non renseigné = jamais « sans allergène » #}
+                        <details class="box-carte__compo box-carte__allergenes"><summary>Allergènes</summary>
+                            <p class="box-carte__allerg">{% if not albox.connus %}<strong>Information à venir.</strong> Contactez-nous avant de commander : {{ boutique.email_contact }}.{% elseif albox.liste is empty %}Aucun des 14 allergènes réglementaires dans les recettes.{% else %}<b>Contient :</b> {{ albox.liste|join(', ') }}{% endif %}</p>
+                            <p class="box-carte__allerg">Fabriqué dans un atelier qui manipule : {{ boutique.traces_atelier }}.</p>
                         </details>
                         {# Stock de la box : le cookie le plus limitant l'emporte ; un cookie épuisé rend la box indisponible #}
                         {% set dispo_box = b.stockDisponible %}

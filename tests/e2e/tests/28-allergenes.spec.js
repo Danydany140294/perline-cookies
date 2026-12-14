@@ -66,3 +66,23 @@ test('page de paiement : allergènes des articles du panier (cookie et box)', as
   await expect(bloc).toContainText('Gluten, Œufs, Lait.');
   await expect(bloc).toContainText('Arachides'); // la Box Gourmande contient du Macadamia
 });
+
+test('fiche produit et box : allergènes dans un bloc repliable fermé par défaut, ouvrable au clavier', async ({ page }) => {
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  const bloc = page.locator('details#allergenes');
+  await expect(bloc).not.toHaveAttribute('open', /.*/);
+  await expect(bloc.locator('.allergenes-fiche__liste')).toBeHidden();
+  await expect(bloc.locator('.allergenes-fiche__liste')).toContainText('Gluten'); // présent dans la page même replié
+  await bloc.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(bloc).toHaveAttribute('open', '');
+  await expect(bloc.locator('.allergenes-fiche__liste')).toBeVisible();
+
+  await page.goto('/box');
+  const blocBox = page.locator(`#box-${BOX.gourmande} details.box-carte__allergenes`);
+  await expect(blocBox).not.toHaveAttribute('open', /.*/);
+  await expect(blocBox.locator('.box-carte__allerg').first()).toBeHidden();
+  await blocBox.locator('summary').click();
+  await expect(blocBox.locator('.box-carte__allerg').first()).toBeVisible();
+  await expect(blocBox.locator('.box-carte__allerg').first()).toContainText('Gluten');
+});

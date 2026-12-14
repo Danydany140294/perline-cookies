@@ -42,8 +42,10 @@
             <p class="fiche__prix">{{ p.prix|number_format(2, ',', ' ') }} €</p>
             <p class="fiche__description">{{ p.description ?: 'Description à venir.' }}</p>
 
-            <section class="allergenes-fiche" aria-labelledby="titreAllergenes">
-                <h2 id="titreAllergenes">{{ i.icone('alerte') }}Allergènes</h2>
+            {# Bloc repliable natif (<details>), FERMÉ par défaut : accessible au clavier, fonctionne sans JavaScript ; le texte reste dans la page #}
+            <details class="allergenes-fiche" id="allergenes">
+                <summary id="titreAllergenes">{{ i.icone('alerte') }}<span>Allergènes</span></summary>
+                <div class="allergenes-fiche__contenu">
                 {% if not al.connus %}
                     <p><strong>Information à venir.</strong> Contactez-nous avant de commander : {{ boutique.email_contact }}.</p>
                 {% elseif al.liste is empty %}
@@ -52,7 +54,8 @@
                     <p class="allergenes-fiche__liste"><b>Contient :</b> {% for a in al.liste %}<span>{{ a }}</span>{% endfor %}</p>
                 {% endif %}
                 <p class="allergenes-fiche__traces">Fabriqué dans un atelier qui manipule : {{ boutique.traces_atelier }}.</p>
-            </section>
+                </div>
+            </details>
 
             {% if dispo %}
             <form class="fiche__formulaire" id="formAchat" method="post" action="{{ path('app_panier_ajouter_produit', {id: p.id}) }}" data-ajout data-nom="{{ p.name }}">
