@@ -68,3 +68,17 @@ test('le poids n\'est pas affiché sur la fiche, sauf si le réglage « Afficher
   await page.goto(`/produits/${COOKIE.pistache}`);
   await expect(page.locator('.fiche__details')).toContainText('85 g');
 });
+
+test('la mention de fabrication de la fiche vient des Paramètres : texte libre, vide = masquée', async ({ page }) => {
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  await expect(page.locator('.fiche__reassure')).toContainText('Fabrication artisanale en France.');
+
+  executerSql(`INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.mention_fabrication', '"Cuits dans notre atelier."', NOW())`);
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  await expect(page.locator('.fiche__reassure')).toContainText('Cuits dans notre atelier.');
+
+  executerSql(`UPDATE parametre_boutique SET valeur = '""' WHERE cle = 'boutique.fiche.mention_fabrication'`);
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  await expect(page.locator('.fiche')).not.toContainText('Cuits dans notre atelier.');
+  await expect(page.locator('.fiche')).not.toContainText('Fabrication artisanale');
+});

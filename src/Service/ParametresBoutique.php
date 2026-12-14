@@ -101,6 +101,7 @@ class ParametresBoutique implements ResetInterface
 
         // Fiche produit
         'boutique.fiche.afficher_poids' => ['groupe' => 'Fiche produit', 'label' => 'Afficher le poids sur les fiches produits', 'type' => self::TYPE_BOOLEEN, 'aide' => 'Désactivé par défaut. Le poids se saisit dans la fiche de chaque cookie ; il n\'est montré aux clients que si cette case est cochée.'],
+        'boutique.fiche.mention_fabrication' => ['groupe' => 'Fiche produit', 'label' => 'Mention de fabrication', 'type' => self::TYPE_TEXTE, 'aide' => 'Phrase affichée sous le bouton d\'achat de chaque fiche (ex. « Fabrication artisanale en France. »). Vide = phrase masquée. N\'indiquez qu\'une origine ou un mode de fabrication que vous pouvez prouver.'],
 
         // Fonctions optionnelles
         'livraison.modes.livraison' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Livraison à domicile', 'type' => self::TYPE_BOOLEEN],

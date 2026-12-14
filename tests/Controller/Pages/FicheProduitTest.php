@@ -18,7 +18,7 @@ class FicheProduitTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :n')->setParameter('n', 'Cookie Essai Fiche%')->execute();
-        $em->getConnection()->executeStatement("DELETE FROM parametre_boutique WHERE cle = 'boutique.fiche.afficher_poids'");
+        $em->getConnection()->executeStatement("DELETE FROM parametre_boutique WHERE cle LIKE 'boutique.fiche.%'");
         parent::tearDown();
     }
 
@@ -85,6 +85,38 @@ class FicheProduitTest extends WebTestCase
         $crawler = $client->request('GET', '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette');
         $this->assertResponseIsSuccessful();
         $this->assertStringContainsString('90 g', $crawler->filter('.fiche__details')->text());
+    }
+
+    public function testMentionDeFabricationReglable(): void
+    {
+        $client = static::createClient();
+        $p = $this->creer();
+        $adresse = '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette';
+        $connexion = static::getContainer()->get(EntityManagerInterface::class)->getConnection();
+        $regler = static function (string $valeur) use ($connexion): void {
+            $connexion->executeStatement(
+                "INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.mention_fabrication', :v, NOW())
+                 ON DUPLICATE KEY UPDATE valeur = VALUES(valeur)",
+                ['v' => json_encode($valeur, JSON_UNESCAPED_UNICODE)]
+            );
+            static::getContainer()->get(ParametresBoutique::class)->reset();
+        };
+
+        // Valeur par défaut (config/boutique.yaml) : la phrase d'aujourd'hui
+        $crawler = $client->request('GET', $adresse);
+        $this->assertStringContainsString('Fabrication artisanale en France.', $crawler->filter('.fiche__reassure')->text());
+
+        // Texte libre
+        $regler('Recette maison, cuite le jour de l\'expédition.');
+        $crawler = $client->request('GET', $adresse);
+        $this->assertStringContainsString('Recette maison, cuite le jour de l\'expédition.', $crawler->filter('.fiche__reassure')->text());
+        $this->assertStringNotContainsString('Fabrication artisanale', (string) $client->getResponse()->getContent());
+
+        // Vide : phrase masquée
+        $regler('');
+        $crawler = $client->request('GET', $adresse);
+        $this->assertStringNotContainsString('Fabrication artisanale', (string) $client->getResponse()->getContent());
+        $this->assertCount(0, $crawler->filter('.fiche__reassure svg + span')->reduce(static fn ($s): bool => str_contains($s->text(), 'Recette maison')));
     }
 
     public function testCookieDesactiveSansFiche(): void
