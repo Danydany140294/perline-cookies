@@ -20,7 +20,7 @@ class ProduitFixtures extends Fixture
         $cookie1->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie1->setStock($faker->numberBetween(20, 80));
         $cookie1->setImage('cookie-pistache-cannelle.jpg');
-        $cookie1->setAllergenes(['gluten', 'fruits_a_coque']);
+        $cookie1->setAllergenes(['gluten', 'oeufs', 'lait', 'fruits_a_coque']); // blé, œufs, beurre, pistaches
         $manager->persist($cookie1);
         $this->addReference('produit_0', $cookie1);
 
@@ -31,7 +31,7 @@ class ProduitFixtures extends Fixture
         $cookie2->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie2->setStock($faker->numberBetween(20, 80));
         $cookie2->setImage('cookie-peche-caramel.jpg');
-        $cookie2->setAllergenes(['gluten', 'lait']);
+        $cookie2->setAllergenes(['gluten', 'oeufs', 'lait']); // blé, œufs, beurre et crème du caramel
         $manager->persist($cookie2);
         $this->addReference('produit_1', $cookie2);
 
@@ -42,7 +42,7 @@ class ProduitFixtures extends Fixture
         $cookie3->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie3->setStock($faker->numberBetween(20, 80));
         $cookie3->setImage('cookie-noisette-vanille.jpg');
-        $cookie3->setAllergenes(['gluten', 'fruits_a_coque']);
+        $cookie3->setAllergenes(['gluten', 'oeufs', 'lait', 'fruits_a_coque']); // blé, œufs, beurre, noisettes
         $manager->persist($cookie3);
         $this->addReference('produit_2', $cookie3);
 
@@ -53,7 +53,7 @@ class ProduitFixtures extends Fixture
         $cookie4->setPrix($faker->randomFloat(2, 4.0, 5.0));
         $cookie4->setStock($faker->numberBetween(20, 80));
         $cookie4->setImage('cookie-macadamia-framboise.jpg');
-        $cookie4->setAllergenes(['gluten', 'fruits_a_coque']);
+        $cookie4->setAllergenes(['gluten', 'oeufs', 'lait', 'fruits_a_coque']); // blé, œufs, beurre, noix de macadamia
         $manager->persist($cookie4);
         $this->addReference('produit_3', $cookie4);
 
@@ -64,7 +64,7 @@ class ProduitFixtures extends Fixture
         $cookie5->setPrix($faker->randomFloat(2, 3.5, 4.5));
         $cookie5->setStock($faker->numberBetween(20, 80));
         $cookie5->setImage('cookie-fruits-rouges.jpg');
-        $cookie5->setAllergenes(['gluten', 'oeufs']);
+        $cookie5->setAllergenes(['gluten', 'oeufs', 'lait']); // blé, œufs, beurre
         $manager->persist($cookie5);
         $this->addReference('produit_4', $cookie5);
 
@@ -75,7 +75,7 @@ class ProduitFixtures extends Fixture
         $cookie6->setPrix(4.5);
         $cookie6->setStock($faker->numberBetween(20, 80));
         $cookie6->setImage('cookie-cookies-cream.jpg');
-        $cookie6->setAllergenes(['gluten', 'soja']);
+        $cookie6->setAllergenes(['gluten', 'oeufs', 'lait', 'soja']); // blé, œufs, beurre et chocolat blanc (lait, lécithine de soja)
         $manager->persist($cookie6);
         $this->addReference('produit_5', $cookie6);
 
