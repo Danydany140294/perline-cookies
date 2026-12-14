@@ -83,7 +83,8 @@
             {# Informations saisies dans l'administration : « Information à venir » tant qu'elles sont vides #}
             <div class="fiche__details">
                 <details><summary>Ingrédients</summary><div>{% if p.ingredients %}<p>{{ p.ingredients|nl2br }}</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
-                <details><summary>Poids</summary><div>{% if p.poidsGrammes %}<p>{{ p.poidsGrammes }} g</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
+                {# Poids : masqué par défaut (Paramètres de la boutique > Fiche produit) ; le champ reste saisissable dans l'administration #}
+                {% if boutique.fiche.afficher_poids %}<details><summary>Poids</summary><div>{% if p.poidsGrammes %}<p>{{ p.poidsGrammes }} g</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>{% endif %}
                 <details><summary>Conservation</summary><div>{% if p.conservation %}<p>{{ p.conservation|nl2br }}</p>{% else %}<p><strong>Information à venir.</strong></p>{% endif %}</div></details>
                 {% if p.conseils %}<details><summary>Conseils de dégustation</summary><div><p>{{ p.conseils|nl2br }}</p></div></details>{% endif %}
             </div>

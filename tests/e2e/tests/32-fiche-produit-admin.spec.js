@@ -55,3 +55,16 @@ test('un poids hors limites est refusé ; vider un champ le remet à « informat
   expect(valeur(`SELECT poids_grammes FROM produit WHERE id = ${COOKIE.peche}`)).toBe('NULL');
   expect(valeur(`SELECT conservation FROM produit WHERE id = ${COOKIE.peche}`)).toBe('NULL');
 });
+
+test('le poids n\'est pas affiché sur la fiche, sauf si le réglage « Afficher le poids » est activé', async ({ page }) => {
+  executerSql(`UPDATE produit SET poids_grammes = 85 WHERE id = ${COOKIE.pistache}`);
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  await expect(page.locator('.fiche__details')).toContainText('Ingrédients');
+  await expect(page.locator('.fiche__details')).toContainText('Conservation');
+  await expect(page.locator('.fiche__details')).not.toContainText('Poids');
+  await expect(page.locator('.fiche__details')).not.toContainText('85 g');
+
+  executerSql(`INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.afficher_poids', 'true', NOW())`);
+  await page.goto(`/produits/${COOKIE.pistache}`);
+  await expect(page.locator('.fiche__details')).toContainText('85 g');
+});

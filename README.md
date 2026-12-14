@@ -41,7 +41,7 @@ d'essai sont remises à neuf chaque nuit.
 - Deux rôles (gestionnaire, administrateur) ; administration mobile pour l'atelier.
 
 **Marque blanche**
-- Nom, identité légale, contact, livraison, réseaux, fonctions facultatives (favoris, avis, fidélité, commande sans compte) : tout dans l'écran **Paramètres**.
+- Nom, identité légale, contact, livraison, réseaux, fonctions facultatives (favoris, avis, fidélité, commande sans compte), affichage du poids sur les fiches produits : tout dans l'écran **Paramètres**.
 - Couleurs et polices en **thèmes** (`public/css/site/themes/`) : deux thèmes livrés, un réglage pour passer de l'un à l'autre.
 - Mode démonstration (bandeau, filigrane « sans valeur fiscale ») ; installateur de démo aux données clairement fictives.
 

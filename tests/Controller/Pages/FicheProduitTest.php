@@ -3,6 +3,7 @@
 namespace App\Tests\Controller\Pages;
 
 use App\Entity\Produit;
+use App\Service\ParametresBoutique;
 use App\Twig\SiteExtension;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -17,6 +18,7 @@ class FicheProduitTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
         $em->createQuery('DELETE FROM '.Produit::class.' p WHERE p.name LIKE :n')->setParameter('n', 'Cookie Essai Fiche%')->execute();
+        $em->getConnection()->executeStatement("DELETE FROM parametre_boutique WHERE cle = 'boutique.fiche.afficher_poids'");
         parent::tearDown();
     }
 
@@ -60,13 +62,29 @@ class FicheProduitTest extends WebTestCase
         // Informations de l'administration ; « Information à venir » pour ce qui est vide
         $details = $crawler->filter('.fiche__details')->text();
         $this->assertStringContainsString('Farine de blé', $details);
-        $this->assertStringContainsString('90 g', $details);
+        // Poids masqué par défaut (réglage « Afficher le poids » désactivé), même renseigné ; jamais « Information à venir » pour lui
+        $this->assertStringNotContainsString('90 g', $details);
+        $this->assertCount(0, $crawler->filter('.fiche__details summary')->reduce(static fn ($s): bool => 'Poids' === trim($s->text())));
         $this->assertStringContainsString('Information à venir', $details); // conservation vide
         $this->assertStringNotContainsString('tailwind.css', (string) $client->getResponse()->getContent());
 
         // La fiche est dans le plan du site
         $client->request('GET', '/sitemap.xml');
         $this->assertStringContainsString($exacte.'</loc>', (string) $client->getResponse()->getContent());
+    }
+
+    public function testPoidsAfficheSeulementSiLeReglageEstActive(): void
+    {
+        $client = static::createClient();
+        $p = $this->creer();
+        static::getContainer()->get(EntityManagerInterface::class)->getConnection()->executeStatement(
+            "INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.afficher_poids', 'true', NOW())"
+        );
+        static::getContainer()->get(ParametresBoutique::class)->reset(); // surcharges relues à la prochaine lecture
+
+        $crawler = $client->request('GET', '/produits/'.$p->getId().'/cookie-essai-fiche-creme-noisette');
+        $this->assertResponseIsSuccessful();
+        $this->assertStringContainsString('90 g', $crawler->filter('.fiche__details')->text());
     }
 
     public function testCookieDesactiveSansFiche(): void

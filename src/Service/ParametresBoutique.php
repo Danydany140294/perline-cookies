@@ -99,6 +99,9 @@ class ParametresBoutique implements ResetInterface
         // Stock
         'boutique.stock_seuil_global' => ['groupe' => 'Stock', 'label' => 'Seuil d\'alerte de stock (global)', 'type' => self::TYPE_ENTIER, 'requis' => true, 'aide' => 'Une alerte est envoyée une fois quand le stock devient égal ou inférieur à ce seuil. Modifiable par cookie dans sa fiche.'],
 
+        // Fiche produit
+        'boutique.fiche.afficher_poids' => ['groupe' => 'Fiche produit', 'label' => 'Afficher le poids sur les fiches produits', 'type' => self::TYPE_BOOLEEN, 'aide' => 'Désactivé par défaut. Le poids se saisit dans la fiche de chaque cookie ; il n\'est montré aux clients que si cette case est cochée.'],
+
         // Fonctions optionnelles
         'livraison.modes.livraison' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Livraison à domicile', 'type' => self::TYPE_BOOLEEN],
         'livraison.modes.retrait' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Retrait sur place', 'type' => self::TYPE_BOOLEEN],
