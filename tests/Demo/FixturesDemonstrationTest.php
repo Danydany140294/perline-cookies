@@ -2,7 +2,9 @@
 
 namespace App\Tests\Demo;
 
+use App\DataFixtures\BoxFixtures;
 use App\DataFixtures\ProduitFixtures;
+use App\Entity\Box;
 use App\Entity\Produit;
 use Doctrine\Common\DataFixtures\ReferenceRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -92,6 +94,39 @@ class FixturesDemonstrationTest extends KernelTestCase
             sort($attendus);
             sort($declares);
             $this->assertSame(array_values(array_unique($attendus)), $declares, $nom.' : '.$ingredients);
+        }
+    }
+
+    public function testDescriptionsDesBoxExactes(): void
+    {
+        $gamme = array_keys($this->cookies());
+        (new BoxFixtures())->load($this->em);
+        $boxes = $this->em->getUnitOfWork()->getIdentityMap()[Box::class] ?? [];
+        $this->assertCount(5, $boxes);
+        $nombres = [2 => 'deux', 3 => 'trois', 4 => 'quatre', 5 => 'cinq', 6 => 'six', 12 => 'douze', 24 => 'vingt-quatre'];
+
+        foreach ($boxes as $box) {
+            \assert($box instanceof Box);
+            $nom = (string) $box->getNom();
+            $description = (string) $box->getDescription();
+            // Ni marque, ni origine non prouvée, ni promesse de renouvellement
+            $this->assertDoesNotMatchRegularExpression('/valrhona|sicile|chaque mois|premium|luxueu|exclusi|nobles?\b|garanti/iu', $description, $nom);
+            if ($box->getCompositions()->isEmpty()) {
+                continue; // box personnalisable : le client choisit
+            }
+            // Nombre de cookies annoncé = contenu réel
+            $total = 0;
+            $dedans = [];
+            foreach ($box->getCompositions() as $composition) {
+                $total += $composition->getQuantite();
+                $dedans[] = (string) $composition->getProduit()?->getName();
+            }
+            $this->assertMatchesRegularExpression('/^'.$nombres[$total].'\b/iu', $description, $nom.' contient '.$total.' cookies');
+            // Saveurs citées = saveurs présentes
+            foreach ($gamme as $cookie) {
+                $saveur = substr($cookie, \strlen('Cookie '));
+                $this->assertSame(\in_array($cookie, $dedans, true), str_contains($description, $saveur), $nom.' / '.$saveur);
+            }
         }
     }
 

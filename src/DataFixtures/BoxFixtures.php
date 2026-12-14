@@ -23,7 +23,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 1 : Gourmande (fixe)
         $box1 = new Box();
         $box1->setNom('Box Gourmande');
-        $box1->setDescription('Une sélection premium de nos cookies les plus gourmands : Macadamia Framboise, Pêche Caramel et Pistache Cannelle. Pour les vrais amateurs de saveurs raffinées.');
+        $box1->setDescription('Trois cookies parmi nos plus gourmands : Macadamia Framboise, Pêche Caramel et Pistache Cannelle.');
         $box1->setPrix(24.90);
         $box1->setImage('box-gourmande.jpg');
         $box1->setType('fixe');
@@ -42,7 +42,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 2 : Découverte (fixe)
         $box2 = new Box();
         $box2->setNom('Box Découverte');
-        $box2->setDescription('Découvrez l\'ensemble de notre gamme avec cette box contenant nos 5 cookies phares : Pistache Cannelle, Pêche Caramel, Noisette Vanille, Macadamia Framboise et Fruits Rouges.');
+        $box2->setDescription('Cinq cookies pour découvrir cinq des six saveurs de la gamme : Pistache Cannelle, Pêche Caramel, Noisette Vanille, Macadamia Framboise et Fruits Rouges.');
         $box2->setPrix(19.90);
         $box2->setImage('box-decouverte.jpg');
         $box2->setType('fixe');
@@ -67,11 +67,11 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 3 : Surprise (fixe)
         $box3 = new Box();
         $box3->setNom('Box Surprise');
-        $box3->setDescription('Laissez-vous surprendre ! Chaque mois, une nouvelle sélection de 6 cookies incluant nos créations exclusives et nos nouvelles recettes. Un voyage gustatif garanti !');
+        $box3->setDescription('Trois cookies choisis par l\'atelier pour se laisser surprendre : Fruits Rouges, Noisette Vanille et Pistache Cannelle.');
         $box3->setPrix(22.90);
         $box3->setImage('box-surprise.jpg');
         $box3->setType('fixe');
-        // Produits aléatoires/du mois
+        // Sélection fixe de l'atelier (aucune promesse de renouvellement)
         if ($fruitsRouges) {
             $box3->ajouterCookie($fruitsRouges, 1);
         }
@@ -86,7 +86,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 4 : Personnalisable
         $box4 = new Box();
         $box4->setNom('Box Personnalisable');
-        $box4->setDescription('Composez votre propre box ! Choisissez 6, 12 ou 24 cookies parmi toute notre gamme selon vos envies et vos préférences.');
+        $box4->setDescription('Composez votre propre box : 6, 12 ou 24 cookies, au choix parmi toute notre gamme.');
         $box4->setPrix(19.90);
         $box4->setImage('box-personnalisable.jpg');
         $box4->setType('personnalisable');
@@ -96,7 +96,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 5 : Prestige (fixe)
         $box5 = new Box();
         $box5->setNom('Box Prestige');
-        $box5->setDescription('L\'excellence à l\'état pur. Une box luxueuse avec nos cookies d\'exception préparés avec des ingrédients nobles : chocolat Valrhona, pistaches de Sicile, noix de macadamia premium. Le cadeau idéal.');
+        $box5->setDescription('Deux de nos recettes les plus généreuses, Macadamia Framboise et Pistache Cannelle, dans une box à offrir.');
         $box5->setPrix(34.90);
         $box5->setImage('box-prestige.jpg');
         $box5->setType('fixe');
