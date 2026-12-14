@@ -114,14 +114,16 @@ class FixturesDemonstrationTest extends KernelTestCase
             if ($box->getCompositions()->isEmpty()) {
                 continue; // box personnalisable : le client choisit
             }
-            // Nombre de cookies annoncé = contenu réel
+            // Le nombre de cookies est affiché par la carte (badge) ; s'il est écrit dans la description, il est exact
             $total = 0;
             $dedans = [];
             foreach ($box->getCompositions() as $composition) {
                 $total += $composition->getQuantite();
                 $dedans[] = (string) $composition->getProduit()?->getName();
             }
-            $this->assertMatchesRegularExpression('/^'.$nombres[$total].'\b/iu', $description, $nom.' contient '.$total.' cookies');
+            if (preg_match('/\b(\d+|un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt-quatre) cookies\b/iu', $description, $m)) {
+                $this->assertContains(mb_strtolower($m[1]), [(string) $total, $nombres[$total] ?? ''], $nom.' contient '.$total.' cookies');
+            }
             // Saveurs citées = saveurs présentes
             foreach ($gamme as $cookie) {
                 $saveur = substr($cookie, \strlen('Cookie '));

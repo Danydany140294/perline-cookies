@@ -23,7 +23,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 1 : Gourmande (fixe)
         $box1 = new Box();
         $box1->setNom('Box Gourmande');
-        $box1->setDescription('Trois cookies parmi nos plus gourmands : Macadamia Framboise, Pêche Caramel et Pistache Cannelle.');
+        $box1->setDescription('Nos cookies les plus gourmands : Macadamia Framboise, Pêche Caramel et Pistache Cannelle.');
         $box1->setPrix(24.90);
         $box1->setImage('box-gourmande.jpg');
         $box1->setType('fixe');
@@ -42,7 +42,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 2 : Découverte (fixe)
         $box2 = new Box();
         $box2->setNom('Box Découverte');
-        $box2->setDescription('Cinq cookies pour découvrir cinq des six saveurs de la gamme : Pistache Cannelle, Pêche Caramel, Noisette Vanille, Macadamia Framboise et Fruits Rouges.');
+        $box2->setDescription('Pour découvrir cinq de nos six saveurs : Pistache Cannelle, Pêche Caramel, Noisette Vanille, Macadamia Framboise et Fruits Rouges.');
         $box2->setPrix(19.90);
         $box2->setImage('box-decouverte.jpg');
         $box2->setType('fixe');
@@ -67,7 +67,7 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 3 : Surprise (fixe)
         $box3 = new Box();
         $box3->setNom('Box Surprise');
-        $box3->setDescription('Trois cookies choisis par l\'atelier pour se laisser surprendre : Fruits Rouges, Noisette Vanille et Pistache Cannelle.');
+        $box3->setDescription('Une sélection de l\'atelier pour se laisser surprendre : Fruits Rouges, Noisette Vanille et Pistache Cannelle.');
         $box3->setPrix(22.90);
         $box3->setImage('box-surprise.jpg');
         $box3->setType('fixe');
