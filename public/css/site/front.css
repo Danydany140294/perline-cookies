@@ -44,3 +44,92 @@ html.mode-mobile .perline-footer .footer-bottom-inner { padding-block: .35rem; }
    Un lien vers #allergenes s'arrête au-dessus des barres ; le bas de la fiche garde la place de la barre d'ajout. */
 html.mode-mobile .allergenes-fiche { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
 html.mode-mobile .page-produit main { padding-bottom: 5rem; }
+
+/* ==========================================================================
+   ACCUEIL : MOSAÏQUE DE LA MAQUETTE (maquette-accueil.png)
+   Grille : en haut, grande tuile titre (2 colonnes) + cookie vedette + boxes (toute la hauteur) ;
+   en bas, fabrication + saveurs + allergènes (2 colonnes). Si la tuile « Livraison offerte » est réaffichée dans
+   l'administration, la disposition A d'origine revient (boxes et livraison empilées).
+   Chaque tuile : photo (ou vidéo) en fond, voile dégradé pour la lisibilité, textes et boutons par-dessus.
+   Typographie des tuiles : Playfair Display (version A du point 12, la plus proche de la maquette) en attendant le choix.
+   ========================================================================== */
+@font-face { font-family: "Playfair Display"; src: url("../../fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("../../fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+.bento { --police-tuile: "Playfair Display", var(--police-titre); --rayon-tuile: 20px; }
+
+/* Grille (ordinateur) */
+@media (min-width: 761px) {
+  body[data-heros="a"]:not(._) .bento:not(:has(.tuile--livraison)) {
+    grid-template-areas: "titre titre vedette boxes" "titre titre vedette boxes" "artisan saveurs allerg allerg";
+    grid-template-rows: repeat(2, clamp(118px, 12.3vw, 172px)) clamp(150px, 15.2vw, 212px); grid-auto-rows: unset;
+    gap: clamp(.6rem, 1vw, .85rem);
+  }
+}
+/* Grille (mobile) : sans tuile livraison, la tuile boxes prend toute la largeur */
+@media (max-width: 760px) {
+  body:not(._) .bento:not(:has(.tuile--livraison)) { grid-template-areas: "titre titre" "titre titre" "vedette boxes" "vedette boxes" "saveurs artisan" "allerg allerg"; grid-template-rows: 132px 132px 118px 118px 160px 128px; gap: .55rem; }
+}
+
+/* Toutes les tuiles */
+body:not(._) .bento .tuile { border-radius: var(--rayon-tuile); padding: clamp(1rem, 1.7vw, 1.45rem); box-shadow: 0 1px 2px rgb(var(--ombre-rgb) / .08), 0 10px 26px -14px rgb(var(--ombre-rgb) / .45); }
+body:not(._) .bento .tuile__titre { font-family: var(--police-tuile); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }
+body:not(._) .bento .tuile__etiquette { font: 700 .7rem/1 var(--police-texte); letter-spacing: .16em; margin-bottom: .4rem; }
+body:not(._) .bento .tuile__fond img,
+body:not(._) .bento .tuile__fond video { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+/* Bouton flèche : rond blanc, flèche bordeaux ; vers le haut à droite sur la tuile vedette (comme la maquette) */
+body:not(._) .bento .tuile__fleche { width: 2.35rem; height: 2.35rem; background: #fff; color: var(--bordeaux, var(--brun)); box-shadow: 0 4px 12px rgb(0 0 0 / .14); }
+body:not(._) .bento .tuile__fleche svg { width: 1.05rem; height: 1.05rem; }
+body:not(._) .bento .tuile--vedette .tuile__fleche { rotate: -45deg; }
+body:not(._) .bento .tuile--vedette:hover .tuile__fleche { rotate: 0deg; }
+/* Voile des tuiles photo à texte clair : sombre en bas seulement, la photo reste lumineuse en haut */
+body:not(._) .bento .tuile--photo::before { background: linear-gradient(to top, rgb(var(--sombre-rgb) / .82) 0, rgb(var(--sombre-rgb) / .55) 32%, rgb(var(--sombre-rgb) / 0) 62%); }
+
+/* Grande tuile : vidéo en fond, voile bordeaux à gauche (sous le texte), la vidéo reste vive à droite */
+body:not(._) .bento .tuile--titre { padding: clamp(1.4rem, 3.6vw, 3.2rem); gap: .5rem; background: var(--bordeaux, var(--noir-choco)); }
+body:not(._) .bento .tuile--titre::before { display: none; }
+body:not(._) .bento .tuile--titre.tuile--photo::before { display: block; z-index: 1; inset: 0; width: auto; aspect-ratio: auto; filter: none; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--ombre-rgb)) 0, rgb(var(--ombre-rgb)) 34%, rgb(var(--ombre-rgb) / .5) 46%, rgb(var(--ombre-rgb) / 0) 62%); }
+body:not(._) .bento .tuile--titre .tuile__fond::after { display: none; }
+body:not(._) .bento .tuile--titre .tuile__fond { left: 34%; }   /* la vidéo occupe la droite, le texte a sa place à gauche */
+body:not(._) .bento .tuile--titre .tuile__fond img,
+body:not(._) .bento .tuile--titre .tuile__fond video { object-position: 50% 50%; }
+body:not(._) .bento .tuile--titre h1 { font: 600 clamp(2.4rem, 5.4vw, 4.75rem)/.98 var(--police-tuile); letter-spacing: -.015em; color: #fff; }
+body:not(._) .bento .tuile--titre h1 em { font-style: italic; font-weight: 500; color: var(--v-rose, #FF6B8F); position: relative; display: inline-block; padding-bottom: .16em; }
+body:not(._) .bento .tuile--titre h1 em::after { content: ""; position: absolute; left: .04em; bottom: 0; width: 1.45em; height: 3px; border-radius: 3px; background: currentColor; }
+body:not(._) .bento .tuile--titre .tuile__texte { margin-top: .55rem; font-size: clamp(.95rem, 1.25vw, 1.08rem); line-height: 1.45; max-width: 27ch; color: #fff; }
+body:not(._) .bento .tuile--titre .tuile__bouton { margin-top: .9rem; min-height: 2.9rem; padding: .6em 1.5em; background: var(--v-framboise, #C2255C); color: #fff; border: 0; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); }
+body:not(._) .bento .tuile--titre .tuile__bouton:hover { background: #A11D4C; }
+
+/* Cookie vedette : photo du cookie, nom en serif blanc, prix en pastille rose */
+body:not(._) .bento .tuile--vedette.tuile--photo .tuile__prixpastille { margin-top: .55rem; padding: .3em .9em; background: var(--v-rose, #FF6B8F); color: var(--encre, var(--brun)); font: 700 .98rem/1.1 var(--police-texte); }
+body:not(._) .bento .tuile--vedette .tuile__titre,
+body:not(._) .bento .tuile--boxes .tuile__titre,
+body:not(._) .bento .tuile--artisan .tuile__titre { font-size: clamp(1.2rem, 1.85vw, 1.6rem); }
+
+/* Saveurs : photo claire (cookies en bas), chiffre et texte bordeaux centrés en haut, sans voile sombre */
+body:not(._) .bento .tuile--saveurs { justify-content: flex-start; align-items: center; text-align: center; gap: 0; padding-top: clamp(.8rem, 1.6vw, 1.3rem); --t-fg: var(--bordeaux, var(--brun)); }
+body:not(._) .bento .tuile--saveurs.tuile--photo::before { background: linear-gradient(to bottom, rgb(255 248 244 / .55) 0, rgb(255 248 244 / 0) 55%); }
+body:not(._) .bento .tuile--saveurs .tuile__chiffre { font: 700 clamp(2.6rem, 4.6vw, 3.9rem)/.95 var(--police-tuile); color: var(--bordeaux, var(--brun)); }
+body:not(._) .bento .tuile--saveurs .tuile__titre { font-size: clamp(1.05rem, 1.6vw, 1.38rem); color: var(--bordeaux, var(--brun)); }
+
+/* Allergènes : photo rose claire, texte bordeaux à gauche sur un léger voile rose */
+body:not(._) .bento .tuile--allerg { --t-fg: var(--bordeaux, var(--brun)); --t-sec: var(--encre, var(--brun)); gap: 1rem; padding-left: clamp(1.1rem, 2vw, 1.6rem); }
+body:not(._) .bento .tuile--allerg.tuile--photo::before { background: linear-gradient(90deg, rgb(250 214 224 / .92) 0, rgb(250 214 224 / .7) 40%, rgb(250 214 224 / 0) 62%); }
+body:not(._) .bento .tuile--allerg .tuile__icone { width: 2.9rem; height: 2.9rem; background: var(--v-rose, #FF6B8F); color: #fff; box-shadow: 0 6px 14px -6px rgb(194 37 92 / .6); }
+body:not(._) .bento .tuile--allerg .tuile__etiquette { color: var(--encre, var(--brun)); }
+body:not(._) .bento .tuile--allerg .tuile__titre { font-size: clamp(1.2rem, 1.9vw, 1.6rem); max-width: 15ch; }
+
+/* Mobile : tailles adaptées */
+@media (max-width: 760px) {
+  body:not(._) .bento .tuile { padding: .85rem; border-radius: 18px; }
+  body:not(._) .bento .tuile--titre { padding: 1.2rem; }
+  body:not(._) .bento .tuile--titre h1 { font-size: clamp(2.1rem, 10.5vw, 2.8rem); }
+  body:not(._) .bento .tuile--titre .tuile__texte { font-size: .92rem; max-width: 22ch; }
+  body:not(._) .bento .tuile--titre .tuile__bouton { min-height: 2.75rem; margin-top: .5rem; font-size: .92rem; }
+  body:not(._) .bento .tuile__fleche { width: 2rem; height: 2rem; top: .6rem; right: .6rem; }
+  body:not(._) .bento .tuile--vedette .tuile__titre,
+  body:not(._) .bento .tuile--boxes .tuile__titre,
+  body:not(._) .bento .tuile--artisan .tuile__titre { font-size: 1.05rem; }
+  body:not(._) .bento .tuile--saveurs .tuile__chiffre { font-size: 2.5rem; }
+  body:not(._) .bento .tuile--saveurs .tuile__titre { font-size: 1rem; }
+  body:not(._) .bento .tuile--allerg .tuile__titre { font-size: 1.1rem; }
+}

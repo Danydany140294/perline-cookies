@@ -14,15 +14,18 @@
 {# Photo par défaut de chaque tuile (chemin public), et rôles en photo pour le réglage « mixte » #}
 {% set autres = cookies|filter(p => vedette is null or p.id != vedette.id) %}
 {% set defauts = {
-    titre: 'asset/images/Cookiebackhome.png',
+    titre: 'asset/images/tuile-titre-video.png',
     vedette: vedette ? 'uploads/produits/' ~ (vedette.photoPrincipale ?: vedette.image) : null,
     nouveaute: nouveaute ? 'uploads/produits/' ~ (nouveaute.photoPrincipale ?: nouveaute.image) : null,
-    boxes: box_photo ? 'uploads/boxs/' ~ box_photo.image : null,
+    boxes: 'asset/images/tuile-boxes.jpg',
     livraison: box_livraison ? 'uploads/boxs/' ~ box_livraison.image : null,
-    saveurs: autres|length ? 'uploads/produits/' ~ ((autres|first).photoPrincipale ?: (autres|first).image) : null,
+    saveurs: 'asset/images/tuile-saveurs.jpg',
     artisan: 'asset/images/CuisineHome.png',
-    info: autres|length > 1 ? 'uploads/produits/' ~ ((autres|slice(1, 1)|first).photoPrincipale ?: (autres|slice(1, 1)|first).image) : null
+    info: 'asset/images/tuile-allergenes.jpg'
 } %}
+{# Vidéo par défaut de la grande tuile (boucle muette ; l'image ci-dessus lui sert d'affiche et de repli, et reste seule si les
+   animations sont réduites). Une vidéo envoyée dans l'administration la remplace. Fichiers de la marque : public/asset/video/. #}
+{% set video_titre = {webm: 'asset/video/tuile-titre.webm', mp4: 'asset/video/tuile-titre.mp4'} %}
 {% set mixte = ['vedette', 'boxes', 'artisan', 'nouveaute'] %}
 {% set classes = {titre: 'titre', vedette: 'vedette', nouveaute: 'allerg', boxes: 'boxes', livraison: 'livraison', saveurs: 'saveurs', artisan: 'artisan', info: 'allerg'} %}
 {% set premiere = photos == 'photos' ? 'titre' : 'vedette' %}
@@ -39,14 +42,16 @@
             {% set photo = photos == 'couleurs' ? null : (photos == 'photos' or r in mixte or perso ? (perso ?: defauts[r]) : null) %}
             {% set lien = liens[t.lien] ?? path('app_produits') %}
             <article class="tuile tuile--{{ classes[r] }}{{ photo ? ' tuile--photo' : (r == 'vedette' ? ' tuile--couleur' : '') }}" style="--fx: {{ t.pointX }}%; --fy: {{ t.pointY }}%"{% if r == 'titre' %} data-incline="non"{% endif %}>
-                {% if photo and t.video and r != 'titre' %}
+                {% if photo and r == 'titre' %}
+                    <span class="tuile__fond tuile__fond--video" aria-hidden="true">{{ image(photo, '', '(min-width: 1024px) 640px, 100vw', {loading: 'eager', fetchpriority: 'high', decoding: 'async'}) }}<video muted loop playsinline preload="none" tabindex="-1" data-tuile-video{% if t.video %} data-tuile-src="{{ asset('uploads/accueil/' ~ t.video) }}"{% else %} data-tuile-src="{{ asset(video_titre.mp4) }}" data-tuile-webm="{{ asset(video_titre.webm) }}"{% endif %}></video></span>
+                {% elseif photo and t.video %}
                     <span class="tuile__fond tuile__fond--video" aria-hidden="true">{{ image(photo, '', '(min-width: 1024px) 320px, 50vw', {}) }}<video muted loop playsinline preload="none" tabindex="-1" data-tuile-video data-tuile-src="{{ asset('uploads/accueil/' ~ t.video) }}"></video></span>
                 {% elseif photo %}
                     {{ _self.fond(photo, r == 'titre' ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 420px, 100vw', r == premiere) }}
                 {% endif %}
 
                 {% if r == 'titre' %}
-                    {% if t.titre == "Cookies d'exception" %}<h1>Cookies <em>d'exception</em></h1>{% else %}<h1>{{ t.titre }}</h1>{% endif %}
+                    {% if t.titre == "Cookies d'exception" %}<h1>Cookies <em>d’exception</em></h1>{% else %}<h1>{{ t.titre }}</h1>{% endif %}
                     {% if t.texte %}<p class="tuile__texte">{{ t.texte }}</p>{% endif %}
                     <a class="btn btn--primary tuile__bouton" href="{{ lien }}">{{ t.bouton ?: 'Découvrir nos cookies' }} {{ i.icone('fleche') }}</a>
                 {% elseif r == 'vedette' %}
@@ -56,6 +61,7 @@
                     <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien_produit(t.produit) }}">{{ t.produit.name }}</a></h2>
                     <span class="tuile__prixpastille">{{ t.produit.prix|number_format(2, ',', ' ') }} €</span>
                 {% elseif r == 'nouveaute' %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
                     <span class="tuile__icone">{{ i.icone('cookie') }}</span>
                     <div><span class="tuile__etiquette">{{ t.titre ?: 'Nouveauté' }}</span>
                         <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien_produit(nouveaute) }}">{{ nouveaute.name }}</a></h2>
@@ -71,13 +77,16 @@
                     <span class="tuile__etiquette">{{ t.titre }}</span>
                     <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">Dès {{ seuil == seuil|round ? seuil|number_format(0, ',', ' ') : seuil|number_format(2, ',', ' ') }} € d'achats</a></h2>
                 {% elseif r == 'saveurs' %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
                     <span class="tuile__chiffre">{{ nb_saveurs }}</span>
                     <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">{{ t.titre }}</a></h2>
                 {% elseif r == 'artisan' %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
                     {% if not photo %}<span class="tuile__icone-seule">{{ i.icone('toque') }}</span>{% endif %}
                     <span class="tuile__etiquette">En France</span>
                     <h2 class="tuile__titre"><a class="tuile__lien" href="{{ t.lien == 'cookies' and t.titre == 'Fabrication artisanale' ? '#histoire' : lien }}">{{ t.titre }}</a></h2>
                 {% else %}
+                    <span class="tuile__fleche" aria-hidden="true">{{ i.icone('fleche') }}</span>
                     <span class="tuile__icone">{{ i.icone('info') }}</span>
                     <div><span class="tuile__etiquette">Information</span>
                         <h2 class="tuile__titre"><a class="tuile__lien" href="{{ lien }}">{{ t.titre }}</a></h2>

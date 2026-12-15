@@ -21,9 +21,9 @@ test('les deux réglages existent avec leurs valeurs par défaut ; un choix est 
   const disposition = page.locator('#parametres_boutique_boutique__accueil__disposition');
   const photos = page.locator('#parametres_boutique_boutique__accueil__photos');
   await expect(disposition).toHaveValue('a');
-  await expect(photos).toHaveValue('mixte');
+  await expect(photos).toHaveValue('photos');
   await disposition.selectOption('b');
-  await photos.selectOption('photos');
+  await photos.selectOption('mixte');
   await page.click('#enregistrer-parametres');
   await page.waitForLoadState('networkidle');
   expect(valeur("SELECT COUNT(*) FROM parametre_boutique WHERE cle LIKE 'boutique.accueil.%'")).toBe('2');
@@ -31,7 +31,7 @@ test('les deux réglages existent avec leurs valeurs par défaut ; un choix est 
   await expect(disposition).toHaveValue('b');
 
   await disposition.selectOption('a');
-  await photos.selectOption('mixte');
+  await photos.selectOption('photos');
   await page.click('#enregistrer-parametres');
   await page.waitForLoadState('networkidle');
   expect(valeur("SELECT COUNT(*) FROM parametre_boutique WHERE cle LIKE 'boutique.accueil.%'")).toBe('0');

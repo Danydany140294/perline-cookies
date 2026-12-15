@@ -20,7 +20,8 @@ class TuilesAccueil
         'vedette' => ['titre' => null, 'texte' => null, 'bouton' => null, 'lien' => 'cookies'],
         'nouveaute' => ['titre' => 'Nouveauté', 'texte' => null, 'bouton' => null, 'lien' => 'cookies'],
         'boxes' => ['titre' => 'Boxes à offrir ou à s\'offrir', 'texte' => null, 'bouton' => null, 'lien' => 'boxes'],
-        'livraison' => ['titre' => 'Livraison offerte', 'texte' => null, 'bouton' => null, 'lien' => 'faq'],
+        // Masquée par défaut (absente de la maquette de l'accueil) : la cocher « Affichée » dans l'administration la fait revenir
+        'livraison' => ['titre' => 'Livraison offerte', 'texte' => null, 'bouton' => null, 'lien' => 'faq', 'actif' => false],
         'saveurs' => ['titre' => 'saveurs de cookies', 'texte' => null, 'bouton' => null, 'lien' => 'cookies'],
         'artisan' => ['titre' => 'Fabrication artisanale', 'texte' => null, 'bouton' => null, 'lien' => 'cookies'],
         'info' => ['titre' => 'Allergènes : toutes les informations', 'texte' => null, 'bouton' => null, 'lien' => 'faq'],
@@ -37,7 +38,9 @@ class TuilesAccueil
      */
     public function tuiles(bool $nouveauteExiste = false): array
     {
-        $vedetteAuto = $this->produits->findDisponibles(['id' => 'ASC'], 1)[0] ?? null;
+        // Sans cookie choisi pour la tuile : le premier cookie « mis à la une » encore en vente, sinon le premier disponible
+        $aLaUne = array_values(array_filter($this->produits->findMisEnAvant(), static fn (Produit $p): bool => $p->isDisponible()));
+        $vedetteAuto = $aLaUne[0] ?? $this->produits->findDisponibles(['id' => 'ASC'], 1)[0] ?? null;
 
         return self::resoudre($this->depot->parRole(), $vedetteAuto, $nouveauteExiste);
     }
@@ -61,6 +64,9 @@ class TuilesAccueil
             }
             if (null !== $p && !$p->isActive() && 'titre' !== $role) {
                 continue; // tuile masquée (la grande tuile titre ne peut pas l'être : c'est le seul h1 de la page)
+            }
+            if (null === $p && false === ($defaut['actif'] ?? true)) {
+                continue; // tuile masquée par défaut, tant que l'administration ne l'a pas affichée
             }
             $produit = 'vedette' === $role ? ($p?->getProduit() ?? $vedetteAuto) : null;
             if ('vedette' === $role && null !== $produit && !$produit->isDisponible()) {
