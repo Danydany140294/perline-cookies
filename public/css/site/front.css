@@ -26,7 +26,6 @@ body:not(._) .mp-haut { padding-top: calc(1.1rem - 3px); padding-bottom: calc(.4
   body:not(._) .mp-haut { padding-top: calc(1.5rem - 3px); padding-bottom: calc(1.2rem - 2px); }
   body:not(._) .mp-haut h2 { font-size: clamp(calc(1.8rem - 3px), calc(2.6vw - 3px), calc(2.3rem - 3px)); }
 }
-
 /* ---------- Paiement : cartes (étapes et récapitulatif) 10 % plus petites, centrées ----------
    Sur téléphone, les cartes gardent toute la largeur (les champs resteraient sinon trop étroits pour le doigt). */
 @media (min-width: 861px) { .pay { width: 90%; margin-inline: auto; } }
@@ -204,7 +203,16 @@ body:not(._) :is(.titre-sec, .vitrine__haut h2)::after { margin-left: 0; }
 body:not(._) .perline-footer { position: relative; border-top: 6px solid transparent; border-image: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)) 1; background-image: radial-gradient(circle at 12% 30%, rgb(255 210 122 / .16) 0 3px, transparent 4px), radial-gradient(circle at 78% 64%, rgb(255 107 143 / .16) 0 4px, transparent 5px), radial-gradient(circle at 46% 82%, rgb(255 247 234 / .12) 0 2px, transparent 3px); background-size: 120px 90px, 160px 120px, 90px 70px; }
 body:not(._) .perline-footer .footer-links a,
 body:not(._) .perline-footer .footer-contact-list li { display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .8rem; border-radius: 999px; background: rgb(255 247 234 / .1); text-decoration: none; line-height: 1.5; }
-body:not(._) .perline-footer .footer-links a:hover { background: var(--footer-gold, #FFD27A); color: var(--encre, #3A1226); text-decoration: none; }
+/* Survol et focus clavier : le jaune remplit TOUTE la pastille (icône comprise), sans décalage ni soulignement.
+   Pastilles de coordonnées : c'est le <li> qui porte la pastille, il prend le jaune quand son lien est survolé ou ciblé. */
+body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+html body:not(._) .perline-footer :is(.footer-links:not(.footer-contact-list) li > a, .footer-contact-list li):is(:hover, :focus-visible),
+html body:not(._) .perline-footer .footer-contact-list li:has(a:focus-visible) { background: var(--footer-gold, #FFD27A); color: var(--encre, #3A1226); padding-inline: .8rem; text-decoration: none; }
+html body:not(._) .perline-footer .footer-contact-list li:is(:hover, :has(a:focus-visible)) :is(a, span, .contact-icon) { color: var(--encre, #3A1226); background: none; text-decoration: none; }
+html body:not(._) .perline-footer .footer-links a:focus-visible { outline: 2px solid var(--footer-gold, #FFD27A); outline-offset: 2px; border-radius: 999px; }
+html body:not(._) .perline-footer .footer-contact-list li:has(a:focus-visible) { outline: 2px solid var(--footer-gold, #FFD27A); outline-offset: 2px; }
+html body:not(._) .perline-footer .footer-contact-list li a:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { transition: none; } }
 body:not(._) .perline-footer .contact-icon { flex: none; margin: 0; position: static; }
 body:not(._) .perline-footer .footer-contact-list li a { padding: 0; background: none; }
 body:not(._) .perline-footer .footer-tagline { font-size: 1.15rem; color: var(--footer-gold, #FFD27A); }
