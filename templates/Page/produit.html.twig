@@ -38,8 +38,8 @@
                 {% if not dispo %}<span class="badge badge--brun">Indisponible</span>{% elseif p.isNouveaute() %}<span class="badge badge--rose">Nouveauté</span>{% endif %}
                 {% if dispo and p.isStockFaible() %}<span class="badge badge--or">Stock limité</span>{% endif %}
             </p>
-            <h1 data-une-ligne style="--lettres: {{ p.name|length }}">{{ p.name }}</h1>
-            <p class="fiche__prix">{{ p.prix|number_format(2, ',', ' ') }} €</p>
+            <div class="titre-prix"><h1 data-une-ligne style="--lettres: {{ p.name|length }}">{{ p.name }}</h1>
+            <p class="fiche__prix">{{ p.prix|number_format(2, ',', ' ') }} €</p></div>
             <p class="fiche__description">{{ p.description ?: 'Description à venir.' }}</p>
 
             {# Bloc repliable natif (<details>), FERMÉ par défaut : accessible au clavier, fonctionne sans JavaScript ; le texte reste dans la page #}

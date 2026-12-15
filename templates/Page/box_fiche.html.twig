@@ -28,8 +28,8 @@
         <div class="fiche__achat">
             <p class="fiche__badges"><span class="badge badge--creme">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span>
                 {% if dispo_box <= 0 %}<span class="badge badge--brun">Indisponible</span>{% elseif dispo_box < 5 %}<span class="badge badge--or">Stock limité</span>{% endif %}</p>
-            <h1 data-une-ligne style="--lettres: {{ b.nom|length }}">{{ b.nom }}</h1>
-            <p class="fiche__prix">{{ b.prix|number_format(2, ',', ' ') }} €</p>
+            <div class="titre-prix"><h1 data-une-ligne style="--lettres: {{ b.nom|length }}">{{ b.nom }}</h1>
+            <p class="fiche__prix">{{ b.prix|number_format(2, ',', ' ') }} €</p></div>
             <p class="fiche__description">{{ b.description ?: 'Description à venir.' }}</p>
 
             <section class="box-fiche__compo" aria-labelledby="titreCompo">

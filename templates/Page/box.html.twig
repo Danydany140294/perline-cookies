@@ -33,7 +33,8 @@
                 <article class="box-carte" id="box-{{ b.id }}">
                     <div class="box-carte__photo">{% if b.image %}<a href="{{ lien_box(b) }}" tabindex="-1" aria-hidden="true">{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 380px, 92vw', {}) }}</a>{% endif %}<span class="badge badge--creme box-carte__pieces">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span></div>
                     <div class="box-carte__corps">
-                        <h3><a class="box-carte__lien" href="{{ lien_box(b) }}">{{ b.nom }}</a></h3>
+                        <div class="titre-prix"><h3><a class="box-carte__lien" href="{{ lien_box(b) }}">{{ b.nom }}</a></h3>
+                        <strong class="box-carte__prix">{{ b.prix|number_format(2, ',', ' ') }} €</strong></div>
                         <p class="box-carte__desc">{{ b.description ?: 'Description à venir.' }}</p>
                         <details class="box-carte__compo"><summary>Voir la composition</summary>
                             {% if b.compositions|length %}
@@ -47,7 +48,7 @@
                         </details>
                         {# Stock de la box : le cookie le plus limitant l'emporte ; un cookie épuisé rend la box indisponible #}
                         {% set dispo_box = b.stockDisponible %}
-                        <div class="box-carte__bas"><strong class="box-carte__prix">{{ b.prix|number_format(2, ',', ' ') }} €</strong>
+                        <div class="box-carte__bas">
                             {% if dispo_box > 0 %}
                             <form method="post" action="{{ path('app_panier_ajouter_box', {id: b.id}) }}" data-ajout data-nom="{{ b.nom }}"><input type="hidden" name="quantite" value="1">
                                 <button class="btn btn--primary btn--sm" type="submit">{{ i.icone('panier') }}Ajouter</button></form>
