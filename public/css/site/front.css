@@ -30,3 +30,12 @@ body:not(._) .mp-haut { padding-top: calc(1.1rem - 3px); padding-bottom: calc(.4
 /* ---------- Paiement : cartes (étapes et récapitulatif) 10 % plus petites, centrées ----------
    Sur téléphone, les cartes gardent toute la largeur (les champs resteraient sinon trop étroits pour le doigt). */
 @media (min-width: 861px) { .pay { width: 90%; margin-inline: auto; } }
+
+/* ---------- Mobile : cartes des box 10 % plus petites ; pied de page moins haut ---------- */
+@media (max-width: 639px) { .boxes-grille > .box-carte { width: 90%; justify-self: center; } }
+html.mode-mobile .perline-footer .footer-inner { padding-top: .55rem; }
+html.mode-mobile .perline-footer .footer-brand { padding-bottom: .45rem; gap: .7rem; }
+html.mode-mobile .perline-footer .footer-logo { height: 38px; }
+html.mode-mobile .perline-footer .footer-tagline { font-size: .95rem; }
+html.mode-mobile .perline-footer .footer-col-title { min-height: 44px; padding-block: .4rem; }   /* 44 px : taille minimale d'une cible tactile */
+html.mode-mobile .perline-footer .footer-bottom-inner { padding-block: .35rem; }
