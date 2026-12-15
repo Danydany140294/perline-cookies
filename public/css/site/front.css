@@ -175,3 +175,23 @@ body:not(._) .vitrine-swiper .vitrine__carte :is(h3, .carte__prix) { align-self:
 body:not(._) :is(.page-entete h1 em, .titre-section h2 span, .vitrine__haut h2 em) { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 body:not(._) :is(.page-entete h1, .titre-section h2, .titre-sec, .complementaires h2, .vitrine__haut h2)::after { content: ""; display: block; width: 3.4rem; height: .3rem; margin: .45rem auto 0; border-radius: 99px; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); }
 body:not(._) :is(.titre-sec, .vitrine__haut h2)::after { margin-left: 0; }
+
+/* ---------- Pied de page (point 14, version C « gourmand ») ----------
+   Liseré dégradé en haut, motif discret de miettes, liens et coordonnées en puces arrondies, icône alignée sur son texte.
+   Sur mobile : liens en puces côte à côte (plusieurs par ligne) et titres moins hauts : pied de page nettement plus court. */
+body:not(._) .perline-footer { position: relative; border-top: 6px solid transparent; border-image: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)) 1; background-image: radial-gradient(circle at 12% 30%, rgb(255 210 122 / .16) 0 3px, transparent 4px), radial-gradient(circle at 78% 64%, rgb(255 107 143 / .16) 0 4px, transparent 5px), radial-gradient(circle at 46% 82%, rgb(255 247 234 / .12) 0 2px, transparent 3px); background-size: 120px 90px, 160px 120px, 90px 70px; }
+body:not(._) .perline-footer .footer-links a,
+body:not(._) .perline-footer .footer-contact-list li { display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .8rem; border-radius: 999px; background: rgb(255 247 234 / .1); text-decoration: none; line-height: 1.5; }
+body:not(._) .perline-footer .footer-links a:hover { background: var(--footer-gold, #FFD27A); color: var(--encre, #3A1226); text-decoration: none; }
+body:not(._) .perline-footer .contact-icon { flex: none; margin: 0; position: static; }
+body:not(._) .perline-footer .footer-contact-list li a { padding: 0; background: none; }
+body:not(._) .perline-footer .footer-tagline { font-size: 1.15rem; color: var(--footer-gold, #FFD27A); }
+body:not(._) .perline-footer .footer-col-title { color: #FFB3C6; }
+html:not(.mode-mobile) body:not(._) .perline-footer .footer-links { gap: .45rem .5rem; }
+html:not(.mode-mobile) body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { line-height: 1.5; padding-block: .25rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-links { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-links a,
+html.mode-mobile body:not(._) .perline-footer .footer-contact-list li { min-height: 2.25rem; padding: .2rem .8rem; font-size: .88rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-contact-list li a { min-height: 0; padding: 0; background: none; font-size: inherit; }
+html.mode-mobile body:not(._) .perline-footer .footer-col-title { min-height: 40px; padding-block: .3rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-col-title[aria-expanded="true"] + .footer-links { padding-bottom: .55rem; }
