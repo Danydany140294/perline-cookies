@@ -147,6 +147,7 @@
                         <details class="pay-nouvelle-adresse"{% if adresses is empty %} open{% endif %}>
                             <summary>{{ adresses is empty ? 'Ajouter mon adresse de livraison' : 'Ajouter une autre adresse' }}</summary>
                             {{ form_start(form_adresse, {attr: {class: 'pay-form-adresse', novalidate: 'novalidate'}}) }}
+                                <p class="pay-form-adresse__titre" aria-hidden="true">{{ i.icone('epingle') }} Nouvelle adresse de livraison</p>
                                 {{ form_widget(form_adresse) }}
                                 <p class="aide">Pays : France (continentale, hors Corse).</p>
                                 <p class="pay-actions"><button class="btn btn--secondary" type="submit">Enregistrer l'adresse</button></p>
