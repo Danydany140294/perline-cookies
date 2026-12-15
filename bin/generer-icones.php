@@ -2,12 +2,13 @@
 /**
  * Génère les icônes du site (favicon, icône d'application, image d'aperçu pour le partage) à partir du logo de la marque.
  * Usage : php bin/generer-icones.php [logo.png] [x y largeur hauteur]   (zone du logo à utiliser pour les icônes carrées)
- * Par défaut : public/asset/originales/logo/perline.png, zone du cookie (178 0 262 160). Aucune image n'est « inventée » :
+ * Par défaut : public/asset/originales/logo/perline.png, zone « cookie + banderole » (80 0 460 282 : choix du point 19,
+ * version B). Pour une autre marque, passer son logo et la zone voulue. Aucune image n'est « inventée » :
  * tout vient du logo et d'une photo existante (accueil) ; l'aperçu de partage recadre la photo d'accueil.
  */
 $racine = dirname(__DIR__);
 $logo = $argv[1] ?? $racine . '/public/asset/originales/logo/perline.png';
-$zone = isset($argv[5]) ? array_map('intval', array_slice($argv, 2, 4)) : [178, 0, 262, 160];
+$zone = isset($argv[5]) ? array_map('intval', array_slice($argv, 2, 4)) : [80, 0, 460, 282];
 $photo = $racine . '/public/asset/originales/accueil/Cookiebackhome.png';
 $sortie = $racine . '/public';
 
@@ -36,7 +37,7 @@ function carre($source, array $zone, int $cote, ?array $fond, float $marge = 0.0
 }
 
 $creme = [250, 247, 242];
-foreach ([['favicon-16.png', 16, null, 0.0], ['favicon-32.png', 32, null, 0.0], ['icon-192.png', 192, $creme, 0.1], ['icon-512.png', 512, $creme, 0.1], ['apple-touch-icon.png', 180, $creme, 0.1]] as [$nom, $cote, $fond, $marge]) {
+foreach ([['favicon-16.png', 16, null, 0.0], ['favicon-32.png', 32, null, 0.0], ['icon-192.png', 192, $creme, 0.08], ['icon-512.png', 512, $creme, 0.08], ['apple-touch-icon.png', 180, $creme, 0.08]] as [$nom, $cote, $fond, $marge]) {
     imagepng(carre($source, $zone, $cote, $fond, $marge), "$sortie/$nom");
     echo "$nom\n";
 }
