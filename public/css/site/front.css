@@ -233,6 +233,7 @@ body:not(._) .pay-form-adresse .pay-actions .btn { width: 100%; }
 @media (max-width: 480px) { body:not(._) .pay-form-adresse #adresse > div:has(#adresse_codePostal), body:not(._) .pay-form-adresse #adresse > div:has(#adresse_ville) { grid-column: 1 / -1; } }
 body:not(._) .pay-form-adresse { position: relative; margin-top: .8rem; padding: 3.6rem 1.3rem 1.3rem; border-radius: 24px; background: #fff; box-shadow: 0 18px 40px -24px rgb(var(--ombre-rgb) / .6); overflow: hidden; }
 body:not(._) .pay-form-adresse__titre { display: flex; align-items: center; gap: .5rem; position: absolute; inset: 0 0 auto; margin: 0; padding: .85rem 1.3rem; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); color: var(--encre, #3A1226); font: 800 1rem var(--police-texte); }
+body:not(._) .pay-form-adresse__titre svg { width: 1.2rem; height: 1.2rem; flex: none; }
 body:not(._) .pay-form-adresse #adresse :is(input[type=text], select) { border-radius: 12px; border: 0; background: #FFF4EE; box-shadow: inset 0 0 0 1.5px rgb(255 158 107 / .45); }
 body:not(._) .pay-form-adresse #adresse :is(input, select):focus { box-shadow: inset 0 0 0 2px var(--v-framboise, #C2255C); outline: none; }
 body:not(._) .pay-form-adresse .pay-actions .btn { background: var(--bordeaux, #62253E); color: #fff; border-color: transparent; }
