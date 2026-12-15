@@ -39,3 +39,8 @@ html.mode-mobile .perline-footer .footer-logo { height: 38px; }
 html.mode-mobile .perline-footer .footer-tagline { font-size: .95rem; }
 html.mode-mobile .perline-footer .footer-col-title { min-height: 44px; padding-block: .4rem; }   /* 44 px : taille minimale d'une cible tactile */
 html.mode-mobile .perline-footer .footer-bottom-inner { padding-block: .35rem; }
+
+/* ---------- Mobile, fiche produit : rien n'est caché par les barres fixes du bas ----------
+   Un lien vers #allergenes s'arrête au-dessus des barres ; le bas de la fiche garde la place de la barre d'ajout. */
+html.mode-mobile .allergenes-fiche { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+html.mode-mobile .page-produit main { padding-bottom: 5rem; }
