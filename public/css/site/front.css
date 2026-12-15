@@ -169,3 +169,9 @@ body:not(._) .vitrine-swiper .vitrine__carte :is(h3, .carte__prix) { align-self:
   body:not(._) .vitrine-swiper .vitrine__carte .carte__prix { align-self: center; margin: .35rem auto 0; min-height: 0; padding: .18em .75em; background: var(--prix-fond); font-size: 1rem; }
 }
 
+/* ---------- Titres (point 13, version C « signature ») : plus visibles sans être plus grands ----------
+   Mot clé (en italique) en dégradé framboise → pêche, et un trait dégradé SOUS le titre (centré, ou à gauche pour les
+   titres alignés à gauche). Couleurs reprises des variables du thème. */
+body:not(._) :is(.page-entete h1 em, .titre-section h2 span, .vitrine__haut h2 em) { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+body:not(._) :is(.page-entete h1, .titre-section h2, .titre-sec, .complementaires h2, .vitrine__haut h2)::after { content: ""; display: block; width: 3.4rem; height: .3rem; margin: .45rem auto 0; border-radius: 99px; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); }
+body:not(._) :is(.titre-sec, .vitrine__haut h2)::after { margin-left: 0; }
