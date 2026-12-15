@@ -1,0 +1,10 @@
+/* ==========================================================================
+   FRONT (chargé après finitions.css, avant le thème) : réglages fins de la session « front/finitions ».
+   Une section par point ; aucune couleur de marque en dur (tout passe par les jetons de base.css / finitions.css).
+   ========================================================================== */
+
+/* ---------- Page cookies : cartes 10 % plus petites (grille et carrousel « À la une ») ---------- */
+.cookies-liste .cookies-grille { width: 90%; margin-inline: auto; }
+@media (min-width: 1024px) { .cookies-liste[data-grille="g3"] .cookies-grille { max-width: 76.5%; width: auto; } }
+@media (min-width: 641px) { .vitrine-swiper .vitrine__carte { max-width: 76.5%; } }
+@media (max-width: 640px) { .vitrine-swiper .swiper-slide { width: 54vw; } }
