@@ -13,6 +13,7 @@
 
   var swiper = new Swiper(el, {
     centeredSlides: true,
+    initialSlide: Math.floor((nb - 1) / 2), // démarre sur le cookie du milieu, centré : la vitrine est remplie des deux côtés
     slidesPerView: 'auto',   // sur téléphone la largeur (70 % de l'écran) vient du CSS
     spaceBetween: 12,
     grabCursor: true,
