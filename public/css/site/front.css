@@ -162,8 +162,10 @@ body:not(._) .bento .tuile--vedette.tuile--photo .tuile__prixpastille { margin-t
 .titre-prix > * { max-width: 100%; }
 .titre-prix > :is(h1, h2, h3) { margin-bottom: 0; }
 .box-carte__bas { justify-content: flex-end; }
+body:not(._) .vitrine-swiper .vitrine__carte :is(h3, .carte__prix) { align-self: center; margin-inline: auto; text-align: center; }
 /* Carrousel de la page cookies sur mobile : nom et prix centrés (le « + » reste en bas à droite) */
 @media (max-width: 640px) {
   body:not(._) .vitrine-swiper .vitrine__carte h3 { text-align: center; padding-inline: .3rem; }
   body:not(._) .vitrine-swiper .vitrine__carte .carte__prix { align-self: center; margin: .35rem auto 0; min-height: 0; padding: .18em .75em; background: var(--prix-fond); font-size: 1rem; }
 }
+
