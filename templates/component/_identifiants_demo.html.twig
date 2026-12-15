@@ -6,7 +6,7 @@
 {% import 'component/_icones.html.twig' as i %}
 {% set comptes = comptes_demo() %}
 {% if comptes is not empty %}
-    <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<div>
+    <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<span class="comptes-demo__tampon" aria-hidden="true">Démo</span><div>
         <strong class="comptes-demo__titre">Site de démonstration : essayez les deux rôles</strong>
         <dl class="comptes-demo__liste">
             {% for c in comptes %}

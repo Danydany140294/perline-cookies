@@ -229,3 +229,16 @@ body:not(._) .pay-form-adresse .pay-actions .btn { background: var(--bordeaux, #
   body:not(._) .panier-page .mp-total-ligne { align-self: flex-start; font-size: .98rem; font-weight: 700; }
   body:not(._) .panier-page .page-entete h1 { font-size: 1.9rem; }
 }
+
+/* ---------- Identifiants de démonstration (point 17, version B) : bandeau pêche plein, tampon « Démo », comptes en cartes ----------
+   Le tampon est un vrai élément du composant (masqué aux lecteurs d'écran, le titre dit déjà « démonstration »). */
+body:not(._) .comptes-demo { position: relative; background: #FF9E6B; border: 0; color: var(--encre, #3A1226); border-radius: 16px; padding-top: 1.1rem; box-shadow: 0 12px 26px -16px rgb(232 100 60 / .9); }
+body:not(._) .comptes-demo__tampon { text-transform: uppercase; position: absolute; top: -.7rem; right: 1rem; padding: .15rem .6rem; border: 2.5px solid var(--encre, #3A1226); border-radius: 6px; background: #FFF4EC; font: 900 .78rem/1.2 var(--police-texte); letter-spacing: .18em; rotate: 6deg; }
+body:not(._) .comptes-demo svg { display: none; }
+body:not(._) .comptes-demo__titre { font-weight: 900; font-size: 1.05rem; }
+body:not(._) .comptes-demo__liste { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+body:not(._) .comptes-demo__compte { padding: .6rem .7rem; border-radius: 12px; background: #FFF4EC; }
+body:not(._) .comptes-demo code { font: 800 .98rem var(--police-texte); color: var(--encre, #3A1226); }
+body:not(._) .comptes-demo small { color: var(--encre, #3A1226); font-weight: 600; }
+body:not(._) .comptes-demo [data-compte-demo] { background: var(--encre, #3A1226); color: #FFE6D6; font-weight: 800; }
+body:not(._) .comptes-demo code { white-space: nowrap; overflow-wrap: normal; }
