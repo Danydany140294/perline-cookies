@@ -17,21 +17,26 @@
 <div class="conteneur">
     <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li><a href="{{ path('app_box') }}">Nos box</a></li><li aria-current="page">{{ b.nom }}</li></ol></nav>
 
-    <article class="fiche fiche--box" id="fiche" data-stock="{{ dispo_box }}">
-        <div class="fiche__galerie">
-            <div class="fiche__principale">
-                {% if b.image %}<div class="fiche__vue">{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 560px, 92vw', {loading: 'eager', fetchpriority: 'high'}) }}</div>
-                {% else %}<div class="etat-vide">{{ i.icone('box') }}<p>Photo à venir.</p></div>{% endif %}
+    {# Mise en page « vitrine » (point 18, version B) : grande photo en bandeau avec le nom et le prix posés dessus,
+       puis la composition à gauche et l'achat à droite (empilés sur mobile). #}
+    <article class="fiche fiche--box box-vitrine" id="fiche" data-stock="{{ dispo_box }}">
+        <div class="box-vitrine__bandeau">
+            <div class="fiche__galerie">
+                <div class="fiche__principale">
+                    {% if b.image %}<div class="fiche__vue">{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 560px, 92vw', {loading: 'eager', fetchpriority: 'high'}) }}</div>
+                    {% else %}<div class="etat-vide">{{ i.icone('box') }}<p>Photo à venir.</p></div>{% endif %}
+                </div>
+            </div>
+
+            <div class="box-vitrine__texte">
+                <p class="fiche__badges"><span class="badge badge--creme">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span>
+                    {% if dispo_box <= 0 %}<span class="badge badge--brun">Indisponible</span>{% elseif dispo_box < 5 %}<span class="badge badge--or">Stock limité</span>{% endif %}</p>
+                <div class="titre-prix"><h1 data-une-ligne style="--lettres: {{ b.nom|length }}">{{ b.nom }}</h1>
+                <p class="fiche__prix">{{ b.prix|number_format(2, ',', ' ') }} €</p></div>
             </div>
         </div>
 
-        <div class="fiche__achat">
-            <p class="fiche__badges"><span class="badge badge--creme">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span>
-                {% if dispo_box <= 0 %}<span class="badge badge--brun">Indisponible</span>{% elseif dispo_box < 5 %}<span class="badge badge--or">Stock limité</span>{% endif %}</p>
-            <div class="titre-prix"><h1 data-une-ligne style="--lettres: {{ b.nom|length }}">{{ b.nom }}</h1>
-            <p class="fiche__prix">{{ b.prix|number_format(2, ',', ' ') }} €</p></div>
-            <p class="fiche__description">{{ b.description ?: 'Description à venir.' }}</p>
-
+        <div class="box-vitrine__corps">
             <section class="box-fiche__compo" aria-labelledby="titreCompo">
                 <h2 id="titreCompo">Dans la box</h2>
                 {% if b.compositions|length %}
@@ -42,6 +47,9 @@
                 </ul>
                 {% else %}<p>Composition à venir.</p>{% endif %}
             </section>
+
+            <div class="fiche__achat">
+            <p class="fiche__description">{{ b.description ?: 'Description à venir.' }}</p>
 
             {# Allergènes : bloc repliable natif FERMÉ par défaut ; non renseigné = jamais « sans allergène » #}
             <details class="allergenes-fiche" id="allergenes">
@@ -76,6 +84,7 @@
             <button class="btn btn--primary fiche__ajouter" type="button" disabled>Indisponible</button>
             {% endif %}
             {% if box_personnalisable %}<p class="box-fiche__perso"><a href="{{ path('app_box') }}#composer">Ou composez votre propre box, cookie par cookie</a></p>{% endif %}
+            </div>
         </div>
     </article>
 

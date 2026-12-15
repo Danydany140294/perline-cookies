@@ -142,7 +142,29 @@ body:not(._) .bento .tuile--allerg .tuile__titre { font-size: clamp(1.2rem, 1.9v
 .box-fiche__compo a:hover { box-shadow: var(--ombre-2); }
 .box-fiche__compo img { width: 2.9rem; height: 2.9rem; border-radius: 12px; object-fit: cover; }
 .box-fiche__perso { margin-top: 1rem; font-weight: 600; }
-.fiche--box .fiche__principale img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-image); }
+/* Mise en page « vitrine » (point 18, version B) : photo en bandeau, nom et prix posés dessus (centrés), puis
+   composition (à gauche) et achat (à droite) ; tout empilé sur mobile. */
+.box-vitrine { display: block; }
+.box-vitrine__bandeau { position: relative; margin-bottom: clamp(1.2rem, 3vw, 2rem); }
+.box-vitrine .fiche__principale { aspect-ratio: 21 / 9; border-radius: 32px; }
+.box-vitrine .fiche__principale :is(.fiche__vue, picture) { display: block; width: 100%; height: 100%; }
+.box-vitrine .fiche__principale img { width: 100%; height: 100%; object-fit: cover; }
+.box-vitrine .fiche__principale::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(var(--sombre-rgb) / .85), rgb(var(--sombre-rgb) / .15) 55%, rgb(var(--sombre-rgb) / 0) 75%); }
+.box-vitrine__texte { position: absolute; inset: auto 0 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 0 clamp(1rem, 4vw, 3rem) clamp(1rem, 2.6vw, 1.8rem); container-type: inline-size; pointer-events: none; }
+.box-vitrine__texte .fiche__badges { margin: 0 0 .4rem; }
+.box-vitrine__texte .titre-prix { margin-inline: auto; }
+.box-vitrine__texte h1 { color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / .35); }
+.box-vitrine__texte .fiche__prix { margin: .4rem 0 0; }
+.box-vitrine__corps { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding-bottom: clamp(2rem, 5vw, 4rem); }
+.box-vitrine__corps .box-fiche__compo { margin: 0; }
+.box-vitrine__corps .box-fiche__compo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box-vitrine__corps .box-fiche__compo img { width: 4.2rem; height: 4.2rem; }
+.box-vitrine__corps .fiche__description { margin-top: 0; }
+@media (max-width: 860px) {
+  .box-vitrine .fiche__principale { aspect-ratio: 4 / 3; border-radius: 24px; }
+  .box-vitrine__corps { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .box-vitrine__corps .box-fiche__compo ul { grid-template-columns: 1fr; } }
 html.mode-mobile .page-box-fiche main { padding-bottom: 5rem; }
 
 /* ---------- Identifiants de démonstration (mode démo seulement) : au-dessus du formulaire de connexion ---------- */
