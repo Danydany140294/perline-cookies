@@ -283,3 +283,12 @@ body:not(._) .comptes-demo code { font: 800 .98rem var(--police-texte); color: v
 body:not(._) .comptes-demo small { color: var(--encre, #3A1226); font-weight: 600; }
 body:not(._) .comptes-demo [data-compte-demo] { background: var(--encre, #3A1226); color: #FFE6D6; font-weight: 800; }
 body:not(._) .comptes-demo code { white-space: nowrap; overflow-wrap: normal; }
+/* Bandeau démo centré (titre, comptes, lignes, bouton, note), /login et /paiement : identifiants en gras, jamais coupés. */
+body:not(._) .comptes-demo { text-align: center; }
+body:not(._) .comptes-demo > div { flex: 1; min-width: 0; }
+body:not(._) .comptes-demo small { display: block; }
+body:not(._) .comptes-demo__liste dd { flex-direction: column; justify-content: center; align-items: center; gap: .25rem; }
+body:not(._) .comptes-demo__liste dd > span { max-width: 100%; }
+/* « Remplir » environ 30 % moins imposant (hauteur 38 → 27 px, padding et texte -30 %), mêmes couleurs ; zone tactile 44 px par une marge invisible. */
+body:not(._) .comptes-demo [data-compte-demo] { --h: 1.68rem; position: relative; margin-top: .3rem; padding: .29rem .78rem; font-size: .66rem; }
+body:not(._) .comptes-demo [data-compte-demo]::after { content: ""; position: absolute; inset: -.55rem -.4rem; border-radius: 999px; }
