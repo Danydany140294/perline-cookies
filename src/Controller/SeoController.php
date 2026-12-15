@@ -26,7 +26,7 @@ class SeoController extends AbstractController
             'start_url' => '/',
             'display' => 'browser',
             'background_color' => '#FAF7F2',
-            'theme_color' => '#9A6B58',
+            'theme_color' => '#62253E',
             'icons' => [
                 ['src' => '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
                 ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
