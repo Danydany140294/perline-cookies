@@ -71,6 +71,7 @@
                             <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1"{% if not inscription_ouverte() %} hidden{% endif %}>Je crée mon compte</button>
                         </div>
                         <div id="panneau-connexion" role="tabpanel" aria-labelledby="onglet-connexion">
+                            {% include 'component/_identifiants_demo.html.twig' with {champ_email: 'c-email', champ_mdp: 'c-mdp'} %}
                             <form id="formConnexion" action="{{ path('app_login') }}" method="post" novalidate>
                                 <div class="message message--erreur" id="erreurConnexion" hidden tabindex="-1">{{ i.icone('erreur') }}<div><strong>Connexion impossible</strong><span data-texte></span>
                                     <span data-confirmation hidden> <a href="{{ path('app_renvoyer_verification') }}">Renvoyer le lien de confirmation</a></span></div></div>

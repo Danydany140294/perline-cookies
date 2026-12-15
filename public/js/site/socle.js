@@ -131,6 +131,16 @@
     var lien = t.querySelector('a.tuile__lien, a.tuile__bouton');
     if (lien) { lien.click(); }
   });
+  /* ---------- Site de démonstration : « Remplir » recopie les identifiants d'un compte de démonstration dans les champs
+     indiqués par le bouton (data-champ-email / data-champ-mdp : page de connexion, étape connexion du paiement) ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-compte-demo]');
+    if (!b) { return; }
+    var email = document.getElementById(b.dataset.champEmail || 'email');
+    var mdp = document.getElementById(b.dataset.champMdp || 'password');
+    if (email && mdp) { email.value = b.dataset.email; mdp.value = b.dataset.mdp; mdp.focus(); }
+  });
+
   /* ---------- Titres sur UNE ligne ([data-une-ligne]) : le CSS donne une taille estimée d'après le nombre de lettres ;
      ici on la réduit pas à pas tant que le texte déborde (jamais coupé, jamais en points de suspension). ---------- */
   function uneLigne() {

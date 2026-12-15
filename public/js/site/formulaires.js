@@ -19,12 +19,5 @@
   });
   var resume = document.querySelector('.connexion .resume-erreurs');
   if (resume) { resume.focus(); }
-  // Site de démonstration : « Remplir » recopie les identifiants d'un compte de démonstration dans le formulaire
-  document.querySelectorAll('[data-compte-demo]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var email = document.getElementById('email');
-      var mdp = document.getElementById('password');
-      if (email && mdp) { email.value = b.dataset.email; mdp.value = b.dataset.mdp; mdp.focus(); }
-    });
-  });
+  // Site de démonstration : le bouton « Remplir » est géré par socle.js (toutes les pages où une connexion est demandée)
 })();
