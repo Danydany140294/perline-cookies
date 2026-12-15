@@ -19,4 +19,7 @@
         </dl>
         <small>Les données d'essai sont remises à neuf chaque nuit. Quelques actions sont désactivées (paramètres, utilisateurs, suppressions, mot de passe).</small>
     </div></div>
+{% elseif boutique.mode_demo and app.environment == 'dev' %}
+    {# Développement seulement : le mode démo est actif mais aucun compte de démonstration n'est configuré. #}
+    <p class="message message--alerte" role="note">Développement : mode démo actif, mais aucun compte de démonstration n'est configuré. Renseignez DEMO_CLIENT_EMAIL, DEMO_CLIENT_MDP, DEMO_ADMIN_EMAIL et DEMO_ADMIN_MDP dans .env.local, puis lancez « php bin/console app:demo:comptes ».</p>
 {% endif %}
