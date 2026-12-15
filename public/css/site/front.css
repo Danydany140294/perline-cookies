@@ -8,3 +8,9 @@
 @media (min-width: 1024px) { .cookies-liste[data-grille="g3"] .cookies-grille { max-width: 76.5%; width: auto; } }
 @media (min-width: 641px) { .vitrine-swiper .vitrine__carte { max-width: 76.5%; } }
 @media (max-width: 640px) { .vitrine-swiper .swiper-slide { width: 54vw; } }
+
+/* ---------- Fiche cookie : le nom tient sur UNE ligne ----------
+   Taille estimée d'après le nombre de lettres (--lettres, posé par le gabarit), bornée par la taille habituelle ;
+   socle.js la réduit encore si le texte déborde. Le nom n'est jamais coupé. */
+.fiche__achat { container-type: inline-size; }
+.fiche__achat h1[data-une-ligne] { white-space: nowrap; font-size: min(clamp(2rem, 4.4vw, 3.1rem), calc(100cqi / (var(--lettres, 20) * .5))); }

@@ -131,4 +131,19 @@
     var lien = t.querySelector('a.tuile__lien, a.tuile__bouton');
     if (lien) { lien.click(); }
   });
+  /* ---------- Titres sur UNE ligne ([data-une-ligne]) : le CSS donne une taille estimée d'après le nombre de lettres ;
+     ici on la réduit pas à pas tant que le texte déborde (jamais coupé, jamais en points de suspension). ---------- */
+  function uneLigne() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-une-ligne]"), function (t) {
+      t.style.fontSize = "";
+      var taille = parseFloat(getComputedStyle(t).fontSize), mini = 14;
+      while (t.scrollWidth > t.clientWidth + 1 && taille > mini) { taille -= 1; t.style.fontSize = taille + "px"; }
+    });
+  }
+  if (document.querySelector("[data-une-ligne]")) {
+    uneLigne();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(uneLigne); }
+    var minuteurLigne;
+    window.addEventListener("resize", function () { clearTimeout(minuteurLigne); minuteurLigne = setTimeout(uneLigne, 120); });
+  }
 })();

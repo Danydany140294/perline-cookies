@@ -38,7 +38,7 @@
                 {% if not dispo %}<span class="badge badge--brun">Indisponible</span>{% elseif p.isNouveaute() %}<span class="badge badge--rose">Nouveauté</span>{% endif %}
                 {% if dispo and p.isStockFaible() %}<span class="badge badge--or">Stock limité</span>{% endif %}
             </p>
-            <h1>{{ p.name }}</h1>
+            <h1 data-une-ligne style="--lettres: {{ p.name|length }}">{{ p.name }}</h1>
             <p class="fiche__prix">{{ p.prix|number_format(2, ',', ' ') }} €</p>
             <p class="fiche__description">{{ p.description ?: 'Description à venir.' }}</p>
 
