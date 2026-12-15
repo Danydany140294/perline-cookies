@@ -26,3 +26,7 @@ body:not(._) .mp-haut { padding-top: calc(1.1rem - 3px); padding-bottom: calc(.4
   body:not(._) .mp-haut { padding-top: calc(1.5rem - 3px); padding-bottom: calc(1.2rem - 2px); }
   body:not(._) .mp-haut h2 { font-size: clamp(calc(1.8rem - 3px), calc(2.6vw - 3px), calc(2.3rem - 3px)); }
 }
+
+/* ---------- Paiement : cartes (étapes et récapitulatif) 10 % plus petites, centrées ----------
+   Sur téléphone, les cartes gardent toute la largeur (les champs resteraient sinon trop étroits pour le doigt). */
+@media (min-width: 861px) { .pay { width: 90%; margin-inline: auto; } }
