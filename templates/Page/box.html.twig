@@ -31,9 +31,9 @@
                 {% for c in b.compositions %}{% set nb_pieces = nb_pieces + c.quantite %}{% endfor %}
                 {% set albox = allergenes_box(b) %}
                 <article class="box-carte" id="box-{{ b.id }}">
-                    <div class="box-carte__photo">{% if b.image %}{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 380px, 92vw', {}) }}{% endif %}<span class="badge badge--creme box-carte__pieces">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span></div>
+                    <div class="box-carte__photo">{% if b.image %}<a href="{{ lien_box(b) }}" tabindex="-1" aria-hidden="true">{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 380px, 92vw', {}) }}</a>{% endif %}<span class="badge badge--creme box-carte__pieces">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span></div>
                     <div class="box-carte__corps">
-                        <h3>{{ b.nom }}</h3>
+                        <h3><a class="box-carte__lien" href="{{ lien_box(b) }}">{{ b.nom }}</a></h3>
                         <p class="box-carte__desc">{{ b.description ?: 'Description à venir.' }}</p>
                         <details class="box-carte__compo"><summary>Voir la composition</summary>
                             {% if b.compositions|length %}

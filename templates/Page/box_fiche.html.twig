@@ -1,0 +1,106 @@
+{# Fiche d'une box toute prête : même structure que la fiche d'un cookie (photo, nom sur une ligne, prix, description,
+   composition, allergènes repliables, ajout au panier). Données lues en base : rien n'est saisi ici. #}
+{% extends 'base.html.twig' %}
+{% import 'component/_icones.html.twig' as i %}
+
+{% set b = box %}
+{% set albox = allergenes_box(b) %}
+{% set dispo_box = b.stockDisponible %}
+{% set nb_pieces = 0 %}
+{% for c in b.compositions %}{% set nb_pieces = nb_pieces + c.quantite %}{% endfor %}
+
+{% block title %}{{ b.nom }} - {{ boutique.nom_marque }}{% endblock %}
+{% block meta_description %}{% set d = (b.description ?: b.nom ~ ', box de cookies ' ~ boutique.nom_marque)|striptags %}{{ d|length > 155 ? d|slice(0, 154) ~ '…' : d }}{% endblock %}
+{% block page %}box-fiche{% endblock %}
+
+{% block body %}
+<div class="conteneur">
+    <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li><a href="{{ path('app_box') }}">Nos box</a></li><li aria-current="page">{{ b.nom }}</li></ol></nav>
+
+    <article class="fiche fiche--box" id="fiche" data-stock="{{ dispo_box }}">
+        <div class="fiche__galerie">
+            <div class="fiche__principale">
+                {% if b.image %}<div class="fiche__vue">{{ image('uploads/boxs/' ~ b.image, b.nom, '(min-width: 1024px) 560px, 92vw', {loading: 'eager', fetchpriority: 'high'}) }}</div>
+                {% else %}<div class="etat-vide">{{ i.icone('box') }}<p>Photo à venir.</p></div>{% endif %}
+            </div>
+        </div>
+
+        <div class="fiche__achat">
+            <p class="fiche__badges"><span class="badge badge--creme">{{ nb_pieces > 0 ? nb_pieces ~ ' cookies' : 'Nombre à venir' }}</span>
+                {% if dispo_box <= 0 %}<span class="badge badge--brun">Indisponible</span>{% elseif dispo_box < 5 %}<span class="badge badge--or">Stock limité</span>{% endif %}</p>
+            <h1 data-une-ligne style="--lettres: {{ b.nom|length }}">{{ b.nom }}</h1>
+            <p class="fiche__prix">{{ b.prix|number_format(2, ',', ' ') }} €</p>
+            <p class="fiche__description">{{ b.description ?: 'Description à venir.' }}</p>
+
+            <section class="box-fiche__compo" aria-labelledby="titreCompo">
+                <h2 id="titreCompo">Dans la box</h2>
+                {% if b.compositions|length %}
+                <ul>
+                    {% for c in b.compositions %}
+                    <li><a href="{{ lien_produit(c.produit) }}">{% if c.produit.image %}{{ image('uploads/produits/' ~ (c.produit.photoPrincipale ?: c.produit.image), '', '56px', {}) }}{% endif %}<span><b>{{ c.quantite }} ×</b> {{ c.produit.name }}</span></a></li>
+                    {% endfor %}
+                </ul>
+                {% else %}<p>Composition à venir.</p>{% endif %}
+            </section>
+
+            {# Allergènes : bloc repliable natif FERMÉ par défaut ; non renseigné = jamais « sans allergène » #}
+            <details class="allergenes-fiche" id="allergenes">
+                <summary>{{ i.icone('alerte') }}<span>Allergènes</span></summary>
+                <div class="allergenes-fiche__contenu">
+                {% if not albox.connus %}
+                    <p><strong>Information à venir.</strong> Contactez-nous avant de commander : {{ boutique.email_contact }}.</p>
+                {% elseif albox.liste is empty %}
+                    <p><strong>Aucun des 14 allergènes réglementaires</strong> dans les recettes.</p>
+                {% else %}
+                    <p class="allergenes-fiche__liste"><b>Contient :</b> {% for a in albox.liste %}<span>{{ a }}</span>{% endfor %}</p>
+                {% endif %}
+                <p class="allergenes-fiche__traces">Fabriqué dans un atelier qui manipule : {{ boutique.traces_atelier }}.</p>
+                </div>
+            </details>
+
+            {% if dispo_box > 0 %}
+            <form class="fiche__formulaire" id="formAchat" method="post" action="{{ path('app_panier_ajouter_box', {id: b.id}) }}" data-ajout data-nom="{{ b.nom }}">
+                <div class="fiche__ligne">
+                    <div><label class="etiquette-q" id="etqQ" for="qteChamp">Quantité</label>
+                    <div class="quantite" role="group" aria-labelledby="etqQ">
+                        <button type="button" data-q="-1" aria-label="Diminuer la quantité" disabled>{{ i.icone('retrait') }}</button>
+                        <input type="number" id="qteChamp" name="quantite" value="1" min="1" max="{{ dispo_box }}" inputmode="numeric" class="quantite__champ">
+                        <button type="button" data-q="1" aria-label="Augmenter la quantité"{% if dispo_box <= 1 %} disabled{% endif %}>{{ i.icone('plus') }}</button>
+                    </div></div>
+                    <p class="fiche__stock">{% if dispo_box < 5 %}Plus que {{ dispo_box }} disponible{{ dispo_box > 1 ? 's' : '' }}{% else %}En stock{% endif %}</p>
+                </div>
+                <button class="btn btn--primary fiche__ajouter" type="submit" id="btnAjouter">{{ i.icone('panier') }}Ajouter au panier</button>
+            </form>
+            {% else %}
+            <div class="message message--erreur" role="status" style="margin-bottom:1rem">{{ i.icone('info') }}<div><strong>Indisponible pour le moment</strong>Un des cookies de cette box est épuisé. Découvrez nos autres box ci-dessous.</div></div>
+            <button class="btn btn--primary fiche__ajouter" type="button" disabled>Indisponible</button>
+            {% endif %}
+            {% if box_personnalisable %}<p class="box-fiche__perso"><a href="{{ path('app_box') }}#composer">Ou composez votre propre box, cookie par cookie</a></p>{% endif %}
+        </div>
+    </article>
+
+    {% if dispo_box > 0 %}
+    <div class="achat-barre" id="achatBarre" hidden>
+        <div><strong>{{ b.nom }}</strong><span>{{ b.prix|number_format(2, ',', ' ') }} €</span></div>
+        <button class="btn btn--primary btn--sm" type="submit" form="formAchat">{{ i.icone('panier') }}Ajouter</button>
+    </div>
+    {% endif %}
+
+    {% if autres|length %}
+    <section class="complementaires" aria-labelledby="titreAutres">
+        <h2 id="titreAutres">D’autres box à offrir</h2>
+        <div class="grille-cartes complementaires__grille">
+            {% for a in autres %}
+            <article class="carte">
+                <a class="carte__lien" href="{{ lien_box(a) }}"><div class="carte__photo">{% if a.image %}{{ image('uploads/boxs/' ~ a.image, '', '(min-width: 1024px) 300px, 45vw', {}) }}{% endif %}</div>
+                <h3>{{ a.nom }}</h3>
+                <p class="carte__prix">{{ a.prix|number_format(2, ',', ' ') }} €</p></a>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}<script src="{{ asset('js/site/produit.js') }}" defer></script>{% endblock %}
