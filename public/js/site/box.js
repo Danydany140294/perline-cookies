@@ -40,7 +40,7 @@
     var h = '';
     var liste = []; saveurs.forEach(function (s) { for (var k = 0; k < qte[s.dataset.id]; k++) { liste.push(s); } });
     for (var i = 0; i < taille; i++) { h += liste[i] ? '<span class="case-box est-pleine"><img src="' + liste[i].dataset.img + '" alt="" width="64" height="64"></span>' : '<span class="case-box"></span>'; }
-    boite.innerHTML = h; boite.style.setProperty('--cols', COLS[taille] || 4);
+    boite.innerHTML = h; boite.style.setProperty('--cols', COLS[taille] || 4); boite.dataset.taille = taille;
     boite.setAttribute('aria-label', 'Aperçu de la box : ' + n + ' cookie' + (n > 1 ? 's' : '') + ' sur ' + taille);
     compte.textContent = n + ' sur ' + taille + ' cookies';
     prog.setAttribute('aria-valuemax', taille); prog.setAttribute('aria-valuenow', n); $('i', prog).style.width = Math.round(n / taille * 100) + '%';

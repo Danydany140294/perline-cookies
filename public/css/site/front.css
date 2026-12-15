@@ -14,3 +14,6 @@
    socle.js la réduit encore si le texte déborde. Le nom n'est jamais coupé. */
 .fiche__achat { container-type: inline-size; }
 .fiche__achat h1[data-une-ligne] { white-space: nowrap; font-size: min(clamp(2rem, 4.4vw, 3.1rem), calc(100cqi / (var(--lettres, 20) * .5))); }
+
+/* ---------- Composeur : la zone des cookies choisis 10 % plus petite pour la box de 6 seulement ---------- */
+.composeur__apercu .boite[data-taille="6"] { width: 90%; margin-inline: auto; }
