@@ -51,11 +51,9 @@ html.mode-mobile .page-produit main { padding-bottom: 5rem; }
    en bas, fabrication + saveurs + allergènes (2 colonnes). Si la tuile « Livraison offerte » est réaffichée dans
    l'administration, la disposition A d'origine revient (boxes et livraison empilées).
    Chaque tuile : photo (ou vidéo) en fond, voile dégradé pour la lisibilité, textes et boutons par-dessus.
-   Typographie des tuiles : Playfair Display (version A du point 12, la plus proche de la maquette) en attendant le choix.
+   Typographie des tuiles : celle du site (point 12, version B : DM Serif Display), pour la cohérence.
    ========================================================================== */
-@font-face { font-family: "Playfair Display"; src: url("../../fonts/playfair-display-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "Playfair Display"; src: url("../../fonts/playfair-display-latin-wght-italic.woff2") format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
-.bento { --police-tuile: "Playfair Display", var(--police-titre); --rayon-tuile: 20px; }
+.bento { --police-tuile: var(--police-titre); --rayon-tuile: 20px; }
 
 /* Grille (ordinateur) */
 @media (min-width: 761px) {
@@ -72,7 +70,7 @@ html.mode-mobile .page-produit main { padding-bottom: 5rem; }
 
 /* Toutes les tuiles */
 body:not(._) .bento .tuile { border-radius: var(--rayon-tuile); padding: clamp(1rem, 1.7vw, 1.45rem); box-shadow: 0 1px 2px rgb(var(--ombre-rgb) / .08), 0 10px 26px -14px rgb(var(--ombre-rgb) / .45); }
-body:not(._) .bento .tuile__titre { font-family: var(--police-tuile); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; }
+body:not(._) .bento .tuile__titre { font-family: var(--police-tuile); font-weight: 400; letter-spacing: -.01em; line-height: 1.1; }
 body:not(._) .bento .tuile__etiquette { font: 700 .7rem/1 var(--police-texte); letter-spacing: .16em; margin-bottom: .4rem; }
 body:not(._) .bento .tuile__fond img,
 body:not(._) .bento .tuile__fond video { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
@@ -92,8 +90,8 @@ body:not(._) .bento .tuile--titre .tuile__fond::after { display: none; }
 body:not(._) .bento .tuile--titre .tuile__fond { left: 34%; }   /* la vidéo occupe la droite, le texte a sa place à gauche */
 body:not(._) .bento .tuile--titre .tuile__fond img,
 body:not(._) .bento .tuile--titre .tuile__fond video { object-position: 50% 50%; }
-body:not(._) .bento .tuile--titre h1 { font: 600 clamp(2.4rem, 5.4vw, 4.75rem)/.98 var(--police-tuile); letter-spacing: -.015em; color: #fff; }
-body:not(._) .bento .tuile--titre h1 em { font-style: italic; font-weight: 500; color: var(--v-rose, #FF6B8F); position: relative; display: inline-block; padding-bottom: .16em; }
+body:not(._) .bento .tuile--titre h1 { font: 400 clamp(2.4rem, 5.4vw, 4.75rem)/.98 var(--police-tuile); letter-spacing: -.015em; color: #fff; }
+body:not(._) .bento .tuile--titre h1 em { font-style: italic; font-weight: 400; color: var(--v-rose, #FF6B8F); position: relative; display: inline-block; padding-bottom: .16em; }
 body:not(._) .bento .tuile--titre h1 em::after { content: ""; position: absolute; left: .04em; bottom: 0; width: 1.45em; height: 3px; border-radius: 3px; background: currentColor; }
 body:not(._) .bento .tuile--titre .tuile__texte { margin-top: .55rem; font-size: clamp(.95rem, 1.25vw, 1.08rem); line-height: 1.45; max-width: 27ch; color: #fff; }
 body:not(._) .bento .tuile--titre .tuile__bouton { margin-top: .9rem; min-height: 2.9rem; padding: .6em 1.5em; background: var(--v-framboise, #C2255C); color: #fff; border: 0; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); }

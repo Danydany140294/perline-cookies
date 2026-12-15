@@ -77,7 +77,7 @@
 
             {% if livraison.modes.livraison or boutique.fiche.mention_fabrication %}
             <ul class="fiche__reassure">
-                {% if livraison.modes.livraison %}<li>{{ i.icone('camion') }}<span>Livraison {{ livraison.transporteur }} : {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés après expédition.{% if seuil > 0 %} Offerte dès {{ seuil|number_format(0, ',', ' ') }} €.{% endif %}</span></li>{% endif %}
+                {% if livraison.modes.livraison %}<li>{{ i.icone('camion') }}<span>Livraison {{ livraison.transporteur }} : {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés après expédition.{% if seuil > 0 %} Offerte dès {{ seuil|number_format(0, ',', ' ') }}&nbsp;€.{% endif %}</span></li>{% endif %}
                 {# Mention de fabrication : réglage des Paramètres (vide = masquée) #}
                 {% if boutique.fiche.mention_fabrication %}<li>{{ i.icone('toque') }}<span>{{ boutique.fiche.mention_fabrication }}</span></li>{% endif %}
             </ul>
