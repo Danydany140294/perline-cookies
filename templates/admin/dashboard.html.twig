@@ -62,8 +62,8 @@
         <div class="card-header fw-bold">Ventes sur une période</div>
         <div class="card-body">
             <form method="get" action="{{ path('admin_dashboard') }}" class="row g-2 align-items-end mb-3" id="form-periode">
-                <div class="col-auto"><label class="form-label mb-0" for="periode-du">Du</label><input type="date" class="form-control" id="periode-du" name="du" value="{{ p.du|date('Y-m-d') }}" required data-visuel-masque></div>
-                <div class="col-auto"><label class="form-label mb-0" for="periode-au">Au (inclus)</label><input type="date" class="form-control" id="periode-au" name="au" value="{{ p.au|date('Y-m-d') }}" required data-visuel-masque></div>
+                <div class="col-auto"><label class="form-label mb-0" for="periode-du">Du</label><input type="date" class="form-control" id="periode-du" name="du" value="{{ p.du|date('Y-m-d') }}" required></div>
+                <div class="col-auto"><label class="form-label mb-0" for="periode-au">Au (inclus)</label><input type="date" class="form-control" id="periode-au" name="au" value="{{ p.au|date('Y-m-d') }}" required></div>
                 <div class="col-auto"><button type="submit" class="btn btn-primary">Afficher</button></div>
             </form>
             <div class="row g-3 mb-3 text-center">
@@ -83,7 +83,7 @@
                 {% endfor %}
                 </tbody>
             </table>
-            <small class="text-muted">Commandes datées par leur paiement, <span class="d-inline-block" data-visuel-masque>du {{ p.du|date('d/m/Y') }} au {{ p.au|date('d/m/Y') }}</span> inclus ; hors annulations, remboursements totaux, attentes et commandes à vérifier ; remboursements partiels déduits ; livraison comprise. Panier moyen = chiffre d'affaires TTC ÷ nombre de commandes.{% if p.sans_ht > 0 %} {{ p.sans_ht }} commande(s) antérieure(s) à la TVA figée : HT non disponible.{% endif %}</small>
+            <small class="text-muted">Commandes datées par leur paiement, <span class="d-inline-block">du {{ p.du|date('d/m/Y') }} au {{ p.au|date('d/m/Y') }}</span> inclus ; hors annulations, remboursements totaux, attentes et commandes à vérifier ; remboursements partiels déduits ; livraison comprise. Panier moyen = chiffre d'affaires TTC ÷ nombre de commandes.{% if p.sans_ht > 0 %} {{ p.sans_ht }} commande(s) antérieure(s) à la TVA figée : HT non disponible.{% endif %}</small>
         </div>
     </div>
 

@@ -60,7 +60,7 @@ d'essai sont remises à neuf chaque nuit.
 | Front | Twig, CSS et JavaScript maison (sans framework), polices hébergées, aucune ressource externe hors Stripe.js |
 | PDF | Dompdf (factures, avoirs) |
 | Infrastructure | Docker Compose, Caddy, age, rclone |
-| Qualité | PHPUnit, PHPStan, Playwright (parcours complets et tests visuels), GitHub Actions |
+| Qualité | PHPUnit, PHPStan, Playwright (parcours complets), GitHub Actions |
 
 ## Lancer en une commande (Docker)
 
@@ -82,7 +82,6 @@ php bin/phpunit                         # tests unitaires et fonctionnels
 vendor/bin/phpstan analyse              # analyse statique
 vendor/bin/php-cs-fixer check --diff    # mise en forme (règles @Symfony) ; « fix » pour corriger
 cd tests/e2e && npm ci && npm run e2e   # parcours complets dans un vrai navigateur (base jetable, Stripe simulé)
-cd tests/e2e && npm run visuel         # tests visuels des pages principales (ordinateur et mobile)
 ```
 
 L'intégration continue (GitHub Actions) installe, audite les dépendances (`composer audit`), vérifie le conteneur,
