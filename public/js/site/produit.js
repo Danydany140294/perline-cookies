@@ -46,9 +46,10 @@
     dlg.addEventListener('close', function () { btn.focus(); });
   }
 
-  /* Barre d'ajout mobile : visible tant que le bouton de la page n'est pas à l'écran */
+  /* Barre d'ajout mobile : visible seulement une fois le bouton de la page DÉPASSÉ (remonté au-dessus de l'écran).
+     Tant qu'il est plus bas (lecture de la description, des allergènes), la barre reste cachée : elle ne recouvre rien. */
   var barre = $('#achatBarre'), ajouter = $('#btnAjouter');
   if (barre && ajouter && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { barre.hidden = es[0].isIntersecting; }, { threshold: 0 }).observe(ajouter);
+    new IntersectionObserver(function (es) { barre.hidden = es[0].isIntersecting || es[0].boundingClientRect.top > 0; }, { threshold: 0 }).observe(ajouter);
   }
 })();

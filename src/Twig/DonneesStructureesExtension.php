@@ -55,7 +55,8 @@ class DonneesStructureesExtension extends AbstractExtension
             '@type' => 'Organization',
             'name' => $this->boutique->get('nom_marque'),
             'url' => $accueil,
-            'logo' => $this->absolue('icon-512.png', $accueil),
+            // Logo pour Google (résultats de recherche) : le logo entier sur fond blanc, carré, 600 px (minimum demandé : 112 px)
+            'logo' => $this->absolue('asset/logo-organisation.png', $accueil),
             'email' => $this->boutique->get('email_contact') ?: null,
         ]));
     }

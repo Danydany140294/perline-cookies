@@ -71,6 +71,7 @@
                             <button type="button" role="tab" id="onglet-creation" aria-controls="panneau-creation" aria-selected="false" tabindex="-1"{% if not inscription_ouverte() %} hidden{% endif %}>Je crée mon compte</button>
                         </div>
                         <div id="panneau-connexion" role="tabpanel" aria-labelledby="onglet-connexion">
+                            {% include 'component/_identifiants_demo.html.twig' with {champ_email: 'c-email', champ_mdp: 'c-mdp'} %}
                             <form id="formConnexion" action="{{ path('app_login') }}" method="post" novalidate>
                                 <div class="message message--erreur" id="erreurConnexion" hidden tabindex="-1">{{ i.icone('erreur') }}<div><strong>Connexion impossible</strong><span data-texte></span>
                                     <span data-confirmation hidden> <a href="{{ path('app_renvoyer_verification') }}">Renvoyer le lien de confirmation</a></span></div></div>
@@ -146,6 +147,7 @@
                         <details class="pay-nouvelle-adresse"{% if adresses is empty %} open{% endif %}>
                             <summary>{{ adresses is empty ? 'Ajouter mon adresse de livraison' : 'Ajouter une autre adresse' }}</summary>
                             {{ form_start(form_adresse, {attr: {class: 'pay-form-adresse', novalidate: 'novalidate'}}) }}
+                                <p class="pay-form-adresse__titre" aria-hidden="true">{{ i.icone('epingle') }} Nouvelle adresse de livraison</p>
                                 {{ form_widget(form_adresse) }}
                                 <p class="aide">Pays : France (continentale, hors Corse).</p>
                                 <p class="pay-actions"><button class="btn btn--secondary" type="submit">Enregistrer l'adresse</button></p>

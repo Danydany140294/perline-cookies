@@ -56,10 +56,12 @@
   }
 
   /* Vidéo d'une tuile du bento : chargée APRÈS la grande tuile (au chargement complet de la page, puis un court délai), jamais en économie de données ni en mouvement réduit ; image fixe en attendant ; en pause hors écran */
-  var tv = document.querySelector('video[data-tuile-video]');
-  if (tv && !reduit && !(navigator.connection && navigator.connection.saveData)) {
+  /* Vidéos des tuiles (grande tuile et tuiles avec une vidéo envoyée) : WebM si le navigateur le lit, sinon MP4 */
+  document.querySelectorAll('video[data-tuile-video]').forEach(function (tv) {
+  if (!reduit && !(navigator.connection && navigator.connection.saveData)) {
     var demarre = function () {
-      tv.src = tv.getAttribute('data-tuile-src');
+      var webm = tv.getAttribute('data-tuile-webm');
+      tv.src = webm && tv.canPlayType('video/webm; codecs="vp9"') ? webm : tv.getAttribute('data-tuile-src');
       tv.addEventListener('playing', function () { tv.classList.add('est-pret'); }, { once: true });
       tv.play().catch(function () {});
       if ('IntersectionObserver' in window) { new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { tv.play().catch(function () {}); } else { tv.pause(); } }); }).observe(tv); }
@@ -67,6 +69,7 @@
     var apres = function () { setTimeout(demarre, 600); };
     if (document.readyState === 'complete') { apres(); } else { window.addEventListener('load', apres, { once: true }); }
   }
+  });
 
   /* Variante « tuiles » : décalage en cascade (index lu dans l'ordre du DOM) */
   document.querySelectorAll('.bento .tuile').forEach(function (t, i) { t.style.setProperty('--i', i); });

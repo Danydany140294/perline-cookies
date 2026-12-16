@@ -2,8 +2,10 @@
 
 namespace App\Controller;
 
+use App\Entity\Box;
 use App\Repository\BoxRepository;
 use App\Repository\ProduitRepository;
+use App\Twig\SiteExtension;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -58,6 +60,33 @@ final class BoxController extends AbstractController
             'boxes_fixes' => $boxesFixes,
             'box_personnalisable' => $boxPersonnalisable,
             'produits' => $produits,
+        ]);
+    }
+
+    /**
+     * Fiche d'une box toute prête (comme la fiche d'un cookie) : /box/{id}/{nom-de-la-box}. Seules les box fixes actives
+     * de la boutique ont une fiche ; la box personnalisable se compose sur la page des box. Mauvais nom : redirection.
+     */
+    #[Route('/box/{id}/{slug}', name: 'app_box_fiche', requirements: ['id' => '\d+', 'slug' => '[a-z0-9-]*'], defaults: ['slug' => ''], methods: ['GET'])]
+    public function fiche(int $id, string $slug, BoxRepository $boxRepository): Response
+    {
+        $box = $boxRepository->find($id);
+        if (!$box instanceof Box || 'fixe' !== $box->getType() || null !== $box->getCreateur() || !$box->isActive()) {
+            throw $this->createNotFoundException('Cette box n\'est pas (ou plus) proposée.');
+        }
+        $exact = SiteExtension::slug((string) $box->getNom());
+        if ($slug !== $exact) {
+            return $this->redirectToRoute('app_box_fiche', ['id' => $id, 'slug' => $exact], Response::HTTP_MOVED_PERMANENTLY);
+        }
+        $autres = array_values(array_filter(
+            $boxRepository->findBy(['type' => 'fixe', 'isActive' => true, 'createur' => null], ['nom' => 'ASC']),
+            static fn (Box $b): bool => $b->getId() !== $box->getId(),
+        ));
+
+        return $this->render('Page/box_fiche.html.twig', [
+            'box' => $box,
+            'autres' => \array_slice($autres, 0, 3),
+            'box_personnalisable' => $boxRepository->findOneBy(['type' => 'personnalisable', 'isActive' => true, 'createur' => null]),
         ]);
     }
 }

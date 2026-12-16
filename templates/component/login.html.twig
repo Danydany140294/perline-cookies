@@ -17,6 +17,7 @@
                 {% if 'Trop de tentatives' in error.message %}{{ error.message }}{% else %}{{ error.messageKey|trans(error.messageData, 'security') }}{% endif %}
                 Vérifiez votre saisie ou <a href="{{ path('app_forgot_password_request') }}">réinitialisez votre mot de passe</a>.</div></div>
         {% endif %}
+        {% include 'component/_identifiants_demo.html.twig' %}
         <form method="post" action="{{ path('app_login') }}" novalidate>
             <div class="champ{{ error ? ' est-erreur' : '' }}"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" value="{{ last_username }}" autocomplete="email" inputmode="email" required autofocus></div>
             <div class="champ"><label for="password">Mot de passe</label><div class="mdp-ligne"><input id="password" name="password" type="password" autocomplete="current-password" required><button class="btn btn--ghost btn--sm" type="button" data-montre-mdp aria-pressed="false" aria-controls="password">Afficher</button></div></div>
@@ -25,20 +26,6 @@
             <button class="btn btn--primary connexion__envoi" type="submit">Se connecter</button>
         </form>
         {% if inscription_ouverte() %}<p class="connexion__bas">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte</a></p>{% endif %}
-        {% set comptes = comptes_demo() %}
-        {% if comptes is not empty %}
-            <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<div>
-                <strong>Site de démonstration : essayez les deux rôles</strong>
-                <dl class="comptes-demo__liste">
-                    {% for c in comptes %}
-                        <dt>{{ c.libelle }}</dt>
-                        <dd><span>E-mail : <code>{{ c.email }}</code></span> <span>Mot de passe : <code>{{ c.motDePasse }}</code></span>
-                            <button class="btn btn--ghost btn--sm" type="button" data-compte-demo data-email="{{ c.email }}" data-mdp="{{ c.motDePasse }}">Remplir</button></dd>
-                    {% endfor %}
-                </dl>
-                <small>Les données d'essai sont remises à neuf chaque nuit. Quelques actions sont désactivées (paramètres, utilisateurs, suppressions, mot de passe).</small>
-            </div></div>
-        {% endif %}
     </div>
     </div>
 </div>

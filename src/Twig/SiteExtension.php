@@ -3,6 +3,7 @@
 namespace App\Twig;
 
 use App\Demo\ComptesDemo;
+use App\Entity\Box;
 use App\Entity\Produit;
 use App\Repository\ProduitRepository;
 use App\Security\GardeDemo;
@@ -42,6 +43,7 @@ class SiteExtension extends AbstractExtension
         return [
             new TwigFunction('catalogue_recherche', $this->catalogueRecherche(...)),
             new TwigFunction('lien_produit', $this->lienProduit(...)),
+            new TwigFunction('lien_box', $this->lienBox(...)),
             new TwigFunction('photo_url', $this->photoUrl(...)),
             // Thème du site (couleurs et polices), réglé dans les Paramètres de la boutique ; toujours une valeur connue
             new TwigFunction('theme_site', fn (): string => $this->parametres->theme()),
@@ -106,6 +108,16 @@ class SiteExtension extends AbstractExtension
         } catch (RouteNotFoundException) {
             return $this->urls->generate('app_produits').'#cookie-'.$produit->getId();
         }
+    }
+
+    /** Adresse de la fiche d'une box toute prête : /box/{id}/{nom-de-la-box} (la box personnalisable : le composeur). */
+    public function lienBox(Box $box): string
+    {
+        if ('fixe' !== $box->getType()) {
+            return $this->urls->generate('app_box').'#composer';
+        }
+
+        return $this->urls->generate('app_box_fiche', ['id' => $box->getId(), 'slug' => self::slug((string) $box->getNom())]);
     }
 
     /** Nom du cookie pour l'adresse : minuscules, sans accent ni espace (« Cookie Caramel Salé » => « cookie-caramel-sale ») */

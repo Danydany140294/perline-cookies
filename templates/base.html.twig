@@ -23,8 +23,8 @@
     <meta name="twitter:card" content="summary_large_image">
 
     {# Polices hébergées sur le site (aucun appel à un service extérieur) #}
-    <link rel="preload" href="{{ asset('fonts/fraunces-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ asset('fonts/dm-sans-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/dm-serif-display-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 
     {# Feuilles propres à une page (bibliothèque hébergée, ex. Swiper), chargées avant le style du site #}
     {% block stylesheets %}{% endblock %}
@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="{{ asset('css/site/style.css') }}">
     {% block styles_page %}{% endblock %}
     <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/site/front.css') }}">
     {# Thème du site (Paramètres de la boutique → Apparence) : chargé en dernier ; « perline » est le thème de base, sans fichier #}
     {% if theme != 'perline' %}<link rel="stylesheet" href="{{ asset('css/site/themes/' ~ theme ~ '.css') }}">{% endif %}
 </head>

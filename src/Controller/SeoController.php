@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\BoxRepository;
 use App\Repository\ProduitRepository;
 use App\Service\IdentiteBoutique;
 use App\Twig\SiteExtension;
@@ -25,7 +26,7 @@ class SeoController extends AbstractController
             'start_url' => '/',
             'display' => 'browser',
             'background_color' => '#FAF7F2',
-            'theme_color' => '#9A6B58',
+            'theme_color' => '#62253E',
             'icons' => [
                 ['src' => '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
                 ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
@@ -70,7 +71,7 @@ class SeoController extends AbstractController
     }
 
     #[Route('/sitemap.xml', name: 'app_sitemap', methods: ['GET'])]
-    public function sitemap(ProduitRepository $produits): Response
+    public function sitemap(ProduitRepository $produits, BoxRepository $boxes): Response
     {
         // Date de dernière modification du catalogue (pour les pages qui l'affichent)
         $catalogue = null;
@@ -94,6 +95,11 @@ class SeoController extends AbstractController
             $url = $this->generateUrl('app_produit', ['id' => $produit->getId(), 'slug' => SiteExtension::slug((string) $produit->getName())], UrlGeneratorInterface::ABSOLUTE_URL);
             $date = $produit->getDateModification() ?? $produit->getDateCreation();
             $xml .= '  <url><loc>'.htmlspecialchars($url, ENT_XML1).'</loc>'.(null !== $date ? '<lastmod>'.$date->format('Y-m-d').'</lastmod>' : '').'<priority>0.7</priority></url>'."\n";
+        }
+        // Fiche de chaque box toute prête en vente
+        foreach ($boxes->findBy(['type' => 'fixe', 'isActive' => true, 'createur' => null], ['id' => 'ASC']) as $box) {
+            $url = $this->generateUrl('app_box_fiche', ['id' => $box->getId(), 'slug' => SiteExtension::slug((string) $box->getNom())], UrlGeneratorInterface::ABSOLUTE_URL);
+            $xml .= '  <url><loc>'.htmlspecialchars($url, ENT_XML1).'</loc><priority>0.6</priority></url>'."\n";
         }
         $xml .= '</urlset>'."\n";
 

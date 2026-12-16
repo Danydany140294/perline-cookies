@@ -38,7 +38,7 @@
 
         <aside class="composeur__apercu" aria-labelledby="titreApercu">
             <h3 id="titreApercu">Votre box</h3>
-            <div class="boite" id="boite" role="img" aria-label="Aperçu de la box : 0 cookie sur {{ taille }}"></div>
+            <div class="boite" id="boite" data-taille="{{ taille }}" role="img" aria-label="Aperçu de la box : 0 cookie sur {{ taille }}"></div>
             <p class="composeur__compte" id="compteBox" role="status" aria-live="polite"></p>
             <div class="progression" role="progressbar" aria-valuemin="0" aria-valuemax="{{ taille }}" aria-valuenow="0" aria-label="Cookies choisis" id="progBox"><i style="width:0"></i></div>
             <p class="composeur__allerg" id="allergBox"><b>Allergènes :</b> choisissez des saveurs.</p>

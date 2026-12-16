@@ -3,8 +3,8 @@
 namespace App\Command;
 
 use App\Demo\BloqueurEmailsDemo;
-use App\Demo\ComptesDemo;
 use App\Demo\DonneesDemo;
+use App\Demo\InstallationComptesDemo;
 use App\Demo\PurgeDemo;
 use App\Entity\Adresse;
 use App\Entity\Box;
@@ -17,7 +17,6 @@ use App\Entity\Produit;
 use App\Entity\User;
 use App\Enum\CommandeStatut;
 use App\Enum\ModeLivraison;
-use App\Security\GardeDemo;
 use App\Service\CalculTva;
 use App\Service\ChangementStatutCommande;
 use App\Service\CommandeService;
@@ -73,7 +72,7 @@ class DemoInstallerCommand extends Command
         private ImagesResponsives $images,
         private IdentiteBoutique $boutique,
         private BloqueurEmailsDemo $bloqueur,
-        private ComptesDemo $comptesDemo,
+        private InstallationComptesDemo $installationComptes,
         private PurgeDemo $purge,
         #[Autowire('%kernel.project_dir%')] private string $racine,
     ) {
@@ -357,25 +356,9 @@ class DemoInstallerCommand extends Command
      */
     private function creerComptesDemo(): array
     {
-        $clientDemo = null;
-        $crees = [];
-        foreach ($this->comptesDemo->comptes() as $compte) {
-            $utilisateur = (new User())->setEmail($compte['email'])->setPrenom($compte['prenom'])->setNom('Démo')
-                ->setRoles([$compte['role']])->setEmailVerifie(true)->setDateInscription(new \DateTime('-60 days'));
-            $utilisateur->setPassword($this->hacheur->hashPassword($utilisateur, $compte['motDePasse']));
-            if (GardeDemo::ROLE_CLIENT_DEMO === $compte['role']) {
-                $adresse = (new Adresse())->setNom('Domicile')->setRue('1 rue de la Démonstration')->setCodePostal('69002')
-                    ->setVille('Lyon')->setPays('France')->setTelephone('0639980999')->setParDefaut(true);
-                $utilisateur->addAdresse($adresse);
-                $this->em->persist($adresse);
-                $clientDemo = $utilisateur;
-            }
-            $this->em->persist($utilisateur);
-            $crees[] = $compte['email'];
-        }
-        $this->em->flush();
+        $resultat = $this->installationComptes->installer();
 
-        return [$clientDemo, $crees];
+        return [$resultat['client'], $resultat['crees']];
     }
 
     private function creerFaq(): int

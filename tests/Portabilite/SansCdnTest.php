@@ -39,7 +39,7 @@ class SansCdnTest extends TestCase
     {
         $public = dirname(__DIR__, 2).'/public/';
         // CSS maison (plus de Tailwind ni de Font Awesome), polices hébergées dans public/fonts
-        foreach (['css/site/base.css', 'css/site/finitions.css', 'vendor/swiper/swiper-bundle.min.js', 'fonts/fraunces-latin-wght-normal.woff2', 'fonts/dm-sans-latin-wght-normal.woff2', 'fonts/pacifico-latin-400-normal.woff2'] as $f) {
+        foreach (['css/site/base.css', 'css/site/finitions.css', 'vendor/swiper/swiper-bundle.min.js', 'fonts/dm-serif-display-latin-400-normal.woff2', 'fonts/inter-latin-wght-normal.woff2', 'fonts/pacifico-latin-400-normal.woff2'] as $f) {
             $this->assertFileExists($public.$f);
         }
         foreach (['css/tailwind.css', 'vendor/fontawesome'] as $f) {

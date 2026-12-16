@@ -30,7 +30,7 @@ class TuilesAccueilTest extends TestCase
     {
         $tuiles = TuilesAccueil::resoudre([], $this->produit('Pistache'), false);
 
-        $this->assertSame(['titre', 'vedette', 'boxes', 'livraison', 'saveurs', 'artisan', 'info'], array_column($tuiles, 'role'), 'Sept tuiles ; « nouveauté » absente sans vraie nouveauté.');
+        $this->assertSame(['titre', 'vedette', 'boxes', 'saveurs', 'artisan', 'info'], array_column($tuiles, 'role'), 'Six tuiles (maquette) : « livraison » masquée par défaut, « nouveauté » absente sans vraie nouveauté.');
         $this->assertSame('Cookies d\'exception', $this->par($tuiles, 'titre')['titre']);
         $this->assertSame('Pistache', $this->par($tuiles, 'vedette')['produit']->getName());
         $this->assertNull($this->par($tuiles, 'artisan')['image'], 'Aucune photo inventée.');
@@ -60,6 +60,14 @@ class TuilesAccueilTest extends TestCase
 
         $this->assertNotContains('livraison', $roles);
         $this->assertContains('titre', $roles, 'La grande tuile titre porte le seul h1 de la page.');
+    }
+
+    public function testLaTuileLivraisonMasqueeParDefautRevientQuandLAdministrationLAffiche(): void
+    {
+        $affichee = ['livraison' => (new TuileAccueil())->setRole('livraison')->setActive(true)];
+
+        $this->assertNotContains('livraison', array_column(TuilesAccueil::resoudre([], null, false), 'role'));
+        $this->assertContains('livraison', array_column(TuilesAccueil::resoudre($affichee, null, false), 'role'));
     }
 
     public function testLOrdreSaisiChangeLaPosition(): void

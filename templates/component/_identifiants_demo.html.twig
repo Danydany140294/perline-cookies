@@ -1,0 +1,25 @@
+{# Identifiants de démonstration, partout où une connexion est demandée (page de connexion, étape « Mes informations »
+   du paiement). Affichés SEULEMENT en mode démonstration (comptes_demo() est vide sinon) et seulement pour les deux
+   comptes de démonstration (client et administrateur « démo » restreint), lus dans la configuration (.env) : jamais le
+   vrai compte administrateur. « Remplir » copie les identifiants dans les champs du formulaire voisin.
+   Paramètres : champ_email / champ_mdp = id des champs à remplir (par défaut « email » et « password »). #}
+{% import 'component/_icones.html.twig' as i %}
+{% set comptes = comptes_demo() %}
+{% if comptes is not empty %}
+    <div class="message message--alerte comptes-demo" role="note">{{ i.icone('info') }}<span class="comptes-demo__tampon" aria-hidden="true">Démo</span><div>
+        <strong class="comptes-demo__titre">Site de démonstration : essayez les deux rôles</strong>
+        <dl class="comptes-demo__liste">
+            {% for c in comptes %}
+                <div class="comptes-demo__compte">
+                    <dt>{{ c.libelle }}</dt>
+                    <dd><span>E-mail : <code>{{ c.email }}</code></span> <span>Mot de passe : <code>{{ c.motDePasse }}</code></span>
+                        <button class="btn btn--ghost btn--sm" type="button" data-compte-demo data-email="{{ c.email }}" data-mdp="{{ c.motDePasse }}" data-champ-email="{{ champ_email|default('email') }}" data-champ-mdp="{{ champ_mdp|default('password') }}">Remplir</button></dd>
+                </div>
+            {% endfor %}
+        </dl>
+        <small>Les données d'essai sont remises à neuf chaque nuit. Quelques actions sont désactivées (paramètres, utilisateurs, suppressions, mot de passe).</small>
+    </div></div>
+{% elseif boutique.mode_demo and app.environment == 'dev' %}
+    {# Développement seulement : le mode démo est actif mais aucun compte de démonstration n'est configuré. #}
+    <p class="message message--alerte" role="note">Développement : mode démo actif, mais aucun compte de démonstration n'est configuré. Renseignez DEMO_CLIENT_EMAIL, DEMO_CLIENT_MDP, DEMO_ADMIN_EMAIL et DEMO_ADMIN_MDP dans .env.local, puis lancez « php bin/console app:demo:comptes ».</p>
+{% endif %}

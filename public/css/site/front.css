@@ -1,0 +1,316 @@
+/* ==========================================================================
+   FRONT (chargé après finitions.css, avant le thème) : réglages fins de la session « front/finitions ».
+   Une section par point ; aucune couleur de marque en dur (tout passe par les jetons de base.css / finitions.css).
+   ========================================================================== */
+
+/* ---------- Page cookies : cartes 10 % plus petites (grille et carrousel « À la une ») ---------- */
+.cookies-liste .cookies-grille { width: 90%; margin-inline: auto; }
+@media (min-width: 1024px) { .cookies-liste[data-grille="g3"] .cookies-grille { max-width: 76.5%; width: auto; } }
+@media (min-width: 641px) { .vitrine-swiper .vitrine__carte { max-width: 76.5%; } }
+@media (max-width: 640px) { .vitrine-swiper .swiper-slide { width: 54vw; } }
+
+/* ---------- Fiche cookie : le nom tient sur UNE ligne ----------
+   Taille estimée d'après le nombre de lettres (--lettres, posé par le gabarit), bornée par la taille habituelle ;
+   socle.js la réduit encore si le texte déborde. Le nom n'est jamais coupé. */
+.fiche__achat { container-type: inline-size; }
+.fiche__achat h1[data-une-ligne] { white-space: nowrap; font-size: min(clamp(2rem, 4.4vw, 3.1rem), calc(100cqi / (var(--lettres, 20) * .5))); }
+
+/* ---------- Composeur : la zone des cookies choisis 10 % plus petite pour la box de 6 seulement ---------- */
+.composeur__apercu .boite[data-taille="6"] { width: 90%; margin-inline: auto; }
+
+/* ---------- Panier (fenêtre) : titre 3 px plus petit, bande du titre 5 px moins haute ---------- */
+body:not(._) .mp-haut h2 { font-size: calc(1.7rem - 3px); }
+body:not(._) .mp-haut { padding-top: calc(1.1rem - 3px); padding-bottom: calc(.4rem - 2px); }
+@media (max-width: 760px) { body:not(._) .mp-haut { padding-block: calc(.6rem - 2.5px); } }
+@media (min-width: 761px) {
+  body:not(._) .mp-haut { padding-top: calc(1.5rem - 3px); padding-bottom: calc(1.2rem - 2px); }
+  body:not(._) .mp-haut h2 { font-size: clamp(calc(1.8rem - 3px), calc(2.6vw - 3px), calc(2.3rem - 3px)); }
+}
+/* Bandeau « Votre panier » 15 % moins haut (titre inchangé, bouton fermer centré verticalement) :
+   ordinateur 82 → 70 px (marges haut et bas égales) ; mobile 58 → 49,5 px (bouton fermer 40 px au lieu de 44). */
+body:not(._) .mp-haut { align-items: center; }
+@media (min-width: 761px) { body:not(._) .mp-haut { padding-block: .8rem; } }
+@media (max-width: 760px) {
+  body:not(._) .mp-haut { padding-block: .3rem; }
+  body:not(._) .mp-haut .icone-bouton { width: 2.5rem; height: 2.5rem; min-width: 0; min-height: 0; }
+  body:not(._) .mp-haut .icone-bouton::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; } /* zone tactile gardée à 44 px */
+}
+
+/* ---------- Paiement : cartes (étapes et récapitulatif) 10 % plus petites, centrées ----------
+   Sur téléphone, les cartes gardent toute la largeur (les champs resteraient sinon trop étroits pour le doigt). */
+@media (min-width: 861px) { .pay { width: 90%; margin-inline: auto; } }
+
+/* ---------- Mobile : cartes des box 10 % plus petites ; pied de page moins haut ---------- */
+@media (max-width: 639px) { .boxes-grille > .box-carte { width: 90%; justify-self: center; } }
+html.mode-mobile .perline-footer .footer-inner { padding-top: .55rem; }
+html.mode-mobile .perline-footer .footer-brand { padding-bottom: .45rem; gap: .7rem; }
+html.mode-mobile .perline-footer .footer-logo { height: 38px; }
+html.mode-mobile .perline-footer .footer-tagline { font-size: .95rem; }
+html.mode-mobile .perline-footer .footer-col-title { min-height: 44px; padding-block: .4rem; }   /* 44 px : taille minimale d'une cible tactile */
+html.mode-mobile .perline-footer .footer-bottom-inner { padding-block: .35rem; }
+
+/* ---------- Mobile, fiche produit : rien n'est caché par les barres fixes du bas ----------
+   Un lien vers #allergenes s'arrête au-dessus des barres ; le bas de la fiche garde la place de la barre d'ajout. */
+html.mode-mobile .allergenes-fiche { scroll-margin-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
+html.mode-mobile .page-produit main { padding-bottom: 5rem; }
+
+/* ==========================================================================
+   ACCUEIL : MOSAÏQUE DE LA MAQUETTE (maquette-accueil.png)
+   Grille : en haut, grande tuile titre (2 colonnes) + cookie vedette + boxes (toute la hauteur) ;
+   en bas, fabrication + saveurs + allergènes (2 colonnes). Si la tuile « Livraison offerte » est réaffichée dans
+   l'administration, la disposition A d'origine revient (boxes et livraison empilées).
+   Chaque tuile : photo (ou vidéo) en fond, voile dégradé pour la lisibilité, textes et boutons par-dessus.
+   Typographie des tuiles : celle du site (point 12, version B : DM Serif Display), pour la cohérence.
+   ========================================================================== */
+.bento { --police-tuile: var(--police-titre); --rayon-tuile: 20px; }
+
+/* Grille (ordinateur) */
+@media (min-width: 761px) {
+  body[data-heros="a"]:not(._) .bento:not(:has(.tuile--livraison)) {
+    grid-template-areas: "titre titre vedette boxes" "titre titre vedette boxes" "artisan saveurs allerg allerg";
+    grid-template-rows: repeat(2, clamp(118px, 12.3vw, 172px)) clamp(150px, 15.2vw, 212px); grid-auto-rows: unset;
+    gap: clamp(.6rem, 1vw, .85rem);
+  }
+}
+/* Grille (mobile) : sans tuile livraison, la tuile boxes prend toute la largeur */
+@media (max-width: 760px) {
+  body:not(._) .bento:not(:has(.tuile--livraison)) { grid-template-areas: "titre titre" "titre titre" "vedette boxes" "vedette boxes" "saveurs artisan" "allerg allerg"; grid-template-rows: 132px 132px 118px 118px 160px 128px; gap: .55rem; }
+}
+
+/* Toutes les tuiles */
+body:not(._) .bento .tuile { border-radius: var(--rayon-tuile); padding: clamp(1rem, 1.7vw, 1.45rem); box-shadow: 0 1px 2px rgb(var(--ombre-rgb) / .08), 0 10px 26px -14px rgb(var(--ombre-rgb) / .45); }
+body:not(._) .bento .tuile__titre { font-family: var(--police-tuile); font-weight: 400; letter-spacing: -.01em; line-height: 1.1; }
+body:not(._) .bento .tuile__etiquette { font: 700 .7rem/1 var(--police-texte); letter-spacing: .16em; margin-bottom: .4rem; }
+body:not(._) .bento .tuile__fond img,
+body:not(._) .bento .tuile__fond video { width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+/* Bouton flèche : rond blanc, flèche bordeaux ; vers le haut à droite sur la tuile vedette (comme la maquette) */
+body:not(._) .bento .tuile__fleche { width: 2.35rem; height: 2.35rem; background: #fff; color: var(--bordeaux, var(--brun)); box-shadow: 0 4px 12px rgb(0 0 0 / .14); }
+body:not(._) .bento .tuile__fleche svg { width: 1.05rem; height: 1.05rem; }
+body:not(._) .bento .tuile--vedette .tuile__fleche { rotate: -45deg; }
+body:not(._) .bento .tuile--vedette:hover .tuile__fleche { rotate: 0deg; }
+/* Voile des tuiles photo à texte clair : sombre en bas seulement, la photo reste lumineuse en haut */
+body:not(._) .bento .tuile--photo::before { background: linear-gradient(to top, rgb(var(--sombre-rgb) / .82) 0, rgb(var(--sombre-rgb) / .55) 32%, rgb(var(--sombre-rgb) / 0) 62%); }
+
+/* Grande tuile : vidéo en fond, voile bordeaux à gauche (sous le texte), la vidéo reste vive à droite */
+body:not(._) .bento .tuile--titre { padding: clamp(1.4rem, 3.6vw, 3.2rem); gap: .5rem; background: var(--bordeaux, var(--noir-choco)); }
+body:not(._) .bento .tuile--titre::before { display: none; }
+body:not(._) .bento .tuile--titre.tuile--photo::before { display: block; z-index: 1; inset: 0; width: auto; aspect-ratio: auto; filter: none; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--ombre-rgb)) 0, rgb(var(--ombre-rgb)) 34%, rgb(var(--ombre-rgb) / .5) 46%, rgb(var(--ombre-rgb) / 0) 62%); }
+body:not(._) .bento .tuile--titre .tuile__fond::after { display: none; }
+body:not(._) .bento .tuile--titre .tuile__fond { left: 34%; }   /* la vidéo occupe la droite, le texte a sa place à gauche */
+body:not(._) .bento .tuile--titre .tuile__fond img,
+body:not(._) .bento .tuile--titre .tuile__fond video { object-position: 50% 50%; }
+body:not(._) .bento .tuile--titre h1 { font: 400 clamp(2.4rem, 5.4vw, 4.75rem)/.98 var(--police-tuile); letter-spacing: -.015em; color: #fff; }
+body:not(._) .bento .tuile--titre h1 em { font-style: italic; font-weight: 400; color: var(--v-rose, #FF6B8F); position: relative; display: inline-block; padding-bottom: .16em; }
+body:not(._) .bento .tuile--titre h1 em::after { content: ""; position: absolute; left: .04em; bottom: 0; width: 1.45em; height: 3px; border-radius: 3px; background: currentColor; }
+body:not(._) .bento .tuile--titre .tuile__texte { margin-top: .55rem; font-size: clamp(.95rem, 1.25vw, 1.08rem); line-height: 1.45; max-width: 27ch; color: #fff; }
+body:not(._) .bento .tuile--titre .tuile__bouton { margin-top: .9rem; min-height: 2.9rem; padding: .6em 1.5em; background: var(--v-framboise, #C2255C); color: #fff; border: 0; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .55); }
+body:not(._) .bento .tuile--titre .tuile__bouton:hover { background: #A11D4C; }
+
+/* Cookie vedette : photo du cookie, nom en serif blanc, prix en pastille rose */
+body:not(._) .bento .tuile--vedette.tuile--photo .tuile__prixpastille { margin-top: .55rem; padding: .3em .9em; background: var(--v-rose, #FF6B8F); color: var(--encre, var(--brun)); font: 700 .98rem/1.1 var(--police-texte); }
+body:not(._) .bento .tuile--vedette .tuile__titre,
+body:not(._) .bento .tuile--boxes .tuile__titre,
+body:not(._) .bento .tuile--artisan .tuile__titre { font-size: clamp(1.2rem, 1.85vw, 1.6rem); }
+
+/* Saveurs : photo claire (cookies en bas), chiffre et texte bordeaux centrés en haut, sans voile sombre */
+body:not(._) .bento .tuile--saveurs { justify-content: flex-start; align-items: center; text-align: center; gap: 0; padding-top: clamp(.8rem, 1.6vw, 1.3rem); --t-fg: var(--bordeaux, var(--brun)); }
+body:not(._) .bento .tuile--saveurs.tuile--photo::before { background: linear-gradient(to bottom, rgb(255 248 244 / .55) 0, rgb(255 248 244 / 0) 55%); }
+body:not(._) .bento .tuile--saveurs .tuile__chiffre { font: 700 clamp(2.6rem, 4.6vw, 3.9rem)/.95 var(--police-tuile); color: var(--bordeaux, var(--brun)); }
+body:not(._) .bento .tuile--saveurs .tuile__titre { font-size: clamp(1.05rem, 1.6vw, 1.38rem); color: var(--bordeaux, var(--brun)); }
+
+/* Allergènes : photo rose claire, texte bordeaux à gauche sur un léger voile rose */
+body:not(._) .bento .tuile--allerg { --t-fg: var(--bordeaux, var(--brun)); --t-sec: var(--encre, var(--brun)); gap: 1rem; padding-left: clamp(1.1rem, 2vw, 1.6rem); }
+body:not(._) .bento .tuile--allerg.tuile--photo::before { background: linear-gradient(90deg, rgb(250 214 224 / .92) 0, rgb(250 214 224 / .7) 40%, rgb(250 214 224 / 0) 62%); }
+body:not(._) .bento .tuile--allerg .tuile__icone { width: 2.9rem; height: 2.9rem; background: var(--v-rose, #FF6B8F); color: #fff; box-shadow: 0 6px 14px -6px rgb(194 37 92 / .6); }
+body:not(._) .bento .tuile--allerg .tuile__etiquette { color: var(--encre, var(--brun)); }
+body:not(._) .bento .tuile--allerg .tuile__titre { font-size: clamp(1.2rem, 1.9vw, 1.6rem); max-width: 15ch; }
+
+/* Mobile : tailles adaptées */
+@media (max-width: 760px) {
+  body:not(._) .bento .tuile { padding: .85rem; border-radius: 18px; }
+  body:not(._) .bento .tuile--titre { padding: 1.2rem; }
+  body:not(._) .bento .tuile--titre h1 { font-size: clamp(2.1rem, 10.5vw, 2.8rem); }
+  body:not(._) .bento .tuile--titre .tuile__texte { font-size: .92rem; max-width: 22ch; }
+  body:not(._) .bento .tuile--titre .tuile__bouton { min-height: 2.75rem; margin-top: .5rem; font-size: .92rem; }
+  body:not(._) .bento .tuile__fleche { width: 2rem; height: 2rem; top: .6rem; right: .6rem; }
+  body:not(._) .bento .tuile--vedette .tuile__titre,
+  body:not(._) .bento .tuile--boxes .tuile__titre,
+  body:not(._) .bento .tuile--artisan .tuile__titre { font-size: 1.05rem; }
+  body:not(._) .bento .tuile--saveurs .tuile__chiffre { font-size: 2.5rem; }
+  body:not(._) .bento .tuile--saveurs .tuile__titre { font-size: 1rem; }
+  body:not(._) .bento .tuile--allerg .tuile__titre { font-size: 1.1rem; }
+}
+
+/* ---------- Fiche d'une box (même structure que la fiche d'un cookie) ---------- */
+.box-carte h3 .box-carte__lien { color: inherit; text-decoration: none; }
+.box-carte h3 .box-carte__lien:hover { text-decoration: underline; text-underline-offset: .18em; }
+.box-fiche__compo { margin: 1.2rem 0; }
+.box-fiche__compo h2 { font-size: 1.15rem; margin: 0 0 .6rem; }
+.box-fiche__compo ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .5rem; }
+.box-fiche__compo a { display: flex; align-items: center; gap: .7rem; min-height: 3.5rem; padding: .35rem .7rem .35rem .35rem; border-radius: 16px; background: #fff; color: var(--brun); text-decoration: none; box-shadow: var(--ombre-1); }
+.box-fiche__compo a:hover { box-shadow: var(--ombre-2); }
+.box-fiche__compo img { width: 2.9rem; height: 2.9rem; border-radius: 12px; object-fit: cover; }
+.box-fiche__perso { margin-top: 1rem; font-weight: 600; }
+/* Mise en page « vitrine » (point 18, version B) : photo en bandeau, nom et prix posés dessus (centrés), puis
+   composition (à gauche) et achat (à droite) ; tout empilé sur mobile. */
+.box-vitrine { display: block; }
+.box-vitrine__bandeau { position: relative; margin-bottom: clamp(1.2rem, 3vw, 2rem); }
+.box-vitrine .fiche__principale { aspect-ratio: 21 / 9; border-radius: 32px; }
+.box-vitrine .fiche__principale :is(.fiche__vue, picture) { display: block; width: 100%; height: 100%; }
+.box-vitrine .fiche__principale img { width: 100%; height: 100%; object-fit: cover; }
+.box-vitrine .fiche__principale::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(var(--sombre-rgb) / .85), rgb(var(--sombre-rgb) / .15) 55%, rgb(var(--sombre-rgb) / 0) 75%); }
+.box-vitrine__texte { position: absolute; inset: auto 0 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 0 clamp(1rem, 4vw, 3rem) clamp(1rem, 2.6vw, 1.8rem); container-type: inline-size; pointer-events: none; }
+.box-vitrine__texte .fiche__badges { margin: 0 0 .4rem; }
+.box-vitrine__texte .titre-prix { margin-inline: auto; }
+.box-vitrine__texte h1 { color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / .35); }
+.box-vitrine__texte .fiche__prix { margin: .4rem 0 0; }
+.box-vitrine__corps { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding-bottom: clamp(2rem, 5vw, 4rem); }
+.box-vitrine__corps .box-fiche__compo { margin: 0; }
+.box-vitrine__corps .box-fiche__compo ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box-vitrine__corps .box-fiche__compo img { width: 4.2rem; height: 4.2rem; }
+.box-vitrine__corps .fiche__description { margin-top: 0; }
+@media (max-width: 860px) {
+  .box-vitrine .fiche__principale { aspect-ratio: 4 / 3; border-radius: 24px; }
+  .box-vitrine__corps { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) { .box-vitrine__corps .box-fiche__compo ul { grid-template-columns: 1fr; } }
+html.mode-mobile .page-box-fiche main { padding-bottom: 5rem; }
+
+/* ---------- Identifiants de démonstration (mode démo seulement) : au-dessus du formulaire de connexion ---------- */
+.comptes-demo { margin: 0 0 1.2rem; }
+.comptes-demo__compte { display: grid; gap: .15rem; }
+
+/* ---------- Prix (point 11, version A « pastille douce ») : un style à lui, TOUJOURS centré sous le titre ----------
+   Couleurs réglables par thème : --prix-fond et --prix-texte (contraste 6,5:1, AA). Le titre et son prix sont groupés
+   dans .titre-prix (fiche cookie, fiche box, carte de box, tuile du cookie vedette) ; les cartes de cookies sont déjà centrées. */
+body:not(._) { --prix-fond: #FFE4EC; --prix-texte: #A11D4C; }
+body:not(._) :is(.carte__prix, .box-carte__prix, .fiche__prix, .bento .tuile__prixpastille) { display: inline-flex; align-items: center; justify-content: center; width: max-content; max-width: 100%; padding: .18em .75em; border-radius: 999px; background: var(--prix-fond); color: var(--prix-texte); font-family: var(--police-texte); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+body:not(._) .carte__prix { margin-inline: auto; font-size: .95rem; }
+body:not(._) .fiche__prix { margin: .35rem 0 .9rem; font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+body:not(._) .box-carte__prix { margin: .2rem 0 .5rem; font-size: 1.25rem; }
+body:not(._) .bento .tuile--vedette.tuile--photo .tuile__prixpastille { margin-top: .45rem; padding: .25em .85em; background: var(--prix-fond); color: var(--prix-texte); font: 800 .95rem/1.1 var(--police-texte); }
+.titre-prix { display: flex; flex-direction: column; align-items: center; width: fit-content; max-width: 100%; text-align: center; }
+.titre-prix > * { max-width: 100%; }
+.titre-prix > :is(h1, h2, h3) { margin-bottom: 0; }
+.box-carte__bas { justify-content: flex-end; }
+body:not(._) .vitrine-swiper .vitrine__carte :is(h3, .carte__prix) { align-self: center; margin-inline: auto; text-align: center; }
+/* Carrousel de la page cookies sur mobile : nom et prix centrés (le « + » reste en bas à droite) */
+@media (max-width: 640px) {
+  body:not(._) .vitrine-swiper .vitrine__carte h3 { text-align: center; padding-inline: .3rem; }
+  body:not(._) .vitrine-swiper .vitrine__carte .carte__prix { align-self: center; margin: .35rem auto 0; min-height: 0; padding: .18em .75em; background: var(--prix-fond); font-size: 1rem; }
+}
+
+/* ---------- Titres (point 13, version C « signature ») : plus visibles sans être plus grands ----------
+   Mot clé (en italique) en dégradé framboise → pêche, et un trait dégradé SOUS le titre (centré, ou à gauche pour les
+   titres alignés à gauche). Couleurs reprises des variables du thème. */
+body:not(._) :is(.page-entete h1 em, .titre-section h2 span, .vitrine__haut h2 em) { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+body:not(._) :is(.page-entete h1, .titre-section h2, .titre-sec, .complementaires h2, .vitrine__haut h2)::after { content: ""; display: block; width: 3.4rem; height: .3rem; margin: .45rem auto 0; border-radius: 99px; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); }
+body:not(._) :is(.titre-sec, .vitrine__haut h2)::after { margin-left: 0; }
+
+/* ---------- Pied de page (point 14, version C « gourmand ») ----------
+   Liseré dégradé en haut, motif discret de miettes, liens et coordonnées en puces arrondies, icône alignée sur son texte.
+   Sur mobile : liens en puces côte à côte (plusieurs par ligne) et titres moins hauts : pied de page nettement plus court. */
+body:not(._) .perline-footer { position: relative; border-top: 6px solid transparent; border-image: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)) 1; background-image: radial-gradient(circle at 12% 30%, rgb(255 210 122 / .16) 0 3px, transparent 4px), radial-gradient(circle at 78% 64%, rgb(255 107 143 / .16) 0 4px, transparent 5px), radial-gradient(circle at 46% 82%, rgb(255 247 234 / .12) 0 2px, transparent 3px); background-size: 120px 90px, 160px 120px, 90px 70px; }
+body:not(._) .perline-footer .footer-links a,
+body:not(._) .perline-footer .footer-contact-list li { display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .8rem; border-radius: 999px; background: rgb(255 247 234 / .1); text-decoration: none; line-height: 1.5; }
+/* Survol et focus clavier : le jaune remplit TOUTE la pastille (icône comprise), sans décalage ni soulignement.
+   Pastilles de coordonnées : c'est le <li> qui porte la pastille, il prend le jaune quand son lien est survolé ou ciblé. */
+body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+html body:not(._) .perline-footer :is(.footer-links:not(.footer-contact-list) li > a, .footer-contact-list li):is(:hover, :focus-visible),
+html body:not(._) .perline-footer .footer-contact-list li:has(a:focus-visible) { background: var(--footer-gold, #FFD27A); color: var(--encre, #3A1226); padding-inline: .8rem; text-decoration: none; }
+html body:not(._) .perline-footer .footer-contact-list li:is(:hover, :has(a:focus-visible)) :is(a, span, .contact-icon) { color: var(--encre, #3A1226); background: none; text-decoration: none; }
+html body:not(._) .perline-footer .footer-links a:focus-visible { outline: 2px solid var(--footer-gold, #FFD27A); outline-offset: 2px; border-radius: 999px; }
+html body:not(._) .perline-footer .footer-contact-list li:has(a:focus-visible) { outline: 2px solid var(--footer-gold, #FFD27A); outline-offset: 2px; }
+html body:not(._) .perline-footer .footer-contact-list li a:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { transition: none; } }
+body:not(._) .perline-footer .contact-icon { flex: none; margin: 0; position: static; }
+body:not(._) .perline-footer .footer-contact-list li a { padding: 0; background: none; }
+body:not(._) .perline-footer .footer-tagline { font-size: 1.15rem; color: var(--footer-gold, #FFD27A); }
+body:not(._) .perline-footer .footer-col-title { color: #FFB3C6; }
+html:not(.mode-mobile) body:not(._) .perline-footer .footer-links { gap: .45rem .5rem; }
+html:not(.mode-mobile) body:not(._) .perline-footer :is(.footer-links a, .footer-contact-list li) { line-height: 1.5; padding-block: .25rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-links { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-links a,
+html.mode-mobile body:not(._) .perline-footer .footer-contact-list li { min-height: 2.25rem; padding: .2rem .8rem; font-size: .88rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-contact-list li a { min-height: 0; padding: 0; background: none; font-size: inherit; }
+html.mode-mobile body:not(._) .perline-footer .footer-col-title { min-height: 40px; padding-block: .3rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-col-title[aria-expanded="true"] + .footer-links { padding-bottom: .55rem; }
+
+/* ---------- Paiement : formulaire d'ajout d'adresse (point 15, version C « carnet d'adresses ») ----------
+   En-tête en dégradé (vrai texte dans le gabarit), champs pêche doux, code postal et ville côte à côte (pas sur petit
+   mobile), libellé au-dessus du champ, case « par défaut » alignée, bouton pleine largeur. */
+body:not(._) .pay-form-adresse #adresse { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem 1rem; }
+body:not(._) .pay-form-adresse #adresse > div { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .3rem; }
+body:not(._) .pay-form-adresse #adresse > div:has(#adresse_codePostal), body:not(._) .pay-form-adresse #adresse > div:has(#adresse_ville) { grid-column: auto; }
+body:not(._) .pay-form-adresse #adresse label { font-weight: 600; font-size: .9rem; }
+body:not(._) .pay-form-adresse #adresse :is(input[type=text], select) { width: 100%; min-height: 2.9rem; padding: .55rem .85rem; font: inherit; font-size: 1rem; }
+body:not(._) .pay-form-adresse #adresse > div:has(input[type=checkbox]) { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .6rem; }
+body:not(._) .pay-form-adresse #adresse input[type=checkbox] { width: 1.25rem; height: 1.25rem; accent-color: var(--v-framboise, #C2255C); }
+body:not(._) .pay-form-adresse .help-text { font-size: .82rem; opacity: .75; }
+body:not(._) .pay-form-adresse .pay-actions .btn { width: 100%; }
+@media (max-width: 480px) { body:not(._) .pay-form-adresse #adresse > div:has(#adresse_codePostal), body:not(._) .pay-form-adresse #adresse > div:has(#adresse_ville) { grid-column: 1 / -1; } }
+body:not(._) .pay-form-adresse { position: relative; margin-top: .8rem; padding: 3.6rem 1.3rem 1.3rem; border-radius: 24px; background: #fff; box-shadow: 0 18px 40px -24px rgb(var(--ombre-rgb) / .6); overflow: hidden; }
+body:not(._) .pay-form-adresse__titre { display: flex; align-items: center; gap: .5rem; position: absolute; inset: 0 0 auto; margin: 0; padding: .85rem 1.3rem; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); color: var(--encre, #3A1226); font: 800 1rem var(--police-texte); }
+body:not(._) .pay-form-adresse__titre svg { width: 1.2rem; height: 1.2rem; flex: none; }
+body:not(._) .pay-form-adresse #adresse :is(input[type=text], select) { border-radius: 12px; border: 0; background: #FFF4EE; box-shadow: inset 0 0 0 1.5px rgb(255 158 107 / .45); }
+body:not(._) .pay-form-adresse #adresse :is(input, select):focus { box-shadow: inset 0 0 0 2px var(--v-framboise, #C2255C); outline: none; }
+body:not(._) .pay-form-adresse .pay-actions .btn { background: var(--bordeaux, #62253E); color: #fff; border-color: transparent; }
+
+/* ---------- Mobile : panier moins imposant (point 16, version B « cartes légères ») ----------
+   Une carte blanche fine par article, vignette 60 px, textes un cran plus petits, « Retirer » réduit à son icône
+   (le mot reste lu par les lecteurs d'écran). */
+@media (max-width: 760px) {
+  body:not(._) .panier-page .mp-ligne { margin-bottom: .55rem; padding: .65rem .7rem; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgb(var(--ombre-rgb) / .08), 0 6px 16px -10px rgb(var(--ombre-rgb) / .35); align-items: center; }
+  body:not(._) .panier-page .mp-ligne > :is(img, picture img) { width: 60px; height: 60px; border-radius: 14px; }
+  body:not(._) .panier-page .mp-ligne__infos > strong { font-size: .95rem; font-weight: 600; }
+  body:not(._) .panier-page .mp-pu { font-size: .8rem; opacity: .8; }
+  body:not(._) .panier-page .mp-ligne__actions { gap: .5rem; }
+  body:not(._) .panier-page .quantite { scale: .78; transform-origin: left; margin-right: -1.2rem; }
+  body:not(._) .panier-page .mp-ligne .mp-retirer { font-size: 0; gap: 0; }
+  body:not(._) .panier-page .mp-total-ligne { align-self: flex-start; font-size: .98rem; font-weight: 700; }
+  body:not(._) .panier-page .page-entete h1 { font-size: 1.9rem; }
+}
+
+/* ---------- Identifiants de démonstration (point 17, version B) : bandeau pêche plein, tampon « Démo », comptes en cartes ----------
+   Le tampon est un vrai élément du composant (masqué aux lecteurs d'écran, le titre dit déjà « démonstration »). */
+body:not(._) .comptes-demo { position: relative; background: #FF9E6B; border: 0; color: var(--encre, #3A1226); border-radius: 16px; padding-top: 1.1rem; box-shadow: 0 12px 26px -16px rgb(232 100 60 / .9); }
+body:not(._) .comptes-demo__tampon { text-transform: uppercase; position: absolute; top: -.7rem; right: 1rem; padding: .15rem .6rem; border: 2.5px solid var(--encre, #3A1226); border-radius: 6px; background: #FFF4EC; font: 900 .78rem/1.2 var(--police-texte); letter-spacing: .18em; rotate: 6deg; }
+body:not(._) .comptes-demo svg { display: none; }
+body:not(._) .comptes-demo__titre { font-weight: 900; font-size: 1.05rem; }
+body:not(._) .comptes-demo__liste { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+body:not(._) .comptes-demo__compte { padding: .6rem .7rem; border-radius: 12px; background: #FFF4EC; }
+body:not(._) .comptes-demo code { font: 800 .98rem var(--police-texte); color: var(--encre, #3A1226); }
+body:not(._) .comptes-demo small { color: var(--encre, #3A1226); font-weight: 600; }
+body:not(._) .comptes-demo [data-compte-demo] { background: var(--encre, #3A1226); color: #FFE6D6; font-weight: 800; }
+body:not(._) .comptes-demo code { white-space: nowrap; overflow-wrap: normal; }
+/* Bandeau démo centré (titre, comptes, lignes, bouton, note), /login et /paiement : identifiants en gras, jamais coupés. */
+body:not(._) .comptes-demo { text-align: center; }
+body:not(._) .comptes-demo > div { flex: 1; min-width: 0; }
+body:not(._) .comptes-demo small { display: block; }
+body:not(._) .comptes-demo__liste dd { flex-direction: column; justify-content: center; align-items: center; gap: .25rem; }
+body:not(._) .comptes-demo__liste dd > span { max-width: 100%; }
+/* « Remplir » environ 30 % moins imposant (hauteur 38 → 27 px, padding et texte -30 %), mêmes couleurs ; zone tactile 44 px par une marge invisible. */
+body:not(._) .comptes-demo [data-compte-demo] { --h: 1.68rem; position: relative; margin-top: .3rem; padding: .29rem .78rem; font-size: .66rem; }
+body:not(._) .comptes-demo [data-compte-demo]::after { content: ""; position: absolute; inset: -.55rem -.4rem; border-radius: 999px; }
+
+/* Pied de page MOBILE compact (html.mode-mobile, même seuil que le reste du site) : liseré, logo, liens légaux, © + Contact.
+   Ordinateur et tablette inchangés : le bloc .footer-mobile n y est jamais affiché. */
+.perline-footer .footer-mobile { display: none; }
+html.mode-mobile body:not(._) .perline-footer .footer-inner,
+html.mode-mobile body:not(._) .perline-footer .footer-bottom { display: none; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile { display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .7rem 1rem .6rem; text-align: center; font: 600 .8125rem/1.35 var(--police-texte); color: #FFF7EA; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile__logo { display: block; line-height: 0; border-radius: 8px; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile__img { display: block; height: 30px; width: auto; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile__legal { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+html.mode-mobile body:not(._) .perline-footer .fm-groupe { display: inline-flex; align-items: center; white-space: nowrap; }
+html.mode-mobile body:not(._) .perline-footer .fm-point { padding-inline: .4rem; color: #FFB3C6; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile__bas { margin: 0; white-space: nowrap; color: #F5E6D3; font-weight: 500; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile a { position: relative; color: #FFF7EA; text-decoration: underline; text-decoration-color: rgb(255 247 234 / .45); text-underline-offset: 3px; white-space: nowrap; border-radius: 4px; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile a::after { content: ""; position: absolute; inset: -.7rem -.25rem; } /* zone tactile ≈ 44 px de haut, invisible */
+html.mode-mobile body:not(._) .perline-footer .footer-mobile__logo::after { inset: -.4rem; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile a:hover { color: var(--footer-gold, #FFD27A); text-decoration-color: currentColor; }
+html.mode-mobile body:not(._) .perline-footer .footer-mobile a:focus-visible { outline: 2px solid var(--footer-gold, #FFD27A); outline-offset: 3px; }
+@media (max-width: 359.98px) {
+  html.mode-mobile body:not(._) .perline-footer .fm-point--entre { display: none; }
+  html.mode-mobile body:not(._) .perline-footer .fm-groupe { flex-basis: 100%; justify-content: center; }
+}
