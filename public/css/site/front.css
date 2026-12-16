@@ -314,3 +314,44 @@ html.mode-mobile body:not(._) .perline-footer .footer-mobile a:focus-visible { o
   html.mode-mobile body:not(._) .perline-footer .fm-point--entre { display: none; }
   html.mode-mobile body:not(._) .perline-footer .fm-groupe { flex-basis: 100%; justify-content: center; }
 }
+
+/* ---------- Mobile : nom des cookies sur UNE ligne dans les cartes (grille, carrousel, accueil, suggestions, favoris) ----------
+   Même méthode que la fiche cookie : taille estimée d'après le nombre de lettres (--lettres, posé par le gabarit) et la
+   largeur de la carte, bornée par la taille habituelle ; socle.js la réduit encore si le texte déborde. Jamais coupé. */
+html.mode-mobile body:not(._) .carte { container-type: inline-size; }
+html.mode-mobile body:not(._) .carte h3[data-une-ligne] {
+  white-space: nowrap; overflow: visible; text-overflow: clip; overflow-wrap: normal; padding-inline: 0;
+  font-size: min(1.07rem, calc(100cqi / (var(--lettres, 20) * .48)));
+}
+@media (max-width: 520px) {
+  html.mode-mobile body:not(._) .carte h3[data-une-ligne] { font-size: min(.95rem, calc(100cqi / (var(--lettres, 20) * .48))); }
+}
+html.mode-mobile body:not(._) .vitrine-swiper .vitrine__carte h3[data-une-ligne] { font-size: min(1rem, calc(100cqi / (var(--lettres, 20) * .48))); }
+/* « Cookie » en début de nom : masqué visuellement sur les cartes en mobile, toujours lu par les lecteurs d'écran et
+   présent dans le HTML ; affiché partout ailleurs (ordinateur, tablette, fiche cookie). */
+html.mode-mobile body:not(._) .carte .carte__prefixe { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------- Mobile : tuiles de l'accueil 20 % plus petites (hauteurs, espacements, textes) ; ordinateur et tablette inchangés.
+   Toute la tuile reste cliquable (lien étendu), boutons et flèches gardent une taille confortable. ---------- */
+@media (max-width: 760px) {
+  html body:not(._) .bento:not(:has(.tuile--livraison)) { grid-template-rows: 106px 106px 94px 94px 128px 102px; gap: .44rem; }
+  html body:not(._) .bento:has(.tuile--livraison) { grid-template-rows: 134px 80px 80px 80px 48px; gap: .4rem; }
+  html body:not(._) .bento .tuile { padding: .68rem; border-radius: 15px; }
+  html body:not(._) .bento .tuile--titre { padding: .96rem; }
+  html body:not(._) .bento .tuile--titre h1 { font-size: clamp(1.68rem, 8.4vw, 2.24rem); }
+  html body:not(._) .bento .tuile--titre .tuile__texte { margin-top: .4rem; font-size: .8rem; }
+  html body:not(._) .bento .tuile--titre .tuile__bouton { min-height: 2.3rem; margin-top: .4rem; padding: .45em 1.2em; font-size: .8rem; }
+  html body:not(._) .bento .tuile__etiquette { font-size: .68rem; margin-bottom: .3rem; }
+  html body:not(._) .bento .tuile__fleche { width: 1.75rem; height: 1.75rem; top: .5rem; right: .5rem; }
+  html body:not(._) .bento .tuile__fleche svg { width: .85rem; height: .85rem; }
+  html body:not(._) .bento .tuile--vedette .tuile__titre,
+  html body:not(._) .bento .tuile--boxes .tuile__titre,
+  html body:not(._) .bento .tuile--artisan .tuile__titre { font-size: .875rem; }
+  html body:not(._) .bento .tuile--vedette.tuile--photo .tuile__prixpastille { margin-top: .4rem; font-size: .82rem; }
+  html body:not(._) .bento .tuile--saveurs .tuile__chiffre { font-size: 2rem; }
+  html body:not(._) .bento .tuile--saveurs .tuile__titre { font-size: .82rem; }
+  html body:not(._) .bento .tuile--allerg { gap: .8rem; }
+  html body:not(._) .bento .tuile--allerg .tuile__icone { width: 2.3rem; height: 2.3rem; }
+  html body:not(._) .bento .tuile--allerg .tuile__icone svg { width: 1.2rem; height: 1.2rem; }
+  html body:not(._) .bento .tuile--allerg .tuile__titre { font-size: .9rem; }
+}

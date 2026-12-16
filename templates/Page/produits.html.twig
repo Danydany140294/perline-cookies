@@ -47,7 +47,8 @@
                         <span class="vitrine__tag vitrine__tag--{{ s.classe }}">{{ s.tag }}</span>
                         <a class="carte__lien" href="{{ lien_produit(s.p) }}" aria-label="{{ s.p.name }}, {{ s.p.prix|number_format(2, ',', ' ') }} €">
                             <div class="carte__photo">{{ image('uploads/produits/' ~ (s.p.photoPrincipale ?: s.p.image), s.p.name, '(min-width: 1024px) 300px, 70vw', {loading: loop.index < 4 ? 'eager' : 'lazy'}) }}</div>
-                            <h3>{{ s.p.name }}</h3>
+                            {% set court = s.p.name starts with 'Cookie ' and s.p.name|length > 7 ? s.p.name|slice(7) : null %}
+                            <h3 data-une-ligne style="--lettres: {{ (court ?? s.p.name)|length }}">{% if court %}<span class="carte__prefixe">Cookie </span>{{ court }}{% else %}{{ s.p.name }}{% endif %}</h3>
                             <p class="carte__prix">{{ s.p.prix|number_format(2, ',', ' ') }} €</p>
                         </a>
                         <div class="carte__bas">
