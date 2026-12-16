@@ -20,6 +20,10 @@ class PiedDePageTest extends WebTestCase
         foreach (['/produits', '/box', '/contact', '/login', '/mentions-legales', '/conditions-generales-de-vente', '/politique-de-confidentialite', '/gestion-des-cookies'] as $lien) {
             $this->assertCount(1, $complet->filter('a[href="'.$lien.'"]'), 'lien '.$lien);
         }
+        // Le lien « Nos Box » mène à la page des boxes (il pointait autrefois vers « # »)
+        $nosBox = $complet->filter('a:contains("Nos Box")');
+        $this->assertCount(1, $nosBox);
+        $this->assertSame('/box', $nosBox->attr('href'));
 
         // Mobile : pied compact, exactement le logo, les 4 liens légaux et Contact, dans cet ordre
         $mobile = $pied->filter('.footer-mobile');

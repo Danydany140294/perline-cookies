@@ -39,4 +39,28 @@ final class LogoHorsRequeteTest extends KernelTestCase
         $this->assertStringStartsWith(self::ADRESSE.'/', $trouve[1]);
         $this->assertStringEndsWith('perline-email-240.png', $trouve[1]);
     }
+
+    /** @return iterable<string, array{string, int}> */
+    public static function logosPng(): iterable
+    {
+        yield 'logo 240 px' => ['perline-email-240.png', 240];
+        yield 'logo 480 px' => ['perline-email-480.png', 480];
+    }
+
+    /**
+     * Le logo des e-mails est un vrai PNG, aux bonnes largeurs, et léger.
+     *
+     * @dataProvider logosPng
+     */
+    public function testLeLogoPngPourLesEmailsExisteEtEstUnVraiPng(string $fichier, int $largeur): void
+    {
+        $chemin = \dirname(__DIR__, 2).'/public/asset/'.$fichier;
+        $this->assertFileExists($chemin);
+        $contenu = (string) file_get_contents($chemin);
+        $this->assertSame("\x89PNG\r\n\x1a\n", substr($contenu, 0, 8), 'Signature PNG attendue.');
+        [$l, $h] = getimagesize($chemin) ?: [0, 0];
+        $this->assertSame($largeur, $l);
+        $this->assertGreaterThan(0, $h);
+        $this->assertLessThan(250 * 1024, \strlen($contenu), 'Le logo des e-mails doit rester léger.');
+    }
 }
