@@ -68,6 +68,11 @@ const DOSSIER_FACTURES = path.join(ICI, '.factures-test');
 rmSync(DOSSIER_FACTURES, { recursive: true, force: true });
 const envApp = {
   ...process.env,
+  // Comptes de démonstration neutralisés : Symfony lit aussi .env.local en environnement e2e, et des DEMO_* posés là
+  // (pour le site local) feraient apparaître le bandeau démo dans les captures. Une variable réelle vide l'emporte
+  // sur .env.local : même résultat sur un poste de développement et en CI. Un test qui veut le bandeau fournit ses
+  // propres valeurs dans l'env du serveur qu'il lance.
+  DEMO_CLIENT_EMAIL: '', DEMO_CLIENT_MDP: '', DEMO_ADMIN_EMAIL: '', DEMO_ADMIN_MDP: '',
   FACTURES_DIR: DOSSIER_FACTURES,
   MESSENGER_TRANSPORT_DSN: 'sync://', // e-mails envoyés tout de suite (pas de worker pendant les tests)
   APP_ENV: 'e2e', LOGIN_LIMITE: '1000', COMPTE_PAIEMENT_LIMITE_IP: '1000', COMPTE_PAIEMENT_LIMITE_EMAIL: '1000', PANIER_LIMITE: '1000', PAIEMENT_SESSION_LIMITE: '1000', DEMO_INSCRIPTIONS_OUVERTES: '1', DEMO_INSCRIPTIONS_OUVERTES: '1',
