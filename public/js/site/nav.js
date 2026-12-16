@@ -20,7 +20,9 @@
   function surDefilement() {
     var y = window.scrollY;
     if (entete) {
-      var compact = (def === 'reduite' || def === 'transparente') && (y > 40 || location.hash === '#compact');
+      /* Deux seuils (hystérésis) : se réduit au-delà de 40 px, ne se rouvre qu'en dessous de 16 px */
+      var seuilCompact = entete.classList.contains('is-compact') ? 16 : 40;
+      var compact = (def === 'reduite' || def === 'transparente') && (y > seuilCompact || location.hash === '#compact');
       entete.classList.toggle('is-compact', compact);
       if (def === 'cache') {
         if (y > dernier + 6 && y > 140) { entete.classList.add('est-cache'); }
@@ -34,9 +36,24 @@
     dernier = y;
   }
   window.addEventListener('scroll', surDefilement, { passive: true }); surDefilement();
-  /* Hauteur de l'en-tête (à l'état normal) : le héros plein cadre passe dessous quand la barre est transparente */
-  function mesurer() { if (entete) { var etait = entete.classList.contains('is-compact'); entete.classList.remove('is-compact'); corps.style.setProperty('--entete-h', entete.offsetHeight + 'px'); if (etait) { entete.classList.add('is-compact'); } } }
+  /* Hauteur de l'en-tête à l'état normal, mesurée sans transition (le héros plein cadre passe dessous quand la barre est transparente).
+     Place réservée : quand la barre se réduit, une marge basse compense exactement la hauteur perdue, à chaque image
+     de la transition. Le contenu ne bouge donc jamais : ni décalage, ni correction de défilement du navigateur,
+     ni boucle réduite / normale (tremblement), quelle que soit la hauteur de la page. */
+  var hauteurNormale = 0;
+  function reserver(h) { if (entete) { entete.style.marginBottom = Math.max(0, hauteurNormale - h) + 'px'; } }
+  function mesurer() {
+    if (!entete) { return; }
+    var etait = entete.classList.contains('is-compact');
+    entete.classList.add('est-mesure'); entete.classList.remove('is-compact');
+    hauteurNormale = entete.offsetHeight;
+    if (etait) { entete.classList.add('is-compact'); }
+    reserver(entete.offsetHeight);
+    entete.classList.remove('est-mesure');
+    corps.style.setProperty('--entete-h', hauteurNormale + 'px');
+  }
   window.addEventListener('load', mesurer); window.addEventListener('resize', mesurer); mesurer();
+  if (entete && 'ResizeObserver' in window) { new ResizeObserver(function () { reserver(entete.offsetHeight); }).observe(entete); }
 
   /* ---------- Annonce fermée : le choix est retenu pendant la visite (sessionStorage) ---------- */
   try { if (sessionStorage.getItem('perline-annonce-fermee') === '1') { var a0 = $('.annonce'); if (a0) { a0.remove(); } } } catch (e) { /* stockage indisponible */ }

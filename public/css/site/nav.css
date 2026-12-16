@@ -37,6 +37,9 @@
 .entete.is-compact .entete__logo img { height: 42px; }
 .entete.is-compact .entete__haut { padding-block: .25rem; }
 .entete.est-cache { transform: translateY(-100%); }
+/* Mesure de la hauteur normale (nav.js) : sans transition, le temps d'un calcul ; la marge basse posée par nav.js réserve cette hauteur */
+.entete.est-mesure,
+.entete.est-mesure * { transition: none !important; }
 
 /* Liens */
 .entete__liens { display: flex; justify-content: center; gap: .3rem; padding: 0 0 .5rem; margin: 0; list-style: none; position: relative; }
