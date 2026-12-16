@@ -1,0 +1,44 @@
+{% import 'component/_icones.html.twig' as i %}
+{# Bloc « Envie d'un assortiment ? » de l'accueil : le cadran « Couronne ». Deux anneaux DÉCORATIFS de vraies photos de
+   cookies tournent en sens contraires (ils ne représentent pas les tailles) ; la taille présentée (6, puis 12, puis 24) et
+   son prix sont au centre, et la même taille est surlignée dans la liste. Même cadre que l'ancien bandeau
+   (classes assort assort--carte : largeur, marges, coins et liseré dégradé).
+   data-etat = LA taille présentée : seule source de vérité (bloc-box.js la fait tourner) ; le centre et la liste en découlent.
+   Anneaux : 7 et 10 cookies (ordinateur, tablette), 6 et 8 (mobile). Prix lus en base (prix6, prix12, prix24) ; une taille
+   sans prix n'est ni affichée ni proposée. Sans JavaScript ou en mouvement réduit : la box de 12, immobile.
+   Entrées : box_personnalisable, saveurs (cookies affichés, pour les photos). #}
+{% set bp = box_personnalisable|default(null) %}
+{% set tailles = bp ? {6: bp.prix6, 12: bp.prix12, 24: bp.prix24}|filter(p => p is not null) : {} %}
+{% if tailles is not empty %}
+{% set defaut = tailles[12] is defined ? 12 : tailles|keys|first %}
+{% set photos = saveurs|default([])|map(p => photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 96)) %}
+<aside class="assort assort--carte assort--cadran" id="box" aria-labelledby="cadran-titre" data-cadran data-etat="{{ defaut }}">
+    <div class="cadran">
+        <div class="cadran__scene">
+            <div class="cadran__disque" aria-hidden="true">
+                {% for a in [{nom: 'ext', o: 10, m: 8, dec: 7}, {nom: 'int', o: 7, m: 6, dec: 0}] %}
+                <div class="cadran__orbite cadran__orbite--{{ a.nom }}">
+                    {% for jeu, n in {o: a.o, m: a.m} %}
+                    <div class="cadran__anneau cadran__anneau--{{ jeu }}" style="--n: {{ n }}">{% for k in 0..(n - 1) %}<span style="--k: {{ k }}"><i>{% if photos is not empty %}<img src="{{ photos[(k + a.dec) % photos|length] }}" alt="" width="96" height="96" loading="lazy" decoding="async">{% endif %}</i></span>{% endfor %}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <div class="cadran__centre">
+                    {% for t, p in tailles %}<p class="cadran__info" data-taille="{{ t }}"><b>{{ t }}</b><span>{{ p|number_format(2, ',', ' ') }}&nbsp;€</span></p>{% endfor %}
+                </div>
+            </div>
+            <button class="cadran__pause" type="button" data-cadran-pause aria-pressed="false" aria-label="Mettre l’animation en pause" hidden><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-lecture" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.7L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg></button>
+        </div>
+        <div class="cadran__entete">
+            <h3 id="cadran-titre">Envie d’un <em>assortiment</em>&nbsp;?</h3>
+            <p class="cadran__texte">Composez votre box de {{ tailles|keys|join(', ', ' ou ') }} cookies, dès {{ bp.prixMinimum|number_format(2, ',', ' ') }}&nbsp;€.</p>
+        </div>
+        <ul class="cadran__tailles" aria-label="Tailles et prix">
+            {% for t, p in tailles %}
+            <li><a class="cadran__taille" data-taille="{{ t }}" href="{{ path('app_box', {taille: t}) }}#composer"><span class="cadran__pastille" aria-hidden="true"></span><span class="cadran__lib"><b>{{ t }}</b> cookies</span><span class="cadran__prix">{{ p|number_format(2, ',', ' ') }}&nbsp;€</span></a></li>
+            {% endfor %}
+        </ul>
+        <div class="cadran__action"><a class="btn btn--primary" href="{{ path('app_box', {taille: defaut}) }}#composer">{{ i.icone('box') }}Composer ma box</a></div>
+    </div>
+</aside>
+{% endif %}

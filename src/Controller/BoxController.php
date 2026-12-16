@@ -7,6 +7,7 @@ use App\Repository\BoxRepository;
 use App\Repository\ProduitRepository;
 use App\Twig\SiteExtension;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -20,6 +21,7 @@ final class BoxController extends AbstractController
      */
     #[Route('/box', name: 'app_box')]
     public function index(
+        Request $request,
         BoxRepository $boxRepository,
         ProduitRepository $produitRepository,
     ): Response {
@@ -60,7 +62,22 @@ final class BoxController extends AbstractController
             'boxes_fixes' => $boxesFixes,
             'box_personnalisable' => $boxPersonnalisable,
             'produits' => $produits,
+            'taille_demandee' => self::tailleDemandee($request->query->all()['taille'] ?? null, $boxPersonnalisable),
         ]);
+    }
+
+    /**
+     * Taille demandée par le lien /box?taille=N#composer (bloc « Envie d'un assortiment ? » de l'accueil) : 6, 12 ou 24,
+     * et seulement si cette taille a un prix. Sinon null : le composeur garde sa taille par défaut.
+     */
+    public static function tailleDemandee(mixed $valeur, ?Box $box): ?int
+    {
+        if (null === $box || !\is_string($valeur) || !preg_match('/^\d{1,2}$/', $valeur)) {
+            return null;
+        }
+        $taille = (int) $valeur;
+
+        return \in_array($taille, Box::TAILLES_PERSO, true) && null !== $box->getPrixPourTaille($taille) ? $taille : null;
     }
 
     /**

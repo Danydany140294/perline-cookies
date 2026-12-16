@@ -1,9 +1,10 @@
 {# Composeur de box personnalisable : tailles et prix lus en base, aperçu qui se remplit, allergènes calculés. Envoi : /panier/ajouter-box-personnalisable. #}
 {% import 'component/_icones.html.twig' as i %}
 {% set prix = {'6': bp.prix6, '12': bp.prix12, '24': bp.prix24} %}
-{% set taille = (bp.prix12 is not null) ? 12 : ((bp.prix6 is not null) ? 6 : 24) %}
+{# Taille cochée : celle demandée par le lien /box?taille=N#composer (validée par le contrôleur), sinon 12, 6 ou 24 #}
+{% set taille = taille_demandee|default(null) ?: ((bp.prix12 is not null) ? 12 : ((bp.prix6 is not null) ? 6 : 24)) %}
 {% set cookies_compo = produits|filter(p => p.isAchetable()) %}
-<div class="composeur" id="composeur" data-taille="{{ taille }}" data-prix-base="{{ bp.prix12 }}" data-envoi="{{ path('app_panier_ajouter_box_personnalisable') }}">
+<div class="composeur" id="composeur" data-taille="{{ taille }}"{% if taille_demandee|default(null) %} data-ouvrir{% endif %} data-prix-base="{{ bp.prix12 }}" data-envoi="{{ path('app_panier_ajouter_box_personnalisable') }}">
     <ol class="etapes" aria-label="Étapes de la composition">
         <li aria-current="step" data-etape="1"><span class="n">1</span><span class="t">Taille</span></li>
         <li data-etape="2"><span class="n">2</span><span class="t">Saveurs</span></li>

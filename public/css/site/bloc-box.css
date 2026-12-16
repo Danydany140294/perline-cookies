@@ -1,0 +1,100 @@
+/* Bloc « Envie d'un assortiment ? » de l'accueil : le cadran « Couronne » (component/_bloc_box_cadran.html.twig).
+   Le CADRE est celui de l'ancien bandeau (.assort.assort--carte : largeur, marges intérieures, coins, liseré dégradé).
+   Deux anneaux décoratifs de vraies photos (jamais estompés) ; la taille présentée est donnée par le centre et la liste,
+   qui découlent tous deux de data-etat (posé par bloc-box.js) : ils ne peuvent pas se désynchroniser.
+   Mise en page par largeur DU BLOC (requêtes de conteneur) : mobile (cadran en grand au-dessus), tablette, ordinateur.
+   Géométrie : --D cadran, --c rayon du centre, --d1 / --d2 diamètre des cookies (intérieur / extérieur), --g1 écart
+   centre-anneau intérieur, --g2 écart entre les anneaux. Animation : transform et opacity seulement. */
+.assort--cadran { --ease-cadran: cubic-bezier(.2, .7, .2, 1); container: cadran / inline-size; }
+/* Espace au-dessus du bloc (sous « Découvrir tous les cookies ») : marge du bandeau (1.4rem) + 13 px, + 7 px sur mobile */
+.assort--cadran { margin-top: calc(1.4rem + 13px); }
+@media (max-width: 860px) { .assort--cadran { margin-top: calc(1.4rem + 7px); } }
+.cadran { --D: 252px; --c: 30px; --g1: 5px; --g2: 9px; --d1: 36px; --d2: 42px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "scene" "entete" "tailles" "action"; justify-items: center; gap: .5rem; text-align: center; }
+.cadran__scene { grid-area: scene; position: relative; width: var(--D); height: var(--D); }
+.cadran__entete { grid-area: entete; }
+.cadran__tailles { grid-area: tailles; }
+.cadran__action { grid-area: action; width: 100%; }
+
+.assort--cadran h3 { margin: .15rem 0 0; font: 400 1.35rem/1.1 var(--police-titre); color: var(--bordeaux, #62253E); }
+.assort--cadran h3 em { font-style: italic; background: linear-gradient(100deg, #C2255C 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.assort--cadran .cadran__texte { display: none; margin: .4rem 0 0; color: #5A3346; font-size: 1rem; line-height: 1.4; }
+
+/* Disque : bordeaux plus sombre vers le bord (profondeur), centre bordeaux profond cerclé d'or */
+.cadran__disque { position: relative; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #A3466C 0 18%, #7A2E4E 34%, var(--bordeaux, #62253E) 58%, #3E1428 100%); box-shadow: 0 16px 34px -16px rgb(58 18 38 / .65), inset 0 0 0 4px rgb(255 247 234 / .06); }
+.cadran__orbite { position: absolute; inset: 0; }
+.cadran__orbite--int { --d: var(--d1); --r: calc(var(--c) + var(--g1) + var(--d1) / 2); --t: 52s; }
+.cadran__orbite--ext { --d: var(--d2); --r: calc(var(--c) + var(--g1) + var(--d1) + var(--g2) + var(--d2) / 2); --t: 96s; }
+/* Piste de chaque anneau : fins pointillés dorés */
+.cadran__orbite::before { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1px dashed rgb(226 182 70 / .3); }
+/* Anneau réduit à un point au centre : en tournant, sa boîte ne dépasse jamais. Deux jeux : --o (6 et 10 cookies), --m (mobile) */
+.cadran__anneau { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.cadran__anneau--o { display: none; }
+.cadran__anneau span { position: absolute; left: calc(var(--d) / -2); top: calc(var(--d) / -2); width: var(--d); height: var(--d); transform: rotate(calc(var(--k) * 360deg / var(--n))) translateY(calc(var(--r) * -1)); }
+/* Cookie : vraie photo rognée en rond (le cookie remplit la pastille), liseré crème, ombre douce */
+.cadran__anneau i { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #EADBC6; box-shadow: 0 0 0 2px #FFF4E4, 0 3px 8px rgb(20 4 12 / .5); }
+.cadran__anneau img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.58); }
+
+/* Centre : la taille présentée et son prix (12 px au moins). Fondu doux en deux temps : l'ancienne s'efface vite (0,25 s),
+   puis la nouvelle apparaît (0,5 s) : les deux ne se superposent jamais */
+.cadran__centre { position: absolute; left: 50%; top: 50%; z-index: 1; width: calc(var(--c) * 2); height: calc(var(--c) * 2); margin: calc(var(--c) * -1) 0 0 calc(var(--c) * -1); border-radius: 50%; background: radial-gradient(circle at 38% 32%, #7A2E4E, #3E1428 75%); box-shadow: 0 0 0 2px #E2B646, 0 0 0 5px rgb(226 182 70 / .18), 0 0 12px 1px rgb(255 158 107 / .4), 0 6px 16px rgb(20 4 12 / .55); }
+.assort--cadran .cadran__info { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .12rem; margin: 0; color: #FFF4E4; opacity: 0; transform: translateY(16%) scale(.92); transition: opacity .25s ease-in, transform .25s ease-in; }
+.cadran__info b { font: 400 1.3rem/1 var(--police-titre); }
+.cadran__info span { font: 800 .75rem/1 var(--police-texte); color: #FFC9A8; white-space: nowrap; letter-spacing: -.01em; }
+
+/* Tailles (liens vers le composeur sur la bonne taille) */
+.cadran__tailles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 100%; margin: 0; padding: 0; list-style: none; }
+.cadran__taille { --couleur: #FF6B8F; position: relative; display: grid; justify-items: center; align-content: center; gap: .3rem; min-height: 3.3rem; padding: .35rem .25rem; border-radius: 14px; background: #fff; color: var(--encre, var(--brun)); text-decoration: none; white-space: nowrap; }
+.cadran__taille[data-taille="12"] { --couleur: #FF9E6B; } .cadran__taille[data-taille="24"] { --couleur: #E2B646; }
+.cadran__taille::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--couleur), 0 6px 14px -8px rgb(98 37 62 / .55); opacity: 0; transition: opacity .45s var(--ease-cadran); pointer-events: none; }
+.cadran__taille > * { position: relative; }
+.cadran__pastille { display: none; width: .6rem; height: .6rem; border-radius: 50%; background: var(--couleur); }
+.cadran__lib { font: 600 .8rem/1 var(--police-texte); }
+.cadran__lib b { font: 400 1.2rem/1 var(--police-titre); color: var(--bordeaux, #62253E); }
+.cadran__prix { padding: .15em .55em; border-radius: 999px; background: var(--prix-fond, #FFE4EC); color: var(--prix-texte, #A11D4C); font: 800 .78rem/1.25 var(--police-texte); }
+.cadran__action .btn { width: 100%; }
+
+/* Pause / lecture : dans le coin du carré du cadran */
+.cadran__pause { position: absolute; right: -4px; bottom: -4px; z-index: 4; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--bordeaux, #62253E); box-shadow: 0 2px 8px rgb(58 18 38 / .28); cursor: pointer; }
+.cadran__pause svg { width: .95rem; height: .95rem; }
+.cadran__pause .i-lecture, .cadran__pause[aria-pressed="true"] .i-pause { display: none; }
+.cadran__pause[aria-pressed="true"] .i-lecture { display: block; }
+.cadran__pause[hidden] { display: none; }
+
+/* ----- Taille présentée : UNE seule source (data-etat) ----- */
+.assort--cadran[data-etat="6"] .cadran__info[data-taille="6"], .assort--cadran[data-etat="12"] .cadran__info[data-taille="12"], .assort--cadran[data-etat="24"] .cadran__info[data-taille="24"] { opacity: 1; transform: none; transition: opacity .5s var(--ease-cadran) .25s, transform .5s var(--ease-cadran) .25s; }
+.assort--cadran[data-etat="6"] .cadran__taille[data-taille="6"]::before, .assort--cadran[data-etat="12"] .cadran__taille[data-taille="12"]::before, .assort--cadran[data-etat="24"] .cadran__taille[data-taille="24"]::before { opacity: 1; }
+
+/* Rotation (seulement si bloc-box.js l'autorise) : la couronne lentement, l'anneau intérieur plus vite dans l'autre sens */
+.assort--cadran.est-anime .cadran__anneau { animation: cadran-tourne var(--t) linear infinite; }
+.assort--cadran.est-anime .cadran__orbite--int .cadran__anneau { animation-direction: reverse; }
+@keyframes cadran-tourne { to { transform: rotate(360deg); } }
+.assort--cadran.est-en-pause .cadran__anneau { animation-play-state: paused; }
+
+/* ----- Tablette (bloc de 560 à 879 px) : cadran à gauche, le reste à droite ----- */
+@container cadran (min-width: 560px) {
+  .cadran { --D: 260px; --d1: 38px; --d2: 44px; grid-template-columns: var(--D) minmax(0, 1fr); grid-template-areas: "scene entete" "scene tailles" "scene action"; justify-items: stretch; align-content: center; column-gap: 1.8rem; row-gap: .7rem; text-align: left; }
+  .cadran__scene { margin-block: -8px; }
+  .cadran__anneau--o { display: block; } .cadran__anneau--m { display: none; }
+  .assort--cadran h3 { font-size: 1.6rem; }
+  .assort--cadran .cadran__texte { display: block; }
+  .cadran__action { width: auto; justify-self: start; }
+  .cadran__action .btn { width: auto; }
+}
+/* ----- Ordinateur (bloc de 880 px et plus) : cadran | titre, phrase, bouton | les 3 tailles en colonne ----- */
+@container cadran (min-width: 880px) {
+  .cadran { --D: 276px; --g2: 10px; --d1: 40px; --d2: 48px; grid-template-columns: var(--D) minmax(0, 1fr) minmax(0, 18rem); grid-template-areas: "scene entete tailles" "scene action tailles"; column-gap: clamp(2rem, 5cqi, 3.5rem); row-gap: 1.1rem; }
+  .cadran__scene { margin-block: -10px; }
+  .cadran__entete { align-self: end; }
+  .cadran__action { align-self: start; }
+  .assort--cadran h3 { font-size: 1.95rem; }
+  .assort--cadran h3::after { content: ""; display: block; width: 3.4rem; height: .3rem; margin-top: .5rem; border-radius: 99px; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); }
+  .assort--cadran .cadran__texte { font-size: 1.05rem; }
+  .cadran__tailles { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .cadran__taille { grid-template-columns: auto auto 1fr; justify-items: start; align-items: center; gap: .65rem; min-height: 3.6rem; padding-inline: 1rem; }
+  .cadran__pastille { display: block; }
+  .cadran__lib { font-size: .95rem; } .cadran__lib b { font-size: 1.35rem; }
+  .cadran__prix { justify-self: end; font-size: .88rem; }
+  .cadran__info b { font-size: 1.45rem; } .cadran__info span { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) { .assort--cadran *, .assort--cadran *::before { transition: none !important; } }

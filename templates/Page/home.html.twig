@@ -7,6 +7,7 @@
 {% block attributs_corps %} data-heros="{{ reglages.disposition }}"{% endblock %}
 {# Page refaite : aucune feuille de l'ancien site #}
 {% block stylesheets %}{% endblock %}
+{% block styles_page %}<link rel="stylesheet" href="{{ asset('css/site/bloc-box.css') }}">{% endblock %}
 
 {% block body %}
     {% include 'component/_bento.html.twig' %}
@@ -26,7 +27,7 @@
             {% endif %}
             <p style="text-align:center;margin-top:2rem"><a href="{{ path('app_produits') }}" class="btn btn--secondary">Découvrir tous les cookies</a></p>
 
-            {% include 'component/_assortiment.html.twig' with {box_personnalisable: box_personnalisable} %}
+            {% include 'component/_bloc_box_cadran.html.twig' with {box_personnalisable: box_personnalisable, saveurs: saveurs} only %}
         </div>
     </section>
 
@@ -71,3 +72,5 @@
 
     {{ donnees_structurees_boutique() }}
 {% endblock %}
+
+{% block javascripts %}<script src="{{ asset('js/site/bloc-box.js') }}" defer></script>{% endblock %}
