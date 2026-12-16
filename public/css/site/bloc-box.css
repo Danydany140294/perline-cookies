@@ -1,0 +1,115 @@
+/* Bloc « Envie d'un assortiment ? » de l'accueil : le cadran des saveurs (component/_bloc_box_cadran.html.twig).
+   Le CADRE est celui de l'ancien bandeau (.assort.assort--carte : largeur, marges intérieures, coins, liseré) ; seul le
+   contenu change, et il s'adapte au cadre : la hauteur du bloc reste à +7 px au plus de l'ancienne, à toutes les largeurs.
+   Taille du cadran (--D) fixée par palier de largeur du bloc (requêtes de conteneur) : la hauteur ne dépend pas du texte.
+   Animation : transform et opacity seulement ; en pause hors écran, onglet caché ou bouton (bloc-box.js). */
+.assort--cadran { container: cadran / inline-size; text-align: left; }
+.cadran-bloc { --D: 160px; --c: 32px; position: relative; display: grid; grid-template-columns: var(--D) minmax(0, 1fr); grid-template-areas: "entete entete" "scene tailles" "action action"; gap: .55rem .7rem; align-items: center; }
+
+/* ----- Titre (style du nouveau front : mot clé en dégradé) ----- */
+.cadran-bloc__entete { grid-area: entete; text-align: center; }
+.assort--cadran h3 { margin: .2rem 0 0; font-size: 1.3rem; line-height: 1.1; }
+.assort--cadran h3 em { font-style: italic; background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.assort--cadran .cadran-bloc__texte { margin: .3rem 0 0; font-size: .9rem; line-height: 1.35; }
+
+/* ----- Cadran : un carré de --D × --D, conteneur de taille pour placer les anneaux ----- */
+.cadran-bloc__scene { grid-area: scene; position: relative; width: var(--D); height: var(--D); }
+.cadran { position: relative; width: 100%; height: 100%; container-type: size; border-radius: 50%; background: radial-gradient(circle, #7A2E4E 0 22%, var(--bordeaux, #62253E) 23% 60%, #4E1A31 100%); box-shadow: 0 14px 30px -14px rgb(58 18 38 / .6), inset 0 0 0 4px rgb(255 247 234 / .06); }
+/* Anneaux entre le disque central (rayon --c) et le bord : 6 près du centre, 12 au milieu, 24 au bord */
+.cadran__orbite { --bande: calc(50cqi - var(--c)); position: absolute; inset: 0; }
+.cadran__orbite--6 { --n: 6; --r: calc(var(--c) + var(--bande) * .2); --d: calc(var(--bande) * .28); --couleur: #FF6B8F; --t: 36s; }
+.cadran__orbite--12 { --n: 12; --r: calc(var(--c) + var(--bande) * .54); --d: calc(var(--bande) * .24); --couleur: #FF9E6B; --t: 56s; }
+.cadran__orbite--24 { --n: 24; --r: calc(var(--c) + var(--bande) * .84); --d: calc(var(--bande) * .24); --couleur: #E2B646; --t: 84s; }
+.cadran__orbite::before { content: ""; position: absolute; inset: calc(50cqi - var(--r)); border-radius: 50%; border: 1px dashed var(--couleur); opacity: .5; }
+.cadran__orbite.est-indispo { display: none; }
+/* Anneau réduit à un point au centre : en tournant, sa boîte ne dépasse jamais du cadran */
+.cadran__anneau { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.cadran__anneau span { position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; overflow: hidden; background: #E9D7BF; box-shadow: 0 0 0 1.5px var(--couleur), 0 2px 6px rgb(20 4 12 / .5); transform: rotate(calc(var(--k) * 360deg / var(--n))) translateY(calc(var(--r) * -1)); }
+.cadran__anneau img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.42); }
+/* Centre : la taille et son prix (12 px au moins) */
+.cadran__centre { position: absolute; left: 50%; top: 50%; width: calc(var(--c) * 2); height: calc(var(--c) * 2); margin: calc(var(--c) * -1) 0 0 calc(var(--c) * -1); border-radius: 50%; background: var(--creme, #FAF7F2); box-shadow: 0 4px 14px rgb(20 4 12 / .45); }
+.assort--cadran .cadran__info { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .1rem; margin: 0; color: var(--bordeaux, #62253E); opacity: 0; }
+.cadran__info b { font: 400 1.25rem/1 var(--police-titre); }
+.cadran__info span { font: 800 .75rem/1 var(--police-texte); color: var(--prix-texte, #A11D4C); white-space: nowrap; }
+.cadran__info.est-defaut { opacity: 1; }
+
+/* ----- Tailles (liens vers le composeur avec la taille choisie) ----- */
+.cadran-bloc__tailles { grid-area: tailles; display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.cadran-taille { position: relative; display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .4rem; min-height: 2.5rem; padding: .2rem .5rem; border-radius: 14px; background: #fff; color: var(--encre, var(--brun)); text-decoration: none; white-space: nowrap; }
+.cadran-taille::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--couleur), 0 6px 14px -8px rgb(98 37 62 / .55); opacity: 0; pointer-events: none; }
+.cadran-taille > * { position: relative; }
+.cadran-taille:hover::before, .cadran-taille:focus-visible::before { opacity: 1; }
+.cadran-taille--6 { --couleur: #FF6B8F; } .cadran-taille--12 { --couleur: #FF9E6B; } .cadran-taille--24 { --couleur: #E2B646; }
+.cadran-taille__pastille { width: .6rem; height: .6rem; border-radius: 50%; background: var(--couleur); }
+.cadran-taille__lib { font: 600 .8rem/1 var(--police-texte); }
+.cadran-taille__lib b { font: 400 1.05rem/1 var(--police-titre); color: var(--bordeaux, #62253E); }
+.cadran-taille__unite { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.cadran-taille__prix { justify-self: end; padding: .15em .6em; border-radius: 999px; background: var(--prix-fond, #FFE4EC); color: var(--prix-texte, #A11D4C); font: 800 .78rem/1.25 var(--police-texte); }
+
+.cadran-bloc__action { grid-area: action; }
+.cadran-bloc__action .btn { width: 100%; }
+
+/* Bouton pause / lecture : discret, dans un coin du carré (hors des anneaux) */
+.cadran-bloc__pause { position: absolute; right: -6px; bottom: -6px; z-index: 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--bordeaux, #62253E); box-shadow: 0 2px 8px rgb(58 18 38 / .25); cursor: pointer; opacity: .85; transition: opacity .2s; }
+.cadran-bloc__pause:hover, .cadran-bloc__pause:focus-visible { opacity: 1; }
+.cadran-bloc__pause svg { width: .9rem; height: .9rem; }
+.cadran-bloc__pause .i-lecture { display: none; }
+.cadran-bloc__pause[aria-pressed="true"] .i-pause { display: none; }
+.cadran-bloc__pause[aria-pressed="true"] .i-lecture { display: block; }
+.cadran-bloc__pause[hidden] { display: none; }
+
+/* ----- Animation (seulement quand bloc-box.js l'autorise) : rotation des anneaux, phare tour à tour (cycle de 12 s) ----- */
+.assort--cadran.est-anime .cadran__anneau { animation: cadran-tourne var(--t) linear infinite; }
+.assort--cadran.est-anime .cadran__orbite--12 .cadran__anneau { animation-direction: reverse; }
+@keyframes cadran-tourne { to { transform: rotate(360deg); } }
+/* Décalage de chaque taille dans le cycle de 12 s : 6 d’abord, puis 12, puis 24 (repris dans chaque raccourci animation) */
+.cadran__orbite--12, .cadran__info--12, .cadran-taille--12 { --decalage: -8s; }
+.cadran__orbite--24, .cadran__info--24, .cadran-taille--24 { --decalage: -4s; }
+.assort--cadran.est-anime .cadran__orbite { opacity: .32; animation: cadran-phare 12s cubic-bezier(.2, .7, .2, 1) var(--decalage, 0s) infinite; }
+@keyframes cadran-phare { 0%, 30% { opacity: 1; transform: scale(1.02); } 38%, 92% { opacity: .32; transform: scale(.985); } 100% { opacity: 1; transform: scale(1.02); } }
+.assort--cadran.est-anime .cadran__info { opacity: 0; animation: cadran-info 12s cubic-bezier(.2, .7, .2, 1) var(--decalage, 0s) infinite; }
+@keyframes cadran-info { 0% { opacity: 0; transform: translateY(18%); } 4%, 28% { opacity: 1; transform: none; } 32%, 100% { opacity: 0; transform: translateY(-18%); } }
+.assort--cadran.est-anime .cadran-taille::before { animation: cadran-legende 12s cubic-bezier(.2, .7, .2, 1) var(--decalage, 0s) infinite; }
+.assort--cadran.est-anime .cadran-taille:hover::before, .assort--cadran.est-anime .cadran-taille:focus-visible::before { animation: none; opacity: 1; }
+@keyframes cadran-legende { 0%, 30% { opacity: 1; } 36%, 94% { opacity: 0; } 100% { opacity: 1; } }
+.assort--cadran.est-en-pause *, .assort--cadran.est-en-pause *::before { animation-play-state: paused !important; }
+
+/* ----- Paliers de largeur du bloc (largeur de son contenu) ----- */
+/* Mobile (393 px) : cadran à gauche, titre et tailles à droite, bouton dessous */
+@container cadran (min-width: 300px) {
+  .cadran-bloc { --D: 168px; grid-template-areas: "scene entete" "scene tailles" "action action"; row-gap: .45rem; }
+  .cadran-bloc__entete { align-self: end; text-align: left; }
+  .assort--cadran h3 { font-size: 1.22rem; }
+  .assort--cadran .cadran-bloc__texte { display: none; }
+  .cadran-bloc__tailles { align-self: start; }
+  .cadran-bloc__action { margin-top: .3rem; }
+}
+/* Tablette (768 px) : cadran à gauche ; titre, phrase, tailles en ligne et bouton à droite */
+@container cadran (min-width: 600px) {
+  .cadran-bloc { --D: 192px; --c: 36px; grid-template-areas: "scene entete" "scene tailles" "scene action"; column-gap: 1.6rem; row-gap: .6rem; align-content: center; }
+  .cadran-bloc__scene { margin-block: -10px; }
+  .assort--cadran h3 { font-size: 1.5rem; }
+  .assort--cadran .cadran-bloc__texte { display: block; font-size: 1rem; }
+  .cadran-bloc__tailles { display: flex; gap: .5rem; }
+  .cadran-taille { gap: .45rem; min-height: 2.75rem; padding-inline: .7rem; }
+  .cadran-taille__lib { font-size: .85rem; }
+  .cadran__info b { font-size: 1.4rem; }
+  .cadran__info span { font-size: .8rem; }
+  .cadran-bloc__action { margin-top: 0; }
+  .cadran-bloc__action .btn { width: auto; }
+}
+/* Ordinateur (1024 px et plus) : cadran | titre, phrase et bouton | les trois tailles en colonne */
+@container cadran (min-width: 880px) {
+  .cadran-bloc { --D: 200px; grid-template-columns: var(--D) minmax(0, 1fr) minmax(0, 17.5rem); grid-template-areas: "scene entete tailles" "scene action tailles"; column-gap: clamp(1.6rem, 4cqi, 3rem); row-gap: .9rem; }
+  .cadran-bloc__entete { align-self: end; }
+  .cadran-bloc__action { align-self: start; }
+  .assort--cadran h3 { font-size: 1.7rem; }
+  .assort--cadran h3::after { content: ""; display: block; width: 3.4rem; height: .3rem; margin-top: .45rem; border-radius: 99px; background: var(--v-degrade, linear-gradient(100deg, #FF6B8F, #FF9E6B, #E2B646)); }
+  .cadran-bloc__tailles { display: grid; align-self: center; gap: .5rem; }
+  .cadran-taille { gap: .6rem; min-height: 3rem; padding-inline: .9rem; }
+  .cadran-taille__lib { font-size: .92rem; }
+  .cadran-taille__unite { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; clip-path: none; }
+  .cadran-taille__lib b { font-size: 1.25rem; }
+  .cadran-taille__prix { font-size: .85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cadran-bloc__pause { display: none; } }

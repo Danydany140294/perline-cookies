@@ -37,6 +37,8 @@ class HomeController extends AbstractController
             'nb_saveurs' => \count($affichables),
             'boxes' => $boxes,
             'box_personnalisable' => $boxPersonnalisable,
+            // photos des anneaux du cadran « Envie d'un assortiment ? » (16 saveurs au plus)
+            'saveurs' => array_slice($affichables, 0, 16),
         ]);
     }
 
