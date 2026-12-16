@@ -6,6 +6,9 @@
    Géométrie : --D cadran, --c rayon du centre, --d1 / --d2 diamètre des cookies (intérieur / extérieur), --g1 écart
    centre-anneau intérieur, --g2 écart entre les anneaux. Animation : transform et opacity seulement. */
 .assort--cadran { --ease-cadran: cubic-bezier(.2, .7, .2, 1); container: cadran / inline-size; }
+/* Espace au-dessus du bloc (sous « Découvrir tous les cookies ») : marge du bandeau (1.4rem) + 13 px, + 7 px sur mobile */
+.assort--cadran { margin-top: calc(1.4rem + 13px); }
+@media (max-width: 860px) { .assort--cadran { margin-top: calc(1.4rem + 7px); } }
 .cadran { --D: 252px; --c: 30px; --g1: 5px; --g2: 9px; --d1: 36px; --d2: 42px;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "scene" "entete" "tailles" "action"; justify-items: center; gap: .5rem; text-align: center; }
 .cadran__scene { grid-area: scene; position: relative; width: var(--D); height: var(--D); }
