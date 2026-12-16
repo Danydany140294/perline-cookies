@@ -76,6 +76,15 @@
 
     </div>
 
+    {# ====== MOBILE (html.mode-mobile) : pied compact, seul affiché sur mobile ; caché sur ordinateur et tablette ====== #}
+    <div class="footer-mobile">
+        <a href="{{ path('app_home') }}" class="footer-mobile__logo" aria-label="{{ boutique.nom_marque }} : accueil">{{ image('asset/perline.png', '', '72px', {class: 'footer-mobile__img'}) }}</a>
+        <nav class="footer-mobile__legal" aria-label="Informations légales">
+            <span class="fm-groupe"><a href="{{ path('app_mentions_legales') }}">Mentions</a><span class="fm-point" aria-hidden="true">·</span><a href="{{ path('app_cgv') }}">CGV</a></span><span class="fm-point fm-point--entre" aria-hidden="true">·</span><span class="fm-groupe"><a href="{{ path('app_politique_confidentialite') }}">Confidentialité</a><span class="fm-point" aria-hidden="true">·</span><a href="{{ path('app_gestion_cookies') }}">Cookies</a></span>
+        </nav>
+        <p class="footer-mobile__bas">© {{ "now"|date("Y") }} {{ boutique.nom_marque }}<span class="fm-point" aria-hidden="true">·</span><a href="{{ path('app_contact') }}">Contact</a></p>
+    </div>
+
     <div class="footer-bottom">
     <div class="footer-bottom-inner">
         <p class="footer-copyright">
