@@ -1,4 +1,4 @@
-// Accueil : bloc « Envie d'un assortiment ? » (cadran des saveurs) et ouverture du composeur sur la taille demandée.
+// Accueil : bloc « Envie d'un assortiment ? » (cadran « Couronne ») et ouverture du composeur sur la taille demandée.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
 import { expect } from '../lib/aide.js';
@@ -30,18 +30,59 @@ test('une autre taille valide est cochée ; taille absente ou invalide : comport
 test('accueil : les trois tailles avec les prix de la configuration, le lien de 12 ouvre la box de 12', async ({ page }) => {
   await page.goto('/');
   const bloc = page.locator('#box');
-  await expect(bloc.locator('.cadran-bloc__tailles a')).toHaveCount(3);
+  await expect(bloc.locator('.cadran__tailles a')).toHaveCount(3);
   for (const [taille, prix] of [[6, '12,99'], [12, '19,99'], [24, '29,99']]) {
-    const lien = bloc.locator(`.cadran-taille--${taille}`);
+    const lien = bloc.locator(`.cadran__taille[data-taille="${taille}"]`);
     await expect(lien).toHaveAttribute('href', `/box?taille=${taille}#composer`);
     await expect(lien).toContainText(prix);
-    await expect(bloc.locator(`.cadran__info--${taille}`)).toContainText(prix);
+    await expect(bloc.locator(`.cadran__info[data-taille="${taille}"]`)).toContainText(prix);
   }
-  await bloc.locator('.cadran-taille--12').click();
+  await bloc.locator('.cadran__taille[data-taille="12"]').click();
   await expect(page).toHaveURL(/\/box\?taille=12#composer$/);
   await expect(page.locator('#composeur input[name="taille"][value="12"]')).toBeChecked();
   await expect(page.locator('#composeurDialog')).toHaveJSProperty('open', true);
 });
+
+// Taille affichée au centre et taille surlignée dans la liste, lues à l'écran (opacités calculées), et taille en cours
+function presentee() {
+  const bloc = document.querySelector('#box');
+  const max = (sel, pseudo) => { let t = null, o = -1; bloc.querySelectorAll(sel).forEach((e) => { const x = +getComputedStyle(e, pseudo).opacity; if (x > o) { o = x; t = e.dataset.taille; } }); return { t, o }; };
+  return { etat: bloc.dataset.etat, centre: max('.cadran__info', null), liste: max('.cadran__taille', '::before') };
+}
+
+for (const largeur of [1280, 393]) {
+  test(`accueil (${largeur} px) : le centre et la taille surlignée restent synchronisés (boucle 6 → 12 → 24, puis toucher une taille)`, async ({ browser }) => {
+    test.setTimeout(60_000);
+    const ctx = await browser.newContext({ viewport: { width: largeur, height: 900 }, hasTouch: largeur < 768 });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    const bloc = page.locator('#box');
+    await bloc.scrollIntoViewIfNeeded();
+    // la boucle passe par les trois tailles, dans l'ordre ; à chaque taille, centre et liste montrent la même, sans rien d'autre
+    const vues = [];
+    for (let n = 0; n < 4; n++) {
+      const avant = await page.evaluate(() => document.querySelector('#box').dataset.etat);
+      await page.waitForFunction((a) => document.querySelector('#box').dataset.etat !== a, avant, { timeout: 6000 });
+      await page.waitForTimeout(1000); // fondu terminé
+      const p = await page.evaluate(presentee);
+      expect(p.centre).toEqual({ t: p.etat, o: 1 });
+      expect(p.liste).toEqual({ t: p.etat, o: 1 });
+      vues.push(p.etat);
+    }
+    expect(['6→12→24→6', '12→24→6→12', '24→6→12→24']).toContain(vues.join('→'));
+
+    // toucher (ou cliquer) une taille : elle passe au centre aussitôt, et la boucle repart d'elle
+    const actuelle = vues[vues.length - 1];
+    const choisie = actuelle === '24' ? '12' : '24';
+    await bloc.locator(`.cadran__taille[data-taille="${choisie}"]`).dispatchEvent('pointerdown', { pointerType: 'touch' });
+    await page.waitForTimeout(1000);
+    const p = await page.evaluate(presentee);
+    expect(p).toEqual({ etat: choisie, centre: { t: choisie, o: 1 }, liste: { t: choisie, o: 1 } });
+    const suivante = { 6: '12', 12: '24', 24: '6' }[choisie];
+    await page.waitForFunction((s) => document.querySelector('#box').dataset.etat === s, suivante, { timeout: 6000 });
+    await ctx.close();
+  });
+}
 
 test('accueil : animation en pause hors écran et avec le bouton ; immobile en mouvement réduit', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -57,6 +98,10 @@ test('accueil : animation en pause hors écran et avec le bouton ; immobile en m
   await bouton.click();
   await expect(bouton).toHaveAttribute('aria-pressed', 'true');
   await expect(bloc).toHaveClass(/est-en-pause/);
+  // en pause, la taille présentée ne change plus
+  const figee = await bloc.getAttribute('data-etat');
+  await page.waitForTimeout(4500);
+  await expect(bloc).toHaveAttribute('data-etat', figee);
   await bouton.click();
   await expect(bloc).not.toHaveClass(/est-en-pause/);
   await ctx.close();
@@ -66,6 +111,8 @@ test('accueil : animation en pause hors écran et avec le bouton ; immobile en m
   await p2.goto('/');
   await expect(p2.locator('#box')).not.toHaveClass(/est-anime/);
   await expect(p2.locator('#box [data-cadran-pause]')).toBeHidden();
-  await expect(p2.locator('#box .cadran__info--12')).toBeVisible(); // version immobile : la box de 12 et son prix
+  // version immobile : la box de 12 et son prix, au centre et dans la liste
+  const p = await p2.evaluate(presentee);
+  expect(p).toEqual({ etat: '12', centre: { t: '12', o: 1 }, liste: { t: '12', o: 1 } });
   await calme.close();
 });
