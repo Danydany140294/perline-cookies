@@ -1,0 +1,13 @@
+{# Illustrations au trait de l'accueil (étapes de fabrication, encart contact, repère « fait main ») : SVG maison,
+   couleur du texte, décoratives (aria-hidden). Usage : {% import 'component/_icones_atelier.html.twig' as ia %}{{ ia.icone('cuire') }} #}
+{% macro icone(nom) %}
+{%- set d = {
+  'petrir': '<path d="M7 24h34c0 9-7.6 15-17 15S7 33 7 24Z"/><path d="M13 24c1.5-5 6-8 11-8s9.5 3 11 8"/><path d="m33 7-7.5 14"/><circle cx="18" cy="30" r="1.2" class="plein"/><circle cx="28" cy="32" r="1.2" class="plein"/>',
+  'cuire': '<rect x="7" y="9" width="34" height="31" rx="4"/><path d="M7 17h34"/><rect x="13" y="22" width="22" height="12" rx="2"/><circle cx="13" cy="13" r="1.3" class="plein"/><circle cx="19" cy="13" r="1.3" class="plein"/><path d="M24 31c-2.4 0-3.6-1.6-3.6-3.3 0-2.2 2.2-3 2.6-5.2 1.7 1.2 4.6 3.1 4.6 5.4 0 1.8-1.3 3.1-3.6 3.1Z"/>',
+  'emballer': '<rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 13h36v5H6z"/><path d="M24 13v27"/><path d="M24 13c-3-6-10-6-10-1.5S21 13 24 13Zm0 0c3-6 10-6 10-1.5S27 13 24 13Z"/>',
+  'expedier': '<path d="M4 12h24v21H4z"/><path d="M28 19h8l7 7v7H28z"/><circle cx="12" cy="35" r="4"/><circle cx="35" cy="35" r="4"/><path d="M9 18h11M9 24h7"/>',
+  'bulle': '<path d="M8 10h32a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H22l-9 7v-7H8a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3Z"/><path d="M15 19h18M15 25h12"/>',
+  'main': '<path d="M16 26V11a3 3 0 0 1 6 0v12m0-14a3 3 0 0 1 6 0v14m0-12a3 3 0 0 1 6 0v14m0-8a3 3 0 0 1 6 0v11c0 8-6 13-13 13h-2c-5 0-8-2-11-6l-6-8a3 3 0 0 1 4.5-4l4.5 4"/>'
+} -%}
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">{{ d[nom]|raw }}</svg>
+{%- endmacro %}

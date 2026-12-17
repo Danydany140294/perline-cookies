@@ -213,14 +213,10 @@ body:not(._) .tuile--titre h1 em { color: #FF6B8F; }
 
 /* ==========================================================================
    8. MOBILE ALLÉGÉ (accueil) : moins de blocs, le reste un clic plus loin
-   Retiré ou replié sur mobile : 3e cookie, photo de l'histoire, liste de la FAQ (remplacée par un lien), tuile « allergènes » réduite.
+   Retiré ou replié sur mobile : 3e cookie, tuile « allergènes » réduite ; photo de l'histoire et FAQ (3 questions) : voir css/site/accueil.css.
    ========================================================================== */
-.faq-lien-mobile { display: none; text-align: center; }
 @media (max-width: 760px) {
   #cookies .grille-cartes .carte:nth-child(n+3) { display: none; }
-  #histoire .histoire__image { display: none; }
-  #faq .faq { display: none; }
-  #faq .faq-lien-mobile { display: block; }
   .section { padding-block: clamp(1.6rem, 6vw, 2.4rem); }
   .titre-section { margin-bottom: 1.2rem; }
   .titre-section p { font-size: 1rem; }

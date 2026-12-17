@@ -264,18 +264,6 @@ a { color: var(--choco-fonce); }
 .bandeau-box h3 { margin: 0 0 .25em; font-size: clamp(1.4rem, 3vw, 2rem); color: #fff; }
 .bandeau-box p { margin: 0; color: #F3E5D6; }
 
-.histoire { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
-.histoire__image { border-radius: var(--r-image); overflow: hidden; box-shadow: var(--ombre-2); }
-.histoire__image img { width: 100%; height: auto; }
-.histoire h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
-.histoire .signature { font-size: clamp(1.4rem, 2.4vw, 1.9rem); display: block; margin-top: 1.2rem; transform: rotate(-2deg); }
-@media (max-width: 860px) { .histoire { grid-template-columns: 1fr; } }
-
-.apercu { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: center; background: var(--creme-2); border-radius: 36px; padding: clamp(1.4rem, 4vw, 3.2rem); }
-.apercu__cadre { border-radius: 26px; overflow: hidden; background: var(--brun); aspect-ratio: 16/10; box-shadow: var(--ombre-2); }
-.apercu__cadre video { width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 860px) { .apercu { grid-template-columns: 1fr; } }
-
 .faq { max-width: 52rem; margin-inline: auto; }
 .faq details { background: #fff; border-radius: 18px; margin-bottom: .7rem; box-shadow: var(--ombre-1); }
 .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; font-weight: 600; min-height: 3.2rem; border-radius: 18px; }
