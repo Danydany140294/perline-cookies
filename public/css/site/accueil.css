@@ -30,13 +30,14 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 /* ==========================================================================
    NOTRE HISTOIRE
    ========================================================================== */
-.recit { display: grid; grid-template-columns: 1.08fr 1fr; gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
+.recit { display: grid; grid-template-columns: .7fr 1fr; gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
 .recit h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin-bottom: .7rem; color: var(--bordeaux); }
 .recit__p { font-size: 1.125rem; line-height: 1.7; color: var(--encre); margin: 0; }
-.recit__photo { position: relative; }
-.recit__image { border-radius: var(--r-image, 28px); overflow: hidden; aspect-ratio: 5 / 4; background: var(--creme-2); box-shadow: 0 2px 4px rgb(98 37 62 / .06), 0 14px 32px rgb(98 37 62 / .14); }
+/* photo « encadrée » : plus petite, posée comme un tirage (liseré crème, coins très arrondis, ombre légère, inclinée de 2°) */
+.recit__photo { position: relative; padding: 4% 3%; }
+.recit__image { border-radius: 34px; overflow: hidden; aspect-ratio: 4 / 3.2; background: var(--creme-2); border: 9px solid #FFFBF5; box-shadow: 0 1px 2px rgb(98 37 62 / .06), 0 10px 24px rgb(98 37 62 / .10); transform: rotate(-2.2deg); }
 .recit__image picture { display: contents; }
-.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; } /* photo verticale, cadre 5:4 : la pile entière et la cassure du cookie */
+.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; border-radius: 25px; } /* photo verticale : la pile entière et la cassure du cookie */
 .recit__signature { margin: 1rem 0 0; }
 .recit__signature .signature { display: inline-block; font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.2; transform: rotate(-2deg); color: var(--bordeaux); }
 
@@ -119,6 +120,7 @@ body.page-accueil #faq .faq details > div { padding: 0 1.05rem .8rem; font-size:
    ========================================================================== */
 @media (max-width: 860px) {
   .recit { grid-template-columns: 1fr; }
+  .recit__photo { max-width: 70%; }
   /* fabrication : titre, vidéo, puis étapes */
   .cuisine { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .cuisine__gauche { display: contents; }
