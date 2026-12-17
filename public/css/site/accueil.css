@@ -1,7 +1,7 @@
 /* ==========================================================================
    ACCUEIL : alternance des fonds, contrastes, et matière des 3 dernières sections (Notre histoire, fabrication, FAQ).
    Chargé après le style du site et avant le thème (block styles_fin de home.html.twig).
-   - Fonds (thème de base) : rose poudré / crème / rose poudré, puis la FAQ en bordeaux qui finit la page.
+   - Fonds (thème de base) : rose poudré / crème / rose poudré, puis la FAQ en bordeaux adouci (86 %) sur le crème, avant le pied de page bordeaux plein.
    - Mouvement (js/site/accueil.js) : transform et opacity seulement, une fois à l'arrivée (repères comptés, étapes
      en séquence) ; seules 3 pépites flottent lentement autour de la photo. Tout est en pause hors écran et onglet caché,
      immobile en mouvement réduit ; sans JavaScript, tout est visible et immobile.
@@ -21,8 +21,11 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 @container cadran (width < 560px) { html body .assort--cadran h3 { font-size: 1.5rem; } }
 
 /* Icônes au trait (étapes, encart contact, repère « fait main ») */
-:is(.atelier__ic, .encart-contact__ic, .repere__mot) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-:is(.atelier__ic, .encart-contact__ic, .repere__mot) svg .plein { fill: currentColor; stroke: none; }
+:is(.cuisine__ic, .encart-contact__ic, .repere__mot) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+:is(.cuisine__ic, .encart-contact__ic, .repere__mot) svg .plein { fill: currentColor; stroke: none; }
+/* style dessiné : trait principal un peu plus fin, détails vivants (farine, vapeur, ruban, vitesse) au trait fin */
+:is(.cuisine__ic, .encart-contact__ic) svg { stroke-width: 2.1; }
+:is(.cuisine__ic, .encart-contact__ic) svg .fin { stroke-width: 1.5; }
 
 /* ==========================================================================
    NOTRE HISTOIRE
@@ -31,9 +34,9 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .recit h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin-bottom: .7rem; color: var(--bordeaux); }
 .recit__p { font-size: 1.125rem; line-height: 1.7; color: var(--encre); margin: 0; }
 .recit__photo { position: relative; }
-.recit__image { border-radius: var(--r-image, 28px); overflow: hidden; aspect-ratio: 4 / 3; background: var(--creme-2); box-shadow: 0 2px 4px rgb(98 37 62 / .06), 0 14px 32px rgb(98 37 62 / .14); }
+.recit__image { border-radius: var(--r-image, 28px); overflow: hidden; aspect-ratio: 5 / 4; background: var(--creme-2); box-shadow: 0 2px 4px rgb(98 37 62 / .06), 0 14px 32px rgb(98 37 62 / .14); }
 .recit__image picture { display: contents; }
-.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; } /* photo verticale, cadre 5:4 : la pile entière et la cassure du cookie */
 .recit__signature { margin: 1rem 0 0; }
 .recit__signature .signature { display: inline-block; font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.2; transform: rotate(-2deg); color: var(--bordeaux); }
 
@@ -57,53 +60,57 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 /* ==========================================================================
    FABRICATION : texte et étapes à gauche, vidéo plus grande à droite
    ========================================================================== */
-.atelier { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(1.4rem, 4vw, 3.2rem); align-items: center; }
-.atelier h2 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.12; margin: 0 0 .6rem; }
-.atelier h2 em { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
-.atelier__tete { margin-bottom: 1.3rem; }
-.atelier__tete p:not(.eyebrow) { font-size: 1.1rem; line-height: 1.65; color: var(--encre); margin: 0; }
-.atelier__video { position: relative; border-radius: 26px; overflow: hidden; background: var(--bordeaux); aspect-ratio: 4 / 3.3; box-shadow: 0 2px 4px rgb(98 37 62 / .08), 0 14px 32px rgb(98 37 62 / .17); }
-.atelier__video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cuisine { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(1.4rem, 4vw, 3.2rem); align-items: center; }
+.cuisine h2 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.12; margin: 0 0 .6rem; }
+.cuisine h2 em { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.cuisine__tete { margin-bottom: 1.3rem; }
+.cuisine__tete p:not(.eyebrow) { font-size: 1.1rem; line-height: 1.65; color: var(--encre); margin: 0; }
+.cuisine__video { position: relative; border-radius: 26px; overflow: hidden; background: var(--bordeaux); aspect-ratio: 4 / 3.3; box-shadow: 0 2px 4px rgb(98 37 62 / .08), 0 14px 32px rgb(98 37 62 / .17); }
+.cuisine__video video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.atelier__etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-.atelier__etapes li { display: grid; grid-template-columns: 1fr; row-gap: .3rem; align-content: start; align-items: start; padding: .85rem; border-radius: 18px; background: #fff; border: 1px solid rgb(98 37 62 / .08); box-shadow: 0 1px 2px rgb(98 37 62 / .04), 0 6px 16px rgb(98 37 62 / .06); }
-.atelier__ic { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: var(--prix-fond); color: var(--prix-texte); }
-.atelier__ic svg { width: 1.7rem; height: 1.7rem; }
-.atelier__etapes b { font: 400 1.2rem/1.1 var(--police-titre); color: var(--bordeaux); }
-.atelier__txt { font-size: .92rem; line-height: 1.4; color: var(--encre); }
+.cuisine__etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.cuisine__etapes li { display: grid; grid-template-columns: 1fr; row-gap: .3rem; align-content: start; align-items: start; padding: .85rem; border-radius: 18px; background: #fff; border: 1px solid rgb(98 37 62 / .08); box-shadow: 0 1px 2px rgb(98 37 62 / .04), 0 6px 16px rgb(98 37 62 / .06); }
+.cuisine__ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--prix-fond); color: var(--bordeaux); }
+.cuisine__ic svg { width: 2rem; height: 2rem; }
+.cuisine__etapes b { font: 400 1.2rem/1.1 var(--police-titre); color: var(--bordeaux); }
+.cuisine__txt { font-size: .92rem; line-height: 1.4; color: var(--encre); }
 /* apparition en séquence, une fois (classes posées par accueil.js) */
 .en-attente li { opacity: 0; transform: translateY(8px); transition: opacity .42s var(--ease) calc(var(--i) * .12s), transform .42s var(--ease) calc(var(--i) * .12s); }
 .en-attente.est-vu li { opacity: 1; transform: none; }
 
 /* ==========================================================================
-   QUESTIONS FRÉQUENTES : fond bordeaux qui s'éclaircit vers le bas, puis le liseré du pied de page
+   QUESTIONS FRÉQUENTES : bordeaux adouci (86 %) posé sur le crème, pour accompagner la page sans la dominer ;
+   le pied de page, en bordeaux plein, reste nettement séparé. Section compacte.
    ========================================================================== */
-body.page-accueil #faq { --focus: var(--faq-texte); background: radial-gradient(120% 90% at 50% 0%, rgb(255 107 143 / .09), transparent 60%), linear-gradient(180deg, var(--faq-fond-haut) 0%, var(--faq-fond-bas) 100%); color: var(--faq-texte); padding-bottom: clamp(3rem, 7vw, 5.5rem); }
+body.page-accueil #faq { --focus: var(--faq-texte); --faq-opacite: 86%; background-color: var(--creme); background-image: radial-gradient(120% 90% at 50% 0%, rgb(255 107 143 / .07), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--faq-fond-haut) var(--faq-opacite), transparent) 0%, color-mix(in srgb, var(--faq-fond-bas) var(--faq-opacite), transparent) 100%); color: var(--faq-texte); padding-block: clamp(2rem, 4.5vw, 3.6rem); }
+body.page-accueil #faq .titre-section { margin-bottom: clamp(1.1rem, 2.5vw, 1.8rem); }
+body.page-accueil #faq .titre-section h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
 body.page-accueil #faq .titre-section h2,
 body.page-accueil #faq .titre-section p { color: var(--faq-texte); }
+body.page-accueil #faq .titre-section p { font-size: 1rem; margin-top: .3rem; }
 html body:not(._):not(._) #faq .titre-section h2 span { background-image: linear-gradient(100deg, var(--v-peche, #FF9E6B) 10%, var(--v-or, #E2B646) 90%); }
 
-/* questions : cartes crème, « + » en pastille ; affichées aussi sur mobile */
+/* questions : cartes crème, « + » en pastille ; affichées aussi sur mobile (zone de clic ≥ 44 px) */
 body.page-accueil #faq .faq-accueil .faq { display: block; }
-body.page-accueil #faq .faq details { border-radius: 20px; margin-bottom: .9rem; scroll-margin-top: 8rem; background: var(--faq-texte); border: 1px solid transparent; box-shadow: 0 2px 4px rgb(0 0 0 / .1), 0 10px 24px rgb(30 6 18 / .22); }
-body.page-accueil #faq .faq summary { padding: 1.3rem 1.6rem; min-height: 4.2rem; font-size: 1.06rem; color: var(--encre); border-radius: 20px; }
-body.page-accueil #faq .faq summary::after { width: 2.3rem; height: 2.3rem; background: var(--prix-fond); color: var(--prix-texte); font-weight: 600; }
+body.page-accueil #faq .faq details { border-radius: 16px; margin-bottom: .55rem; scroll-margin-top: 8rem; background: var(--faq-texte); border: 1px solid transparent; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 16px rgb(30 6 18 / .13); }
+body.page-accueil #faq .faq summary { padding: .75rem 1.2rem; min-height: 3.1rem; font-size: 1rem; color: var(--encre); border-radius: 16px; }
+body.page-accueil #faq .faq summary::after { width: 2rem; height: 2rem; background: var(--prix-fond); color: var(--prix-texte); font-weight: 600; }
 body.page-accueil #faq .faq details[open] summary::after { background: var(--v-or); color: var(--bordeaux); }
-body.page-accueil #faq .faq details > div { padding: 0 1.6rem 1.4rem; font-size: 1.02rem; color: var(--encre); }
+body.page-accueil #faq .faq details > div { padding: 0 1.2rem 1rem; font-size: .98rem; color: var(--encre); }
 
-.faq-accueil__lien { text-align: center; margin: 1.3rem 0 1.4rem; }
-.btn-creme { background: var(--faq-texte); color: var(--faq-fond-haut); border: 2px solid var(--faq-texte); min-height: 3rem; }
+.faq-accueil__lien { text-align: center; margin: .9rem 0 1rem; }
+.btn-creme { background: var(--faq-texte); color: var(--faq-fond-haut); border: 2px solid var(--faq-texte); min-height: 2.75rem; }
 .btn-creme:hover { background: #fff; }
-.btn-or { background: var(--v-or); color: var(--faq-fond-haut); border: 2px solid var(--v-or); }
+.btn-or { background: var(--v-or); color: var(--faq-fond-haut); border: 2px solid var(--v-or); min-height: 2.75rem; }
 .btn-or:hover { background: #F1DFA8; border-color: #F1DFA8; }
 
-/* encart « Une autre question ? » (horaires du service client) */
-.encart-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 1.2rem; max-width: 52rem; margin-inline: auto; padding: 1.2rem 1.4rem; border-radius: 22px; background: rgb(255 247 234 / .08); border: 1px solid rgb(255 247 234 / .28); color: var(--faq-texte); }
-.encart-contact__ic { flex: none; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--v-or); color: var(--faq-fond-haut); }
-.encart-contact__ic svg { width: 1.9rem; height: 1.9rem; }
+/* encart « Une autre question ? » (horaires du service client), compact */
+.encart-contact { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; max-width: 52rem; margin-inline: auto; padding: .85rem 1.1rem; border-radius: 18px; background: rgb(255 247 234 / .08); border: 1px solid rgb(255 247 234 / .3); color: var(--faq-texte); }
+.encart-contact__ic { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--v-or); color: var(--faq-fond-haut); }
+.encart-contact__ic svg { width: 1.75rem; height: 1.75rem; }
 .encart-contact > div { flex: 1 1 14rem; }
-.encart-contact__titre { margin: 0; font: 400 1.45rem/1.15 var(--police-titre); color: var(--faq-texte); }
-.encart-contact__txt { margin: .25rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--faq-texte); }
+.encart-contact__titre { margin: 0; font: 400 1.25rem/1.15 var(--police-titre); color: var(--faq-texte); }
+.encart-contact__txt { margin: .2rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--faq-texte); }
 
 /* ==========================================================================
    TABLETTE ET MOBILE
@@ -111,11 +118,11 @@ body.page-accueil #faq .faq details > div { padding: 0 1.6rem 1.4rem; font-size:
 @media (max-width: 860px) {
   .recit { grid-template-columns: 1fr; }
   /* fabrication : titre, vidéo, puis étapes */
-  .atelier { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .atelier__gauche { display: contents; }
-  .atelier__tete { order: 1; }
-  .atelier__video { order: 2; aspect-ratio: 16 / 10; margin-bottom: 1rem; }
-  .atelier__etapes { order: 3; }
+  .cuisine { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .cuisine__gauche { display: contents; }
+  .cuisine__tete { order: 1; }
+  .cuisine__video { order: 2; aspect-ratio: 16 / 10; margin-bottom: 1rem; }
+  .cuisine__etapes { order: 3; }
 }
 @media (max-width: 760px) {
   /* histoire : photo et pépites masquées, repères en petites pastilles */
@@ -128,7 +135,7 @@ body.page-accueil #faq .faq details > div { padding: 0 1.6rem 1.4rem; font-size:
   .repere__mot svg { width: 1.1rem; height: 1.1rem; }
   /* FAQ : 3 questions, le reste un clic plus loin */
   body.page-accueil #faq .faq-accueil .faq details:nth-of-type(n+4) { display: none; }
-  .encart-contact { padding: 1.1rem; }
+  .encart-contact { padding: .85rem; }
   .encart-contact .btn { width: 100%; justify-content: center; }
 }
 

@@ -111,7 +111,7 @@ class TuilesAccueilTest extends TestCase
 
         $this->assertSame([], $chemins((new TuileAccueil())->setRole('artisan')));
         $this->assertContains('imageAlt', $chemins((new TuileAccueil())->setRole('artisan')->setImage('a.jpg')));
-        $this->assertSame([], $chemins((new TuileAccueil())->setRole('artisan')->setImage('a.jpg')->setImageAlt('Atelier')));
+        $this->assertSame([], $chemins((new TuileAccueil())->setRole('artisan')->setImage('a.jpg')->setImageAlt('En cuisine')));
         $this->assertContains('image', $chemins((new TuileAccueil())->setRole('artisan')->setVideo('v.mp4')), 'Une vidéo exige une image fixe.');
         $this->assertContains('pointX', $chemins((new TuileAccueil())->setRole('artisan')->setPointX(120)));
         $this->assertContains('produit', $chemins((new TuileAccueil())->setRole('boxes')->setProduit($this->produit('X'))), 'Un cookie ne se choisit que pour la vedette.');

@@ -73,12 +73,12 @@ test('la mention de fabrication de la fiche vient des Paramètres : texte libre,
   await page.goto(`/produits/${COOKIE.pistache}`);
   await expect(page.locator('.fiche__reassure')).toContainText('Fabrication artisanale en France.');
 
-  executerSql(`INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.mention_fabrication', '"Cuits dans notre atelier."', NOW())`);
+  executerSql(`INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES ('boutique.fiche.mention_fabrication', '"Cuits aux fourneaux, en petites fournées."', NOW())`);
   await page.goto(`/produits/${COOKIE.pistache}`);
-  await expect(page.locator('.fiche__reassure')).toContainText('Cuits dans notre atelier.');
+  await expect(page.locator('.fiche__reassure')).toContainText('Cuits aux fourneaux, en petites fournées.');
 
   executerSql(`UPDATE parametre_boutique SET valeur = '""' WHERE cle = 'boutique.fiche.mention_fabrication'`);
   await page.goto(`/produits/${COOKIE.pistache}`);
-  await expect(page.locator('.fiche')).not.toContainText('Cuits dans notre atelier.');
+  await expect(page.locator('.fiche')).not.toContainText('Cuits aux fourneaux, en petites fournées.');
   await expect(page.locator('.fiche')).not.toContainText('Fabrication artisanale');
 });

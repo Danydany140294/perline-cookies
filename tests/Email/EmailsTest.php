@@ -38,7 +38,7 @@ class EmailsTest extends KernelTestCase
             $this->assertStringContainsString('max-width:600px', $html, $nom);
             $this->assertStringNotContainsString('display:flex', $html, $nom.' : pas de flex (Outlook)');
             $this->assertStringNotContainsString('var(--', $html, $nom.' : pas de variable CSS (Gmail, Outlook)');
-            $this->assertStringContainsString('Chaque bouchée est une promesse.', $html, $nom);
+            $this->assertStringContainsString('On les fait comme on les aime.', $html, $nom);
         }
     }
 

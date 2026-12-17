@@ -21,7 +21,7 @@ class ConfirmationCommandeEmailTest extends KernelTestCase
 
         return self::getContainer()->get('twig')->render('emails/confirmation_commande.html.twig', [
             'commande' => $commande,
-            'retrait' => ['lieu' => 'Atelier Perline', 'adresse' => 'À définir, Montpellier', 'horaires' => 'Du mardi au samedi, 10h-18h', 'message' => 'Prête sous 24 h.'],
+            'retrait' => ['lieu' => 'En cuisine, chez Perline', 'adresse' => 'À définir, Montpellier', 'horaires' => 'Du mardi au samedi, 10h-18h', 'message' => 'Prête sous 24 h.'],
         ]);
     }
 
@@ -72,7 +72,7 @@ class ConfirmationCommandeEmailTest extends KernelTestCase
 
         $html = $this->rendu($commande);
 
-        $this->assertStringContainsString('Atelier Perline', $html);
+        $this->assertStringContainsString('En cuisine, chez Perline', $html);
         $this->assertStringContainsString('Du mardi au samedi, 10h-18h', $html);
         $this->assertStringNotContainsString('Livraison à :', $html);
     }

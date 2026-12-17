@@ -33,8 +33,11 @@ test('ordinateur : les repères comptent jusqu\'à leurs vraies valeurs, les ét
   await expect(page.locator('#histoire .recit__photo')).toBeVisible();
   await expect(page.locator('#histoire .pepite')).toHaveCount(3);
 
-  const etapes = page.locator('#fabrication .atelier__etapes');
+  const etapes = page.locator('#fabrication .cuisine__etapes');
   await expect(etapes.locator('li b')).toHaveText(['Pétrir', 'Cuire', 'Emballer', 'Expédier']);
+  await expect(etapes.locator('.cuisine__txt')).toHaveText(['Pâte pétrie à la main.', 'Cuisson au four, en petites fournées.', 'Chaque cookie trouve sa place dans la box.', /^Préparée sous \d+ jours? ouvrés?, expédiée le .+\.$/]);
+  await expect(page.locator('#fabrication .eyebrow')).toHaveText('En cuisine');
+  await expect(page.locator('.footer-tagline')).toHaveText('On les fait comme on les aime.');
   await etapes.scrollIntoViewIfNeeded();
   await expect(etapes).toHaveClass(/est-vu/);
   await expect.poll(() => etapes.locator('li').last().evaluate((li) => getComputedStyle(li).opacity)).toBe('1');
@@ -69,6 +72,10 @@ test('mobile (393 px) : photo masquée, repères en pastilles, 3 questions visib
   await expect(encart).toBeVisible();
   await expect(encart).toContainText('Une autre question');
   await expect(encart.locator('a')).toHaveAttribute('href', '/contact');
+  // zones tactiles d'au moins 44 px : questions, lien, bouton de l'encart
+  for (const el of [questions.nth(0).locator('summary'), lien, encart.locator('a')]) {
+    expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
   // aucun débordement horizontal
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393);
   await ctx.close();
@@ -99,8 +106,8 @@ test('mouvement réduit : valeurs finales tout de suite, étapes visibles, pépi
   await page.goto('/');
   const { saveurs, boxes } = attendus();
   await expect(page.locator('#histoire .repere__chiffre')).toHaveText([saveurs, boxes, /\d+/]);
-  await expect(page.locator('#fabrication .atelier__etapes')).not.toHaveClass(/en-attente/);
-  expect(await page.locator('#fabrication .atelier__etapes li').last().evaluate((li) => getComputedStyle(li).opacity)).toBe('1');
+  await expect(page.locator('#fabrication .cuisine__etapes')).not.toHaveClass(/en-attente/);
+  expect(await page.locator('#fabrication .cuisine__etapes li').last().evaluate((li) => getComputedStyle(li).opacity)).toBe('1');
   expect(await page.locator('#histoire .pepite').first().evaluate((p) => getComputedStyle(p).animationName)).toBe('none');
   const video = page.locator('#fabrication video');
   await video.scrollIntoViewIfNeeded();

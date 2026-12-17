@@ -92,7 +92,7 @@ if (!dejaLa) lire('docker', ['rm', '-f', CONF.mysql.conteneur, CONF.mailpit.cont
 if (!dejaLa && lire('docker', ['run', '-d', '--name', CONF.mysql.conteneur, '-e', 'TZ=Europe/Paris', '-e', `MYSQL_ROOT_PASSWORD=${CONF.mysql.motDePasse}`, '-e', `MYSQL_DATABASE=${CONF.mysql.base}`, '-p', `${CONF.mysql.port}:3306`, 'mysql:8.0']).code !== 0) echec('Impossible de démarrer MySQL (port 3311 déjà pris ?).');
 if (!dejaLa && lire('docker', ['run', '-d', '--name', CONF.mailpit.conteneur, '-p', `${CONF.mailpit.smtp}:1025`, '-p', `${CONF.mailpit.api}:8025`, 'axllent/mailpit']).code !== 0) echec('Impossible de démarrer Mailpit (ports 1026 / 8026 pris ?).');
 
-// Fermeture de l'atelier pendant les 15 prochains jours : sert à tester que les jours de fermeture ne comptent pas
+// Fermeture de la cuisine pendant les 15 prochains jours : sert à tester que les jours de fermeture ne comptent pas
 function plageDeFermeture() {
   const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const debut = new Date();

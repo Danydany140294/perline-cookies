@@ -67,11 +67,11 @@ class BoxFixtures extends Fixture implements DependentFixtureInterface
         // Box 3 : Surprise (fixe)
         $box3 = new Box();
         $box3->setNom('Box Surprise');
-        $box3->setDescription('Une sélection de l\'atelier pour se laisser surprendre : Fruits Rouges, Noisette Vanille et Pistache Cannelle.');
+        $box3->setDescription('Une sélection faite en cuisine pour se laisser surprendre : Fruits Rouges, Noisette Vanille et Pistache Cannelle.');
         $box3->setPrix(22.90);
         $box3->setImage('box-surprise.jpg');
         $box3->setType('fixe');
-        // Sélection fixe de l'atelier (aucune promesse de renouvellement)
+        // Sélection fixe, faite en cuisine (aucune promesse de renouvellement)
         if ($fruitsRouges) {
             $box3->ajouterCookie($fruitsRouges, 1);
         }

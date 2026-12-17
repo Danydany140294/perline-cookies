@@ -12,7 +12,7 @@ class ParametresBoutiqueTest extends TestCase
 {
     private const BOUTIQUE = ['nom_marque' => 'Marque défaut', 'mode_demo' => true, 'stock_seuil_global' => 5, 'fonctions' => ['favoris' => false, 'avis' => false, 'points_fidelite' => false]];
     private const LIVRAISON = ['transporteur' => 'Colissimo', 'frais_forfait_centimes' => 450, 'modes' => ['livraison' => true, 'retrait' => true], 'delais' => ['jours_expedition' => ['1', '2', '3'], 'fermetures' => []]];
-    private const RETRAIT = ['lieu' => 'Atelier'];
+    private const RETRAIT = ['lieu' => 'Cuisine'];
 
     /** @param list<array{cle: string, valeur: string}> $lignes */
     private function parametres(array $lignes, bool $tableAbsente = false): ParametresBoutique

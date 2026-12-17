@@ -65,7 +65,7 @@ class AllergenesRepliablesTest extends WebTestCase
         // Le contenu est dans la page, même replié
         $this->assertStringContainsString('Gluten', $bloc->filter('.allergenes-fiche__liste')->text());
         $this->assertStringContainsString('Lait', $bloc->filter('.allergenes-fiche__liste')->text());
-        $this->assertStringContainsString('Fabriqué dans un atelier qui manipule', $bloc->text());
+        $this->assertStringContainsString('Préparé en cuisine, où sont aussi manipulés', $bloc->text());
         $this->assertCount(0, $page->filter('section.allergenes-fiche'));
     }
 
