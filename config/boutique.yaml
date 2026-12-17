@@ -73,7 +73,7 @@ parameters:
         nom_expediteur: 'Perline Cookies'
         directeur_publication: 'Prénom Nom (exemple)'
         mediateur: 'À renseigner (médiateur de la consommation : nom, adresse postale, site internet)'
-        # Pages légales : hébergeur réel, horaires du service client, traces d'allergènes de l'atelier, service d'e-mails, date de mise à jour
+        # Pages légales : hébergeur réel, horaires du service client, traces d'allergènes en cuisine, service d'e-mails, date de mise à jour
         hebergeur_nom: 'Hetzner Online GmbH'
         hebergeur_adresse: 'Industriestr. 25, 91710 Gunzenhausen, Allemagne'
         hebergeur_site: 'https://www.hetzner.com'

@@ -69,6 +69,7 @@ class DelaisLivraisonTest extends TestCase
 
         $this->assertSame('Wed 2026-11-11', $this->periode($d, '2026-11-09 10:00')[0]);
         $this->assertSame('lundi, mardi et mercredi', $d->joursExpeditionTexte());
+        $this->assertSame('lundi, mardi ou mercredi', $d->joursExpeditionTexte('ou'));
     }
 
     public function testJamaisDExpeditionUnJourFermeOuNonAutorise(): void

@@ -78,7 +78,7 @@ test('les jours de fermeture ne comptent pas : serveur configuré fermé pendant
 
   const debut = colonneCommande(c.id, 'livraison_estimee_debut');
   const limite = valeur('SELECT DATE_ADD(CURDATE(), INTERVAL 14 DAY)');
-  expect(debut > limite).toBe(true); // la livraison ne peut commencer qu'après la fermeture de l'atelier
+  expect(debut > limite).toBe(true); // la livraison ne peut commencer qu'après la fermeture de la cuisine
 });
 
 test('les CGV et la FAQ annoncent les mêmes délais que la configuration', async ({ page }) => {
@@ -91,6 +91,7 @@ test('les CGV et la FAQ annoncent les mêmes délais que la configuration', asyn
 
   await page.goto('/');
   const accueil = (await page.locator('body').textContent()).replace(/\s+/g, ' '); // textContent : la FAQ est repliée (masquée)
-  expect(accueil).toContain('On prépare votre commande sous 2 jours ouvrés');
+  expect(accueil).toContain('Votre commande est préparée sous 2 jours ouvrés');
+  expect(accueil).toContain('Préparée sous 2 jours ouvrés, expédiée le lundi, mardi ou mercredi');
   expect(accueil).not.toContain('48/72h');
 });

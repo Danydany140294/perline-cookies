@@ -18,7 +18,7 @@ class LivraisonExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('jours_expedition', fn (): string => $this->delais->joursExpeditionTexte()),
+            new TwigFunction('jours_expedition', fn (string $liaison = 'et'): string => $this->delais->joursExpeditionTexte($liaison)),
             new TwigFunction('livraison_estimee', fn (): string => $this->delais->phrase(new \DateTimeImmutable())),
             new TwigFunction('lien_suivi', fn (Commande $commande): ?string => $this->suivi->lien($commande)),
         ];

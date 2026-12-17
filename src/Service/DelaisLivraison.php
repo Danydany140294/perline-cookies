@@ -97,13 +97,13 @@ class DelaisLivraison
     }
 
     /** « lundi, mardi et mercredi » : jours d'expédition, pour l'expliquer au client. */
-    public function joursExpeditionTexte(): string
+    public function joursExpeditionTexte(string $liaison = 'et'): string
     {
         $noms = [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'];
         $liste = array_map(static fn (int $j) => $noms[$j], $this->joursExpedition);
         $dernier = array_pop($liste);
 
-        return [] === $liste ? $dernier : implode(', ', $liste).' et '.$dernier;
+        return [] === $liste ? $dernier : implode(', ', $liste).' '.$liaison.' '.$dernier;
     }
 
     public function preparationHeures(): int

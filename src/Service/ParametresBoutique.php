@@ -67,7 +67,7 @@ class ParametresBoutique implements ResetInterface
         'boutique.hebergeur_pays_donnees' => ['groupe' => 'Pages légales', 'label' => 'Pays où sont stockées les données', 'type' => self::TYPE_TEXTE, 'requis' => true],
         'boutique.service_emails' => ['groupe' => 'Pages légales', 'label' => 'Service d\'envoi d\'e-mails (sous-traitant)', 'type' => self::TYPE_TEXTE, 'requis' => true],
         'boutique.horaires_service_client' => ['groupe' => 'Pages légales', 'label' => 'Horaires du service client', 'type' => self::TYPE_TEXTE, 'requis' => true],
-        'boutique.traces_atelier' => ['groupe' => 'Pages légales', 'label' => 'Traces possibles dans l\'atelier (allergènes)', 'type' => self::TYPE_LONG, 'aide' => 'Texte repris dans les CGV : les allergènes manipulés dans l\'atelier, même s\'ils ne figurent pas dans la recette.'],
+        'boutique.traces_atelier' => ['groupe' => 'Pages légales', 'label' => 'Traces possibles en cuisine (allergènes)', 'type' => self::TYPE_LONG, 'aide' => 'Texte repris dans les CGV : les allergènes manipulés dans l\'atelier, même s\'ils ne figurent pas dans la recette.'],
         'boutique.date_maj_pages_legales' => ['groupe' => 'Pages légales', 'label' => 'Date de dernière mise à jour des pages légales', 'type' => self::TYPE_TEXTE, 'requis' => true, 'aide' => 'À modifier à chaque relecture (ex. 17 novembre 2026).'],
 
         // Contact

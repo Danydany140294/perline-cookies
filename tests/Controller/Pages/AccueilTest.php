@@ -79,7 +79,7 @@ class AccueilTest extends WebTestCase
         /** @var \ArrayAccess<string, mixed> $boutique */
         $boutique = $c->get('app.vue_boutique');
         $preparation = (int) $livraison['delais']['preparation_jours_ouvres'];
-        $jours = $c->get(DelaisLivraison::class)->joursExpeditionTexte();
+        $jours = $c->get(DelaisLivraison::class)->joursExpeditionTexte('ou');
         // un repère dont la valeur est nulle (aucune box active, par exemple) n'est pas affiché
         $attendus = array_values(array_map('strval', array_filter([$nbSaveurs, $nbBoxes], static fn (int $n): bool => $n > 0)));
         $attendus[] = (string) $preparation;
@@ -95,7 +95,7 @@ class AccueilTest extends WebTestCase
         $this->assertSame($mention, $crawler->filter('#histoire .repere--mot > span')->text());
 
         // fabrication : 4 étapes, la dernière avec les délais et jours d'expédition de la configuration ; vidéo avec affiche
-        $etapes = $crawler->filter('#fabrication .atelier__etapes li');
+        $etapes = $crawler->filter('#fabrication .cuisine__etapes li');
         $this->assertSame(['Pétrir', 'Cuire', 'Emballer', 'Expédier'], $etapes->each(fn ($li) => $li->filter('b')->text()));
         $this->assertStringContainsString('sous '.$preparation.' jour', $etapes->eq(3)->text());
         $this->assertStringContainsString('le '.$jours, $etapes->eq(3)->text());
@@ -114,8 +114,16 @@ class AccueilTest extends WebTestCase
 
         // textes simples : aucune formule toute faite, aucun tiret long
         $textes = $crawler->filter('#histoire, #fabrication, #faq')->each(fn ($s) => $s->text());
-        foreach (['au cœur', 'sublim', "d'exception", 'voyage', "l'art de", '—', '!!', 'promesse'] as $formule) {
+        foreach (['au cœur', 'sublim', "d'exception", 'voyage', "l'art de", '—', '!!', 'promesse', 'atelier'] as $formule) {
             $this->assertStringNotContainsStringIgnoringCase($formule, implode(' ', $textes), $formule);
         }
+        // étapes variées : aucune ne commence par « On », et peu de « on » dans les trois sections
+        $etapes->each(fn ($li) => $this->assertDoesNotMatchRegularExpression('/^On /', $li->filter('.cuisine__txt')->text()));
+        $this->assertLessThanOrEqual(4, preg_match_all('/(?<!\p{L})on(?!\p{L})/iu', implode(' ', $textes)));
+        $this->assertSame('En cuisine', $crawler->filter('#fabrication .eyebrow')->text());
+
+        // slogan du pied de page, identique à la signature de Notre histoire
+        $this->assertSame('On les fait comme on les aime.', $crawler->filter('.footer-tagline')->text());
+        $this->assertSame('On les fait comme on les aime.', $crawler->filter('#histoire .signature')->text());
     }
 }

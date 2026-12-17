@@ -38,7 +38,7 @@ d'essai sont remises à neuf chaque nuit.
   commandes, catalogue avec miniatures et pastilles de disponibilité, paniers, exports CSV, journal des actions.
 - Statuts de commande en **workflow** (transitions contrôlées, historique complet) ; stock retiré au paiement confirmé, jamais négatif.
 - Factures et avoirs PDF numérotés, TVA figée à la commande ; remboursements depuis Stripe.
-- Deux rôles (gestionnaire, administrateur) ; administration mobile pour l'atelier.
+- Deux rôles (gestionnaire, administrateur) ; administration mobile, utilisable en cuisine.
 
 **Marque blanche**
 - Nom, identité légale, contact, livraison, réseaux, fonctions facultatives (favoris, avis, fidélité, commande sans compte), affichage du poids et mention de fabrication des fiches produits : tout dans l'écran **Paramètres**.

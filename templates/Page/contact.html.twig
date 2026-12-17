@@ -24,7 +24,7 @@
     <div class="contact-page__corps">
         <aside class="contact-page__infos" aria-label="Nos coordonnées">
             <div class="carte-info">{{ i.icone('bulle') }}<strong>Par e-mail</strong><a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a><span class="aide">{{ boutique.horaires_service_client }}</span></div>
-            <div class="carte-info">{{ i.icone('epingle') }}<strong>L'atelier</strong><span>{{ boutique.adresse_rue }}<br>{{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}</span></div>
+            <div class="carte-info">{{ i.icone('epingle') }}<strong>En cuisine</strong><span>{{ boutique.adresse_rue }}<br>{{ boutique.adresse_code_postal }} {{ boutique.adresse_ville }}</span></div>
             {% if boutique.instagram_url|default('') or boutique.tiktok_url|default('') %}
             <div class="carte-info"><strong>Sur les réseaux</strong><span class="contact-page__reseaux">
                 {% if boutique.instagram_url|default('') %}<a class="btn btn--ghost btn--sm" href="{{ boutique.instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}

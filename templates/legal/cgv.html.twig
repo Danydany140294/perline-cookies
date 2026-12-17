@@ -17,12 +17,12 @@
 
 <div class="legal-section">
     <h2 class="legal-section-title">2. Produits et allergènes</h2>
-    <p>Les produits proposés à la vente sont des cookies artisanaux fabriqués à la main dans notre atelier de {{ boutique.adresse_ville }}, seuls ou réunis dans des boxes. Les photographies présentées sur le site sont aussi fidèles que possible aux produits, cependant de légères variations peuvent exister en raison du caractère artisanal de notre fabrication.</p>
+    <p>Les produits proposés à la vente sont des cookies artisanaux fabriqués à la main, en cuisine, à {{ boutique.adresse_ville }}, seuls ou réunis dans des boxes. Les photographies présentées sur le site sont aussi fidèles que possible aux produits, cependant de légères variations peuvent exister en raison du caractère artisanal de notre fabrication.</p>
     <div class="legal-highlight">
         <p><strong>Allergènes.</strong> Les allergènes à déclaration obligatoire (parmi les 14 listés par la réglementation européenne) présents dans chaque cookie sont indiqués <strong>sur la fiche de chaque produit</strong>, sur la page des boxes (une box reprend automatiquement les allergènes de tous les cookies qu'elle contient) et <strong>de nouveau sur la page de paiement, avant la validation de la commande</strong>, pour chaque article de votre panier. Si l'information d'un produit n'est pas disponible, elle est signalée : contactez-nous avant de commander.</p>
     </div>
     {% if boutique.traces_atelier %}
-    <p>Nos produits sont fabriqués dans un atelier où sont manipulés : {{ boutique.traces_atelier }}. Des traces involontaires de ces ingrédients peuvent donc être présentes même si elles ne figurent pas dans la recette. Les personnes souffrant d'allergies sont invitées à nous contacter à <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a> avant toute commande.</p>
+    <p>Nos produits sont préparés en cuisine, où sont aussi manipulés : {{ boutique.traces_atelier }}. Des traces involontaires de ces ingrédients peuvent donc être présentes même si elles ne figurent pas dans la recette. Les personnes souffrant d'allergies sont invitées à nous contacter à <a href="mailto:{{ boutique.email_contact }}">{{ boutique.email_contact }}</a> avant toute commande.</p>
     {% endif %}
     <p>Les produits sont proposés dans la limite des stocks disponibles. Un produit indisponible est signalé comme tel et ne peut pas être commandé.</p>
 </div>
@@ -57,14 +57,14 @@
 <div class="legal-section">
     <h2 class="legal-section-title">6. Livraison et retrait</h2>
     {% if livraison.modes.livraison %}
-    <p>Les commandes sont livrées en <strong>France continentale (hors Corse)</strong>, par {{ livraison.transporteur }} avec suivi ; la Corse et l'outre-mer ne sont pas desservis pour le moment.{% if livraison.modes.retrait %} Un retrait gratuit à l'atelier est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
+    <p>Les commandes sont livrées en <strong>France continentale (hors Corse)</strong>, par {{ livraison.transporteur }} avec suivi ; la Corse et l'outre-mer ne sont pas desservis pour le moment.{% if livraison.modes.retrait %} Un retrait gratuit, directement en cuisine, est également proposé : le lieu et les horaires sont indiqués avant la validation de la commande.{% endif %}</p>
     <ul class="legal-list">
         {% set prep = livraison.delais.preparation_jours_ouvres %}<li><strong>Préparation :</strong> {{ prep }} jour{{ prep > 1 ? 's' }} ouvré{{ prep > 1 ? 's' }}</li>
         <li><strong>Expédition :</strong> le {{ jours_expedition() }} (produits frais : le colis ne passe pas le week-end en entrepôt)</li>
         <li><strong>Livraison {{ livraison.transporteur }} :</strong> {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés après l'expédition</li>
     </ul>
-    <p>Ces délais sont indicatifs et calculés en jours ouvrés (hors jours de fermeture de l'atelier) ; une période de livraison estimée est affichée avant la validation de la commande, puis rappelée dans l'e-mail de confirmation. {{ boutique.raison_sociale }} ne pourra être tenu responsable des retards dus au transporteur ou à des circonstances exceptionnelles.</p>
-    <p>Les frais de livraison sont un <strong>forfait de {{ (livraison.frais_forfait_centimes / 100)|number_format(2, ',', ' ') }} €</strong> par commande, affiché avant la validation. La livraison est <strong>offerte à partir de {{ (livraison.seuil_gratuite_centimes / 100)|number_format(0, ',', ' ') }} € d'achat</strong> (hors frais de livraison).{% if livraison.modes.retrait %} Le retrait à l'atelier est gratuit.{% endif %}</p>
+    <p>Ces délais sont indicatifs et calculés en jours ouvrés (hors jours où la cuisine est fermée) ; une période de livraison estimée est affichée avant la validation de la commande, puis rappelée dans l'e-mail de confirmation. {{ boutique.raison_sociale }} ne pourra être tenu responsable des retards dus au transporteur ou à des circonstances exceptionnelles.</p>
+    <p>Les frais de livraison sont un <strong>forfait de {{ (livraison.frais_forfait_centimes / 100)|number_format(2, ',', ' ') }} €</strong> par commande, affiché avant la validation. La livraison est <strong>offerte à partir de {{ (livraison.seuil_gratuite_centimes / 100)|number_format(0, ',', ' ') }} € d'achat</strong> (hors frais de livraison).{% if livraison.modes.retrait %} Le retrait en cuisine est gratuit.{% endif %}</p>
     <p>Produits frais : le Client veille à être présent ou à faire réceptionner le colis à la date de livraison ; les cookies se conservent dans les conditions indiquées sur l'emballage.</p>
     {% else %}
     <p>Les commandes sont à retirer <strong>sur place</strong> (aucune livraison à domicile n'est proposée) : le lieu et les horaires de retrait sont indiqués avant la validation de la commande. Le retrait est gratuit.</p>
