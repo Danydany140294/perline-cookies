@@ -36,5 +36,9 @@ class ContactLegalTest extends WebTestCase
             $this->assertStringNotContainsString('material-symbols', $html, $url);
             $this->assertStringNotContainsString('tailwind.css', $html, $url);
         }
+
+        // crédit de la photo libre de droits de « Notre histoire »
+        $crawler = $client->request('GET', '/mentions-legales');
+        $this->assertStringContainsString('Photo : Ali Dashti sur Pexels', $crawler->filter('main')->text());
     }
 }

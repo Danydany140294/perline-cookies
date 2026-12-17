@@ -23,6 +23,9 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 /* Icônes au trait (étapes, encart contact, repère « fait main ») */
 :is(.cuisine__ic, .encart-contact__ic, .repere__mot) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 :is(.cuisine__ic, .encart-contact__ic, .repere__mot) svg .plein { fill: currentColor; stroke: none; }
+/* style dessiné : trait principal un peu plus fin, détails vivants (farine, vapeur, ruban, vitesse) au trait fin */
+:is(.cuisine__ic, .encart-contact__ic) svg { stroke-width: 2.1; }
+:is(.cuisine__ic, .encart-contact__ic) svg .fin { stroke-width: 1.5; }
 
 /* ==========================================================================
    NOTRE HISTOIRE
@@ -31,9 +34,9 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .recit h2 { font-size: clamp(1.9rem, 3.6vw, 2.8rem); margin-bottom: .7rem; color: var(--bordeaux); }
 .recit__p { font-size: 1.125rem; line-height: 1.7; color: var(--encre); margin: 0; }
 .recit__photo { position: relative; }
-.recit__image { border-radius: var(--r-image, 28px); overflow: hidden; aspect-ratio: 4 / 3; background: var(--creme-2); box-shadow: 0 2px 4px rgb(98 37 62 / .06), 0 14px 32px rgb(98 37 62 / .14); }
+.recit__image { border-radius: var(--r-image, 28px); overflow: hidden; aspect-ratio: 5 / 4; background: var(--creme-2); box-shadow: 0 2px 4px rgb(98 37 62 / .06), 0 14px 32px rgb(98 37 62 / .14); }
 .recit__image picture { display: contents; }
-.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.recit__image img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; } /* photo verticale, cadre 5:4 : la pile entière et la cassure du cookie */
 .recit__signature { margin: 1rem 0 0; }
 .recit__signature .signature { display: inline-block; font-size: clamp(1.6rem, 2.8vw, 2.2rem); line-height: 1.2; transform: rotate(-2deg); color: var(--bordeaux); }
 
@@ -67,8 +70,8 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 
 .cuisine__etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
 .cuisine__etapes li { display: grid; grid-template-columns: 1fr; row-gap: .3rem; align-content: start; align-items: start; padding: .85rem; border-radius: 18px; background: #fff; border: 1px solid rgb(98 37 62 / .08); box-shadow: 0 1px 2px rgb(98 37 62 / .04), 0 6px 16px rgb(98 37 62 / .06); }
-.cuisine__ic { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%; background: var(--prix-fond); color: var(--prix-texte); }
-.cuisine__ic svg { width: 1.7rem; height: 1.7rem; }
+.cuisine__ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 50%; background: var(--prix-fond); color: var(--bordeaux); }
+.cuisine__ic svg { width: 2rem; height: 2rem; }
 .cuisine__etapes b { font: 400 1.2rem/1.1 var(--police-titre); color: var(--bordeaux); }
 .cuisine__txt { font-size: .92rem; line-height: 1.4; color: var(--encre); }
 /* apparition en séquence, une fois (classes posées par accueil.js) */
@@ -104,7 +107,7 @@ body.page-accueil #faq .faq details > div { padding: 0 1.2rem 1rem; font-size: .
 /* encart « Une autre question ? » (horaires du service client), compact */
 .encart-contact { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; max-width: 52rem; margin-inline: auto; padding: .85rem 1.1rem; border-radius: 18px; background: rgb(255 247 234 / .08); border: 1px solid rgb(255 247 234 / .3); color: var(--faq-texte); }
 .encart-contact__ic { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--v-or); color: var(--faq-fond-haut); }
-.encart-contact__ic svg { width: 1.55rem; height: 1.55rem; }
+.encart-contact__ic svg { width: 1.75rem; height: 1.75rem; }
 .encart-contact > div { flex: 1 1 14rem; }
 .encart-contact__titre { margin: 0; font: 400 1.25rem/1.15 var(--police-titre); color: var(--faq-texte); }
 .encart-contact__txt { margin: .2rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--faq-texte); }

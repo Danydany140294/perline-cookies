@@ -99,6 +99,13 @@ class AccueilTest extends WebTestCase
         $this->assertSame(['Pétrir', 'Cuire', 'Emballer', 'Expédier'], $etapes->each(fn ($li) => $li->filter('b')->text()));
         $this->assertStringContainsString('sous '.$preparation.' jour', $etapes->eq(3)->text());
         $this->assertStringContainsString('le '.$jours, $etapes->eq(3)->text());
+        // photo de « Notre histoire » : la vraie photo (variantes AVIF/WebP générées depuis l'original)
+        $photo = $crawler->filter('#histoire .recit__image');
+        $this->assertStringContainsString('histoire-cookies-', (string) $photo->filter('img')->attr('src'));
+        $this->assertCount(2, $photo->filter('source'));
+        $this->assertFileExists(dirname(__DIR__, 3).'/public/asset/originales/accueil/histoire-cookies.jpg');
+        // icônes dessinées : trait principal et détails au trait fin, sur les 4 étapes et l'encart contact
+        $crawler->filter('#fabrication .cuisine__ic svg, #faq .encart-contact__ic svg')->each(fn ($svg) => $this->assertGreaterThan(0, $svg->filter('.fin')->count()));
         $affiche = (string) $crawler->filter('#fabrication video')->attr('poster');
         $this->assertFileExists(\dirname(__DIR__, 3).'/public'.parse_url($affiche, \PHP_URL_PATH));
 
