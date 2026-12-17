@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
 {% import 'component/_icones.html.twig' as i %}
+{% import 'component/_icones_atelier.html.twig' as ia %}
 
 {% block title %}{{ boutique.nom_marque }}{% endblock %}
 {% block meta_description %}{{ boutique.description }}{% endblock %}
@@ -8,6 +9,7 @@
 {# Page refaite : aucune feuille de l'ancien site #}
 {% block stylesheets %}{% endblock %}
 {% block styles_page %}<link rel="stylesheet" href="{{ asset('css/site/bloc-box.css') }}">{% endblock %}
+{% block styles_fin %}<link rel="stylesheet" href="{{ asset('css/site/accueil.css') }}">{% endblock %}
 
 {% block body %}
     {% include 'component/_bento.html.twig' %}
@@ -31,46 +33,80 @@
         </div>
     </section>
 
-    {# ===== HISTOIRE ===== #}
+    {# Chiffres vrais des trois sections suivantes : base (saveurs affichées, boxes actives) et configuration (délais, jours d'expédition) #}
+    {% set nb_boxes = boxes|length + (box_personnalisable ? 1 : 0) %}
+    {% set preparation = livraison.delais.preparation_jours_ouvres %}
+    {% set jours_ouvres = preparation > 1 ? 'jours ouvrés' : 'jour ouvré' %}
+    {% set fabrication = boutique.fiche.mention_fabrication|default('')|trim('.', 'right') %}
+
+    {# ===== HISTOIRE : photo (masquée sur mobile) et quelques pépites, texte, repères chiffrés (comptés une fois à l'arrivée) ===== #}
     <section class="section bande-2" id="histoire">
-        <div class="conteneur histoire">
-            <div class="histoire__image apparait">{{ image('asset/images/CuisineHome.png', 'Cookies artisanaux en préparation', '(min-width: 1024px) 560px, 100vw', {}) }}</div>
-            <div class="apparait">
+        <div class="conteneur recit" data-anime>
+            <div class="recit__photo">
+                <div class="recit__image">{{ image('asset/images/CuisineHome.png', 'Cookies artisanaux en préparation', '(min-width: 1024px) 640px, 100vw', {}) }}</div>
+                <span class="pepites" aria-hidden="true"><span class="pepite pepite--1"></span><span class="pepite pepite--2"></span><span class="pepite pepite--3"></span></span>
+            </div>
+            <div class="recit__texte">
                 <p class="eyebrow">Notre histoire</p>
-                <h2>L'artisanat au cœur de chaque bouchée</h2>
-                <p>Chez {{ boutique.nom_marque }}, chaque cookie est imaginé et fabriqué à la main avec des ingrédients sélectionnés avec soin.</p>
-                <span class="signature">Chaque bouchée est une promesse.</span>
+                <h2>Des cookies faits à la main</h2>
+                <p class="recit__p">Chez {{ boutique.nom_marque }}, on invente nos recettes et on fait chaque cookie à la main. Les ingrédients, on les choisit avec soin.</p>
+                <p class="recit__signature"><span class="signature">On les fait comme on les aime.</span></p>
+                <ul class="reperes">
+                    {% if nb_saveurs > 0 %}<li class="repere"><b class="repere__chiffre" data-compteur="{{ nb_saveurs }}" style="--ch:{{ (nb_saveurs ~ '')|length }}" aria-hidden="true">{{ nb_saveurs }}</b><span><span class="sr-only">{{ nb_saveurs }} </span>{{ nb_saveurs > 1 ? 'saveurs au choix' : 'saveur au choix' }}</span></li>{% endif %}
+                    {% if nb_boxes > 0 %}<li class="repere"><b class="repere__chiffre" data-compteur="{{ nb_boxes }}" style="--ch:{{ (nb_boxes ~ '')|length }}" aria-hidden="true">{{ nb_boxes }}</b><span><span class="sr-only">{{ nb_boxes }} </span>{{ nb_boxes > 1 ? 'boxes' : 'box' }} à offrir ou à garder</span></li>{% endif %}
+                    <li class="repere"><b class="repere__chiffre" data-compteur="{{ preparation }}" style="--ch:{{ (preparation ~ '')|length }}" aria-hidden="true">{{ preparation }}</b><span><span class="sr-only">{{ preparation }} </span>{{ jours_ouvres }} de préparation</span></li>
+                    {% if fabrication %}<li class="repere repere--mot"><b class="repere__mot">{{ ia.icone('main') }}<span>Fait main</span></b><span>{{ fabrication }}</span></li>{% endif %}
+                </ul>
             </div>
         </div>
     </section>
 
-    {# ===== VIDÉO : courte boucle sans son, chargée seulement à l'arrivée dans l'écran (jamais en économie de données ni en mouvement réduit) ===== #}
-    <section class="section bande-3">
-        <div class="conteneur apercu apparait">
-            <div>
-                <p class="eyebrow">Un aperçu gourmand</p>
-                <h2>Un moment de fabrication, <em>en images</em></h2>
-                <p>Nos cookies sont aussi bons que les vôtres, mais eux, on vous demande la permission.</p>
+    {# ===== FABRICATION : étapes (apparition en séquence, une fois) et vidéo courte sans son, avec son affiche ;
+       vidéo chargée seulement à l'arrivée dans l'écran (jamais en économie de données ni en mouvement réduit), en pause hors écran ===== #}
+    <section class="section bande-3" id="fabrication">
+        <div class="conteneur atelier" data-anime>
+            <div class="atelier__gauche">
+                <div class="atelier__tete">
+                    <p class="eyebrow">À l'atelier</p>
+                    <h2>La fabrication, <em>en images</em></h2>
+                    <p>Quelques secondes à l'atelier, le temps d'une fournée.</p>
+                </div>
+                <ol class="atelier__etapes" data-sequence>
+                    <li style="--i:0"><span class="atelier__ic">{{ ia.icone('petrir') }}</span><b>Pétrir</b><span class="atelier__txt">On fait la pâte à la main.</span></li>
+                    <li style="--i:1"><span class="atelier__ic">{{ ia.icone('cuire') }}</span><b>Cuire</b><span class="atelier__txt">On cuit les cookies à l'atelier.</span></li>
+                    <li style="--i:2"><span class="atelier__ic">{{ ia.icone('emballer') }}</span><b>Emballer</b><span class="atelier__txt">On range vos cookies dans leur box.</span></li>
+                    {% if livraison.modes.livraison %}<li style="--i:3"><span class="atelier__ic">{{ ia.icone('expedier') }}</span><b>Expédier</b><span class="atelier__txt">On prépare votre commande sous {{ preparation }} {{ jours_ouvres }} et on l'expédie le {{ jours_expedition() }}.</span></li>{% endif %}
+                </ol>
             </div>
-            <div class="apercu__cadre"><video muted loop playsinline preload="none" data-src="{{ asset('asset/video/fabrication-boucle.mp4') }}" aria-label="Fabrication des cookies : vidéo sans son"></video></div>
+            <div class="atelier__video"><video width="960" height="540" muted loop playsinline preload="none" poster="{{ asset('asset/video/fabrication-affiche.webp') }}" data-src="{{ asset('asset/video/fabrication-boucle.mp4') }}" aria-label="Fabrication des cookies : vidéo sans son"></video></div>
         </div>
     </section>
 
-    {# ===== QUESTIONS FRÉQUENTES (textes du site, au vouvoiement) ===== #}
+    {# ===== QUESTIONS FRÉQUENTES : accordéon (une question ouverte à la fois), 3 questions visibles sur mobile, lien vers toutes les questions,
+       encart contact (horaires des Paramètres) ===== #}
     <section class="section bande-4" id="faq">
-        <div class="conteneur">
-            <div class="titre-section apparait"><h2>Questions <span>fréquentes</span></h2><p>Les réponses aux questions les plus posées.</p></div>
-            <div class="faq apparait">
-                <details><summary>Quels sont les délais de livraison ?</summary><div>Préparation sous {{ livraison.delais.preparation_jours_ouvres }} jour{{ livraison.delais.preparation_jours_ouvres > 1 ? "s" }} ouvré{{ livraison.delais.preparation_jours_ouvres > 1 ? "s" }}, expédition le {{ jours_expedition() }} (produits frais), puis {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés avec {{ livraison.transporteur }}. Une date de livraison estimée est affichée avant la validation de votre commande.</div></details>
-                <details><summary>Comment composer ma box ?</summary><div>Vous choisissez vos saveurs, vous validez votre panier et votre box est préparée avec soin.</div></details>
-                <details><summary>Les cookies sont-ils artisanaux ?</summary><div>Oui, les cookies sont fabriqués de façon artisanale avec des ingrédients sélectionnés.</div></details>
-                <details><summary>Peut-on offrir une box ?</summary><div>Oui, la box est idéale pour offrir et peut être présentée comme un cadeau gourmand.</div></details>
+        <div class="conteneur faq-accueil">
+            <div class="titre-section"><h2>Questions <span>fréquentes</span></h2><p>Ce qu'on nous demande le plus souvent.</p></div>
+            <div class="faq">
+                <details name="faq-accueil"><summary>Quels sont les délais de livraison ?</summary><div>On prépare votre commande sous {{ preparation }} {{ jours_ouvres }} et on l'expédie le {{ jours_expedition() }} (ce sont des produits frais). Comptez ensuite {{ livraison.delais.transit_min_jours_ouvres }} à {{ livraison.delais.transit_max_jours_ouvres }} jours ouvrés avec {{ livraison.transporteur }}. Vous voyez une date de livraison estimée avant de valider votre commande.</div></details>
+                <details name="faq-accueil"><summary>Comment composer ma box ?</summary><div>Vous choisissez vos saveurs, vous validez votre panier, et on prépare votre box.</div></details>
+                <details name="faq-accueil"><summary>Les cookies sont-ils artisanaux ?</summary><div>Oui, on les fait de façon artisanale, avec des ingrédients sélectionnés.</div></details>
+                <details name="faq-accueil"><summary>Peut-on offrir une box ?</summary><div>Oui, la box est idéale pour offrir, et on peut la présenter comme un cadeau.</div></details>
             </div>
-            <p class="faq-lien-mobile"><a class="btn btn--secondary" href="{{ path('app_faq') }}">Voir toutes les questions</a></p>
+            <p class="faq-accueil__lien"><a class="btn btn-creme" href="{{ path('app_faq') }}">Voir toutes les questions</a></p>
+            <div class="encart-contact">
+                <span class="encart-contact__ic">{{ ia.icone('bulle') }}</span>
+                <div>
+                    <p class="encart-contact__titre">Une autre question&nbsp;?</p>
+                    {% set horaires = boutique.horaires_service_client|default('') %}
+                    <p class="encart-contact__txt">Écrivez-nous. On vous répond par e-mail{% if horaires %}, {{ horaires|first|lower }}{{ horaires|slice(1) }}{% endif %}.</p>
+                </div>
+                <a class="btn btn-or" href="{{ path('app_contact') }}">Nous écrire</a>
+            </div>
         </div>
     </section>
 
     {{ donnees_structurees_boutique() }}
 {% endblock %}
 
-{% block javascripts %}<script src="{{ asset('js/site/bloc-box.js') }}" defer></script>{% endblock %}
+{% block javascripts %}<script src="{{ asset('js/site/bloc-box.js') }}" defer></script><script src="{{ asset('js/site/accueil.js') }}" defer></script>{% endblock %}

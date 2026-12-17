@@ -91,6 +91,6 @@ test('les CGV et la FAQ annoncent les mêmes délais que la configuration', asyn
 
   await page.goto('/');
   const accueil = (await page.locator('body').textContent()).replace(/\s+/g, ' '); // textContent : la FAQ est repliée (masquée)
-  expect(accueil).toContain('Préparation sous 2 jours ouvrés');
+  expect(accueil).toContain('On prépare votre commande sous 2 jours ouvrés');
   expect(accueil).not.toContain('48/72h');
 });
