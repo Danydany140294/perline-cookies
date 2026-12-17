@@ -59,7 +59,7 @@ parameters:
     # Retrait sur place : VALEURS PROVISOIRES, à remplacer (affichées sur la page de paiement
     # et dans l'e-mail de confirmation). Ce ne sont pas des secrets.
     retrait:
-        lieu: 'En cuisine, chez Perline'
+        lieu: 'Atelier Perline'
         adresse: 'À définir, Montpellier'
         horaires: 'Du mardi au samedi, 10h-18h'
         message: 'Commande prête sous 24 h. Présentez votre numéro de commande.'

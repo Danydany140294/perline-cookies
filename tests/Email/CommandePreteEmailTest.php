@@ -33,7 +33,7 @@ class CommandePreteEmailTest extends KernelTestCase
             }
             $this->envoyes[] = $e;
         });
-        $parametres = new ParametresBoutique(null, ['nom_marque' => 'Perline'], [], ['lieu' => 'Cuisine Essai', 'adresse' => '3 rue du Four, Montpellier', 'horaires' => 'Samedi de 10 h à 18 h', 'message' => 'Sonnez à la porte bleue.']);
+        $parametres = new ParametresBoutique(null, ['nom_marque' => 'Perline'], [], ['lieu' => 'Atelier Essai', 'adresse' => '3 rue du Four, Montpellier', 'horaires' => 'Samedi de 10 h à 18 h', 'message' => 'Sonnez à la porte bleue.']);
 
         return new EmailExpeditionService($mailer, $c->get('twig'), $this->createMock(EntityManagerInterface::class), $c->get(SuiviColis::class), new NullLogger(), $c->get(IdentiteBoutique::class), $parametres);
     }
@@ -55,7 +55,7 @@ class CommandePreteEmailTest extends KernelTestCase
         $this->assertSame('Votre commande PER-20261127-ABCDEF est prête à retirer', $email->getSubject());
         $this->assertSame('client@exemple.invalid', $email->getTo()[0]->getAddress());
         $html = (string) $email->getHtmlBody();
-        foreach (['PER-20261127-ABCDEF', 'Cuisine Essai', '3 rue du Four, Montpellier', 'Samedi de 10 h à 18 h', 'Sonnez à la porte bleue.', 'prête à retirer'] as $attendu) {
+        foreach (['PER-20261127-ABCDEF', 'Atelier Essai', '3 rue du Four, Montpellier', 'Samedi de 10 h à 18 h', 'Sonnez à la porte bleue.', 'prête à retirer'] as $attendu) {
             $this->assertStringContainsString($attendu, $html, $attendu);
         }
         $this->assertStringNotContainsString('Suivre mon colis', $html);
