@@ -67,8 +67,29 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .cuisine h2 em { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 .cuisine__tete { margin-bottom: 1.3rem; }
 .cuisine__tete p:not(.eyebrow) { font-size: 1.1rem; line-height: 1.65; color: var(--encre); margin: 0; }
-.cuisine__video { position: relative; border-radius: 26px; overflow: hidden; background: var(--bordeaux); aspect-ratio: 4 / 3.3; box-shadow: 0 2px 4px rgb(98 37 62 / .08), 0 14px 32px rgb(98 37 62 / .17); }
-.cuisine__video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* vidéo incrustée dans le décor : bords en fondu (masque), sans ombre ni contour, léger voile de la couleur du fond sur les bords ;
+   le centre reste net. Même rendu avec l'image d'attente (mouvement réduit, sans JavaScript). */
+.cuisine__video { position: relative; overflow: hidden; background: transparent;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .55) 5%, #000 15%, #000 85%, rgb(0 0 0 / .55) 95%, transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .55) 6%, #000 17%, #000 83%, rgb(0 0 0 / .55) 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .55) 5%, #000 15%, #000 85%, rgb(0 0 0 / .55) 95%, transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .55) 6%, #000 17%, #000 83%, rgb(0 0 0 / .55) 94%, transparent 100%);
+  mask-composite: intersect; }
+.cuisine__video::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, color-mix(in srgb, var(--bande-3, var(--poudre-rose)) 45%, transparent) 100%); }
+.cuisine__video video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+/* mouvement réduit ou économie de données : un petit bouton « Lire la vidéo » dans la zone nette (posé par socle.js) */
+.cuisine__lecture { position: absolute; z-index: 1; left: 50%; bottom: 20%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: rgb(255 251 245 / .92); color: var(--bordeaux); font: 600 .9rem/1 var(--police-texte); cursor: pointer; box-shadow: 0 1px 3px rgb(98 37 62 / .15); }
+.cuisine__lecture:hover { background: #fff; }
+.cuisine__lecture svg { width: .9rem; height: .9rem; fill: currentColor; }
+
+/* ordinateur (2 colonnes) : titre et texte en haut à gauche ; la vidéo occupe exactement la hauteur du bloc des 4 étapes */
+@media (min-width: 861px) {
+  .cuisine { grid-template-areas: "tete ." "etapes video"; align-items: start; row-gap: 0; }
+  .cuisine__gauche { display: contents; }
+  .cuisine__tete { grid-area: tete; }
+  .cuisine__etapes { grid-area: etapes; }
+  .cuisine__video { grid-area: video; align-self: stretch; }
+  .cuisine__video video { position: absolute; inset: 0; }
+}
 
 .cuisine__etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
 .cuisine__etapes li { display: grid; grid-template-columns: 1fr; row-gap: .3rem; align-content: start; align-items: start; padding: .85rem; border-radius: 18px; background: #fff; border: 1px solid rgb(98 37 62 / .08); box-shadow: 0 1px 2px rgb(98 37 62 / .04), 0 6px 16px rgb(98 37 62 / .06); }
@@ -146,6 +167,9 @@ body.page-accueil #faq .faq details > div { padding: 0 1.05rem .8rem; font-size:
   body.page-accueil #faq .titre-section h2 { font-size: 1.4rem; }
   .encart-contact { gap: .6rem; padding: .45rem .45rem .45rem .85rem; border-radius: 16px; }
   .encart-contact__ic { display: none; }
+  /* bouton « Lire la vidéo » plus discret sur la petite vidéo (zone de clic de 44 px) */
+  .cuisine__lecture { bottom: 14%; padding: 0 .75rem; font-size: .78rem; background: rgb(255 251 245 / .86); }
+  .cuisine__lecture svg { width: .7rem; height: .7rem; }
   .encart-contact__titre { display: block; margin: 0 0 .1rem; font-size: 1rem; }
   .encart-contact__txt { display: block; font-size: .85rem; }
 }

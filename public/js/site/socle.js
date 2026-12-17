@@ -120,6 +120,19 @@
     var charge = function () { v.src = v.getAttribute('data-src'); v.play().catch(function () {}); };
     if (!saveData && !reduit && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { charge(); o.disconnect(); } }, { rootMargin: '200px' }).observe(v);
+    } else if (v.parentElement.classList.contains('cuisine__video')) {
+      /* vidéo incrustée (bords en fondu) : un petit bouton dans la zone nette plutôt que la barre du navigateur */
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'cuisine__lecture';
+      var etiquette = function (lecture) { b.innerHTML = (lecture ? '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.5" height="8" rx=".6"/><rect x="6" y="1" width="2.5" height="8" rx=".6"/></svg>Pause' : '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6a.5.5 0 0 0 .8.4l6-3.8a.5.5 0 0 0 0-.8l-6-3.8a.5.5 0 0 0-.8.4Z"/></svg>Lire la vidéo'); };
+      etiquette(false);
+      b.addEventListener('click', function () {
+        if (!v.getAttribute('src')) { v.src = v.getAttribute('data-src'); }
+        if (v.paused) { v.play().catch(function () {}); } else { v.pause(); }
+      });
+      v.addEventListener('play', function () { etiquette(true); });
+      v.addEventListener('pause', function () { etiquette(false); });
+      v.parentElement.appendChild(b);
     } else { v.controls = true; }
   }
 

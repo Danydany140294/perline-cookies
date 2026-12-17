@@ -42,6 +42,14 @@ test('ordinateur : les repères comptent jusqu\'à leurs vraies valeurs, les ét
   await expect(etapes).toHaveClass(/est-vu/);
   await expect.poll(() => etapes.locator('li').last().evaluate((li) => getComputedStyle(li).opacity)).toBe('1');
   await expect(page.locator('#fabrication video')).toHaveAttribute('poster', /fabrication-affiche\.webp/);
+  // la vidéo fait exactement la hauteur du bloc des 4 étapes, incrustée (bords en fondu, sans ombre)
+  const cadre = await page.locator('#fabrication .cuisine__video').boundingBox();
+  const bloc = await etapes.boundingBox();
+  expect(Math.abs(cadre.y - bloc.y)).toBeLessThan(1);
+  expect(Math.abs(cadre.y + cadre.height - (bloc.y + bloc.height))).toBeLessThan(1);
+  const style = await page.locator('#fabrication .cuisine__video').evaluate((e) => { const c = getComputedStyle(e); return { ombre: c.boxShadow, masque: c.maskImage || c.webkitMaskImage }; });
+  expect(style.ombre).toBe('none');
+  expect(style.masque).toContain('linear-gradient');
   // FAQ : les 4 questions, le lien et l'encart contact
   await expect(page.locator('#faq .faq details')).toHaveCount(4);
   for (const d of await page.locator('#faq .faq details').all()) { await expect(d).toBeVisible(); }
@@ -116,7 +124,12 @@ test('mouvement réduit : valeurs finales tout de suite, étapes visibles, pépi
   expect(await page.locator('#histoire .pepite').first().evaluate((p) => getComputedStyle(p).animationName)).toBe('none');
   const video = page.locator('#fabrication video');
   await video.scrollIntoViewIfNeeded();
-  await expect(video).toHaveJSProperty('controls', true);
+  // vidéo incrustée : pas la barre du navigateur (elle tomberait dans le fondu), un bouton « Lire la vidéo » dans la zone nette
+  await expect(video).toHaveJSProperty('controls', false);
+  const lire = page.locator('#fabrication .cuisine__lecture');
+  await expect(lire).toBeVisible();
+  await expect(lire).toHaveText('Lire la vidéo');
+  expect((await lire.boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect(await video.getAttribute('src')).toBeNull();
   await ctx.close();
 });
