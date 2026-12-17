@@ -1,17 +1,17 @@
 /* ==========================================================================
    ACCUEIL : alternance des fonds, contrastes, et matière des 3 dernières sections (Notre histoire, fabrication, FAQ).
    Chargé après le style du site et avant le thème (block styles_fin de home.html.twig).
-   - Fonds (thème de base) : rose poudré / crème / rose poudré, puis la FAQ en bordeaux adouci (86 %) sur le crème, avant le pied de page bordeaux plein.
+   - Fonds (thème de base) : rose poudré / crème / rose poudré, puis la FAQ en vieux rose clair, avant le pied de page bordeaux plein.
    - Mouvement (js/site/accueil.js) : transform et opacity seulement, une fois à l'arrivée (repères comptés, étapes
      en séquence) ; seules 3 pépites flottent lentement autour de la photo. Tout est en pause hors écran et onglet caché,
      immobile en mouvement réduit ; sans JavaScript, tout est visible et immobile.
    - Mobile (≤ 760 px) : photo de l'histoire masquée, repères en petites pastilles, 3 questions visibles.
-   Jetons de la FAQ sombre (--faq-*) : un thème peut les redéfinir (voir themes/pistache.css).
+   Jetons de la FAQ (--faq-*) : un thème peut les redéfinir (voir themes/pistache.css).
    ========================================================================== */
 
 /* ---------- Fonds des sections (thème de base seulement : un autre thème garde ses propres bandes) ---------- */
 html[data-theme="perline"] body:not(._):not(._) { --bande-1: var(--poudre-rose); --bande-2: var(--creme); --bande-3: var(--poudre-rose); --bande-4: var(--bordeaux); }
-body.page-accueil { --faq-fond-haut: var(--bordeaux); --faq-fond-bas: #7A2E4E; --faq-texte: #FFF7EA; }
+body.page-accueil { --faq-teinte: var(--choco); --faq-base: var(--poudre-rose); --faq-dosage: 34%; --faq-encre: var(--encre); }
 body.page-accueil :is(#histoire, #fabrication, #faq) { overflow-x: clip; }
 
 /* ---------- Contrastes ---------- */
@@ -79,38 +79,40 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .en-attente.est-vu li { opacity: 1; transform: none; }
 
 /* ==========================================================================
-   QUESTIONS FRÉQUENTES : bordeaux adouci (86 %) posé sur le crème, pour accompagner la page sans la dominer ;
-   le pied de page, en bordeaux plein, reste nettement séparé. Section compacte.
+   QUESTIONS FRÉQUENTES : section claire et discrète, « vieux rose » (la teinte du thème dosée sur le crème), textes encre,
+   cartes crème ; le pied de page, en bordeaux plein, reste nettement séparé. Section compacte.
+   Jetons : --faq-teinte (couleur dosée), --faq-dosage, --faq-encre (textes) ; un thème peut les redéfinir (themes/pistache.css).
    ========================================================================== */
-body.page-accueil #faq { --focus: var(--faq-texte); --faq-opacite: 86%; background-color: var(--creme); background-image: radial-gradient(120% 90% at 50% 0%, rgb(255 107 143 / .07), transparent 60%), linear-gradient(180deg, color-mix(in srgb, var(--faq-fond-haut) var(--faq-opacite), transparent) 0%, color-mix(in srgb, var(--faq-fond-bas) var(--faq-opacite), transparent) 100%); color: var(--faq-texte); padding-block: clamp(2rem, 4.5vw, 3.6rem); }
-body.page-accueil #faq .titre-section { margin-bottom: clamp(1.1rem, 2.5vw, 1.8rem); }
-body.page-accueil #faq .titre-section h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
-body.page-accueil #faq .titre-section h2,
-body.page-accueil #faq .titre-section p { color: var(--faq-texte); }
-body.page-accueil #faq .titre-section p { font-size: 1rem; margin-top: .3rem; }
-html body:not(._):not(._) #faq .titre-section h2 span { background-image: linear-gradient(100deg, var(--v-peche, #FF9E6B) 10%, var(--v-or, #E2B646) 90%); }
+body.page-accueil #faq { --focus: var(--faq-encre); --faq-fond: color-mix(in srgb, var(--faq-teinte) var(--faq-dosage), var(--faq-base, var(--creme))); --faq-fond-bas: color-mix(in srgb, var(--faq-teinte) calc(var(--faq-dosage) + 5%), var(--faq-base, var(--creme))); background: radial-gradient(80% 110% at 50% 0%, rgb(255 251 244 / .4), transparent 70%), linear-gradient(180deg, var(--faq-fond) 0%, var(--faq-fond-bas) 100%); color: var(--faq-encre); padding-block: clamp(1.25rem, 2vw, 1.75rem); }
+body.page-accueil #faq .titre-section { margin-bottom: clamp(.75rem, 1.4vw, 1.05rem); }
+body.page-accueil #faq .titre-section h2 { font-size: clamp(1.5rem, 2.3vw, 1.85rem); color: var(--faq-encre); }
+body.page-accueil #faq .titre-section p { font-size: .95rem; margin-top: .1rem; color: var(--faq-encre); }
+html body:not(._):not(._) #faq .titre-section h2 span { background: none; color: var(--faq-encre); -webkit-text-fill-color: currentColor; }
+body:not(._) #faq .titre-section h2::after { width: 2.6rem; height: .22rem; margin-top: .3rem; }
 
 /* questions : cartes crème, « + » en pastille ; affichées aussi sur mobile (zone de clic ≥ 44 px) */
-body.page-accueil #faq .faq-accueil .faq { display: block; }
-body.page-accueil #faq .faq details { border-radius: 16px; margin-bottom: .55rem; scroll-margin-top: 8rem; background: var(--faq-texte); border: 1px solid transparent; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 16px rgb(30 6 18 / .13); }
-body.page-accueil #faq .faq summary { padding: .75rem 1.2rem; min-height: 3.1rem; font-size: 1rem; color: var(--encre); border-radius: 16px; }
-body.page-accueil #faq .faq summary::after { width: 2rem; height: 2rem; background: var(--prix-fond); color: var(--prix-texte); font-weight: 600; }
+body.page-accueil #faq .faq-accueil .faq { display: block; max-width: 54rem; }
+body.page-accueil #faq .faq details { border-radius: 14px; margin-bottom: .3rem; scroll-margin-top: 8rem; background: #FFFBF5; border: 1px solid rgb(98 37 62 / .1); box-shadow: 0 1px 2px rgb(98 37 62 / .07); }
+body.page-accueil #faq .faq summary { padding: .4rem .55rem .4rem 1.05rem; min-height: 2.75rem; font-size: .97rem; color: var(--faq-encre); border-radius: 14px; }
+body.page-accueil #faq .faq summary::after { width: 1.75rem; height: 1.75rem; font-size: 1.15rem; background: var(--prix-fond); color: var(--prix-texte); font-weight: 600; }
 body.page-accueil #faq .faq details[open] summary::after { background: var(--v-or); color: var(--bordeaux); }
-body.page-accueil #faq .faq details > div { padding: 0 1.2rem 1rem; font-size: .98rem; color: var(--encre); }
+body.page-accueil #faq .faq details > div { padding: 0 1.05rem .8rem; font-size: .95rem; color: var(--faq-encre); }
 
-.faq-accueil__lien { text-align: center; margin: .9rem 0 1rem; }
-.btn-creme { background: var(--faq-texte); color: var(--faq-fond-haut); border: 2px solid var(--faq-texte); min-height: 2.75rem; }
-.btn-creme:hover { background: #fff; }
-.btn-or { background: var(--v-or); color: var(--faq-fond-haut); border: 2px solid var(--v-or); min-height: 2.75rem; }
+/* lien vers toutes les questions : simple lien souligné (zone de clic de 44 px) */
+.faq-accueil__lien { text-align: center; margin: 0 0 .2rem; }
+.faq-accueil__lien a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .8rem; font-weight: 600; font-size: .93rem; color: var(--faq-encre); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.faq-accueil__lien a:hover { text-decoration-thickness: 2px; }
+.btn-or { background: var(--v-or); color: var(--bordeaux); border: 2px solid var(--v-or); min-height: 2.75rem; padding-block: .25rem; }
 .btn-or:hover { background: #F1DFA8; border-color: #F1DFA8; }
 
-/* encart « Une autre question ? » (horaires du service client), compact */
-.encart-contact { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; max-width: 52rem; margin-inline: auto; padding: .85rem 1.1rem; border-radius: 18px; background: rgb(255 247 234 / .08); border: 1px solid rgb(255 247 234 / .3); color: var(--faq-texte); }
-.encart-contact__ic { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--v-or); color: var(--faq-fond-haut); }
-.encart-contact__ic svg { width: 1.75rem; height: 1.75rem; }
-.encart-contact > div { flex: 1 1 14rem; }
-.encart-contact__titre { margin: 0; font: 400 1.25rem/1.15 var(--police-titre); color: var(--faq-texte); }
-.encart-contact__txt { margin: .2rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--faq-texte); }
+/* encart « Une autre question ? » (horaires du service client) : une ligne sur ordinateur */
+.encart-contact { display: flex; align-items: center; gap: .75rem; max-width: 54rem; margin-inline: auto; padding: .3rem .35rem .3rem .4rem; border-radius: 999px; background: rgb(255 251 245 / .6); border: 1px solid rgb(98 37 62 / .12); color: var(--faq-encre); }
+.encart-contact__ic { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--v-or); color: var(--bordeaux); }
+.encart-contact__ic svg { width: 1.45rem; height: 1.45rem; }
+.encart-contact__corps { flex: 1 1 auto; min-width: 0; }
+.encart-contact__titre { display: inline; margin: 0 .3rem 0 0; font: 400 1.05rem/1.25 var(--police-titre); color: var(--faq-encre); }
+.encart-contact__txt { display: inline; margin: 0; font-size: .88rem; line-height: 1.35; color: var(--faq-encre); }
+.encart-contact .btn { flex: none; }
 
 /* ==========================================================================
    TABLETTE ET MOBILE
@@ -135,8 +137,22 @@ body.page-accueil #faq .faq details > div { padding: 0 1.2rem 1rem; font-size: .
   .repere__mot svg { width: 1.1rem; height: 1.1rem; }
   /* FAQ : 3 questions, le reste un clic plus loin */
   body.page-accueil #faq .faq-accueil .faq details:nth-of-type(n+4) { display: none; }
-  .encart-contact { padding: .85rem; }
-  .encart-contact .btn { width: 100%; justify-content: center; }
+  /* encart : sans icône, texte à gauche et bouton à droite */
+  body.page-accueil #faq { padding-block: 1.15rem; }
+  body.page-accueil #faq .titre-section h2 { font-size: 1.4rem; }
+  .encart-contact { gap: .6rem; padding: .45rem .45rem .45rem .85rem; border-radius: 16px; }
+  .encart-contact__ic { display: none; }
+  .encart-contact__titre { display: block; margin: 0 0 .1rem; font-size: 1rem; }
+  .encart-contact__txt { display: block; font-size: .85rem; }
+}
+
+/* très petits écrans : sous-titre et encart resserrés */
+@media (max-width: 400px) {
+  body.page-accueil #faq .titre-section p { font-size: .86rem; }
+  body.page-accueil #faq .faq summary { font-size: .94rem; }
+  .encart-contact { padding-left: .7rem; }
+  .encart-contact__titre { font-size: .95rem; }
+  .encart-contact .btn { padding-inline: .8rem; font-size: .88rem; }
 }
 
 /* mouvement réduit : tout est immobile, valeurs finales */

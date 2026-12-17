@@ -78,4 +78,4 @@ html[data-theme="pistache"] .btn-vedette {
 html[data-theme="pistache"] .btn--degrade { background: linear-gradient(100deg, #D9B44A 0%, #C9E39A 55%, #B5D77A 100%); }
 
 /* ---------- 4. Accueil : la FAQ sombre en vert forêt (jetons de css/site/accueil.css) ---------- */
-html[data-theme="pistache"] body.page-accueil { --faq-fond-haut: #1F3A2E; --faq-fond-bas: #2B4A3C; --faq-texte: #F7F8F0; }
+html[data-theme="pistache"] body.page-accueil { --faq-teinte: #2B4A3C; --faq-dosage: 28%; --faq-encre: #14261D; }

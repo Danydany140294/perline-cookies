@@ -45,6 +45,9 @@ test('ordinateur : les repères comptent jusqu\'à leurs vraies valeurs, les ét
   // FAQ : les 4 questions, le lien et l'encart contact
   await expect(page.locator('#faq .faq details')).toHaveCount(4);
   for (const d of await page.locator('#faq .faq details').all()) { await expect(d).toBeVisible(); }
+  // FAQ discrète et compacte : encart contact sur une ligne, section d'environ 460 px
+  expect((await page.locator('#faq .encart-contact').boundingBox()).height).toBeLessThan(70);
+  expect((await page.locator('#faq').boundingBox()).height).toBeLessThan(520);
   await ctx.close();
 });
 
@@ -76,6 +79,8 @@ test('mobile (393 px) : photo masquée, repères en pastilles, 3 questions visib
   for (const el of [questions.nth(0).locator('summary'), lien, encart.locator('a')]) {
     expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
+  // section compacte (environ 410 px à 393 px de large)
+  expect((await page.locator('#faq').boundingBox()).height).toBeLessThan(470);
   // aucun débordement horizontal
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393);
   await ctx.close();
