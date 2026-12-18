@@ -42,14 +42,18 @@ test('ordinateur : les repères comptent jusqu\'à leurs vraies valeurs, les ét
   await expect(etapes).toHaveClass(/est-vu/);
   await expect.poll(() => etapes.locator('li').last().evaluate((li) => getComputedStyle(li).opacity)).toBe('1');
   await expect(page.locator('#fabrication video')).toHaveAttribute('poster', /fabrication-affiche\.webp/);
-  // la vidéo fait exactement la hauteur du bloc des 4 étapes, incrustée (bords en fondu, sans ombre)
+  // la vidéo est entière (16:9, sans recadrage ni zoom) et centrée verticalement sur tout le bloc de gauche,
+  // du petit titre « En cuisine » au bas des cartes ; bords adoucis sur 1,5 px seulement, sans ombre
   const cadre = await page.locator('#fabrication .cuisine__video').boundingBox();
   const bloc = await etapes.boundingBox();
-  expect(Math.abs(cadre.y - bloc.y)).toBeLessThan(1);
-  expect(Math.abs(cadre.y + cadre.height - (bloc.y + bloc.height))).toBeLessThan(1);
-  const style = await page.locator('#fabrication .cuisine__video').evaluate((e) => { const c = getComputedStyle(e); return { ombre: c.boxShadow, masque: c.maskImage || c.webkitMaskImage }; });
+  const petitTitre = await page.locator('#fabrication .eyebrow').boundingBox();
+  expect(Math.abs(cadre.width / cadre.height - 16 / 9)).toBeLessThan(0.01);
+  expect(Math.abs((cadre.y - petitTitre.y) - (bloc.y + bloc.height - cadre.y - cadre.height))).toBeLessThan(1);
+  const style = await page.locator('#fabrication .cuisine__video').evaluate((e) => { const c = getComputedStyle(e), v = getComputedStyle(e.querySelector('video')); return { ombre: c.boxShadow, masque: c.maskImage || c.webkitMaskImage, ajustement: v.objectFit, zoom: v.transform }; });
   expect(style.ombre).toBe('none');
-  expect(style.masque).toContain('linear-gradient');
+  expect(style.masque).toContain('1.5px');
+  expect(style.ajustement).not.toBe('cover');
+  expect(style.zoom).toBe('none');
   // FAQ : les 4 questions, le lien et l'encart contact
   await expect(page.locator('#faq .faq details')).toHaveCount(4);
   for (const d of await page.locator('#faq .faq details').all()) { await expect(d).toBeVisible(); }

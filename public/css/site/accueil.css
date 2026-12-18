@@ -67,30 +67,31 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .cuisine h2 em { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 .cuisine__tete { margin-bottom: 1.3rem; }
 .cuisine__tete p:not(.eyebrow) { font-size: 1.1rem; line-height: 1.65; color: var(--encre); margin: 0; }
-/* vidéo incrustée dans le décor : fondu fin sur l'extrême bord (7 % de chaque côté, l'image reste nette sur plus de 85 % de
-   sa surface), sans ombre ni contour. Même rendu avec l'image d'attente (mouvement réduit, sans JavaScript). */
-.cuisine__video { position: relative; overflow: hidden; background: transparent;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .6) 2.5%, #000 7%, #000 93%, rgb(0 0 0 / .6) 97.5%, transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .6) 2.5%, #000 7%, #000 93%, rgb(0 0 0 / .6) 97.5%, transparent 100%);
+/* vidéo montrée en entier, au format d'origine (16:9, sans recadrage ni zoom), sans ombre ni contour ; ses 4 bords sont
+   juste adoucis sur le dernier pixel (masque très court, l'image n'est pas floutée), coins légèrement arrondis.
+   Même rendu avec l'image d'attente (mouvement réduit, sans JavaScript). */
+.cuisine__video { position: relative; overflow: hidden; background: transparent; border-radius: 6px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .6) 2.5%, #000 7%, #000 93%, rgb(0 0 0 / .6) 97.5%, transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .6) 2.5%, #000 7%, #000 93%, rgb(0 0 0 / .6) 97.5%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%);
   mask-composite: intersect; }
-.cuisine__video video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.cuisine__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 /* mouvement réduit ou économie de données : un petit bouton « Lire la vidéo » dans la zone nette (posé par socle.js) */
 .cuisine__lecture { position: absolute; z-index: 1; left: 50%; bottom: 20%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: rgb(255 251 245 / .92); color: var(--bordeaux); font: 600 .9rem/1 var(--police-texte); cursor: pointer; box-shadow: 0 1px 3px rgb(98 37 62 / .15); }
 .cuisine__lecture:hover { background: #fff; }
 .cuisine__lecture svg { width: .9rem; height: .9rem; fill: currentColor; }
 
-/* ordinateur (2 colonnes) : titre et texte en haut à gauche ; la vidéo, dans une colonne presque aussi large que celle des
-   étapes et cadrée un peu plus serré (zoom de 8 %), occupe exactement la hauteur du bloc des 4 étapes */
+/* ordinateur (2 colonnes) : titre, texte et étapes à gauche ; la vidéo entière, dans la colonne de droite, est centrée
+   verticalement sur tout le bloc de gauche (du petit titre « En cuisine » au bas des cartes) */
 @media (min-width: 861px) {
-  .cuisine { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "tete ." "etapes video"; align-items: start; column-gap: clamp(1.2rem, 2.4vw, 2rem); row-gap: 0; }
+  .cuisine { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "tete video" "etapes video"; align-items: start; column-gap: clamp(1.2rem, 2.4vw, 2rem); row-gap: 0; }
   .cuisine__etapes { gap: .55rem; }
   .cuisine__etapes li { padding: .8rem .7rem; }
   .cuisine__gauche { display: contents; }
   .cuisine__tete { grid-area: tete; }
   .cuisine__etapes { grid-area: etapes; }
-  .cuisine__video { grid-area: video; align-self: stretch; }
-  .cuisine__video video { position: absolute; inset: 0; transform: scale(1.08); }
+  /* la marge haute compense l'interligne au-dessus du petit titre « En cuisine » (10,6 px) : centrage exact du petit titre au bas des cartes */
+  .cuisine__video { grid-area: video; align-self: center; margin-top: .66rem; }
 }
 
 .cuisine__etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
@@ -150,7 +151,6 @@ body.page-accueil #faq .faq details > div { padding: 0 1.05rem .8rem; font-size:
   .cuisine__gauche { display: contents; }
   .cuisine__tete { order: 1; }
   .cuisine__video { order: 2; aspect-ratio: auto; width: 80%; margin: 0 auto 1rem; }
-  .cuisine__video video { height: auto; aspect-ratio: 16 / 10; } /* le cadre épouse la vidéo : aucun liseré de fond */
   .cuisine__etapes { order: 3; }
 }
 @media (max-width: 760px) {
