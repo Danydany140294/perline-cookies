@@ -17,8 +17,6 @@ body.page-accueil :is(#histoire, #fabrication, #faq) { overflow-x: clip; }
 /* ---------- Contrastes ---------- */
 /* Titres de section : dégradé framboise → orange un peu étiré pour rester AA (≥ 3:1) sur le rose poudré */
 html body.page-accueil:not(._) .titre-section h2 span { background-image: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); }
-/* Cadran, mobile : titre à 24 px (grand texte) pour que « assortiment » en dégradé passe AA */
-@container cadran (width < 560px) { html body .assort--cadran h3 { font-size: 1.5rem; } }
 
 /* Icônes au trait (étapes, encart contact, repère « fait main ») */
 :is(.cuisine__ic, .encart-contact__ic, .repere__mot) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

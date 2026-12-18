@@ -69,21 +69,13 @@ body:not(._) .bande-4 .faq details { color: var(--brun); }
 .carte__photo { border-radius: 18px; }
 
 /* ==========================================================================
-   4. BANDEAU « Envie d'un assortiment ? » (grande carte ; l'accueil y place le cadran des saveurs : bloc-box.css)
+   4. CADRE du bloc « Envie d'un assortiment ? » (grande carte ; son contenu, le cadran des saveurs : bloc-box.css)
    ========================================================================== */
 .assort { position: relative; display: grid; align-items: center; gap: 1.2rem 2.4rem; border-radius: 34px; overflow: hidden; margin-block: 2.2rem; isolation: isolate; }
 .assort h3 { margin: 0 0 .3em; font-size: clamp(1.45rem, 3vw, 2.2rem); }
 .assort p { margin: 0 0 1.1rem; font-size: 1.05rem; }
-.assort__actions { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
 .assort--carte { grid-template-columns: 1fr; background: #fff; box-shadow: var(--ombre-2); padding: clamp(1.4rem, 3vw, 2.4rem); text-align: center; border: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .08); }
 .assort--carte::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 8px; background: linear-gradient(90deg, #FF6B8F, #E2B646, #C9D9A0, #FF6B8F); z-index: 1; }
-.assort--carte .assort__tailles { display: flex; justify-content: center; flex-wrap: wrap; gap: .7rem; margin: 0 0 1.3rem; padding: 0; list-style: none; }
-.assort--carte .assort__tailles li { min-width: 7.4rem; padding: .7rem 1rem; border-radius: 18px; background: var(--creme-2); font-weight: 600; }
-.assort--carte .assort__tailles li:nth-child(1) { background: var(--rose-pale); }
-.assort--carte .assort__tailles li:nth-child(2) { background: #FFF1CC; }
-.assort--carte .assort__tailles li:nth-child(3) { background: var(--pistache); }
-.assort--carte .assort__tailles b { display: block; font: 600 1.5rem var(--police-titre); }
-.assort--carte .assort__actions { justify-content: center; }
 
 /* ==========================================================================
    5. MOSAÏQUE « BENTO » (héros de l'accueil)
@@ -257,15 +249,11 @@ body.page-accueil main > .section:last-of-type,
 body.page-accueil #contenu > .section:last-of-type { margin-bottom: 0; }
 body.page-accueil #contenu { padding-bottom: 0; margin-bottom: 0; }
 
-/* --- Bandeau « Grande carte » : moins haut, fond blanc cassé chaud (crème léger), 3 pastilles resserrées --- */
+/* --- Cadre « Grande carte » du cadran : moins haut, fond blanc cassé chaud (crème léger) --- */
 .assort--carte { background: #FFFAF1; padding: clamp(.9rem, 2vw, 1.3rem) clamp(1.1rem, 3vw, 2rem) clamp(1rem, 2vw, 1.4rem); margin-block: 1.4rem; border: 1px solid rgb(var(--ombre-rgb, 59 42 36) / .07); box-shadow: 0 1px 2px rgb(var(--ombre-rgb, 59 42 36) / .06), 0 10px 26px -14px rgb(var(--ombre-rgb, 59 42 36) / .18); gap: .1rem; }
 .assort--carte::before { height: 5px; }
 .assort--carte h3 { margin: .35rem 0 .1rem; font-size: clamp(1.3rem, 2.6vw, 1.7rem); }
 .assort--carte p { margin: 0 0 .7rem; font-size: 1rem; line-height: 1.4; }
-.assort--carte .assort__tailles { gap: .5rem; margin: 0 0 .8rem; }
-.assort--carte .assort__tailles li { min-width: 6.6rem; padding: .45rem .8rem; border-radius: 16px; line-height: 1.25; font-size: .92rem; }
-.assort--carte .assort__tailles b { font-size: 1.3rem; display: inline; margin-right: .25em; }
-@media (max-width: 760px) { .assort--carte .assort__tailles li { min-width: 0; flex: 1 1 8rem; } }
 
 /* --- Cartes : combinaison 3 : prix pistache, « + » framboise (contrastes vérifiés par script) --- */
 
@@ -299,9 +287,6 @@ body.page-accueil #contenu { padding-bottom: 0; margin-bottom: 0; }
 .tuile__fond--video video.est-pret { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tuile__fond--video video { display: none; } }
 .tuile__etiquette-video { position: absolute !important; left: .8rem; top: .8rem; z-index: 4; background: rgb(var(--sombre-rgb, 31 23 19) / .78); color: #FFF7EA; font: 700 .68rem var(--police-texte); letter-spacing: .08em; text-transform: uppercase; padding: .2em .7em; border-radius: 999px; }
-
-.assort--carte .assort__tailles li { white-space: nowrap; }
-@media (max-width: 760px) { .assort--carte .assort__tailles li { flex: 1 1 9.2rem; } }
 
 /* Proposition 2 : tuile vedette lisible (étiquette et flèche masquées, texte en colonne) */
 

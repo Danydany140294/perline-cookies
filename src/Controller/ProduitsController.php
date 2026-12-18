@@ -18,11 +18,15 @@ final class ProduitsController extends AbstractController
     {
         // Tous les cookies ACTIFS : ceux en rupture sont affichés avec le badge « Indisponible » et l'achat désactivé
         $produits = $produitRepository->findAffichables(['name' => 'ASC']);
+        // photos des anneaux du cadran « Envie d'un assortiment ? » : les mêmes qu'à l'accueil (ordre de création, 16 au plus)
+        $saveurs = $produits;
+        usort($saveurs, static fn (Produit $a, Produit $b): int => $a->getId() <=> $b->getId());
 
         return $this->render('Page/produits.html.twig', [
             'produits' => $produits,
             'vitrine' => self::vitrine($produitRepository->findMisEnAvant(), $produitRepository->findNouveautes(), $meilleuresVentes->liste(4)),
             'box_personnalisable' => $boxRepository->findOneBy(['type' => 'personnalisable', 'isActive' => true]),
+            'saveurs' => \array_slice($saveurs, 0, 16),
         ]);
     }
 

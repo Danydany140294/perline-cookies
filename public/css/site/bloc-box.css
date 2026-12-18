@@ -1,4 +1,4 @@
-/* Bloc « Envie d'un assortiment ? » de l'accueil : le cadran « Couronne » (component/_bloc_box_cadran.html.twig).
+/* Bloc « Envie d'un assortiment ? » (accueil et /produits) : le cadran « Couronne » (component/_bloc_box_cadran.html.twig).
    Le CADRE est celui de l'ancien bandeau (.assort.assort--carte : largeur, marges intérieures, coins, liseré dégradé).
    Deux anneaux décoratifs de vraies photos (jamais estompés) ; la taille présentée est donnée par le centre et la liste,
    qui découlent tous deux de data-etat (posé par bloc-box.js) : ils ne peuvent pas se désynchroniser.
@@ -97,4 +97,6 @@
   .cadran__prix { justify-self: end; font-size: .88rem; }
   .cadran__info b { font-size: 1.45rem; } .cadran__info span { font-size: .8rem; }
 }
+/* Bloc étroit (mobile) : titre à 24 px (grand texte) pour que « assortiment » en dégradé passe AA */
+@container cadran (width < 560px) { html body .assort--cadran h3 { font-size: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .assort--cadran *, .assort--cadran *::before { transition: none !important; } }
