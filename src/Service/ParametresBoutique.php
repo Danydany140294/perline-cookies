@@ -71,7 +71,8 @@ class ParametresBoutique implements ResetInterface
         'boutique.date_maj_pages_legales' => ['groupe' => 'Pages légales', 'label' => 'Date de dernière mise à jour des pages légales', 'type' => self::TYPE_TEXTE, 'requis' => true, 'aide' => 'À modifier à chaque relecture (ex. 17 novembre 2026).'],
 
         // Contact
-        'boutique.email_contact' => ['groupe' => 'Contact', 'label' => 'E-mail de contact', 'type' => self::TYPE_EMAIL, 'requis' => true],
+        'boutique.email_contact' => ['groupe' => 'Contact', 'label' => 'E-mail de contact', 'type' => self::TYPE_EMAIL, 'requis' => true, 'aide' => 'Adresse affichée sur le site (pied de page, page contact, pages légales) et dans les e-mails aux clients.'],
+        'boutique.email_reception_contact' => ['groupe' => 'Contact', 'label' => 'E-mail de réception des messages', 'type' => self::TYPE_EMAIL, 'aide' => 'Adresse qui reçoit les messages du formulaire. Jamais affichée sur le site. Vide = e-mail des alertes, puis e-mail de contact.'],
         'boutique.email_alertes' => ['groupe' => 'Contact', 'label' => 'E-mail des alertes', 'type' => self::TYPE_EMAIL, 'aide' => 'Reçoit « commande payée » et « stock faible ». Vide = e-mail de contact.'],
         'boutique.email_expediteur' => ['groupe' => 'Contact', 'label' => 'E-mail d\'expédition des messages', 'type' => self::TYPE_EMAIL, 'requis' => true, 'aide' => 'Adresse « de la part de » (ex. noreply@votre-domaine) : doit être autorisée par votre service d\'envoi.'],
         'boutique.nom_expediteur' => ['groupe' => 'Contact', 'label' => 'Nom de l\'expéditeur des messages', 'type' => self::TYPE_TEXTE, 'requis' => true],

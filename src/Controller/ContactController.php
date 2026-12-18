@@ -103,7 +103,7 @@ final class ContactController extends AbstractController
 
         return (new Email())
             ->from($this->boutique->expediteur())
-            ->to($this->boutique->emailContact())
+            ->to($this->boutique->emailReceptionContact())
             ->replyTo(new Address($donnees['email'], $nom))
             ->subject(sprintf('[Contact] %s — %s', $sujet, $nom))
             ->text(sprintf(

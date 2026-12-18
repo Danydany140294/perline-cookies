@@ -39,12 +39,22 @@ class IdentiteBoutique
         return '' !== $this->get('email_alertes') ? $this->get('email_alertes') : $this->emailContact();
     }
 
+    /**
+     * Destinataire des messages du formulaire de contact, jamais affiché : « E-mail de réception des messages »,
+     * sinon « E-mail des alertes », et seulement en dernier recours l'e-mail de contact (affiché au public).
+     */
+    public function emailReceptionContact(): string
+    {
+        return '' !== $this->get('email_reception_contact') ? $this->get('email_reception_contact') : $this->emailAlertes();
+    }
+
     /** Seuil global d'alerte de stock (cookies). */
     public function seuilStockGlobal(): int
     {
         return max(0, (int) ($this->boutique['stock_seuil_global'] ?? 5));
     }
 
+    /** Adresse AFFICHÉE au public uniquement (ne reçoit pas les messages du formulaire). */
     public function emailContact(): string
     {
         return $this->get('email_contact');

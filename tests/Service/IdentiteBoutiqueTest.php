@@ -39,6 +39,14 @@ class IdentiteBoutiqueTest extends TestCase
     {
         $this->assertSame('contact@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => '']))->emailAlertes());
         $this->assertSame('alertes@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => 'alertes@x.test']))->emailAlertes());
+    }
+
+    public function testReceptionDesMessagesReglageSinonAlertesSinonContact(): void
+    {
+        $this->assertSame('recoit@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => 'alertes@x.test', 'email_reception_contact' => 'recoit@x.test']))->emailReceptionContact());
+        $this->assertSame('alertes@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => 'alertes@x.test', 'email_reception_contact' => '']))->emailReceptionContact());
+        $this->assertSame('contact@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => '']))->emailReceptionContact());
+        $this->assertSame('contact@x.test', (new IdentiteBoutique(['email_contact' => 'contact@x.test', 'email_alertes' => 'alertes@x.test', 'email_reception_contact' => 'recoit@x.test']))->emailContact(), 'L\'adresse affichée ne change pas');
         $this->assertSame(5, (new IdentiteBoutique([]))->seuilStockGlobal(), 'Seuil global de 5 par défaut');
         $this->assertSame(8, (new IdentiteBoutique(['stock_seuil_global' => 8]))->seuilStockGlobal());
     }

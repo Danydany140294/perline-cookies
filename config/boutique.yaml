@@ -64,7 +64,10 @@ parameters:
         instagram_url: ''
         tiktok_url: ''
         site_web: 'perlinecookies.com'
+        # Adresse AFFICHÉE au public (pied de page, page contact, pages légales, e-mails aux clients, données structurées).
         email_contact: 'contact@exemple.invalid'
+        # Adresse qui reçoit les messages du formulaire de contact, jamais affichée. Vide = e-mail des alertes, puis e-mail de contact.
+        email_reception_contact: ''
         # Adresse qui reçoit les alertes de l'administration (commande payée, stock faible). Vide = e-mail de contact.
         email_alertes: ''
         # Alerte de stock : envoyée UNE fois quand le stock d'un cookie passe SOUS le seuil (global, ou propre au produit si renseigné).
