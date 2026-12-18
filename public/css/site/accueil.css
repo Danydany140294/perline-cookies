@@ -67,13 +67,13 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
 .cuisine h2 em { background: linear-gradient(100deg, var(--v-framboise, #C2255C) 10%, #E8643C 130%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 .cuisine__tete { margin-bottom: 1.3rem; }
 .cuisine__tete p:not(.eyebrow) { font-size: 1.1rem; line-height: 1.65; color: var(--encre); margin: 0; }
-/* vidéo montrée en entier, au format d'origine (16:9, sans recadrage ni zoom), sans ombre ni contour ; ses 4 bords sont
-   juste adoucis sur le dernier pixel (masque très court, l'image n'est pas floutée), coins légèrement arrondis.
+/* vidéo montrée en entier, au format d'origine (16:9, sans recadrage ni zoom), sans ombre ni contour ; ses 4 bords se fondent
+   dans le fond rose sur 10 px (masque progressif, l'intérieur de l'image n'est pas flouté), coins légèrement arrondis.
    Même rendu avec l'image d'attente (mouvement réduit, sans JavaScript). */
 .cuisine__video { position: relative; overflow: hidden; background: transparent; border-radius: 6px;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .5) 4px, #000 10px, #000 calc(100% - 10px), rgb(0 0 0 / .5) calc(100% - 4px), transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .5) 4px, #000 10px, #000 calc(100% - 10px), rgb(0 0 0 / .5) calc(100% - 4px), transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%), linear-gradient(to bottom, transparent 0, #000 1.5px, #000 calc(100% - 1.5px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, rgb(0 0 0 / .5) 4px, #000 10px, #000 calc(100% - 10px), rgb(0 0 0 / .5) calc(100% - 4px), transparent 100%), linear-gradient(to bottom, transparent 0, rgb(0 0 0 / .5) 4px, #000 10px, #000 calc(100% - 10px), rgb(0 0 0 / .5) calc(100% - 4px), transparent 100%);
   mask-composite: intersect; }
 .cuisine__video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 /* mouvement réduit ou économie de données : un petit bouton « Lire la vidéo » dans la zone nette (posé par socle.js) */
