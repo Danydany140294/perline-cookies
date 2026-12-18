@@ -8,6 +8,8 @@
   $$('[data-ouvre-composeur]').forEach(function (b) { b.addEventListener('click', function () { if (dlg) { dlg.showModal(); } }); });
   /* Arrivée par /box?taille=N#composer (taille valide, déjà cochée par le serveur) : le composeur s'ouvre tout de suite */
   if (dlg && dlg.querySelector('[data-ouvrir]') && !dlg.open) { dlg.showModal(); }
+  /* Arrivée par /box#composer, sans taille (fiche d'une box, ancien lien) : le composeur s'ouvre aussi, sur sa taille par défaut */
+  if (dlg && location.hash === '#composer' && !dlg.open) { dlg.showModal(); }
   $$('[data-ferme-composeur]').forEach(function (b) { b.addEventListener('click', function () { dlg.close(); }); });
   if (dlg) { dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } }); }
 

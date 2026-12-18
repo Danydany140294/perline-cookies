@@ -71,6 +71,16 @@
   }
   });
 
+  /* Animations décoratives [data-anime] (bandeau de /produits, en-tête de /box) : en pause hors écran et onglet caché (base.css) */
+  var animes = document.querySelectorAll('[data-anime]');
+  if (animes.length) {
+    if ('IntersectionObserver' in window) {
+      var vues = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('en-pause', !e.isIntersecting); }); });
+      animes.forEach(function (a) { vues.observe(a); });
+    }
+    document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('onglet-cache', document.hidden); });
+  }
+
   /* Variante « tuiles » : décalage en cascade (index lu dans l'ordre du DOM) */
   document.querySelectorAll('.bento .tuile').forEach(function (t, i) { t.style.setProperty('--i', i); });
 })();

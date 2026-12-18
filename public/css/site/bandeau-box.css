@@ -1,0 +1,34 @@
+/* Bandeau « Envie d'un assortiment ? » de /produits (component/_bandeau_box.html.twig), version « Ruban » :
+   rose poudré, une rangée de vraies photos de cookies qui glisse lentement derrière (décor, très estompé), les tailles en
+   étiquettes blanches avec leur prix, le bouton à droite. Sur une ligne sur ordinateur, empilé sur tablette et mobile.
+   Animation : transform seulement (pause hors écran / onglet caché et mouvement réduit : base.css, [data-anime]). */
+.bandeau-box { position: relative; overflow: hidden; margin-top: calc(1.4rem + 13px); border-radius: 24px; background: linear-gradient(100deg, #FFE4EB 0%, #FFF0E8 55%, #FBEBD3 100%); box-shadow: inset 0 0 0 1px rgb(194 37 92 / .12); }
+.bandeau-box__fond { position: absolute; inset: 0; display: flex; align-items: center; opacity: .2; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.bandeau-box__piste { display: flex; width: max-content; animation: bandeau-box-defile 80s linear infinite; will-change: transform; }
+/* Deux séries identiques, chacune suivie de son écart : -50 % ramène exactement au départ */
+.bandeau-box__serie { display: flex; gap: 30px; padding-right: 30px; }
+.bandeau-box__serie .pastille-cookie { width: 96px; height: 96px; }
+@keyframes bandeau-box-defile { to { transform: translateX(-50%); } }
+
+.bandeau-box__contenu { position: relative; display: flex; align-items: center; gap: 1.5rem; min-height: 124px; padding: 1.2rem 2rem; }
+.bandeau-box .bandeau-box__titre { flex: 1 1 auto; margin: 0; font: 400 1.8rem/1.1 var(--police-titre); color: var(--bordeaux, #62253E); }
+.bandeau-box .bandeau-box__titre::after { content: none; }
+.bandeau-box__titre em { font-style: italic; background: linear-gradient(100deg, #C2255C 10%, #E8643C 90%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+.bandeau-box__tailles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(6.2rem, auto); gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.bandeau-box__tailles a { display: grid; justify-items: center; gap: .3rem; padding: .55rem .8rem; border-radius: 16px; background: rgb(255 255 255 / .92); box-shadow: inset 0 0 0 1.5px rgb(98 37 62 / .12), 0 4px 12px -8px rgb(98 37 62 / .5); color: var(--encre, #3A1226); text-decoration: none; font: 600 .82rem/1.1 var(--police-texte); white-space: nowrap; transition: transform .25s var(--ease), box-shadow .25s; }
+.bandeau-box__tailles b { font: 400 1.3rem/1 var(--police-titre); color: var(--bordeaux, #62253E); }
+.bandeau-box__prix { padding: .14em .55em; border-radius: 999px; background: #FFE4EC; color: #A11D4C; font-weight: 800; font-size: .8rem; }
+.bandeau-box__tailles a:hover, .bandeau-box__tailles a:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 2px #FF6B8F, 0 8px 16px -8px rgb(98 37 62 / .55); }
+.bandeau-box__btn { flex: none; }
+
+@media (max-width: 860px) {
+  .bandeau-box { margin-top: calc(1.4rem + 7px); }
+  .bandeau-box__contenu { flex-direction: column; align-items: stretch; gap: .9rem; padding: 1.2rem 1rem 1.1rem; text-align: center; }
+  .bandeau-box .bandeau-box__titre { font-size: 1.55rem; }
+  .bandeau-box__fond { align-items: flex-start; padding-top: 8px; }
+  .bandeau-box__serie .pastille-cookie { width: 74px; height: 74px; }
+  .bandeau-box__piste { animation-duration: 64s; }
+  .bandeau-box__tailles { grid-auto-columns: minmax(0, 1fr); }
+  .bandeau-box__tailles a { padding: .55rem .2rem; }
+  .bandeau-box__btn { width: 100%; }
+}

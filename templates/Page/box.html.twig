@@ -5,18 +5,55 @@
 {% block meta_description %}Boxes de cookies {{ boutique.nom_marque }} à offrir ou à partager : assortiments tout prêts ou box à composer vous-même, de 6 à 24 cookies.{% endblock %}
 {% block page %}box{% endblock %}
 {% block stylesheets %}{% endblock %}
+{% block styles_fin %}<link rel="stylesheet" href="{{ asset('css/site/box-entete.css') }}">{% endblock %}
 
 {% block body %}
 {% set bp = box_personnalisable %}
 <div class="conteneur">
     <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">Nos box</li></ol></nav>
-    <header class="page-entete">
-        <h1>Nos <em>box</em></h1>
-        <p>Des assortiments à offrir ou à partager : choisissez une box toute prête ou composez la vôtre, cookie par cookie.</p>
-        {% if bp and produits|length %}
-            <p style="margin-top:1.2rem"><button type="button" class="btn-vedette" data-ouvre-composeur><span class="btn-vedette__bulles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="btn-vedette__texte">{{ i.icone('cookie') }}Composez votre box</span></button></p>
+    {# En-tête « Éditorial » : SEUL accès au composeur de la page (ancre #composer : /box#composer et /box?taille=N#composer
+       ouvrent la fenêtre, box.js). Accroche, bouton mis en avant, « dès X € » (Box::getPrixMinimum, prix6 / prix12 / prix24 lus en
+       base, une seule source) et la photo d'une vraie box dans une arche dorée qui avance lentement (décor, data-anime : en pause
+       hors écran et onglet caché, immobile en mouvement réduit). Sans cookie à composer : l'en-tête simple, sans bouton. #}
+    {% set composable = bp and produits|length %}
+    {% set tailles = bp ? {6: bp.prix6, 12: bp.prix12, 24: bp.prix24}|filter(p => p is not null) : {} %}
+    {% set prix_des = bp ? bp.prixMinimum : null %}
+    {% set taille_des = prix_des ? tailles|filter(p => p == prix_des)|keys|first : null %}
+    {% set box_photo = boxes_fixes|filter(b => b.image)|first %}
+    {% set editorial = composable and box_photo and tailles is not empty %}
+    <header class="page-entete entete-box{{ editorial ? ' entete-box--editorial' : '' }}" id="composer"{% if editorial %} data-anime{% endif %}>
+        <div class="entete-box__texte">
+            <h1>Nos <em>box</em></h1>
+            {% if composable and tailles is not empty %}
+                {% set mots = tailles|keys|map(n => {6: 'six', 12: 'douze', 24: 'vingt-quatre'}[n]) %}
+                <p class="entete-box__accroche">{{ (mots|length > 1 ? mots|slice(0, -1)|join(', ') ~ ' ou ' ~ mots|last : mots|first)|capitalize }} cookies, et chaque saveur, c'est vous qui la choisissez.</p>
+                <p class="entete-box__intro">{% if boxes_fixes|length %}Composez votre box en quelques gestes, ou prenez l'une de nos box toutes prêtes, plus bas.{% else %}Composez votre box en quelques gestes : l'aperçu se remplit au fur et à mesure.{% endif %}</p>
+            {% else %}
+                <p>Des assortiments à offrir ou à partager : choisissez une box toute prête{% if bp %} ou composez la vôtre, cookie par cookie{% endif %}.</p>
+            {% endif %}
+            {% if bp %}
+            <div class="entete-box__action">
+                {% if composable %}<button type="button" class="btn-vedette" data-ouvre-composeur><span class="btn-vedette__bulles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="btn-vedette__texte">{{ i.icone('cookie') }}Composez votre box</span></button>{% endif %}
+                {# Prix par taille lus en base (une seule source : Box::getPrixMinimum et prix6 / prix12 / prix24) #}
+                <p class="entete-box__des" id="box-prices" data-prix6="{{ bp.prix6 }}" data-prix12="{{ bp.prix12 }}" data-prix24="{{ bp.prix24 }}">{% if prix_des %}<strong class="prix-des"><span>dès</span> <b>{{ prix_des|number_format(2, ',', ' ') }}&nbsp;€</b></strong>{% if taille_des %}<span class="entete-box__taille">la box de {{ taille_des }}</span>{% endif %}{% endif %}</p>
+            </div>
+            {% if not composable %}<p class="entete-box__vide">Aucun cookie n'est disponible pour composer une box en ce moment. Revenez bientôt.</p>{% endif %}
+            {% endif %}
+        </div>
+        {% if editorial %}
+        {% set pastilles = produits|filter(p => p.photoPrincipale or p.image)|slice(0, 3) %}
+        <figure class="entete-box__photo" aria-hidden="true">
+            <span class="entete-box__arche">{{ image('uploads/boxs/' ~ box_photo.image, '', '(min-width: 761px) 250px, 92vw', {}) }}</span>
+            {% for p in pastilles %}<span class="pastille-cookie entete-box__pastille entete-box__pastille--{{ loop.index }}"><img src="{{ photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 320) }}" alt="" width="66" height="66" loading="lazy" decoding="async"></span>{% endfor %}
+        </figure>
         {% endif %}
     </header>
+    {% if composable %}
+    <dialog class="composeur-dialog" id="composeurDialog" aria-labelledby="titreComposer2">
+        <div class="composeur-dialog__haut"><h2 id="titreComposer2">Composez votre box</h2><button class="icone-bouton" type="button" data-ferme-composeur aria-label="Fermer le composeur">{{ i.icone('fermer') }}</button></div>
+        {% include 'Page/_composeur.html.twig' with {bp: bp, produits: produits} %}
+    </dialog>
+    {% endif %}
 
     {% if boxes_fixes is empty and not bp %}
         <div class="etat-vide">{{ i.icone('box') }}<h2>Aucune box disponible pour le moment</h2><p>Nos prochaines box arrivent bientôt. En attendant, découvrez nos cookies à l'unité.</p><p><a class="btn btn--primary" href="{{ path('app_produits') }}">Voir les cookies</a></p></div>
@@ -63,24 +100,6 @@
     </section>
     {% endif %}
 
-    {% if bp %}
-    <section class="composeur-section" id="composer" aria-labelledby="titreComposer">
-        <div class="titre-section"><h2 id="titreComposer">Composez <span>votre box</span></h2>
-            <p>Choisissez le nombre de cookies, puis vos saveurs : l'aperçu se remplit au fur et à mesure.</p>
-            {# Prix par taille lus en base (une seule source : Box::getPrixMinimum et prix6 / prix12 / prix24) #}
-            <p class="composeur-section__prix" id="box-prices" data-prix6="{{ bp.prix6 }}" data-prix12="{{ bp.prix12 }}" data-prix24="{{ bp.prix24 }}">{% if bp.prixMinimum %}6, 12 ou 24 cookies, <strong class="prix-des">dès {{ bp.prixMinimum|number_format(2, ',', ' ') }} €</strong>{% endif %}</p>
-        </div>
-        {% if produits|length %}
-            <p style="text-align:center"><button type="button" class="btn btn--primary" data-ouvre-composeur>{{ i.icone('cookie') }}Ouvrir le composeur</button></p>
-            <dialog class="composeur-dialog" id="composeurDialog" aria-labelledby="titreComposer2">
-                <div class="composeur-dialog__haut"><h2 id="titreComposer2">Composez votre box</h2><button class="icone-bouton" type="button" data-ferme-composeur aria-label="Fermer le composeur">{{ i.icone('fermer') }}</button></div>
-                {% include 'Page/_composeur.html.twig' with {bp: bp, produits: produits} %}
-            </dialog>
-        {% else %}
-            <div class="etat-vide">{{ i.icone('cookie') }}<p>Aucun cookie n'est disponible pour composer une box en ce moment. Revenez bientôt.</p></div>
-        {% endif %}
-    </section>
-    {% endif %}
 </div>
 {{ donnees_structurees_catalogue(boxes_fixes|merge(bp ? [bp] : []), 'app_box') }}
 {% endblock %}

@@ -30,6 +30,12 @@ class BoxesTest extends WebTestCase
             $this->assertSame('/panier/ajouter-box-personnalisable', $crawler->filter('#composeur')->attr('data-envoi'));
             $this->assertCount(3, $crawler->filter('#composeur input[name="taille"]'));
             $this->assertSelectorExists('#box-prices[data-prix6][data-prix12][data-prix24]');
+            // Seul accès au composeur : l'en-tête (ancre #composer, bouton, « dès X € ») ; plus de bloc « Composez votre box » en bas
+            $this->assertSelectorExists('header.page-entete#composer [data-ouvre-composeur]');
+            $this->assertSelectorExists('header.page-entete #box-prices .prix-des');
+            $this->assertCount(1, $crawler->filter('[data-ouvre-composeur]'));
+            $this->assertSelectorNotExists('.composeur-section');
+            $this->assertStringNotContainsString('Ouvrir le composeur', (string) $client->getResponse()->getContent());
         }
         $this->assertStringNotContainsString('tailwind.css', (string) $client->getResponse()->getContent());
     }

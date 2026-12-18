@@ -1,0 +1,29 @@
+{# Bandeau « Envie d'un assortiment ? » de /produits (« Ruban ») : compact, sur une ligne sur ordinateur. Derrière, en décor très
+   estompé, une rangée de vraies photos de cookies glisse lentement (animation CSS en transform seulement ; en pause hors écran et
+   onglet caché grâce à data-anime et vivant.js ; immobile en mouvement réduit). Devant : le titre, les tailles qui ont un prix
+   (prix6 / prix12 / prix24, lus en base : une taille sans prix n'est pas proposée), chacune menant au composeur sur la bonne taille
+   (/box?taille=N#composer, liens réels même sans JavaScript), et le bouton « Composer ma box ».
+   Entrées : box_personnalisable, saveurs (cookies affichés, pour les photos). #}
+{% set bp = box_personnalisable|default(null) %}
+{% set tailles = bp ? {6: bp.prix6, 12: bp.prix12, 24: bp.prix24}|filter(p => p is not null) : {} %}
+{% if tailles is not empty %}
+{% set defaut = tailles[12] is defined ? 12 : tailles|keys|first %}
+{% set photos = saveurs|default([])|filter(p => p.photoPrincipale or p.image)|map(p => photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 320)) %}
+{# Une série plus large que le bandeau (12 photos au moins), répétée deux fois : la boucle de défilement ne laisse jamais de trou #}
+{% set serie = [] %}
+{% if photos is not empty %}{% for k in 0..(max(12, photos|length) - 1) %}{% set serie = serie|merge([photos[k % photos|length]]) %}{% endfor %}{% endif %}
+<aside class="bandeau-box" id="box" aria-labelledby="bandeauBoxTitre" data-anime>
+    {% if serie is not empty %}
+    <div class="bandeau-box__fond" aria-hidden="true"><div class="bandeau-box__piste">
+        {% for n in 1..2 %}<div class="bandeau-box__serie">{% for src in serie %}<span class="pastille-cookie"><img src="{{ src }}" alt="" width="96" height="96" loading="lazy" decoding="async"></span>{% endfor %}</div>{% endfor %}
+    </div></div>
+    {% endif %}
+    <div class="bandeau-box__contenu">
+        <h2 class="bandeau-box__titre" id="bandeauBoxTitre">Envie d'un <em>assortiment</em>&nbsp;?</h2>
+        <ul class="bandeau-box__tailles" aria-label="Tailles de box">
+            {% for t, p in tailles %}<li><a href="{{ path('app_box', {taille: t}) }}#composer" data-taille="{{ t }}"><span><b>{{ t }}</b> cookies</span><span class="bandeau-box__prix">{{ p|number_format(2, ',', ' ') }}&nbsp;€</span></a></li>{% endfor %}
+        </ul>
+        <a class="btn btn--primary bandeau-box__btn" href="{{ path('app_box', {taille: defaut}) }}#composer">Composer ma box</a>
+    </div>
+</aside>
+{% endif %}

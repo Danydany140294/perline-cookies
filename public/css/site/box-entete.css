@@ -1,0 +1,56 @@
+/* En-tête de /box, version « Éditorial » (templates/Page/box.html.twig) : seul accès au composeur de la page.
+   Ordinateur : le texte à gauche (titre, accroche en italique, phrase courte, bouton mis en avant et « dès X € »), la photo
+   d'une vraie box dans une arche dorée à droite, avec trois cookies posés sur son bord. Mobile : titre, photo en bandeau,
+   accroche, bouton. Mouvement discret (transform seulement) : la photo avance lentement, les cookies flottent ; en pause hors
+   écran / onglet caché, immobile en mouvement réduit (base.css, [data-anime]). Après la dernière rangée de box : l'espace
+   habituel avant le pied de page (le bloc du bas, supprimé, le donnait). */
+.page-box main > .conteneur { padding-bottom: 3rem; } /* 48 px : comme les pages de texte (mentions légales, contact) */
+
+body.page-box:not(._) .entete-box__des { display: grid; margin: 0; font-size: .9rem; line-height: 1.2; color: var(--encre, #3A1226); }
+body.page-box:not(._) .entete-box__des .prix-des { display: grid; font-weight: 400; color: inherit; }
+body.page-box:not(._) .entete-box__des b { font: 400 1.5rem/1.05 var(--police-titre); color: #A11D4C; }
+body.page-box:not(._) .entete-box__taille { font-size: .8rem; color: #6A3B50; }
+body.page-box:not(._) .entete-box__action { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .8rem 1.2rem; margin-top: 1.2rem; }
+body.page-box:not(._) .entete-box__vide { margin-top: .8rem; }
+
+/* Mise en page éditoriale (avec la photo) */
+body.page-box:not(._) .entete-box--editorial { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; gap: 3rem; max-width: 64rem; margin-inline: auto; text-align: left; }
+body.page-box:not(._) .entete-box--editorial h1 { font-size: clamp(2rem, 3.4vw, 2.6rem); margin-bottom: .1em; }
+body.page-box:not(._) .entete-box--editorial h1::after { margin-left: 0; }
+body.page-box:not(._) .entete-box--editorial .entete-box__texte p { margin-inline: 0; }
+body.page-box:not(._) .entete-box__accroche { max-width: 31rem; margin-top: 1rem; font: italic 400 clamp(1.4rem, 2vw, 1.6rem)/1.25 var(--police-titre); color: var(--bordeaux, #62253E); }
+body.page-box:not(._) .entete-box__intro { margin-top: .6rem; font-size: 1rem; }
+body.page-box:not(._) .entete-box--editorial .entete-box__action { justify-content: flex-start; margin-top: 1.3rem; }
+
+.entete-box__photo { position: relative; justify-self: center; width: min(100%, 250px); margin: 0; }
+.entete-box__arche { display: block; aspect-ratio: 5 / 6; border-radius: 999px 999px 26px 26px; overflow: hidden; box-shadow: 0 0 0 6px #FFF8EC, 0 0 0 7.5px rgb(204 167 72 / .7), 0 22px 40px -24px rgb(98 37 62 / .7); }
+.entete-box__arche img { display: block; width: 100%; height: 100%; object-fit: cover; animation: entete-box-zoom 16s ease-in-out infinite alternate; will-change: transform; }
+@keyframes entete-box-zoom { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-2%); } }
+.entete-box__pastille { position: absolute; width: 58px; height: 58px; box-shadow: 0 0 0 3px #FFF8EC, 0 8px 16px -6px rgb(59 42 36 / .45); animation: entete-box-flotte 6s ease-in-out infinite alternate; }
+.entete-box__pastille--1 { left: -26px; top: 26%; }
+.entete-box__pastille--2 { right: -22px; top: 52%; width: 66px; height: 66px; animation-delay: -2s; }
+.entete-box__pastille--3 { left: 10%; bottom: -22px; width: 50px; height: 50px; animation-delay: -4s; }
+@keyframes entete-box-flotte { from { transform: translateY(-5px) rotate(-4deg); } to { transform: translateY(5px) rotate(4deg); } }
+
+/* Tablette : les cookies posés sur l'arche restent dans l'écran */
+@media (min-width: 761px) and (max-width: 1100px) { .entete-box__pastille--1 { left: -14px; } .entete-box__pastille--2 { right: -8px; } }
+
+@media (max-width: 760px) {
+  body.page-box:not(._) .entete-box--editorial { display: flex; flex-direction: column; gap: .6rem; text-align: center; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__texte { display: contents; }
+  body.page-box:not(._) .entete-box--editorial h1::after { margin-left: auto; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__texte p { margin-inline: auto; margin-bottom: 0; }
+  body.page-box:not(._) .entete-box--editorial h1 { order: 1; }
+  .entete-box__photo { order: 2; width: 100%; margin: .4rem 0 .3rem; }
+  .entete-box__arche { aspect-ratio: 16 / 6.4; border-radius: 22px; }
+  body.page-box:not(._) .entete-box__accroche { order: 3; margin-top: .4rem; font-size: 1.4rem; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__intro { display: none; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__action { order: 5; flex-direction: column; justify-content: center; gap: .55rem; margin-top: .4rem; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__des { display: flex; align-items: baseline; gap: .35rem; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__des .prix-des { display: flex; align-items: baseline; gap: .35rem; }
+  body.page-box:not(._) .entete-box--editorial .entete-box__des b { font-size: 1.3rem; }
+  .entete-box__pastille { width: 46px; height: 46px; }
+  .entete-box__pastille--1 { left: 10px; top: auto; bottom: -16px; }
+  .entete-box__pastille--2 { right: 12px; top: -14px; width: 52px; height: 52px; }
+  .entete-box__pastille--3 { display: none; }
+}

@@ -221,7 +221,7 @@ html.mode-mobile .achat-barre:not([hidden]) { display: flex; position: fixed; z-
 .box-carte__allerg { font-size: .85rem; color: var(--brun-2); }
 .box-carte__bas { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: .8rem; }
 .box-carte__prix { font: 700 1.4rem var(--police-texte); }
-.composeur-section { padding-block: clamp(2.5rem, 6vw, 4.5rem) 1rem; scroll-margin-top: 7rem; }
+.page-box .page-entete { scroll-margin-top: 7rem; }
 .composeur { max-width: 62rem; margin-inline: auto; }
 .composeur fieldset { border: 0; padding: 0; margin: 0 0 1.4rem; min-width: 0; }
 .composeur legend { font: 700 1.1rem var(--police-titre); margin-bottom: .7rem; padding: 0; }

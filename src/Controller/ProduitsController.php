@@ -18,7 +18,7 @@ final class ProduitsController extends AbstractController
     {
         // Tous les cookies ACTIFS : ceux en rupture sont affichés avec le badge « Indisponible » et l'achat désactivé
         $produits = $produitRepository->findAffichables(['name' => 'ASC']);
-        // photos des anneaux du cadran « Envie d'un assortiment ? » : les mêmes qu'à l'accueil (ordre de création, 16 au plus)
+        // photos qui défilent derrière le bandeau « Envie d'un assortiment ? » : les mêmes cookies que le cadran de l'accueil (ordre de création, 16 au plus)
         $saveurs = $produits;
         usort($saveurs, static fn (Produit $a, Produit $b): int => $a->getId() <=> $b->getId());
 

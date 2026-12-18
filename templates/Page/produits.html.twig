@@ -5,7 +5,7 @@
 {% block meta_description %}Tous les cookies de {{ boutique.nom_marque }} : saveurs, prix et allergènes. Fabriqués à la main, livrés en France continentale (hors Corse).{% endblock %}
 {% block page %}cookies{% endblock %}
 {% block stylesheets %}{% if vitrine|length %}<link rel="stylesheet" href="{{ asset('vendor/swiper/swiper-bundle.min.css') }}">{% endif %}{% endblock %}
-{% block styles_page %}<link rel="stylesheet" href="{{ asset('css/site/bloc-box.css') }}">{% endblock %}
+{% block styles_fin %}<link rel="stylesheet" href="{{ asset('css/site/bandeau-box.css') }}">{% endblock %}
 
 {% block body %}
 {# Données de la liste filtrable (recherche tolérante aux fautes, filtres, tri, « Voir plus ») : les vrais cookies #}
@@ -113,7 +113,7 @@
     <script type="application/json" id="donneesCookies">{{ items|json_encode|raw }}</script>
     {% endif %}
 
-    {% include 'component/_bloc_box_cadran.html.twig' with {box_personnalisable: box_personnalisable, saveurs: saveurs} only %}
+    {% include 'component/_bandeau_box.html.twig' with {box_personnalisable: box_personnalisable, saveurs: saveurs} only %}
 </div>
 {{ donnees_structurees_catalogue(produits, 'app_produits') }}
 {% endblock %}
@@ -121,5 +121,4 @@
 {% block javascripts %}
     {% if vitrine|length %}<script src="{{ asset('vendor/swiper/swiper-bundle.min.js') }}" defer></script><script src="{{ asset('js/site/vitrine.js') }}" defer></script>{% endif %}
     <script src="{{ asset('js/site/cookies.js') }}" defer></script>
-    <script src="{{ asset('js/site/bloc-box.js') }}" defer></script>
 {% endblock %}

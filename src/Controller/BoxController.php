@@ -67,7 +67,7 @@ final class BoxController extends AbstractController
     }
 
     /**
-     * Taille demandée par le lien /box?taille=N#composer (bloc « Envie d'un assortiment ? » de l'accueil) : 6, 12 ou 24,
+     * Taille demandée par le lien /box?taille=N#composer (cadran de l'accueil, bandeau de /produits, en-tête de /box) : 6, 12 ou 24,
      * et seulement si cette taille a un prix. Sinon null : le composeur garde sa taille par défaut.
      */
     public static function tailleDemandee(mixed $valeur, ?Box $box): ?int

@@ -336,7 +336,6 @@ form[data-ajout].en-ligne { display: contents; }
 /* Boxes : stock restant affiché seulement quand il devient bas (calculé sur le cookie le plus limitant) */
 .box-carte__stock { margin: .5rem 0 0; font-size: .85rem; font-weight: 700; color: var(--alerte); }
 .box-carte__bas form { display: contents; }
-.composeur-section__prix { margin-top: .4rem; }
 /* Espace client : photo de profil cliquable, vue des adresses (liste + formulaire), erreurs des formulaires Symfony */
 button.avatar-grand { border: 0; cursor: pointer; font: inherit; background-size: cover; background-position: center; }
 button.avatar-grand.avec-photo { color: transparent; }

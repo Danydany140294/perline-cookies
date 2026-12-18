@@ -30,14 +30,21 @@ class BoxPersoPrixAffichageTest extends TestCase
 
     public function testLaPageDesCookiesAnnonceLePrixDeLaBoxDe12Cookies(): void
     {
-        // le bloc « Envie d'un assortiment ? » (page des cookies et accueil) est UN composant commun : le cadran
-        foreach (['produits', 'home'] as $gabarit) {
-            $page = (string) file_get_contents(\dirname(__DIR__, 2).'/templates/Page/'.$gabarit.'.html.twig');
-            $this->assertStringContainsString('component/_bloc_box_cadran.html.twig', $page, $gabarit);
-        }
-        $this->assertFileDoesNotExist(\dirname(__DIR__, 2).'/templates/component/_assortiment.html.twig', 'L\'ancien bandeau ne doit plus exister.');
-        $source = (string) file_get_contents(\dirname(__DIR__, 2).'/templates/component/_bloc_box_cadran.html.twig');
+        // « Envie d'un assortiment ? » : le cadran sur l'accueil, le bandeau léger sur la page des cookies
+        $racine = \dirname(__DIR__, 2).'/templates/';
+        $this->assertStringContainsString('component/_bloc_box_cadran.html.twig', (string) file_get_contents($racine.'Page/home.html.twig'));
+        $produits = (string) file_get_contents($racine.'Page/produits.html.twig');
+        $this->assertStringContainsString('component/_bandeau_box.html.twig', $produits);
+        $this->assertStringNotContainsString('_bloc_box_cadran', $produits, 'Le cadran reste propre à l\'accueil.');
+        $this->assertFileDoesNotExist($racine.'component/_assortiment.html.twig', 'L\'ancien bandeau ne doit plus exister.');
+        $this->assertStringContainsString('bp.prixMinimum', (string) file_get_contents($racine.'component/_bloc_box_cadran.html.twig'), 'La bannière annonce « dès » le prix le plus bas des tailles.');
 
-        $this->assertStringContainsString('bp.prixMinimum', $source, 'La bannière annonce « dès » le prix le plus bas des tailles.');
+        // Bandeau : chaque taille a SON prix (prix6 / prix12 / prix24), jamais le prix de base de la box
+        $bandeau = (string) file_get_contents($racine.'component/_bandeau_box.html.twig');
+        foreach (['bp.prix6', 'bp.prix12', 'bp.prix24'] as $prix) {
+            $this->assertStringContainsString($prix, $bandeau);
+        }
+        $this->assertStringNotContainsString('bp.prix ', $bandeau);
+        $this->assertStringNotContainsString('bp.prix|', $bandeau);
     }
 }

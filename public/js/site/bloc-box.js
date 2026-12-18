@@ -1,4 +1,4 @@
-/* Bloc « Envie d'un assortiment ? » (accueil et /produits ; cadran « Couronne ») : UNE horloge écrit data-etat (6, puis 12, puis 24,
+/* Bloc « Envie d'un assortiment ? » (accueil ; cadran « Couronne ») : UNE horloge écrit data-etat (6, puis 12, puis 24,
    en boucle, toutes les 4 s) ; le centre et la taille surlignée en découlent en CSS : ils ne peuvent pas se désynchroniser.
    Les anneaux tournent en CSS. Toucher ou cliquer une taille : elle passe au centre et la boucle repart d'elle (4 s pleines) ;
    survol à la souris ou focus au clavier : elle reste présentée tant qu'on y est. Pause : hors écran, onglet caché, bouton.
