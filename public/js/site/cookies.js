@@ -50,13 +50,19 @@
   }
 
   /* ---------- Rendu ---------- */
+  // Nom de la carte : même balisage que le gabarit _carte_cookie.html.twig (sur une ligne en mobile, « Cookie » masqué
+  // visuellement mais gardé dans le HTML), sinon la liste refaite ici perdrait ce réglage
+  function nomCarte(nom) {
+    var court = nom.indexOf('Cookie ') === 0 && nom.length > 7 ? nom.slice(7) : null;
+    return '<h3 data-une-ligne style="--lettres: ' + (court || nom).length + '">' + (court ? '<span class="carte__prefixe">Cookie </span>' + esc(court) : esc(nom)) + '</h3>';
+  }
   function carte(p) {
     var badge = p.stock <= 0 ? '<span class="badge badge--brun carte__badge badge-indisponible">Indisponible</span>' : (p.nouveaute ? '<span class="badge badge--rose carte__badge">Nouveauté</span>' : (p.faible ? '<span class="badge badge--or carte__badge">Stock limité</span>' : ''));
     var bouton = p.stock > 0
       ? '<form method="post" action="' + esc(p.ajout) + '" data-ajout data-nom="' + esc(p.nom) + '"><input type="hidden" name="quantite" value="1"><button class="ajout" type="submit" aria-label="Ajouter ' + esc(p.nom) + ' au panier">' + ICONES.plus + '</button></form>'
       : '<button class="ajout" type="button" disabled aria-label="' + esc(p.nom) + ' : indisponible">' + ICONES.fermer + '</button>';
     return '<article class="carte" id="product-' + esc(p.id) + '" data-produit="' + esc(p.id) + '">' + badge +
-      '<a class="carte__lien" href="' + esc(p.lien) + '" aria-label="' + esc(p.nom) + ', ' + esc(p.prixTxt) + '"><div class="carte__photo"><img src="' + esc(p.img) + '" alt="" width="480" height="480" loading="lazy" decoding="async"></div><h3>' + esc(p.nom) + '</h3><p class="carte__prix">' + esc(p.prixTxt) + '</p></a>' +
+      '<a class="carte__lien" href="' + esc(p.lien) + '" aria-label="' + esc(p.nom) + ', ' + esc(p.prixTxt) + '"><div class="carte__photo"><img src="' + esc(p.img) + '" alt="" width="480" height="480" loading="lazy" decoding="async"></div>' + nomCarte(p.nom) + '<p class="carte__prix">' + esc(p.prixTxt) + '</p></a>' +
       '<div class="carte__bas">' + bouton + '</div></article>';
   }
   function filtresActifs() {
@@ -77,6 +83,7 @@
     if (mode === 'pages') { var pages = Math.max(1, Math.ceil(total / PAGE)); etat.page = Math.min(etat.page, pages); affiches = r.slice((etat.page - 1) * PAGE, etat.page * PAGE); }
     else { affiches = r.slice(0, etat.visibles); }
     grille.innerHTML = affiches.map(carte).join('');
+    if (window.perlineUneLigne) { window.perlineUneLigne(); }
     var a = filtresActifs();
     $('#actifs').innerHTML = a.map(function (f) { return '<button type="button" class="pastille-filtre" data-retire="' + esc(f[0]) + '" aria-label="Retirer le filtre : ' + esc(f[1]) + '">' + esc(f[1]) + ICONES.fermer + '</button>'; }).join('') + (a.length > 1 ? '<button type="button" class="lien-effacer" data-effacer>Tout effacer</button>' : '');
     var nbf = a.filter(function (f) { return f[0] !== 'q'; }).length;
