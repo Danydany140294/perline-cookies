@@ -102,7 +102,7 @@
 .rech-panneau input[type="search"],
 .rech-plein input[type="search"] { flex: 1; min-height: 3.2rem; border-radius: var(--r-pilule); border: 2px solid var(--choco); padding: .5rem 1.3rem; font: 500 1.05rem var(--police-texte); background: #fff; color: var(--brun); }
 .rech-sugg { max-width: 46rem; margin: 0 auto; }
-.rech-sugg h4 { font: 700 .72rem/1 var(--police-texte); letter-spacing: .12em; text-transform: uppercase; color: var(--brun-2); margin: .8rem 0 .4rem; }
+.rech-sugg h4 { font: 700 .75rem/1 var(--police-texte); letter-spacing: .12em; text-transform: uppercase; color: var(--brun-2); margin: .8rem 0 .4rem; }
 .rech-sugg ul { list-style: none; margin: 0; padding: 0; }
 .rech-sugg li a { display: flex; align-items: center; gap: .8rem; padding: .5rem .6rem; border-radius: 14px; text-decoration: none; color: var(--brun); font-weight: 600; }
 .rech-sugg li a:hover,
@@ -231,7 +231,7 @@ html.mode-mobile .mobile-menu.est-ouvert { transform: none !important; opacity: 
 @media (prefers-reduced-motion: no-preference) { html.mode-mobile .mobile-menu { transition: transform .18s var(--ease), opacity .18s, visibility .18s; } }
 @media (prefers-reduced-motion: reduce) { html.mode-mobile .mobile-menu { transition: none; } }
 .mobile-menu__haut { justify-content: space-between; margin: 0 -.3rem .1rem 0; }
-.mobile-menu__haut .mm-etiquette { font: 700 .72rem/1 var(--police-texte); letter-spacing: .12em; text-transform: uppercase; color: var(--brun-2); }
+.mobile-menu__haut .mm-etiquette { font: 700 .75rem/1 var(--police-texte); letter-spacing: .12em; text-transform: uppercase; color: var(--brun-2); }
 .mobile-menu .mm-liste a,
 .mobile-menu .mm-liste summary { white-space: nowrap; font-size: 1rem; padding: .8rem .2rem; }
 .mobile-menu details ul a { white-space: nowrap; }

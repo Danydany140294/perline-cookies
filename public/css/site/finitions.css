@@ -34,19 +34,7 @@ body:not(._) .perline-footer { --footer-bg: var(--brun); --footer-bg-light: colo
 /* icônes des états vides */
 /* focus */
 
-/* En-têtes de fenêtres (panier, composeur, filtres) : bandeau dégradé vif, titre fort, croix claire */
-.mp-haut,
-.composeur-dialog__haut,
-.panneau-filtres__haut { background: var(--v-degrade); color: var(--encre); border-bottom: 0; }
-.mp-haut h2,
-.composeur-dialog__haut h2,
-.panneau-filtres__haut h2 { color: var(--encre); font-weight: 700; }
-.mp-haut .mp-nb { color: var(--encre); font-weight: 600; }
-.mp-haut .icone-bouton,
-.composeur-dialog__haut .icone-bouton,
-.panneau-filtres__haut .icone-bouton { border: 0; background: #fff; color: var(--v-framboise); width: 2.75rem; height: 2.75rem; border-radius: 50%; box-shadow: 0 2px 8px rgb(0 0 0 / .18); flex: none; display: grid; place-items: center; }
-.mp-haut .icone-bouton svg,
-.composeur-dialog__haut .icone-bouton svg { width: 1.3rem; height: 1.3rem; }
+/* En-têtes de fenêtres (panier, composeur, filtres, recherche, menu) : fenetres.css */
 
 /* ---------- 3. CARROUSEL « À LA UNE » (Swiper 14, page des cookies) : prune, rose, framboise, or ---------- */
 .vitrine { margin: 0 0 2.2rem; padding: 1.2rem 0 1rem; border-radius: 28px; background: var(--v-degrade-doux); position: relative; overflow: hidden; }
@@ -152,8 +140,6 @@ body.page-cookies { overflow-x: clip; }
 /* Ordinateur : plus large, plus aéré */
 @media (min-width: 761px) {
   .modale-pleine { width: min(74rem, 94vw); border-radius: 32px; }
-  .mp-haut { padding: 1.5rem 2.2rem 1.2rem; }
-  .mp-haut h2 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
   .mp-corps { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2.4rem; padding: 1.6rem 2.2rem 2.2rem; }
   .mp-ligne { gap: 1.3rem; padding: 1.4rem 0; }
   .mp-ligne > picture > img { width: 104px; height: 104px; border: 4px solid #fff; box-shadow: 0 4px 14px rgb(var(--ombre-rgb, 59 42 36) / .18); }
@@ -236,10 +222,7 @@ html.mode-mobile .perline-footer .footer-bottom-inner { padding: .5rem 1rem; }
 }
 @media (max-width: 380px) { .mp-total-ligne { font-size: .95rem; } .mp-ligne__actions { gap: .3rem .6rem; } }
 
-/* ---------- Contrastes AA : texte posé sur un fond vif = « encre » ; titres des en-têtes de fenêtres ; or du pied de page ---------- */
-body:not(._) .mp-haut h2,
-body:not(._) .composeur-dialog__haut h2,
-body:not(._) .panneau-filtres__haut h2 { color: var(--encre); }
+/* ---------- Contrastes AA : texte posé sur un fond vif = « encre » ; or du pied de page ---------- */
 .btn-vedette { color: var(--encre, var(--brun)); }
 .btn-vedette__texte { color: var(--encre, var(--brun)); }
 body:not(._) .perline-footer { --footer-gold: #FFE29A; }

@@ -18,23 +18,6 @@
 /* ---------- Composeur : la zone des cookies choisis 10 % plus petite pour la box de 6 seulement ---------- */
 .composeur__apercu .boite[data-taille="6"] { width: 90%; margin-inline: auto; }
 
-/* ---------- Panier (fenêtre) : titre 3 px plus petit, bande du titre 5 px moins haute ---------- */
-body:not(._) .mp-haut h2 { font-size: calc(1.7rem - 3px); }
-body:not(._) .mp-haut { padding-top: calc(1.1rem - 3px); padding-bottom: calc(.4rem - 2px); }
-@media (max-width: 760px) { body:not(._) .mp-haut { padding-block: calc(.6rem - 2.5px); } }
-@media (min-width: 761px) {
-  body:not(._) .mp-haut { padding-top: calc(1.5rem - 3px); padding-bottom: calc(1.2rem - 2px); }
-  body:not(._) .mp-haut h2 { font-size: clamp(calc(1.8rem - 3px), calc(2.6vw - 3px), calc(2.3rem - 3px)); }
-}
-/* Bandeau « Votre panier » 15 % moins haut (titre inchangé, bouton fermer centré verticalement) :
-   ordinateur 82 → 70 px (marges haut et bas égales) ; mobile 58 → 49,5 px (bouton fermer 40 px au lieu de 44). */
-body:not(._) .mp-haut { align-items: center; }
-@media (min-width: 761px) { body:not(._) .mp-haut { padding-block: .8rem; } }
-@media (max-width: 760px) {
-  body:not(._) .mp-haut { padding-block: .3rem; }
-  body:not(._) .mp-haut .icone-bouton { width: 2.5rem; height: 2.5rem; min-width: 0; min-height: 0; }
-  body:not(._) .mp-haut .icone-bouton::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; } /* zone tactile gardée à 44 px */
-}
 
 /* ---------- Paiement : cartes (étapes et récapitulatif) 10 % plus petites, centrées ----------
    Sur téléphone, les cartes gardent toute la largeur (les champs resteraient sinon trop étroits pour le doigt). */

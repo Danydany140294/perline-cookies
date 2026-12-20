@@ -1,0 +1,17 @@
+/* En-têtes de toutes les fenêtres et volets (composeur, panier, filtres, recherche, menu), version « Épuré » : fond crème uni,
+   titre en DM Serif bordeaux souligné sur TOUTE sa largeur par le fin trait dégradé des titres de pages (il suit la longueur
+   de chaque titre, « Votre panier (6 articles) » compris), croix discrète (zone tactile de 44 px). Plus de bande rose : seule
+   une poignée fine reste en mobile. Échap ferme toujours (fenêtres <dialog> natives).
+   Préfixe html body:not(._):not(._):not(._) : passe au-dessus des réglages empilés des feuilles précédentes. */
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut) { align-items: center; min-height: 0; padding: .2rem .3rem .2rem 1.1rem; border-bottom: 1px solid rgb(98 37 62 / .09); background: var(--creme, #FAF7F2); box-shadow: none; color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut) h2 { position: relative; flex: 0 1 auto; width: fit-content; min-width: 0; margin: 0; font: 400 1.3rem/1.15 var(--police-titre); color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut) h2::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.4rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FF6B8F, #FF9E6B, #E2B646); }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut) .mp-nb { font: 500 .85rem var(--police-texte); color: #6A3B50; }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut, .rech-plein__haut, .mobile-menu__haut) .icone-bouton { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut, .rech-plein__haut, .mobile-menu__haut) .icone-bouton:hover { background: rgb(98 37 62 / .07); }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut, .rech-plein__haut, .mobile-menu__haut) .icone-bouton svg { width: 1.15rem; height: 1.15rem; }
+html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut, .panneau-filtres__haut, .rech-plein__haut, .mobile-menu__haut) .icone-bouton::after { content: none; }
+html body:not(._):not(._):not(._) .poignee-feuille { height: .6rem; background: var(--creme, #FAF7F2); }
+html body:not(._):not(._):not(._) .poignee-feuille::before { top: .2rem; width: 2.4rem; height: 4px; margin-left: -1.2rem; background: rgb(98 37 62 / .22); box-shadow: none; }
+@media (max-width: 640px) { html body:not(._):not(._):not(._) :is(.mp-haut, .composeur-dialog__haut) { top: .6rem; } }
+@media (min-width: 761px) { html body:not(._):not(._):not(._) .mp-haut { padding: .35rem .6rem .35rem 2rem; } html body:not(._):not(._):not(._) .mp-haut h2 { font-size: 1.6rem; } }
