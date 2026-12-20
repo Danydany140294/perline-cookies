@@ -13,7 +13,7 @@
     <nav class="fil" aria-label="Fil d'Ariane"><ol><li><a href="{{ path('app_home') }}">Accueil</a></li><li aria-current="page">Nos box</li></ol></nav>
     {# En-tête « Éditorial » : SEUL accès au composeur de la page (ancre #composer : /box#composer et /box?taille=N#composer
        ouvrent la fenêtre, box.js). Accroche, bouton mis en avant, « dès X € » (Box::getPrixMinimum, prix6 / prix12 / prix24 lus en
-       base, une seule source) et la photo d'une vraie box dans une arche dorée qui avance lentement (décor, data-anime : en pause
+       base, une seule source) et la photo d'une vraie box dans un hublot doré, avec des cookies en orbite lente (décor, data-anime : en pause
        hors écran et onglet caché, immobile en mouvement réduit). Sans cookie à composer : l'en-tête simple, sans bouton. #}
     {% set composable = bp and produits|length %}
     {% set tailles = bp ? {6: bp.prix6, 12: bp.prix12, 24: bp.prix24}|filter(p => p is not null) : {} %}
@@ -41,10 +41,11 @@
             {% endif %}
         </div>
         {% if editorial %}
-        {% set pastilles = produits|filter(p => p.photoPrincipale or p.image)|slice(0, 3) %}
+        {# « Le hublot » : la photo de la box dans un cercle doré, et six cookies (cinq en mobile) en orbite lente autour (décor) #}
+        {% set pastilles = produits|filter(p => p.photoPrincipale or p.image) %}
         <figure class="entete-box__photo" aria-hidden="true">
-            <span class="entete-box__arche">{{ image('uploads/boxs/' ~ box_photo.image, '', '(min-width: 761px) 250px, 92vw', {}) }}</span>
-            {% for p in pastilles %}<span class="pastille-cookie entete-box__pastille entete-box__pastille--{{ loop.index }}"><img src="{{ photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 320) }}" alt="" width="66" height="66" loading="lazy" decoding="async"></span>{% endfor %}
+            <span class="entete-box__arche">{{ image('uploads/boxs/' ~ box_photo.image, '', '(min-width: 761px) 290px, 190px', {}) }}</span>
+            {% if pastilles|length %}<span class="entete-box__orbite">{% for k in 0..5 %}{% set p = pastilles[k % pastilles|length] %}<span class="pastille-cookie" style="--i: {{ k }}"><img src="{{ photo_url('uploads/produits/' ~ (p.photoPrincipale ?: p.image), 320) }}" alt="" width="52" height="52" loading="lazy" decoding="async"></span>{% endfor %}</span>{% endif %}
         </figure>
         {% endif %}
     </header>

@@ -1,9 +1,10 @@
 // /produits : bandeau « Envie d'un assortiment ? » (version « Ruban »). /box : en-tête « Éditorial », seul accès au composeur
-// (le bloc du bas est supprimé), espace avant le pied de page, et ouverture du composeur depuis tous les liens du site.
+// (le bloc du bas est supprimé ; photo de la box dans « Le hublot », cookies en orbite), espace avant le pied de page, et ouverture du composeur depuis tous les liens du site.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
 import { expect, ajouterCookie } from '../lib/aide.js';
 import { PAGES_SITE, espaceAvantPied } from '../lib/mesures.js';
+import { contexte, EXECUTABLE_WEBKIT } from '../lib/webkit.js';
 
 test.beforeEach(() => reinitialiser());
 
@@ -106,7 +107,7 @@ test('/produits : immobile en mouvement réduit ; sans JavaScript, les liens res
   await sansJs.close();
 });
 
-test('/box : en-tête « Éditorial » (accroche, bouton, « dès 12,99 € » de la configuration, photo dans l\'arche) ; plus de bloc du bas', async ({ page }) => {
+test('/box : en-tête « Éditorial » (accroche, bouton, « dès 12,99 € » de la configuration, photo dans le hublot, six cookies en orbite) ; plus de bloc du bas', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/box');
   const entete = page.locator('header.page-entete');
@@ -120,7 +121,12 @@ test('/box : en-tête « Éditorial » (accroche, bouton, « dès 12,99 € » d
   const photo = entete.locator('.entete-box__arche img');
   await expect(photo).toHaveAttribute('src', /uploads\/boxs\//);
   expect(await photo.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
-  await expect(entete.locator('.entete-box__pastille img')).toHaveCount(3);
+  // « Le hublot » : un cercle doré, six vrais cookies en orbite (photos chargées), l'orbite tourne
+  expect(await entete.locator('.entete-box__arche').evaluate((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.borderRadius === '50%' && Math.abs(r.width - r.height) < 1; })).toBe(true);
+  const orbite = entete.locator('.entete-box__orbite .pastille-cookie img');
+  await expect(orbite).toHaveCount(6);
+  for (const img of await orbite.all()) { await expect(img).toHaveAttribute('src', /uploads\/produits\//); }
+  expect(await lecture('.entete-box__orbite')(page)).toBe('running');
   // Le bloc du bas a disparu : un seul bouton pour composer, dans l'en-tête
   await expect(page.locator('.composeur-section, #titreComposer')).toHaveCount(0);
   await expect(page.getByText('Ouvrir le composeur')).toHaveCount(0);
@@ -130,6 +136,7 @@ test('/box : en-tête « Éditorial » (accroche, bouton, « dès 12,99 € » d
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(entete).toHaveClass(/en-pause/);
   expect(await lecture('.entete-box__arche img')(page)).toBe('paused');
+  expect(await lecture('.entete-box__orbite')(page)).toBe('paused');
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(entete).not.toHaveClass(/en-pause/);
   // Le bouton ouvre le composeur
@@ -146,11 +153,12 @@ for (const largeur of LARGEURS) {
     expect(m.deborde).toEqual([]);
     expect(m.page).toBeLessThanOrEqual(0);
     expect(m.mini).toBeGreaterThanOrEqual(12);
-    // Les cookies posés sur l'arche restent dans l'écran
-    const pastilles = await page.locator('.entete-box__pastille').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+    // Les cookies en orbite restent dans l'écran (six sur ordinateur, cinq en mobile)
+    const pastilles = await page.locator('.entete-box__orbite .pastille-cookie').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+    expect(pastilles).toHaveLength(largeur > 760 ? 6 : 5);
     for (const [g, d] of pastilles) { expect(g).toBeGreaterThanOrEqual(0); expect(d).toBeLessThanOrEqual(largeur); }
     const hauteur = await page.locator('header.page-entete').evaluate((e) => e.getBoundingClientRect().height);
-    expect(hauteur).toBeLessThanOrEqual(largeur >= 768 ? 400 : 480);
+    expect(hauteur).toBeLessThanOrEqual(largeur >= 768 ? 440 : 580);
 
     // Dernière rangée de box et pied de page : au moins 15 px, et le même espace que les pages de texte (mentions légales)
     const espaceBox = await page.evaluate(() => Math.round(document.querySelector('footer').getBoundingClientRect().top - [...document.querySelectorAll('.box-carte')].pop().getBoundingClientRect().bottom));
@@ -158,6 +166,29 @@ for (const largeur of LARGEURS) {
     const espaceTexte = await page.evaluate(() => Math.round(document.querySelector('footer').getBoundingClientRect().top - document.querySelector('main .conteneur').lastElementChild.getBoundingClientRect().bottom));
     expect(espaceBox).toBeGreaterThanOrEqual(15);
     expect(Math.abs(espaceBox - espaceTexte)).toBeLessThanOrEqual(2);
+    await ctx.close();
+  });
+}
+
+// iPhone (WebKit, le moteur de Safari) : le hublot et ses cinq cookies restent dans l'écran, texte, bouton et prix inchangés
+for (const largeur of [393, 360]) {
+  test(`/box (WebKit, ${largeur} px) : « Le hublot » en mobile, rien ne déborde`, async ({ browser }) => {
+    test.skip(!EXECUTABLE_WEBKIT, 'WebKit de Playwright absent');
+    const ctx = await contexte(browser, 'WebKit', largeur);
+    const page = await ctx.newPage();
+    await page.goto('/box');
+    const m = await page.evaluate(controle, 'header.page-entete');
+    expect(m.deborde).toEqual([]);
+    expect(m.page).toBeLessThanOrEqual(0);
+    expect(m.mini).toBeGreaterThanOrEqual(12);
+    const pastilles = await page.locator('.entete-box__orbite .pastille-cookie').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }));
+    expect(pastilles).toHaveLength(5);
+    for (const [g, d] of pastilles) { expect(g).toBeGreaterThanOrEqual(0); expect(d).toBeLessThanOrEqual(largeur); }
+    // Ordre mobile : titre, hublot, accroche, bouton et prix
+    const y = await page.evaluate(() => ['h1', '.entete-box__photo', '.entete-box__accroche', '[data-ouvre-composeur]'].map((q) => document.querySelector(q).getBoundingClientRect().top));
+    expect([...y].sort((p, q) => p - q)).toEqual(y);
+    await expect(page.locator('[data-ouvre-composeur]')).toHaveText('Composez votre box');
+    await expect(page.locator('#box-prices .prix-des')).toContainText('dès 12,99 €');
     await ctx.close();
   });
 }
@@ -189,7 +220,7 @@ test('/box : immobile en mouvement réduit ; sans JavaScript, l\'en-tête et le 
   const p1 = await calme.newPage();
   await p1.goto('/box');
   expect(await p1.locator('.entete-box__arche img').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
-  expect(await p1.locator('.entete-box__pastille').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
+  expect(await p1.locator('.entete-box__orbite').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
   await calme.close();
 
   const sansJs = await browser.newContext({ viewport: { width: 393, height: 800 }, javaScriptEnabled: false });

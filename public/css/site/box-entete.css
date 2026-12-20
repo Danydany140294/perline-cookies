@@ -1,7 +1,8 @@
 /* En-tête de /box, version « Éditorial » (templates/Page/box.html.twig) : seul accès au composeur de la page.
    Ordinateur : le texte à gauche (titre, accroche en italique, phrase courte, bouton mis en avant et « dès X € »), la photo
-   d'une vraie box dans une arche dorée à droite, avec trois cookies posés sur son bord. Mobile : titre, photo en bandeau,
-   accroche, bouton. Mouvement discret (transform seulement) : la photo avance lentement, les cookies flottent ; en pause hors
+   d'une vraie box dans un hublot doré à droite (« Le hublot »), qui déborde un peu sur le haut, et six cookies en orbite lente
+   autour. Mobile : titre, hublot (cinq cookies), accroche, bouton. Mouvement discret (transform seulement) : la photo avance
+   lentement, l'orbite tourne ; en pause hors
    écran / onglet caché, immobile en mouvement réduit (base.css, [data-anime]). Après la dernière rangée de box : l'espace
    habituel avant le pied de page (le bloc du bas, supprimé, le donnait). */
 .page-box main > .conteneur { padding-bottom: 3rem; } /* 48 px : comme les pages de texte (mentions légales, contact) */
@@ -14,7 +15,7 @@ body.page-box:not(._) .entete-box__action { display: flex; align-items: center; 
 body.page-box:not(._) .entete-box__vide { margin-top: .8rem; }
 
 /* Mise en page éditoriale (avec la photo) */
-body.page-box:not(._) .entete-box--editorial { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; gap: 3rem; max-width: 64rem; margin-inline: auto; text-align: left; }
+body.page-box:not(._) .entete-box--editorial { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 3.5rem; max-width: 64rem; margin-inline: auto; text-align: left; }
 body.page-box:not(._) .entete-box--editorial h1 { font-size: clamp(2rem, 3.4vw, 2.6rem); margin-bottom: .1em; }
 body.page-box:not(._) .entete-box--editorial h1::after { margin-left: 0; }
 body.page-box:not(._) .entete-box--editorial .entete-box__texte p { margin-inline: 0; }
@@ -22,18 +23,17 @@ body.page-box:not(._) .entete-box__accroche { max-width: 31rem; margin-top: 1rem
 body.page-box:not(._) .entete-box__intro { margin-top: .6rem; font-size: 1rem; }
 body.page-box:not(._) .entete-box--editorial .entete-box__action { justify-content: flex-start; margin-top: 1.3rem; }
 
-.entete-box__photo { position: relative; justify-self: center; width: min(100%, 250px); margin: 0; }
-.entete-box__arche { display: block; aspect-ratio: 5 / 6; border-radius: 999px 999px 26px 26px; overflow: hidden; box-shadow: 0 0 0 6px #FFF8EC, 0 0 0 7.5px rgb(204 167 72 / .7), 0 22px 40px -24px rgb(98 37 62 / .7); }
+.entete-box__photo { position: relative; justify-self: center; width: min(100%, 290px); margin: -2.4rem 0 0; }
+.entete-box__arche { display: block; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 7px #FFF8EC, 0 0 0 8.5px rgb(204 167 72 / .85), 0 0 0 16px rgb(204 167 72 / .12), 0 26px 44px -26px rgb(98 37 62 / .7); }
 .entete-box__arche img { display: block; width: 100%; height: 100%; object-fit: cover; animation: entete-box-zoom 16s ease-in-out infinite alternate; will-change: transform; }
 @keyframes entete-box-zoom { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-2%); } }
-.entete-box__pastille { position: absolute; width: 58px; height: 58px; box-shadow: 0 0 0 3px #FFF8EC, 0 8px 16px -6px rgb(59 42 36 / .45); animation: entete-box-flotte 6s ease-in-out infinite alternate; }
-.entete-box__pastille--1 { left: -26px; top: 26%; }
-.entete-box__pastille--2 { right: -22px; top: 52%; width: 66px; height: 66px; animation-delay: -2s; }
-.entete-box__pastille--3 { left: 10%; bottom: -22px; width: 50px; height: 50px; animation-delay: -4s; }
-@keyframes entete-box-flotte { from { transform: translateY(-5px) rotate(-4deg); } to { transform: translateY(5px) rotate(4deg); } }
+/* Orbite : chaque cookie est placé à son angle (--i sur --n) puis redressé, l'anneau entier tourne très lentement */
+.entete-box__orbite { --n: 6; --r: 155px; --t: 52px; position: absolute; inset: -38px; border-radius: 50%; border: 1px dashed rgb(204 167 72 / .6); animation: entete-box-orbite 70s linear infinite; pointer-events: none; }
+.entete-box__orbite .pastille-cookie { --a: calc(var(--i) * 360deg / var(--n) - 90deg); position: absolute; left: 50%; top: 50%; width: var(--t); height: var(--t); margin: calc(var(--t) / -2) 0 0 calc(var(--t) / -2); transform: rotate(var(--a)) translate(calc(50% + var(--r))) rotate(calc(-1 * var(--a))); box-shadow: 0 0 0 3px #FFF8EC, 0 8px 16px -6px rgb(59 42 36 / .45); }
+@keyframes entete-box-orbite { to { transform: rotate(360deg); } }
 
-/* Tablette : les cookies posés sur l'arche restent dans l'écran */
-@media (min-width: 761px) and (max-width: 1100px) { .entete-box__pastille--1 { left: -14px; } .entete-box__pastille--2 { right: -8px; } }
+/* Tablette : le hublot et son orbite restent dans l'écran */
+@media (min-width: 761px) and (max-width: 1100px) { .entete-box__photo { width: 220px; } .entete-box__orbite { inset: -26px; --r: 114px; --t: 46px; } }
 
 @media (max-width: 760px) {
   body.page-box:not(._) .entete-box--editorial { display: flex; flex-direction: column; gap: .6rem; text-align: center; }
@@ -41,16 +41,13 @@ body.page-box:not(._) .entete-box--editorial .entete-box__action { justify-conte
   body.page-box:not(._) .entete-box--editorial h1::after { margin-left: auto; }
   body.page-box:not(._) .entete-box--editorial .entete-box__texte p { margin-inline: auto; margin-bottom: 0; }
   body.page-box:not(._) .entete-box--editorial h1 { order: 1; }
-  .entete-box__photo { order: 2; width: 100%; margin: .4rem 0 .3rem; }
-  .entete-box__arche { aspect-ratio: 16 / 6.4; border-radius: 22px; }
+  .entete-box__photo { order: 2; width: 190px; margin: 2.1rem auto 1.6rem; }
   body.page-box:not(._) .entete-box__accroche { order: 3; margin-top: .4rem; font-size: 1.4rem; }
   body.page-box:not(._) .entete-box--editorial .entete-box__intro { display: none; }
   body.page-box:not(._) .entete-box--editorial .entete-box__action { order: 5; flex-direction: column; justify-content: center; gap: .55rem; margin-top: .4rem; }
   body.page-box:not(._) .entete-box--editorial .entete-box__des { display: flex; align-items: baseline; gap: .35rem; }
   body.page-box:not(._) .entete-box--editorial .entete-box__des .prix-des { display: flex; align-items: baseline; gap: .35rem; }
   body.page-box:not(._) .entete-box--editorial .entete-box__des b { font-size: 1.3rem; }
-  .entete-box__pastille { width: 46px; height: 46px; }
-  .entete-box__pastille--1 { left: 10px; top: auto; bottom: -16px; }
-  .entete-box__pastille--2 { right: 12px; top: -14px; width: 52px; height: 52px; }
-  .entete-box__pastille--3 { display: none; }
+  .entete-box__orbite { --n: 5; inset: -26px; --r: 104px; --t: 40px; }
+  .entete-box__orbite .pastille-cookie:nth-child(6) { display: none; }
 }
