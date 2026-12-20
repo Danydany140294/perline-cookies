@@ -1,0 +1,37 @@
+/* Panier, version « La liste fine » : la fenêtre du panier (component/_modal_panier.html.twig) ET la page « Mon panier »
+   (Page/panier.html.twig), qui partagent .mp-corps. Lignes séparées par un trait fin, petite photo ronde, nom en DM Serif,
+   prix aligné à droite, quantité discrète, résumé sans cadre ; toutes les informations restent (quantités, retirer, sous-total,
+   livraison, total, livraison offerte, délai, paiement sécurisé, boutons). Ordinateur et mobile.
+   Préfixe html body:not(._):not(._):not(._) : passe au-dessus des réglages empilés des feuilles précédentes. */
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne > :is(img, picture img) { border: 0; box-shadow: none; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne .mp-retirer { font-size: .8rem; gap: .25rem; }
+html body:not(._):not(._):not(._) .mp-corps .quantite { scale: 1; margin: 0; gap: .15rem; border: 0; background: none; }
+html body:not(._):not(._):not(._) .mp-corps .quantite button { position: relative; width: 30px; height: 30px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1px rgb(98 37 62 / .28); }
+html body:not(._):not(._):not(._) .mp-corps .quantite button::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+html body:not(._):not(._):not(._) .mp-corps .quantite button svg { width: .8rem; height: .8rem; }
+html body:not(._):not(._):not(._) .mp-corps .quantite output { width: 1.9rem; min-width: 0; font: 600 .92rem var(--police-texte); }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne { align-items: center; gap: .9rem; margin: 0; padding: .9rem 0; border: 0; border-bottom: 1px solid rgb(98 37 62 / .12); border-radius: 0; background: none; box-shadow: none; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne:first-child { border-top: 1px solid rgb(98 37 62 / .12); }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne > :is(img, picture img) { width: 54px; height: 54px; border-radius: 50%; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne__infos { gap: .12rem; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne__infos > strong { font: 400 1.1rem/1.2 var(--police-titre); color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) .mp-corps .mp-pu { font-size: .8rem; color: #6A4A40; opacity: 1; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne__actions { gap: .1rem .8rem; margin-top: .25rem; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne .mp-retirer { min-height: 44px; padding: 0; color: #6A4A40; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+html body:not(._):not(._):not(._) .mp-corps .mp-ligne .mp-retirer svg { display: none; }
+html body:not(._):not(._):not(._) .mp-corps .mp-total-ligne { align-self: center; font: 600 .98rem var(--police-texte); font-variant-numeric: tabular-nums; color: var(--encre, #3A1226); }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume { padding: .3rem 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume :is(h2, h3) { margin-bottom: .3rem; font: 400 1.25rem var(--police-titre); color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume dl > div { padding: .3rem 0; font-size: .92rem; }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume .mp-total { border-top: 1px solid rgb(98 37 62 / .22); font: 400 1.3rem var(--police-titre); color: var(--bordeaux, #62253E); }
+html body:not(._):not(._):not(._) .mp-corps .mp-resume .mp-total :is(dt, dd) { font-weight: 400; color: inherit; }
+html body:not(._):not(._):not(._) .mp-corps .livraison-offerte__piste { height: 3px; }
+html body:not(._):not(._):not(._) .mp-corps .mp-aide, html body:not(._):not(._):not(._) .mp-corps .trust-badges p { font-size: .82rem; }
+html body:not(._):not(._):not(._) .mp-corps .mp-payer { min-height: 3rem; font-weight: 600; box-shadow: none; }
+html body:not(._):not(._):not(._) .mp-corps .mp-continuer { min-height: 44px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; box-shadow: none; }
+@media (min-width: 761px) {
+  html body:not(._):not(._):not(._) .mp-corps .mp-ligne { padding: 1.1rem 0; gap: 1.2rem; }
+  html body:not(._):not(._):not(._) .mp-corps .mp-ligne > :is(img, picture img) { width: 64px; height: 64px; }
+  html body:not(._):not(._):not(._) .mp-corps .mp-resume { padding: .3rem 0 0 1.6rem; border-left: 1px solid rgb(98 37 62 / .12); }
+}

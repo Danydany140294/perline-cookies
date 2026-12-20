@@ -45,6 +45,8 @@
     {% block styles_page %}{% endblock %}
     <link rel="stylesheet" href="{{ asset('css/site/finitions.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site/front.css') }}">
+    {# Panier « liste fine » : la fenêtre du panier est sur toutes les pages #}
+    <link rel="stylesheet" href="{{ asset('css/site/panier.css') }}">
     {# Feuilles propres à une page qui doivent passer après le style du site (mais avant le thème) #}
     {% block styles_fin %}{% endblock %}
     {# Thème du site (Paramètres de la boutique → Apparence) : chargé en dernier ; « perline » est le thème de base, sans fichier #}
