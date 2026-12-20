@@ -1,0 +1,28 @@
+/* Composeur de box en mobile (≤ 640 px), version « La barre du bas » (templates/Page/_composeur.html.twig, box.js).
+   L'aperçu quitte le haut : une barre fixée en bas, centrée, montre « 5 sur 12 », le prix, la jauge et « Ajouter la box » ;
+   un toucher sur la barre ouvre l'aperçu complet en volet ; la liste des saveurs prend tout l'écran. Ordinateur inchangé.
+   Préfixe html body:not(._):not(._):not(._) : passe au-dessus des réglages empilés des feuilles précédentes. */
+.composeur__barre { display: none; }
+@media (max-width: 640px) {
+  html body:not(._):not(._):not(._) .composeur-dialog .composeur__corps { display: flex; flex-direction: column; }
+  html body:not(._):not(._):not(._) .composeur-dialog .composeur__apercu { order: 9; align-self: stretch; width: auto; position: sticky; top: auto; bottom: 0; z-index: 30; margin: .6rem -1rem -1.2rem; padding: 0; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -12px 28px -14px rgb(98 37 62 / .5); }
+  html body:not(._):not(._):not(._) .composeur__barre { display: flex; align-items: center; justify-content: center; gap: .9rem; padding: .55rem 1rem calc(.6rem + env(safe-area-inset-bottom)); }
+  html body:not(._):not(._):not(._) .composeur__barre-ouvrir { flex: 0 1 auto; display: grid; justify-items: center; gap: .3rem; min-width: 9.5rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--encre, #3A1226); font: inherit; text-align: center; cursor: pointer; }
+  html body:not(._):not(._):not(._) .composeur__barre-haut { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 .4rem; }
+  html body:not(._):not(._):not(._) .composeur__barre-haut b { font: 400 1.2rem/1.1 var(--police-titre); color: var(--bordeaux, #62253E); white-space: nowrap; }
+  html body:not(._):not(._):not(._) .composeur__barre-info { display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; color: #6A3B50; white-space: nowrap; }
+  html body:not(._):not(._):not(._) .composeur__barre-haut svg { flex: none; width: .95rem; height: .95rem; transition: transform .25s var(--ease); }
+  html body:not(._):not(._):not(._) .composeur__apercu.est-ouvert .composeur__barre-haut svg { transform: rotate(180deg); }
+  html body:not(._):not(._):not(._) .composeur__jauge { justify-self: stretch; height: 6px; border-radius: 99px; background: rgb(98 37 62 / .12); overflow: hidden; }
+  html body:not(._):not(._):not(._) .composeur__jauge i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #C2255C, #E8643C); transition: width .3s var(--ease); }
+  html body:not(._):not(._):not(._) .composeur__barre-ajouter { flex: none; min-height: 46px; padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: var(--bordeaux, #62253E); color: #FFF7EA; font: 700 .9rem var(--police-texte); cursor: pointer; }
+  html body:not(._):not(._):not(._) .composeur__barre-ajouter:disabled { background: #EADDE2; color: #5A3346; cursor: not-allowed; }
+  html body:not(._):not(._):not(._) .composeur__feuille { position: absolute; left: 0; right: 0; bottom: 100%; max-height: min(66dvh, 32rem); overflow: auto; padding: 1rem 1rem .5rem; border-radius: 22px 22px 0 0; background: #fff; box-shadow: 0 -16px 30px -14px rgb(98 37 62 / .5); opacity: 0; visibility: hidden; transform: translateY(14px); transition: opacity .25s, transform .25s var(--ease), visibility .25s; }
+  html body:not(._):not(._):not(._) .composeur__apercu.est-ouvert .composeur__feuille { opacity: 1; visibility: visible; transform: none; }
+  html body:not(._):not(._):not(._) .composeur__apercu.est-ouvert { border-radius: 0; }
+  html body:not(._):not(._):not(._) .composeur__feuille h3 { display: block; font-size: 1.15rem; }
+  html body:not(._):not(._):not(._) .composeur__feuille .composeur__allerg { white-space: normal; }
+  html body:not(._):not(._):not(._) .composeur__feuille :is(#ajouterBox, #compteBox, .progression) { display: none; }
+  html body:not(._):not(._):not(._) .composeur__feuille :is(.composeur__prix, #viderBox) { display: block; }
+}
+@media (prefers-reduced-motion: reduce) { html body:not(._):not(._):not(._) :is(.composeur__feuille, .composeur__jauge i, .composeur__barre-haut svg) { transition: none; } }

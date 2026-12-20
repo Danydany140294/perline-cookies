@@ -5,7 +5,7 @@
 {% block meta_description %}Boxes de cookies {{ boutique.nom_marque }} à offrir ou à partager : assortiments tout prêts ou box à composer vous-même, de 6 à 24 cookies.{% endblock %}
 {% block page %}box{% endblock %}
 {% block stylesheets %}{% endblock %}
-{% block styles_fin %}<link rel="stylesheet" href="{{ asset('css/site/box-entete.css') }}">{% endblock %}
+{% block styles_fin %}<link rel="stylesheet" href="{{ asset('css/site/box-entete.css') }}"><link rel="stylesheet" href="{{ asset('css/site/composeur-mobile.css') }}">{% endblock %}
 
 {% block body %}
 {% set bp = box_personnalisable %}

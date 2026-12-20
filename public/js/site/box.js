@@ -20,6 +20,19 @@
   var qte = {}; saveurs.forEach(function (s) { qte[s.dataset.id] = 0; });
   var boite = $('#boite'), compte = $('#compteBox'), prog = $('#progBox'), btn = $('#ajouterBox'), aide = $('#aideBox'), allerg = $('#allergBox'), prixEl = $('#prixBox');
   var COLS = { 6: 3, 12: 4, 24: 6 };
+  /* Mobile : barre fixée en bas (compte, prix, jauge, ajout) ; un toucher l'ouvre en volet avec l'aperçu complet.
+     Échap ou un toucher hors du volet le referme d'abord, avant la fenêtre. */
+  var barre = $('.composeur__barre', racine), apercu = $('.composeur__apercu', racine), ouvrirBarre = barre && $('.composeur__barre-ouvrir', barre);
+  function volet(o) { apercu.classList.toggle('est-ouvert', o); ouvrirBarre.setAttribute('aria-expanded', String(o)); }
+  if (barre) {
+    ouvrirBarre.addEventListener('click', function () { volet(!apercu.classList.contains('est-ouvert')); });
+    $('[data-barre-ajouter]', barre).addEventListener('click', function () { btn.click(); });
+    if (dlg) {
+      dlg.addEventListener('click', function (e) { if (apercu.classList.contains('est-ouvert') && !e.target.closest('.composeur__apercu')) { volet(false); } });
+      dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape' && apercu.classList.contains('est-ouvert')) { e.preventDefault(); volet(false); ouvrirBarre.focus(); } });
+      dlg.addEventListener('close', function () { volet(false); });
+    }
+  }
   function euros(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
   function total() { return Object.keys(qte).reduce(function (t, k) { return t + qte[k]; }, 0); }
   function prixActuel() { var r = $('input[name="taille"]:checked', racine); var p = r ? parseFloat(r.dataset.prix) : NaN; return isNaN(p) ? parseFloat(racine.dataset.prixBase) : p; }
@@ -58,6 +71,13 @@
     var reste = taille - n;
     btn.disabled = reste !== 0 || envoiEnCours;
     aide.textContent = reste === 0 ? 'Votre box est complète : vous pouvez l\'ajouter au panier.' : 'Il manque ' + reste + ' cookie' + (reste > 1 ? 's' : '') + ' pour compléter votre box.';
+    // barre du bas (mobile) : même compte, même prix, même état du bouton que l'aperçu
+    if (barre) {
+      $('[data-barre-compte]', barre).textContent = n + ' sur ' + taille;
+      $('[data-barre-prix]', barre).textContent = 'cookies · ' + euros(pr);
+      $('.composeur__jauge i', barre).style.width = Math.round(n / taille * 100) + '%';
+      $('[data-barre-ajouter]', barre).disabled = btn.disabled;
+    }
     // étapes
     $$('.etapes li', racine).forEach(function (li) { li.removeAttribute('aria-current'); li.classList.remove('fait'); });
     var courante = reste === 0 ? 3 : (n > 0 ? 2 : 1);

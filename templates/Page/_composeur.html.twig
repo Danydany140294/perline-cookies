@@ -37,7 +37,10 @@
             </ul>
         </fieldset>
 
+        {# Mobile (≤ 640 px, composeur-mobile.css) : l'aperçu devient une barre fixée en bas, centrée (« 5 sur 12 », prix, jauge,
+           « Ajouter la box ») ; un toucher sur la barre ouvre l'aperçu complet en volet (box.js). Ordinateur : aperçu inchangé. #}
         <aside class="composeur__apercu" aria-labelledby="titreApercu">
+            <div class="composeur__feuille" id="composeurFeuille">
             <h3 id="titreApercu">Votre box</h3>
             <div class="boite" id="boite" data-taille="{{ taille }}" role="img" aria-label="Aperçu de la box : 0 cookie sur {{ taille }}"></div>
             <p class="composeur__compte" id="compteBox" role="status" aria-live="polite"></p>
@@ -47,6 +50,11 @@
             <button class="btn btn--primary composeur__ajouter" type="button" id="ajouterBox" disabled >{{ i.icone('panier') }}Ajouter la box au panier</button>
             <p class="composeur__aide" id="aideBox">Il manque {{ taille }} cookies pour compléter votre box.</p>
             <button class="lien-effacer" type="button" id="viderBox">Recommencer</button>
+            </div>
+            <div class="composeur__barre">
+                <button type="button" class="composeur__barre-ouvrir" aria-expanded="false" aria-controls="composeurFeuille"><span class="composeur__barre-haut"><b data-barre-compte>0 sur {{ taille }}</b><span class="composeur__barre-info"><span data-barre-prix>cookies · {{ prix[taille ~ ''] is null ? 'Prix à venir' : prix[taille ~ '']|number_format(2, ',', ' ') ~ ' €' }}</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="composeur__jauge" aria-hidden="true"><i style="width:0"></i></span><span class="sr-only">Voir ma box</span></button>
+                <button type="button" class="composeur__barre-ajouter" data-barre-ajouter disabled>Ajouter la box</button>
+            </div>
         </aside>
     </div>
 </div>

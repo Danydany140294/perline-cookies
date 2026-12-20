@@ -37,3 +37,18 @@ export const test = base.extend({
 
 // À appeler en tête de chaque fichier de tests WebKit : test.skip(...SANS_WEBKIT)
 export const SANS_WEBKIT = [!EXECUTABLE_WEBKIT, 'WebKit de Playwright absent : npx playwright install webkit'];
+
+// Contexte WebKit « iPhone » ouvert depuis un test Chrome (même application, même session de test) : un même scénario est
+// ainsi vérifié dans les deux moteurs. À fermer par ctx.close() (le navigateur se ferme avec lui).
+export async function contexteWebKit(largeur, options = {}) {
+  const projet = base.info().project.use;
+  const navigateur = await webkit.launch({ channel: undefined, executablePath: EXECUTABLE_WEBKIT ?? undefined });
+  const ctx = await navigateur.newContext({ ...IPHONE, viewport: { width: largeur, height: 852 }, baseURL: projet.baseURL, storageState: projet.storageState, locale: projet.locale, ...options });
+  ctx.on('close', () => navigateur.close());
+  return ctx;
+}
+
+// Chrome (fixture browser) ou WebKit, à la largeur voulue
+export function contexte(browser, moteur, largeur, options = {}) {
+  return moteur === 'WebKit' ? contexteWebKit(largeur, options) : browser.newContext({ viewport: { width: largeur, height: largeur > 800 ? 900 : 852 }, ...options });
+}

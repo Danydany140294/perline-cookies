@@ -313,7 +313,6 @@ body.page-accueil #contenu { padding-bottom: 0; margin-bottom: 0; }
 @media (max-width: 640px) {
   .composeur-dialog { position: fixed; inset: 0; width: 100%; max-width: 100%; height: 100%; height: 100dvh; max-height: none; margin: 0; border-radius: 0; padding: 0 1rem 1.2rem; }
   .composeur-dialog__haut { margin: 0 -1rem .6rem; padding: .6rem 1rem; }
-  .composeur-dialog .composeur__apercu { top: 3.9rem; }
   .composeur-dialog .composeur__tailles { grid-template-columns: 1fr; }
   .composeur-dialog .choix { padding: .7rem .8rem; }
   .composeur-dialog .saveur { gap: .5rem; padding: .4rem .5rem; }
