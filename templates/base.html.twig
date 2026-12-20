@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 {% set theme = theme_site() %}
+{# Largeur sous laquelle le site passe en affichage mobile (barre du bas, en-tête compact) : lue par nav.js #}
+{% set seuil_mobile = 860 %}
 <html lang="fr" data-theme="{{ theme }}">
 <head>
     <meta charset="UTF-8">
     {# viewport-fit=cover : le site occupe tout l'écran de l'iPhone ; les zones de sécurité (encoche, barre d'accueil) sont
        gérées par env(safe-area-inset-*) dans le CSS (finitions.css) #}
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    {# Affichage mobile posé AVANT la première mise en page : sinon l'en-tête ordinateur s'affiche un instant, dépasse
+       l'écran d'un téléphone, et Safari sur iPhone dézoome toute la page pour la faire tenir (nav.js le tient à jour ensuite) #}
+    <script>document.documentElement.classList.toggle('mode-mobile', window.innerWidth <= {{ seuil_mobile }});</script>
 
     <title>{% block title %}{{ boutique.nom_marque }}{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{{ boutique.description }}{% endblock %}">
@@ -46,7 +51,7 @@
     {% if theme != 'perline' %}<link rel="stylesheet" href="{{ asset('css/site/themes/' ~ theme ~ '.css') }}">{% endif %}
 </head>
 {% set page = block('page') is defined ? block('page')|trim : '' %}
-<body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="860"{% block attributs_corps %}{% endblock %}>
+<body class="avec-barre{{ page ? ' page-' ~ page : '' }}" data-seuil="{{ livraison.seuil_gratuite_centimes / 100 }}" data-defilement="reduite" data-m-haut="cache" data-menu-ouvert="non" data-seuil-mobile="{{ seuil_mobile }}"{% block attributs_corps %}{% endblock %}>
     {% include 'component/_navbar.html.twig' with {page: page} %}
     {% include 'component/_modal_panier.html.twig' %}
 

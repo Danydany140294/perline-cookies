@@ -1,8 +1,10 @@
-// iPhone (WebKit, le moteur de Safari) à 393 et 360 px : noms des cookies sur une ligne dans toutes les cartes et zones de
-// sécurité (encoche, barre d'accueil).
+// iPhone (WebKit, le moteur de Safari) à 393 et 360 px : noms des cookies sur une ligne dans toutes les cartes, aucune page
+// plus large que l'écran (avec et sans JavaScript, débordement masqué compris), affichage mobile posé avant la première
+// mise en page et zones de sécurité (encoche, barre d'accueil).
 import { test, IPHONE, SANS_WEBKIT } from '../lib/webkit.js';
-import { reinitialiser, COOKIE } from '../lib/etat.js';
-import { expect } from '../lib/aide.js';
+import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
+import { expect, ajouterCookie, ajouterBox } from '../lib/aide.js';
+import { PAGES_SITE, debordement } from '../lib/mesures.js';
 
 test.skip(...SANS_WEBKIT);
 test.use(IPHONE);
@@ -46,7 +48,40 @@ for (const largeur of LARGEURS) {
     await nomsSurUneLigne(page, '.carte h3');
   });
 
+  test(`Aucune page plus large que l'écran (${largeur} px), avec et sans JavaScript, débordement masqué compris`, async ({ page, browser }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: largeur, height: 852 });
+    await ajouterCookie(page.request, COOKIE.macadamia, 2);
+    await ajouterBox(page.request, BOX.gourmande, 1);
+    for (const url of PAGES_SITE) {
+      await page.goto(url);
+      const d = await page.evaluate(debordement);
+      expect(d.document, `${url} : scrollWidth ≤ clientWidth`).toBeLessThanOrEqual(d.largeur);
+      expect(d.sansRognage, `${url} : rien ne dépasse, même rogné (${d.coupables.join(', ')})`).toBeLessThanOrEqual(d.largeur);
+    }
+
+    // Sans JavaScript : c'est la première mise en page, celle qui règle le zoom de Safari
+    const sansJs = await browser.newContext({ ...IPHONE, javaScriptEnabled: false, viewport: { width: largeur, height: 852 }, baseURL: test.info().project.use.baseURL, storageState: test.info().project.use.storageState });
+    const p = await sansJs.newPage();
+    for (const url of PAGES_SITE) {
+      await p.goto(url);
+      const d = await p.evaluate(debordement);
+      expect(d.sansRognage, `${url} sans JavaScript : rien ne dépasse (${d.coupables.join(', ')})`).toBeLessThanOrEqual(d.largeur);
+    }
+    await sansJs.close();
+  });
 }
+
+test("Affichage mobile posé avant les scripts de la page : la première mise en page tient dans l'écran", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  // Les scripts du site ne se chargent pas : la classe vient du court script en tête de page, avant toute mise en page
+  await page.route(/\/js\/site\/.*\.js/, (r) => r.abort());
+  for (const url of ['/panier', '/', '/produits']) {
+    await page.goto(url);
+    await expect(page.locator('html')).toHaveClass(/mode-mobile/);
+    expect((await page.evaluate(debordement)).sansRognage, url).toBeLessThanOrEqual(393);
+  }
+});
 
 test("Zones de sécurité de l'iPhone (encoche, barre d'accueil), dans Safari comme en application installée", async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });

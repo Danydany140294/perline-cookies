@@ -35,6 +35,13 @@
 .entete__logo img { height: 86px; width: auto; margin-inline: auto; transition: height .3s var(--ease); }
 .entete__outils { grid-column: 3; display: flex; justify-content: flex-end; align-items: center; gap: .35rem; }
 .entete.is-compact .entete__logo img { height: 42px; }
+/* Sans JavaScript sur un petit écran (pas d'affichage mobile) : l'en-tête ordinateur se resserre au lieu de dépasser */
+@media (max-width: 860px) {
+  html:not(.mode-mobile) .entete__haut { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  html:not(.mode-mobile) .entete__outils { flex-wrap: wrap; min-width: 0; }
+  html:not(.mode-mobile) .entete__liens { flex-wrap: wrap; }
+  html:not(.mode-mobile) .entete__logo img { height: 56px; }
+}
 .entete.is-compact .entete__haut { padding-block: .25rem; }
 .entete.est-cache { transform: translateY(-100%); }
 /* Mesure de la hauteur normale (nav.js) : sans transition, le temps d'un calcul ; la marge basse posée par nav.js réserve cette hauteur */
