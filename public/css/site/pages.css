@@ -403,6 +403,8 @@ html.mode-mobile .achat-barre:not([hidden]) { display: flex; position: fixed; z-
    FAQ, PAGES D'ERREUR
    ========================================================================== */
 .faq-page__corps { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; align-items: start; padding-bottom: 3rem; }
+/* 48 px avant le pied de page sous le dernier bloc (encart contact), comme les pages de texte */
+.faq-page { padding-bottom: 3rem; }
 @media (max-width: 860px) { .faq-page__corps { grid-template-columns: 1fr; } }
 .faq-page__index { display: flex; flex-direction: column; gap: .2rem; position: sticky; top: 8rem; }
 .faq-page__index a { padding: .6rem 1rem; border-radius: 14px; text-decoration: none; color: var(--brun); font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }

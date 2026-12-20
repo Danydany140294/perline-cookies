@@ -2,7 +2,8 @@
 // (le bloc du bas est supprimé), espace avant le pied de page, et ouverture du composeur depuis tous les liens du site.
 import { test } from '@playwright/test';
 import { reinitialiser } from '../lib/etat.js';
-import { expect } from '../lib/aide.js';
+import { expect, ajouterCookie } from '../lib/aide.js';
+import { PAGES_SITE, espaceAvantPied } from '../lib/mesures.js';
 
 test.beforeEach(() => reinitialiser());
 
@@ -157,6 +158,28 @@ for (const largeur of LARGEURS) {
     const espaceTexte = await page.evaluate(() => Math.round(document.querySelector('footer').getBoundingClientRect().top - document.querySelector('main .conteneur').lastElementChild.getBoundingClientRect().bottom));
     expect(espaceBox).toBeGreaterThanOrEqual(15);
     expect(Math.abs(espaceBox - espaceTexte)).toBeLessThanOrEqual(2);
+    await ctx.close();
+  });
+}
+
+// Toutes les pages : le dernier bloc n'est jamais collé au pied de page (48 px, 3rem) ; /produits (bandeau « Envie d'un
+// assortiment ? ») et /box ont exactement l'espace des pages de texte (mentions légales)
+for (const largeur of [1440, 393]) {
+  test(`Espace avant le pied de page sur toutes les pages (${largeur} px)`, async ({ browser }) => {
+    test.setTimeout(180_000);
+    const ctx = await browser.newContext({ viewport: { width: largeur, height: 900 } });
+    const page = await ctx.newPage();
+    await ajouterCookie(page.request, 1, 1);
+    const espaces = {};
+    for (const url of PAGES_SITE) {
+      await page.goto(url);
+      const e = await page.evaluate(espaceAvantPied);
+      espaces[url] = e.espace;
+      expect(e.espace, `${url} : espace avant le pied de page (${e.quoi})`).toBeGreaterThanOrEqual(46);
+    }
+    expect(Math.abs(espaces['/produits'] - espaces['/mentions-legales'])).toBeLessThanOrEqual(2);
+    expect(Math.abs(espaces['/box'] - espaces['/mentions-legales'])).toBeLessThanOrEqual(2);
+    expect(espaces['/mentions-legales']).toBe(48);
     await ctx.close();
   });
 }

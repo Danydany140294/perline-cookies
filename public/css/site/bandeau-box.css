@@ -2,7 +2,8 @@
    rose poudré, une rangée de vraies photos de cookies qui glisse lentement derrière (décor, très estompé), les tailles en
    étiquettes blanches avec leur prix, le bouton à droite. Sur une ligne sur ordinateur, empilé sur tablette et mobile.
    Animation : transform seulement (pause hors écran / onglet caché et mouvement réduit : base.css, [data-anime]). */
-.bandeau-box { position: relative; overflow: hidden; margin-top: calc(1.4rem + 13px); border-radius: 24px; background: linear-gradient(100deg, #FFE4EB 0%, #FFF0E8 55%, #FBEBD3 100%); box-shadow: inset 0 0 0 1px rgb(194 37 92 / .12); }
+/* Dernier bloc de /produits : 48 px (3rem) avant le pied de page, comme /box et les pages de texte */
+.bandeau-box { position: relative; overflow: hidden; margin-top: calc(1.4rem + 13px); margin-bottom: 3rem; border-radius: 24px; background: linear-gradient(100deg, #FFE4EB 0%, #FFF0E8 55%, #FBEBD3 100%); box-shadow: inset 0 0 0 1px rgb(194 37 92 / .12); }
 .bandeau-box__fond { position: absolute; inset: 0; display: flex; align-items: center; opacity: .2; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
 .bandeau-box__piste { display: flex; width: max-content; animation: bandeau-box-defile 80s linear infinite; will-change: transform; }
 /* Deux séries identiques, chacune suivie de son écart : -50 % ramène exactement au départ */

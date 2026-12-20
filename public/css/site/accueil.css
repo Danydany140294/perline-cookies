@@ -107,7 +107,7 @@ html body.page-accueil:not(._) .titre-section h2 span { background-image: linear
    cartes crème ; le pied de page, en bordeaux plein, reste nettement séparé. Section compacte.
    Jetons : --faq-teinte (couleur dosée), --faq-dosage, --faq-encre (textes) ; un thème peut les redéfinir (themes/pistache.css).
    ========================================================================== */
-body.page-accueil #faq { --focus: var(--faq-encre); --faq-fond: color-mix(in srgb, var(--faq-teinte) var(--faq-dosage), var(--faq-base, var(--creme))); --faq-fond-bas: color-mix(in srgb, var(--faq-teinte) calc(var(--faq-dosage) + 5%), var(--faq-base, var(--creme))); background: radial-gradient(80% 110% at 50% 0%, rgb(255 251 244 / .4), transparent 70%), linear-gradient(180deg, var(--faq-fond) 0%, var(--faq-fond-bas) 100%); color: var(--faq-encre); padding-block: clamp(1.25rem, 2vw, 1.75rem); }
+body.page-accueil #faq { --focus: var(--faq-encre); --faq-fond: color-mix(in srgb, var(--faq-teinte) var(--faq-dosage), var(--faq-base, var(--creme))); --faq-fond-bas: color-mix(in srgb, var(--faq-teinte) calc(var(--faq-dosage) + 5%), var(--faq-base, var(--creme))); background: radial-gradient(80% 110% at 50% 0%, rgb(255 251 244 / .4), transparent 70%), linear-gradient(180deg, var(--faq-fond) 0%, var(--faq-fond-bas) 100%); color: var(--faq-encre); padding-block: clamp(1.25rem, 2vw, 1.75rem) 3rem; } /* dernière section : 48 px sous l'encart contact, avant le pied de page */
 body.page-accueil #faq .titre-section { margin-bottom: clamp(.75rem, 1.4vw, 1.05rem); }
 body.page-accueil #faq .titre-section h2 { font-size: clamp(1.5rem, 2.3vw, 1.85rem); color: var(--faq-encre); }
 body.page-accueil #faq .titre-section p { font-size: .95rem; margin-top: .1rem; color: var(--faq-encre); }
@@ -163,7 +163,7 @@ body.page-accueil #faq .faq details > div { padding: 0 1.05rem .8rem; font-size:
   /* FAQ : 3 questions, le reste un clic plus loin */
   body.page-accueil #faq .faq-accueil .faq details:nth-of-type(n+4) { display: none; }
   /* encart : sans icône, texte à gauche et bouton à droite */
-  body.page-accueil #faq { padding-block: 1.15rem; }
+  body.page-accueil #faq { padding-block: 1.15rem 3rem; }
   body.page-accueil #faq .titre-section h2 { font-size: 1.4rem; }
   .encart-contact { gap: .6rem; padding: .45rem .45rem .45rem .85rem; border-radius: 16px; }
   .encart-contact__ic { display: none; }

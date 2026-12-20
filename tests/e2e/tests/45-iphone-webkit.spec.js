@@ -1,10 +1,10 @@
 // iPhone (WebKit, le moteur de Safari) à 393 et 360 px : noms des cookies sur une ligne dans toutes les cartes, aucune page
 // plus large que l'écran (avec et sans JavaScript, débordement masqué compris), affichage mobile posé avant la première
-// mise en page et zones de sécurité (encoche, barre d'accueil).
+// mise en page, zones de sécurité (encoche, barre d'accueil) et espace avant le pied de page.
 import { test, IPHONE, SANS_WEBKIT } from '../lib/webkit.js';
 import { reinitialiser, COOKIE, BOX } from '../lib/etat.js';
 import { expect, ajouterCookie, ajouterBox } from '../lib/aide.js';
-import { PAGES_SITE, debordement } from '../lib/mesures.js';
+import { PAGES_SITE, espaceAvantPied, debordement } from '../lib/mesures.js';
 
 test.skip(...SANS_WEBKIT);
 test.use(IPHONE);
@@ -58,6 +58,9 @@ for (const largeur of LARGEURS) {
       const d = await page.evaluate(debordement);
       expect(d.document, `${url} : scrollWidth ≤ clientWidth`).toBeLessThanOrEqual(d.largeur);
       expect(d.sansRognage, `${url} : rien ne dépasse, même rogné (${d.coupables.join(', ')})`).toBeLessThanOrEqual(d.largeur);
+      // Espace avant le pied de page : au moins 48 px (3rem) sous le dernier bloc
+      const e = await page.evaluate(espaceAvantPied);
+      expect(e.espace, `${url} : espace avant le pied de page (${e.quoi})`).toBeGreaterThanOrEqual(46);
     }
 
     // Sans JavaScript : c'est la première mise en page, celle qui règle le zoom de Safari
