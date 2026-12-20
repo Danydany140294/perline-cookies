@@ -20,16 +20,20 @@ class SeoController extends AbstractController
     {
         $reponse = new JsonResponse([
             'name' => $boutique->get('nom_marque'),
-            'short_name' => $boutique->get('nom_marque'),
+            'short_name' => $boutique->nomCourt(),
             'description' => $boutique->get('description'),
             'lang' => 'fr',
+            'dir' => 'ltr',
+            // Ajouté à l'écran d'accueil : s'ouvre en plein écran, comme une application (sans barres du navigateur)
+            'id' => '/',
             'start_url' => '/',
-            'display' => 'browser',
+            'scope' => '/',
+            'display' => 'standalone',
             'background_color' => '#FAF7F2',
             'theme_color' => '#62253E',
             'icons' => [
-                ['src' => '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
-                ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => '/icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => '/icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
             ],
         ]);
         $reponse->headers->set('Content-Type', 'application/manifest+json');

@@ -457,3 +457,15 @@ html.mode-mobile .perline-footer .footer-col-title[aria-expanded="true"] + .foot
 /* 6. Confirmation de commande : « Paiement reçu » (seulement quand c'est vrai) */
 .paiement-recu { display: inline-flex; gap: .4rem; align-items: center; font-weight: 700; color: var(--succes); margin: 0 0 1rem; }
 .paiement-recu svg { width: 1.2rem; height: 1.2rem; }
+
+/* ---------- Zones de sécurité de l'iPhone (viewport-fit=cover, dans Safari comme en application installée) ----------
+   Encoche et coins arrondis sur les côtés (à l'horizontale), barre d'accueil en bas : rien d'important ne passe dessous.
+   env() vaut 0 partout ailleurs (ordinateur, Android, iPhone à l'ancienne) : rien n'y bouge. */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.entete { padding-top: env(safe-area-inset-top); }
+html.mode-mobile .mobile-haut { padding-top: calc(.3rem + env(safe-area-inset-top)); }
+html.mode-mobile .barre-bas { padding-left: calc(.2rem + env(safe-area-inset-left)); padding-right: calc(.2rem + env(safe-area-inset-right)); }
+html.mode-mobile .achat-barre:not([hidden]) { left: calc(.6rem + env(safe-area-inset-left)); right: calc(.6rem + env(safe-area-inset-right)); }
+.bandeau-cookies { left: calc(1rem + env(safe-area-inset-left)); }
+/* Fenêtres plein écran (panier, composeur) : une marge crème fixe en haut et en bas, le contenu défile entre les deux */
+:is(.modale-pleine, .composeur-dialog)[open] { box-sizing: border-box; border-top: env(safe-area-inset-top) solid var(--creme); border-bottom: env(safe-area-inset-bottom) solid var(--creme); max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); }

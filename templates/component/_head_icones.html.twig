@@ -5,3 +5,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ path('app_manifest') }}">
 <meta name="theme-color" content="#62253E">
+{# Ajouté à l'écran d'accueil (Partager → « Sur l'écran d'accueil ») : ouvert en plein écran, sans les barres de Safari ;
+   barre d'état claire (heure, batterie) au-dessus du site, qui ne passe donc jamais sous l'encoche #}
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{ nom_court_boutique() }}">
+<meta name="application-name" content="{{ nom_court_boutique() }}">

@@ -23,6 +23,20 @@ class IdentiteBoutique
         return (bool) ($this->boutique['fonctions'][$nom] ?? false);
     }
 
+    /**
+     * Nom sous l'icône de l'écran d'accueil (application installée) : le nom de la marque s'il tient (12 caractères
+     * au plus, sinon le téléphone le coupe), à défaut son premier mot.
+     */
+    public function nomCourt(): string
+    {
+        $nom = trim($this->get('nom_marque'));
+        if (mb_strlen($nom) <= 12) {
+            return $nom;
+        }
+
+        return explode(' ', $nom)[0];
+    }
+
     public function modeDemo(): bool
     {
         return (bool) ($this->boutique['mode_demo'] ?? true);
