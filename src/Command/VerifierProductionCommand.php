@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Service\ControleMiseEnService;
 use App\Service\IdentiteBoutique;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -37,6 +38,7 @@ class VerifierProductionCommand extends Command
     public function __construct(
         private Connection $connexion,
         private IdentiteBoutique $boutique,
+        private ControleMiseEnService $controle,
         #[Autowire('%kernel.environment%')] private string $environnement,
         #[Autowire('%kernel.debug%')] private bool $debug,
         #[Autowire('%env(default::APP_SECRET)%')] private ?string $secret,
@@ -133,10 +135,19 @@ class VerifierProductionCommand extends Command
         $comptesDemo = (int) $this->connexion->fetchOne("SELECT COUNT(*) FROM user WHERE roles LIKE '%ROLE_ADMIN_DEMO%' OR roles LIKE '%ROLE_CLIENT_DEMO%'");
         $this->point('Compte administrateur', $admins > 0, sprintf('%d compte(s) administrateur (php bin/console app:creer-admin)', $admins), false);
         $this->point('Comptes de test', 0 === $comptesTest, 'aucun compte administrateur de test (@perline.test, @exemple..., admin@creaself.com)');
-        $this->point('Comptes de démonstration', !$reel || 0 === $comptesDemo, $reel
-            ? sprintf('%d compte(s) de démonstration à supprimer dans une vraie boutique (et DEMO_*_MDP à vider dans .env)', $comptesDemo)
-            : sprintf('%d compte(s) de démonstration (site vitrine, remis à neuf chaque nuit)', $comptesDemo), $reel);
-        $this->point('Mode', true, $reel ? 'boutique réelle (BOUTIQUE_MODE_DEMO=0)' : 'démonstration : bandeau, filigrane, site non indexé (BOUTIQUE_MODE_DEMO=1)', false);
+        // Boutique réelle : les comptes de démonstration sont gardés mais désactivés (connexion refusée, sessions fermées)
+        $this->point('Comptes de démonstration', true, $reel
+            ? sprintf('%d compte(s) de démonstration désactivé(s) : aucune connexion possible (DEMO_*_MDP peuvent être vidés dans .env)', $comptesDemo)
+            : sprintf('%d compte(s) de démonstration (site vitrine, remis à neuf chaque nuit)', $comptesDemo), false);
+
+        // Exigences du mode réel (liste de contrôle de la page « Mise en service ») : identité légale, contact, pages légales.
+        // Les clés Stripe, le webhook, les e-mails, l'adresse du site et les sauvegardes sont vérifiés plus haut.
+        foreach ($this->controle->points() as $p) {
+            if ('identite' === $p['groupe']) {
+                $this->point($p['libelle'], $p['ok'], $p['ok'] ? $p['etat'] : $p['etat'].' : '.$p['a_faire'], $reel);
+            }
+        }
+        $this->point('Mode', true, $reel ? 'boutique réelle (page « Mise en service », ou BOUTIQUE_MODE_DEMO=0)' : 'démonstration : bandeau, filigrane, site non indexé (bascule : page « Mise en service »)', false);
 
         $io->table(['Point', 'Résultat', 'Détail'], $this->lignes);
         if ($this->refus > 0) {

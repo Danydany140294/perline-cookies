@@ -1,0 +1,14 @@
+{# « Aperçu boutique réelle » : l'administrateur principal voit le site sans le mode démo, lui seul (session revérifiée à
+   chaque requête). Rappel permanent que la démonstration reste active pour tout le monde, et bouton pour arrêter.
+   Formulaire POST avec jeton : fonctionne sans JavaScript. #}
+{% if apercu_boutique_reelle() %}
+<div class="apercu-reel" id="apercuReel" role="status">
+    <span class="apercu-reel__texte">Aperçu, démo active</span>
+    <form method="post" action="{{ path('admin_mise_en_service_apercu') }}" class="apercu-reel__form">
+        <input type="hidden" name="_token" value="{{ csrf_token('mise_en_service_apercu') }}">
+        <input type="hidden" name="action" value="arreter">
+        <input type="hidden" name="retour" value="{{ app.request.requestUri }}">
+        <button type="submit" class="apercu-reel__arreter">Arrêter<span class="sr-only"> l'aperçu de la boutique réelle</span></button>
+    </form>
+</div>
+{% endif %}

@@ -62,7 +62,7 @@ class VerificationEmailTest extends TestCase
 
     public function testUnCompteNonConfirmeNePeutPasSeConnecter(): void
     {
-        $checker = new VerifieEmailChecker();
+        $checker = new VerifieEmailChecker(new IdentiteBoutique([]));
         $nonConfirme = (new User())->setEmailVerifie(false);
 
         $checker->checkPreAuth(new User()); // confirmé par défaut : accepté

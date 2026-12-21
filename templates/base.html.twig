@@ -51,6 +51,8 @@
     <link rel="stylesheet" href="{{ asset('css/site/fenetres.css') }}">
     {# Feuilles propres à une page qui doivent passer après le style du site (mais avant le thème) #}
     {% block styles_fin %}{% endblock %}
+    {# Badge « Aperçu, démo active » (administrateur principal seulement) #}
+    {% if apercu_boutique_reelle() %}<link rel="stylesheet" href="{{ asset('css/site/apercu-reel.css') }}">{% endif %}
     {# Thème du site (Paramètres de la boutique → Apparence) : chargé en dernier ; « perline » est le thème de base, sans fichier #}
     {% if theme != 'perline' %}<link rel="stylesheet" href="{{ asset('css/site/themes/' ~ theme ~ '.css') }}">{% endif %}
 </head>
@@ -81,6 +83,7 @@
 
     {% include 'component/footer.html.twig' %}
     {% include 'component/_cookie_banner.html.twig' %}
+    {% include 'component/_apercu_reel.html.twig' %}
 
     <script src="{{ asset('js/bandeau.js') }}"></script>
     <script src="{{ asset('js/site/socle.js') }}" defer></script>

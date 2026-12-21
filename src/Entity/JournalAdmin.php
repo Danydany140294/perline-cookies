@@ -23,6 +23,7 @@ class JournalAdmin
     public const ACTION_SUPPRESSION = 'suppression';
     public const ACTION_EXPORT = 'export';
     public const ACTION_PARAMETRES = 'parametres';
+    public const ACTION_MISE_EN_SERVICE = 'mise_en_service'; // bascule démonstration / boutique réelle
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

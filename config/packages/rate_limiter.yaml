@@ -31,3 +31,8 @@ framework:
             policy: sliding_window
             limit: '%env(int:PAIEMENT_SESSION_LIMITE)%'   # 10 par defaut ; releve uniquement pour les tests E2E
             interval: '15 minutes'
+        # Bascule demonstration / boutique reelle (page « Mise en service ») : par compte, mot de passe juste ou faux
+        mise_en_service:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'

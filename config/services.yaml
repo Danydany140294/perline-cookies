@@ -27,6 +27,8 @@ parameters:
     env(PAIEMENT_SESSION_LIMITE): '10'
     # Mode démo : création de compte fermée (la démo publique ne collecte aucune donnée réelle). Rouverte UNIQUEMENT par tests/e2e/run.mjs.
     env(DEMO_INSCRIPTIONS_OUVERTES): '0'
+    # Administrateur principal (page « Mise en service ») : e-mail de son compte, dans le .env du serveur seulement. Vide = personne.
+    env(BOUTIQUE_ADMIN_PRINCIPAL): ''
     env(LIVRAISON_DOMICILE_ACTIF): '1'
     env(LIVRAISON_RETRAIT_ACTIF): '1'
     # Produits frais : jours d'expédition (1 = lundi ... 7 = dimanche, séparés par des virgules) et jours de fermeture
@@ -71,7 +73,7 @@ services:
         public: true
     app.vue_boutique:
         class: App\Service\VueParametres
-        arguments: ['@App\Service\ParametresBoutique', 'boutique']
+        arguments: ['@App\Service\ParametresBoutique', 'boutique', '@App\Service\ApercuBoutiqueReelle']
     app.vue_livraison:
         class: App\Service\VueParametres
         arguments: ['@App\Service\ParametresBoutique', 'livraison']

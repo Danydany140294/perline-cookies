@@ -73,6 +73,8 @@ const envApp = {
   // sur .env.local : même résultat sur un poste de développement et en CI. Un test qui veut le bandeau fournit ses
   // propres valeurs dans l'env du serveur qu'il lance.
   DEMO_CLIENT_EMAIL: '', DEMO_CLIENT_MDP: '', DEMO_ADMIN_EMAIL: '', DEMO_ADMIN_MDP: '',
+  // Administrateur principal (page « Mise en service ») : compte FICTIF créé par le test 49, jamais une vraie adresse
+  BOUTIQUE_ADMIN_PRINCIPAL: 'principal-e2e@exemple.invalid',
   FACTURES_DIR: DOSSIER_FACTURES,
   MESSENGER_TRANSPORT_DSN: 'sync://', // e-mails envoyés tout de suite (pas de worker pendant les tests)
   APP_ENV: 'e2e', LOGIN_LIMITE: '1000', COMPTE_PAIEMENT_LIMITE_IP: '1000', COMPTE_PAIEMENT_LIMITE_EMAIL: '1000', PANIER_LIMITE: '1000', PAIEMENT_SESSION_LIMITE: '1000', DEMO_INSCRIPTIONS_OUVERTES: '1', DEMO_INSCRIPTIONS_OUVERTES: '1',

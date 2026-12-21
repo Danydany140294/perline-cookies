@@ -90,7 +90,7 @@ class DemoInstallerCommand extends Command
         $io->title('Installation de la démonstration');
 
         if (!$this->boutique->modeDemo()) {
-            $io->error('Le mode démonstration est coupé (BOUTIQUE_MODE_DEMO=0) : on n\'installe jamais de données fictives dans une vraie boutique.');
+            $io->error('Refusé : la boutique est en mode réel (BOUTIQUE_MODE_DEMO=0 ou page « Mise en service ») : on n\'installe jamais de données fictives dans une vraie boutique.');
 
             return Command::FAILURE;
         }

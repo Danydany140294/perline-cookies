@@ -7,6 +7,7 @@ use App\Entity\Box;
 use App\Entity\Produit;
 use App\Repository\ProduitRepository;
 use App\Security\GardeDemo;
+use App\Service\ApercuBoutiqueReelle;
 use App\Service\IdentiteBoutique;
 use App\Service\ImagesResponsives;
 use App\Service\ParametresBoutique;
@@ -35,6 +36,7 @@ class SiteExtension extends AbstractExtension
         private readonly IdentiteBoutique $boutique,
         private readonly ComptesDemo $comptesDemo,
         private readonly GardeDemo $gardeDemo,
+        private readonly ApercuBoutiqueReelle $apercu,
     ) {
     }
 
@@ -51,7 +53,10 @@ class SiteExtension extends AbstractExtension
             new TwigFunction('inscription_ouverte', fn (): bool => $this->gardeDemo->inscriptionOuverte()),
             new TwigFunction('achat_invite_ouvert', fn (): bool => $this->gardeDemo->achatInviteOuvert()),
             // Comptes de démonstration affichés sur la page de connexion : seulement en mode démonstration
-            new TwigFunction('comptes_demo', fn (): array => $this->boutique->modeDemo() ? $this->comptesDemo->comptes() : []),
+            // (masqués aussi pendant l'« Aperçu boutique réelle » de l'administrateur principal)
+            new TwigFunction('comptes_demo', fn (): array => $this->boutique->modeDemo() && !$this->apercu->actif() ? $this->comptesDemo->comptes() : []),
+            // Badge « Aperçu, démo active » : l'administrateur principal voit le site sans le mode démo, lui seul
+            new TwigFunction('apercu_boutique_reelle', fn (): bool => $this->boutique->modeDemo() && $this->apercu->actif()),
         ];
     }
 

@@ -1,0 +1,22 @@
+/* « Aperçu boutique réelle » (administrateur principal seulement) : petit badge fixe, discret, toujours visible.
+   Ordinateur : en bas à droite. Mobile : au-dessus de la barre du bas (et de la zone de la barre d'accueil de l'iPhone),
+   sans la recouvrir. Contraste AA (blanc sur brun foncé, 13,9:1), zone de clic du bouton de 44 px. */
+html body:not(._):not(._):not(._) .apercu-reel {
+    position: fixed; z-index: 830; /* sous la barre du bas (850) et sous le bandeau des cookies (840) : leurs boutons restent cliquables */ right: calc(1rem + env(safe-area-inset-right)); bottom: calc(1rem + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: .5rem; max-width: calc(100vw - 2rem);
+    padding: 0 .3rem 0 .9rem; border-radius: 999px; background: #3d2b1f; color: #fff;
+    box-shadow: 0 6px 18px rgb(0 0 0 / .22); font: 600 .8rem/1.2 var(--police-texte, system-ui, sans-serif);
+}
+html body:not(._):not(._):not(._) .apercu-reel__texte { white-space: nowrap; }
+html body:not(._):not(._):not(._) .apercu-reel__form { margin: 0; }
+html body:not(._):not(._):not(._) .apercu-reel__arreter {
+    min-width: 44px; min-height: 44px; padding: 0 .8rem; border: 0; border-radius: 999px; background: transparent;
+    color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+html body:not(._):not(._):not(._) .apercu-reel__arreter:hover { background: rgb(255 255 255 / .12); }
+html body:not(._):not(._):not(._) .apercu-reel__arreter:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+/* Mobile : au-dessus de la barre du bas, côté gauche */
+html.mode-mobile body:not(._):not(._):not(._) .apercu-reel {
+    right: auto; left: calc(.6rem + env(safe-area-inset-left));
+    bottom: calc(var(--h-barre-bas, 4.6rem) + env(safe-area-inset-bottom) + .5rem);
+}

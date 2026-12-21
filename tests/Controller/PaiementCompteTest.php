@@ -61,12 +61,12 @@ class PaiementCompteTest extends KernelTestCase
         $user = (new User())->setEmailVerifie(false);
 
         $this->expectException(CustomUserMessageAccountStatusException::class);
-        (new VerifieEmailChecker())->checkPreAuth($user);
+        (new VerifieEmailChecker(new \App\Service\IdentiteBoutique([])))->checkPreAuth($user);
     }
 
     public function testUnCompteConfirmePeutSeConnecter(): void
     {
         $this->expectNotToPerformAssertions();
-        (new VerifieEmailChecker())->checkPreAuth((new User())->setEmailVerifie(true));
+        (new VerifieEmailChecker(new \App\Service\IdentiteBoutique([])))->checkPreAuth((new User())->setEmailVerifie(true));
     }
 }

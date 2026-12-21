@@ -15,6 +15,10 @@ use App\Entity\TuileAccueil;
 use App\Entity\User;
 use App\Form\ParametresBoutiqueType;
 use App\Repository\UserRepository;
+use App\Security\MiseEnServiceVoter;
+use App\Service\ApercuBoutiqueReelle;
+use App\Service\BasculeMode;
+use App\Service\ControleMiseEnService;
 use App\Service\IdentiteBoutique;
 use App\Service\JournalAdminService;
 use App\Service\ParametresBoutique;
@@ -26,6 +30,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -84,8 +90,8 @@ class DashboardController extends AbstractDashboardController
     }
 
     /**
-     * « Paramètres de la boutique » : identité, contact, retrait, livraison, stock, fonctions optionnelles, mode démo. Administrateur
-     * seulement. Les valeurs de config/boutique.yaml sont les valeurs par défaut ; aucun secret ici ; chaque modification est journalisée.
+     * « Paramètres de la boutique » : identité, contact, retrait, livraison, stock, fonctions optionnelles, apparence. Administrateur
+     * seulement. Le mode démonstration n'est pas ici : page « Mise en service » (administrateur principal). Les valeurs de config/boutique.yaml sont les valeurs par défaut ; aucun secret ici ; chaque modification est journalisée.
      */
     #[Route('/admin/parametres', name: 'admin_parametres', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
@@ -93,7 +99,9 @@ class DashboardController extends AbstractDashboardController
     {
         $donnees = [];
         foreach ($parametres->valeursEffectives() as $cle => $valeur) {
-            $donnees[ParametresBoutiqueType::nomChamp($cle)] = $valeur;
+            if (ParametresBoutique::dansFormulaire($cle)) {
+                $donnees[ParametresBoutiqueType::nomChamp($cle)] = $valeur;
+            }
         }
         $formulaire = $this->createForm(ParametresBoutiqueType::class, $donnees);
         $formulaire->handleRequest($requete);
@@ -115,10 +123,111 @@ class DashboardController extends AbstractDashboardController
 
         $groupes = [];
         foreach (ParametresBoutique::CHAMPS as $cle => $champ) {
-            $groupes[$champ['groupe']][] = ParametresBoutiqueType::nomChamp($cle);
+            if (ParametresBoutique::dansFormulaire($cle)) {
+                $groupes[$champ['groupe']][] = ParametresBoutiqueType::nomChamp($cle);
+            }
         }
 
         return $this->render('admin/parametres.html.twig', ['formulaire' => $formulaire, 'groupes' => $groupes]);
+    }
+
+    /**
+     * « Mise en service » : aperçu de la boutique réelle et bascule démonstration / boutique réelle. Administrateur principal
+     * seulement (BOUTIQUE_ADMIN_PRINCIPAL, voter MiseEnServiceVoter). Variable non renseignée : un vrai administrateur lit
+     * pourquoi personne n'y a accès ; tout autre compte (dont l'administrateur de démonstration) reçoit un refus 403.
+     */
+    #[Route('/admin/mise-en-service', name: 'admin_mise_en_service', methods: ['GET'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function miseEnService(ControleMiseEnService $controle, BasculeMode $bascule, ApercuBoutiqueReelle $apercu, ParametresBoutique $parametres): Response
+    {
+        if (!$this->isGranted(MiseEnServiceVoter::ACCES)) {
+            if ($this->isGranted(MiseEnServiceVoter::EXPLICATION)) {
+                return $this->render('admin/mise_en_service.html.twig', ['configure' => false]);
+            }
+            throw $this->createAccessDeniedException();
+        }
+        $demo = $this->boutique->modeDemo();
+        $points = $controle->points();
+
+        $reponse = $this->render('admin/mise_en_service.html.twig', [
+            'configure' => true,
+            'demo' => $demo,
+            'reel_depuis' => (string) ($parametres->boutique()['mode_reel_depuis'] ?? ''),
+            'apercu' => $apercu->actif(),
+            'points' => $points,
+            'pret' => [] === array_filter($points, static fn (array $p): bool => !$p['ok']),
+            'commandes_reelles' => $demo ? 0 : $bascule->commandesReelles(),
+        ]);
+        $reponse->headers->set('Cache-Control', 'private, no-store');
+
+        return $reponse;
+    }
+
+    /** Démarre ou arrête l'aperçu de la boutique réelle (session de l'administrateur principal seulement). */
+    #[Route('/admin/mise-en-service/apercu', name: 'admin_mise_en_service_apercu', methods: ['POST'])]
+    public function apercuBoutiqueReelle(Request $requete, ApercuBoutiqueReelle $apercu): Response
+    {
+        $this->denyAccessUnlessGranted(MiseEnServiceVoter::ACCES);
+        if (!$this->isCsrfTokenValid('mise_en_service_apercu', (string) $requete->request->get('_token'))) {
+            $this->addFlash('danger', 'Jeton de sécurité expiré : rechargez la page et recommencez.');
+
+            return $this->redirectToRoute('admin_mise_en_service');
+        }
+        if ('demarrer' === $requete->request->get('action')) {
+            $apercu->demarrer();
+
+            return $this->redirectToRoute('app_home');
+        }
+        $apercu->arreter();
+        $retour = (string) $requete->request->get('retour');
+        if (str_starts_with($retour, '/') && !str_starts_with($retour, '//') && !str_contains($retour, '\\')) {
+            return $this->redirect($retour);
+        }
+
+        return $this->redirectToRoute('admin_mise_en_service');
+    }
+
+    /**
+     * Bascule « Démonstration / Boutique réelle » : POST, jeton CSRF, limite de tentatives, mot de passe de l'administrateur
+     * principal ; BasculeMode revérifie la liste de contrôle (ou la confirmation des commandes réelles), journalise et alerte.
+     */
+    #[Route('/admin/mise-en-service/mode', name: 'admin_mise_en_service_mode', methods: ['POST'])]
+    public function basculerMode(Request $requete, BasculeMode $bascule, UserPasswordHasherInterface $hacheur, RateLimiterFactory $miseEnServiceLimiter): Response
+    {
+        $this->denyAccessUnlessGranted(MiseEnServiceVoter::ACCES);
+        $utilisateur = $this->getUser();
+        \assert($utilisateur instanceof User);
+
+        if (!$miseEnServiceLimiter->create('compte-'.$utilisateur->getId())->consume()->isAccepted()) {
+            $this->addFlash('danger', 'Trop de tentatives : réessayez dans 15 minutes.');
+
+            return $this->redirectToRoute('admin_mise_en_service');
+        }
+        if (!$this->isCsrfTokenValid('mise_en_service_mode', (string) $requete->request->get('_token'))) {
+            $this->addFlash('danger', 'Jeton de sécurité expiré : rechargez la page et recommencez.');
+
+            return $this->redirectToRoute('admin_mise_en_service');
+        }
+        $cible = (string) $requete->request->get('cible');
+        if (!\in_array($cible, ['reel', 'demo'], true)) {
+            return $this->redirectToRoute('admin_mise_en_service');
+        }
+        if (!$hacheur->isPasswordValid($utilisateur, (string) $requete->request->get('mot_de_passe'))) {
+            $this->addFlash('danger', 'Mot de passe incorrect : rien n\'a changé.');
+
+            return $this->redirectToRoute('admin_mise_en_service');
+        }
+
+        $erreur = $bascule->basculer('demo' === $cible, $requete->getClientIp() ?? 'inconnue', '1' === $requete->request->get('confirmer_commandes'));
+        if (null !== $erreur) {
+            $this->addFlash('danger', $erreur);
+        } else {
+            $this->addFlash('success', 'demo' === $cible
+                ? 'La boutique est revenue en démonstration (bandeau, non-indexation, remise à neuf de la nuit). Action journalisée, alerte envoyée.'
+                : 'La boutique est passée en mode réel. Action journalisée, alerte envoyée.');
+        }
+
+        return $this->redirectToRoute('admin_mise_en_service');
     }
 
     public function configureDashboard(): Dashboard
@@ -165,6 +274,10 @@ class DashboardController extends AbstractDashboardController
             ->setController(UserCrudController::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
         yield MenuItem::linkToCrud('Journal des actions', 'fa fa-clipboard-list', JournalAdmin::class)
             ->setController(JournalAdminCrudController::class)->setPermission('ROLE_ADMIN')->setCssClass('menu-g-clients');
+        // Administrateur principal seulement (ou, variable non renseignée, la page qui explique pourquoi) : jamais un compte de démonstration
+        if ($this->isGranted(MiseEnServiceVoter::ACCES) || $this->isGranted(MiseEnServiceVoter::EXPLICATION)) {
+            yield MenuItem::linkToRoute('Mise en service', 'fa fa-power-off', 'admin_mise_en_service')->setCssClass('menu-g-clients');
+        }
 
         yield MenuItem::section('Navigation')->setCssClass('menu-g-nav');
         yield MenuItem::linkToRoute('Retour au site', 'fa fa-arrow-left', 'app_home')->setCssClass('menu-g-nav');

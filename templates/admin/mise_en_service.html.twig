@@ -1,0 +1,115 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Mise en service{% endblock %}
+
+{% block main %}
+<div class="container-fluid mise-en-service" style="max-width: 860px" id="page-mise-en-service">
+    {% for type, messages in app.flashes %}{% for message in messages %}<div class="alert alert-{{ type }}" role="{{ type == 'success' ? 'status' : 'alert' }}">{{ message }}</div>{% endfor %}{% endfor %}
+
+{% if not configure %}
+    {# Variable non renseignée : personne n'a accès, on explique pourquoi (aucun bouton, aucune adresse affichée) #}
+    <div class="alert alert-warning" id="mise-en-service-fermee" role="note">
+        <p class="fw-bold mb-2">Personne n'a accès à cette page pour le moment.</p>
+        <p class="mb-2">La page « Mise en service » (aperçu de la boutique réelle et passage en boutique réelle) est réservée à
+            l'<strong>administrateur principal</strong>, désigné par la variable <code>BOUTIQUE_ADMIN_PRINCIPAL</code> du fichier
+            <code>.env</code> du serveur. Elle est vide ou absente.</p>
+        <p class="mb-0">Pour l'ouvrir : sur le serveur, écrivez dans <code>.env</code> la ligne
+            <code>BOUTIQUE_ADMIN_PRINCIPAL=</code> suivie de l'e-mail du compte administrateur principal, puis rechargez cette page
+            avec ce compte. Les comptes de démonstration n'y ont jamais accès.</p>
+    </div>
+{% else %}
+    <section class="card mb-4" id="mise-en-service-etat">
+        <div class="card-body">
+            <p class="mb-1 text-muted">Mode actuel de la boutique</p>
+            {% if demo %}
+                <p class="fs-5 fw-bold mb-1" id="mode-actuel">Démonstration</p>
+                <p class="mb-0 text-muted">Bandeau et filigrane, site non indexé, paiements Stripe de test, comptes de démonstration, données d'essai remises à neuf chaque nuit.</p>
+            {% else %}
+                <p class="fs-5 fw-bold mb-1" id="mode-actuel">Boutique réelle{% if reel_depuis %} <span class="fw-normal text-muted fs-6">depuis le {{ reel_depuis|date('d/m/Y à H:i') }}</span>{% endif %}</p>
+                <p class="mb-0 text-muted">Plus de bandeau ni de filigrane, indexation autorisée, comptes de démonstration désactivés, remise à neuf de la nuit refusée.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if demo %}
+    <section class="card mb-4" id="mise-en-service-apercu">
+        <div class="card-header fw-bold">A. Aperçu de la boutique réelle</div>
+        <div class="card-body">
+            <p>Voyez le site comme vos clients le verront, <strong>sans rien changer pour les autres visiteurs</strong> : pour vous seul,
+                plus de bandeau ni de textes de démonstration. Tout le reste ne bouge pas (paiement Stripe en test, remise à neuf de la nuit,
+                site non indexé, comptes de démonstration). L'aperçu s'arrête à la déconnexion.</p>
+            <form method="post" action="{{ path('admin_mise_en_service_apercu') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('mise_en_service_apercu') }}">
+                {% if apercu %}
+                    <input type="hidden" name="action" value="arreter">
+                    <p class="mb-2"><span class="badge bg-success">Aperçu en cours</span></p>
+                    <button type="submit" class="btn btn-secondary" id="arreter-apercu">Arrêter l'aperçu</button>
+                    <a class="btn btn-link" href="{{ path('app_home') }}">Voir le site</a>
+                {% else %}
+                    <input type="hidden" name="action" value="demarrer">
+                    <button type="submit" class="btn btn-primary" id="demarrer-apercu">Voir la boutique sans le mode démo</button>
+                {% endif %}
+            </form>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="card mb-4" id="mise-en-service-controle">
+        <div class="card-header fw-bold">B. Prêt à vendre réellement ?</div>
+        <div class="card-body">
+            <p class="text-muted">Vérifié à chaque affichage et de nouveau au moment de la bascule. Les clés et secrets ne sont jamais affichés : seulement « présent / absent » et leur préfixe.</p>
+            <ul class="list-unstyled mb-0" id="liste-controle">
+                {% for p in points %}
+                    <li class="d-flex gap-2 py-2 border-bottom point-controle" data-point="{{ p.cle }}" data-ok="{{ p.ok ? '1' : '0' }}">
+                        <span aria-hidden="true">{{ p.ok ? '✅' : '❌' }}</span>
+                        <div>
+                            <strong>{{ p.libelle }}</strong> <span class="visually-hidden">{{ p.ok ? 'prêt' : 'manquant' }}</span>
+                            <span class="text-muted">· {{ p.etat }}</span>
+                            {% if not p.ok %}<div class="small mt-1">À faire : {{ p.a_faire }}</div>{% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    <section class="card mb-4" id="mise-en-service-bascule">
+        <div class="card-header fw-bold">{{ demo ? 'Passer en boutique réelle' : 'Revenir en démonstration' }}</div>
+        <div class="card-body">
+            <form method="post" action="{{ path('admin_mise_en_service_mode') }}" id="formulaire-bascule">
+                <input type="hidden" name="_token" value="{{ csrf_token('mise_en_service_mode') }}">
+                <input type="hidden" name="cible" value="{{ demo ? 'reel' : 'demo' }}">
+                {% if demo %}
+                    <p>Le site perd son bandeau et son filigrane, devient indexable par les moteurs de recherche, les comptes de démonstration
+                        sont désactivés (pas supprimés) et la remise à neuf de la nuit est refusée. Les paiements deviennent réels avec les clés live.</p>
+                    {% if not pret %}<p class="text-danger fw-bold" id="bascule-impossible">Impossible tant qu'un point de la liste est ❌.</p>{% endif %}
+                {% else %}
+                    <p>Le bandeau, le filigrane et la non-indexation reviennent, les comptes de démonstration sont réactivés et
+                        <strong>la remise à neuf de la nuit efface de nouveau toutes les données d'essai</strong>.</p>
+                    {% if commandes_reelles > 0 %}
+                        <div class="alert alert-danger" role="alert" id="avertissement-commandes">
+                            <strong>{{ commandes_reelles }} commande(s) réelle(s)</strong> existe(nt). La remise à neuf de la nuit les effacerait avec
+                            les comptes clients, les factures et le catalogue. Exportez-les d'abord (Exports CSV) et faites une sauvegarde.
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="confirmer_commandes" value="1" id="confirmer-commandes" required>
+                                <label class="form-check-label" for="confirmer-commandes">Je confirme vouloir revenir en démonstration et réactiver la remise à neuf malgré ces commandes réelles.</label>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+                <div class="mb-3" style="max-width: 360px">
+                    <label class="form-label" for="mot-de-passe-bascule">Votre mot de passe (confirmation)</label>
+                    <input class="form-control" type="password" name="mot_de_passe" id="mot-de-passe-bascule" autocomplete="current-password" required{% if demo and not pret %} disabled{% endif %}>
+                </div>
+                {% if demo %}
+                    <button type="submit" class="btn btn-danger" id="bouton-bascule"{% if not pret %} disabled aria-disabled="true"{% endif %}>Passer en boutique réelle</button>
+                {% else %}
+                    <button type="submit" class="btn btn-warning" id="bouton-bascule">Revenir en démonstration</button>
+                {% endif %}
+                <p class="small text-muted mt-2 mb-0">Action journalisée (qui, quand, adresse IP) et alerte envoyée par e-mail. 5 tentatives au plus par quart d'heure.</p>
+            </form>
+        </div>
+    </section>
+{% endif %}
+</div>
+{% endblock %}

@@ -95,16 +95,17 @@ test('validation : e-mail invalide, montant négatif, jours impossibles, aucun m
   expect(valeur('SELECT COUNT(*) FROM parametre_boutique')).toBe('0');
 });
 
-test('mode démo décoché dans les paramètres : le bandeau disparaît ; fonctions optionnelles activables', async ({ page }) => {
+test('le mode démo n\'est plus dans les paramètres (page « Mise en service » seulement) : enregistrer ne change jamais le mode', async ({ page }) => {
   await connecter(page);
   await page.goto('/');
   await expect(page.locator('.bandeau-demo')).toHaveCount(1);
   await page.goto('/admin/parametres');
-  await remplir(page, { boutique__mode_demo: false });
+  await expect(page.locator('[name="parametres_boutique[boutique__mode_demo]"]')).toHaveCount(0);
+  await remplir(page, { boutique__nom_marque: 'Maison Mode' });
   await enregistrer(page);
   await page.goto('/');
-  await expect(page.locator('.bandeau-demo')).toHaveCount(0);
-  expect(JSON.parse(valeur("SELECT valeur FROM parametre_boutique WHERE cle = 'boutique.mode_demo'"))).toBe(false);
+  await expect(page.locator('.bandeau-demo')).toHaveCount(1);
+  expect(valeur("SELECT COUNT(*) FROM parametre_boutique WHERE cle = 'boutique.mode_demo'")).toBe('0');
 });
 
 test('le gestionnaire n\'a pas accès aux paramètres (403) et ne voit pas le menu', async ({ page }) => {

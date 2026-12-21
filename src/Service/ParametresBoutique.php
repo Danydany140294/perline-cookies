@@ -37,10 +37,10 @@ class ParametresBoutique implements ResetInterface
     public const ACCUEIL_PHOTOS = ['mixte' => '3 tuiles avec photo, les autres en couleur', 'photos' => 'Toutes les tuiles en photo', 'couleurs' => 'Aucune photo'];
 
     /**
-     * Champs modifiables dans l'écran, dans l'ordre d'affichage. Clé = « parametre.chemin ». Seuls ces champs peuvent être
+     * Champs modifiables dans l'écran (sauf « formulaire » à faux : écrits seulement par leur propre page), dans l'ordre d'affichage. Clé = « parametre.chemin ». Seuls ces champs peuvent être
      * enregistrés en base : tout le reste (et tous les secrets) vient des fichiers de configuration et des variables d'environnement.
      *
-     * @var array<string, array{groupe: string, label: string, type: string, requis?: bool, aide?: string}>
+     * @var array<string, array{groupe: string, label: string, type: string, requis?: bool, aide?: string, choix?: array<string, string>, formulaire?: bool}>
      */
     public const CHAMPS = [
         // Identité légale
@@ -112,11 +112,14 @@ class ParametresBoutique implements ResetInterface
         'boutique.fonctions.points_fidelite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Points de fidélité', 'type' => self::TYPE_BOOLEEN],
         'boutique.fonctions.achat_invite' => ['groupe' => 'Fonctions optionnelles', 'label' => 'Commande sans compte (achat invité)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'E-mail obligatoire ; le client reçoit un lien de suivi sécurisé. Toujours fermée en mode démonstration.'],
 
-        // Mode démo
+        // Apparence et page d'accueil
         'boutique.theme' => ['groupe' => 'Apparence', 'label' => 'Thème du site (couleurs et polices)', 'type' => self::TYPE_CHOIX, 'choix' => self::THEMES, 'requis' => true, 'aide' => 'Change les couleurs et les polices de tout le site, d\'un seul réglage. Aucune donnée n\'est touchée. Créer un thème : voir le guide de la marque blanche.'],
         'boutique.accueil.disposition' => ['groupe' => 'Page d\'accueil', 'label' => 'Disposition de la mosaïque du haut de page', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_DISPOSITIONS, 'requis' => true, 'aide' => 'Réglage de présentation : aucune donnée n\'est touchée.'],
         'boutique.accueil.photos' => ['groupe' => 'Page d\'accueil', 'label' => 'Photos dans les tuiles', 'type' => self::TYPE_CHOIX, 'choix' => self::ACCUEIL_PHOTOS, 'requis' => true, 'aide' => 'Avec « toutes les tuiles en photo », prévoyez des photos soignées (voir le guide de prise de vue).'],
-        'boutique.mode_demo' => ['groupe' => 'Mode démonstration', 'label' => 'Mode démo (bandeau et filigrane « sans valeur fiscale » sur les factures)', 'type' => self::TYPE_BOOLEEN, 'aide' => 'À DÉCOCHER pour une boutique réelle (avec BOUTIQUE_MODE_DEMO=0 sur le serveur).'],
+        // Mise en service : hors de l'écran des paramètres. Le mode ne se change que par la page « Mise en service »
+        // (administrateur principal, liste de contrôle, mot de passe) : voir App\Service\BasculeMode.
+        'boutique.mode_demo' => ['groupe' => 'Mise en service', 'label' => 'Mode démonstration', 'type' => self::TYPE_BOOLEEN, 'formulaire' => false],
+        'boutique.mode_reel_depuis' => ['groupe' => 'Mise en service', 'label' => 'Boutique réelle depuis', 'type' => self::TYPE_TEXTE, 'formulaire' => false],
     ];
 
     /** @var array<string, mixed>|null surcharges enregistrées en base (clé => valeur), chargées une seule fois */
@@ -227,7 +230,7 @@ class ParametresBoutique implements ResetInterface
         $this->connexion->beginTransaction();
         try {
             foreach (self::CHAMPS as $cle => $champ) {
-                if (!array_key_exists($cle, $saisie)) {
+                if (!array_key_exists($cle, $saisie) || !self::dansFormulaire($cle)) {
                     continue;
                 }
                 $valeur = self::normaliser($champ['type'], $saisie[$cle]);
@@ -264,6 +267,44 @@ class ParametresBoutique implements ResetInterface
         }
 
         return $changements;
+    }
+
+    /** Champ présent dans l'écran « Paramètres de la boutique » ? (le mode démo n'y est pas : page « Mise en service ») */
+    public static function dansFormulaire(string $cle): bool
+    {
+        return isset(self::CHAMPS[$cle]) && (self::CHAMPS[$cle]['formulaire'] ?? true);
+    }
+
+    /**
+     * Mode de la boutique, écrit par la page « Mise en service » seulement (App\Service\BasculeMode, qui vérifie tout avant).
+     * Revenir à la valeur par défaut (BOUTIQUE_MODE_DEMO) efface la surcharge.
+     */
+    public function definirModeDemo(bool $demo, \DateTimeImmutable $maintenant): void
+    {
+        if (null === $this->connexion) {
+            throw new \LogicException('Aucune connexion à la base : mode non enregistrable.');
+        }
+        $valeurs = ['boutique.mode_demo' => $demo, 'boutique.mode_reel_depuis' => $demo ? '' : $maintenant->format(\DateTimeInterface::ATOM)];
+        $defauts = $this->valeursParDefaut();
+        $this->connexion->beginTransaction();
+        try {
+            foreach ($valeurs as $cle => $valeur) {
+                if ($valeur === $defauts[$cle]) {
+                    $this->connexion->executeStatement('DELETE FROM parametre_boutique WHERE cle = :cle', ['cle' => $cle]);
+                } else {
+                    $this->connexion->executeStatement(
+                        'INSERT INTO parametre_boutique (cle, valeur, modifie_le) VALUES (:cle, :valeur, :maintenant)
+                         ON DUPLICATE KEY UPDATE valeur = VALUES(valeur), modifie_le = VALUES(modifie_le)',
+                        ['cle' => $cle, 'valeur' => json_encode($valeur, JSON_UNESCAPED_UNICODE), 'maintenant' => $maintenant->format('Y-m-d H:i:s')]
+                    );
+                }
+            }
+            $this->connexion->commit();
+        } catch (\Throwable $e) {
+            $this->connexion->rollBack();
+            throw $e;
+        }
+        $this->reset();
     }
 
     /** Valeur « propre » pour la comparaison et le stockage (types stables). */

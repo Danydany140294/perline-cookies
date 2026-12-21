@@ -27,7 +27,7 @@ class DemoComptesCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         if (!$this->boutique->modeDemo()) {
-            $io->error('Le mode démonstration est coupé (BOUTIQUE_MODE_DEMO=0) : aucun compte de démonstration sur une vraie boutique.');
+            $io->error('Refusé : la boutique est en mode réel (BOUTIQUE_MODE_DEMO=0 ou page « Mise en service ») : aucun compte de démonstration sur une vraie boutique.');
 
             return Command::FAILURE;
         }

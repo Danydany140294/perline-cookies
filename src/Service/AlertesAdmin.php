@@ -55,6 +55,12 @@ class AlertesAdmin
         );
     }
 
+    /** Bascule démonstration / boutique réelle (page « Mise en service »). */
+    public function miseEnService(string $sujet, string $texte): void
+    {
+        $this->envoyer($sujet, $texte);
+    }
+
     private function lienAdmin(string $route, ?int $id): string
     {
         try {

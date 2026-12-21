@@ -17,8 +17,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * visiteurs...) puis réinstalle la démonstration et ses deux comptes. Lancée chaque nuit à 4 h par le service « taches »
  * (src/Exploitation/PlanningTaches.php).
  *
- * Ne fait RIEN si la variable d'environnement BOUTIQUE_MODE_DEMO ne vaut pas exactement 1, ou si le mode démonstration
- * est coupé dans les paramètres : une vraie boutique n'est jamais effacée. Les comptes de l'équipe (administrateur et
+ * Refuse de s'exécuter si la variable d'environnement BOUTIQUE_MODE_DEMO ne vaut pas exactement 1, ou si la boutique est
+ * passée en mode réel (page « Mise en service » de l'administration, gardé dans les Paramètres) : une vraie boutique n'est jamais effacée. Les comptes de l'équipe (administrateur et
  * gestionnaires réels) ne sont jamais touchés.
  */
 #[AsCommand(name: 'app:demo:reinitialiser', description: 'Site de démonstration seulement : remet les données d\'essai à neuf (comptes de l\'équipe gardés)')]
@@ -44,7 +44,8 @@ class DemoReinitialiserCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         if (!self::variableDemoActive() || !$this->boutique->modeDemo()) {
-            $io->writeln('Mode démonstration coupé : rien à faire (une vraie boutique n\'est jamais réinitialisée).');
+            // Refus sans échec : la tâche de la nuit reste planifiée, elle ne doit pas envoyer une alerte chaque nuit
+            $io->writeln('Refusé : boutique réelle (page « Mise en service ») ou BOUTIQUE_MODE_DEMO différente de 1 : rien à faire, une vraie boutique n\'est jamais réinitialisée.');
 
             return Command::SUCCESS;
         }

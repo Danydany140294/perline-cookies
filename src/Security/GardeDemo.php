@@ -85,14 +85,28 @@ final class GardeDemo implements EventSubscriberInterface
         if (!$utilisateur instanceof User) {
             return;
         }
-        $roles = $utilisateur->getRoles();
-        $adminDemo = \in_array(self::ROLE_ADMIN_DEMO, $roles, true);
-        if (!$adminDemo && !\in_array(self::ROLE_CLIENT_DEMO, $roles, true)) {
+        if (!self::estCompteDemo($utilisateur)) {
             return;
         }
+        // Boutique réelle : les comptes de démonstration sont désactivés. Une session encore ouverte (l'administrateur
+        // « démo » hérite de ROLE_ADMIN) est fermée tout de suite ; la connexion est refusée par VerifieEmailChecker.
+        if (!$this->identite->modeDemo()) {
+            $evenement->setResponse($this->securite->logout(false) ?? new RedirectResponse('/'));
+
+            return;
+        }
+        $adminDemo = \in_array(self::ROLE_ADMIN_DEMO, $utilisateur->getRoles(), true);
         if (self::estInterdit($route, $requete->getMethod(), $adminDemo)) {
             $evenement->setResponse($this->refuser($requete));
         }
+    }
+
+    /** Compte de démonstration (administrateur « démo » ou client de démonstration) ? */
+    public static function estCompteDemo(User $utilisateur): bool
+    {
+        $roles = $utilisateur->getRoles();
+
+        return \in_array(self::ROLE_ADMIN_DEMO, $roles, true) || \in_array(self::ROLE_CLIENT_DEMO, $roles, true);
     }
 
     /** Règle seule, sans requête : testée directement. */

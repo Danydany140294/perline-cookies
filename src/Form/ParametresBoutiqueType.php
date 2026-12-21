@@ -26,6 +26,9 @@ class ParametresBoutiqueType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         foreach (P::CHAMPS as $cle => $champ) {
+            if (!P::dansFormulaire($cle)) {
+                continue; // mode démo : page « Mise en service » seulement
+            }
             $requis = $champ['requis'] ?? false;
             $contraintes = $requis && P::TYPE_BOOLEEN !== $champ['type'] ? [new Assert\NotBlank(message: 'Ce champ est obligatoire.')] : [];
             $options = [
