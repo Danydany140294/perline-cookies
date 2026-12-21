@@ -1,6 +1,6 @@
 # Perline Cookies 🍪
 
-Une boutique en ligne de cookies artisanaux, que j'ai construite seul, du serveur jusqu'aux pages.
+Une boutique en ligne de cookies artisanaux.
 
 **Le site : <https://perlinecookies.com>**
 
@@ -15,7 +15,7 @@ Une boutique en ligne de cookies artisanaux, que j'ai construite seul, du serveu
 Je voulais apprendre en construisant une vraie boutique, pas un exercice de tutoriel. J'ai choisi des cookies parce
 que le sujet est simple, alors qu'une boutique demande beaucoup : stock, paiement, factures, livraison, pages légales.
 Le code peut servir à un autre petit commerce : le nom, les couleurs et les fonctions facultatives se changent par
-des réglages. C'est aussi le projet que je montre pour trouver mon premier poste de développeur.
+des réglages.
 
 ## Ce qu'on peut y faire
 
